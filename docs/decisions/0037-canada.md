@@ -1,7 +1,8 @@
 # ADR 0037 — Canada, the second country pack
 
 Status: accepted 2026-11-07 (built 2026-10-30; the owner looked at a
-Toronto profile in the dashboard); second pass 2026-11-11
+Toronto profile in the dashboard); second pass 2026-11-11; complete
+2026-11-17 (close-out below)
 Date: 2026-10-30
 Relates to: ADR 0036 (country packs), ADR 0013 and 0029 (nationwide
 sources), ADR 0020 (postings the tool may not read), ADR 0006 (pay).
@@ -254,12 +255,13 @@ older, Canada) and the NOC 2021 V1.0 titles, built by
 occupations, 25,945 titles. The second share is "trades, college or CEGEP":
 Canada has no "some college, no credential" row (those people count as
 high school), and its trades certificates sit where the US has some
-college. Eight titles postings use differently are set by hand, as in the
+college. Nine titles postings use differently are set by hand, as in the
 US build. Checked: support engineer and technical support specialist (user
 support technicians, not wholesale technical sales), software engineer,
 customer service representative, data analyst, registered nurse,
-electrician, accountant. Questionable, kept because it is NOC's own:
-"Product Manager" is filed under corporate sales managers. Adapted from
+electrician, accountant. NOC files "Product Manager" under corporate sales
+managers; since 2026-11-17 it is set to advertising, marketing and public
+relations managers (10022), where the US files it (11-2021). Adapted from
 Statistics Canada, Table 98-10-0449-01 and NOC 2021 Version 1.0, under the
 Statistics Canada Open Licence; the about page says so.
 
@@ -346,6 +348,31 @@ browser check, and CanVec 1:50,000 is 6.6 GB of waterbodies, so neither
 suits a build. CanVec's stated accuracy is 150–250 m; against the
 1:50,000 National Hydro Network on Lake Simcoe the median is 15 m.
 
-## Not done
+## Close-out (2026-11-17)
+
+- **Employers re-checked.** `jsa verify` on the 22: every board answers,
+  21 with postings (750 on the boards, in every country; Lightspeed 137). Unbounce's board is live
+  and empty again, as on 2026-11-12; it stays, since an empty board costs a
+  request and nothing else.
+- **Weaver Lake stays as drawn.** Redrawing lakes within 25 km instead of
+  10 was built and measured: 181 lakes instead of 111, fine tier
+  9.75 → 10.00 MB (+249 KB), and Weaver Lake unchanged, because no town is
+  within 25 km of it either. 10 km stays.
+- **The two French title verdicts that differ** (18 pairs, above) are the
+  postings' own wording, not the reading: left as they are.
+- **"Product Manager"** set to marketing managers (above); no other title
+  and no education figure moved.
+- **Resume drafting, with a model.** On the made-up Toronto profile, a
+  resume and a cover letter for PointClickCare's "Jr Software Engineer
+  (SRE)" (4 model calls). Both head "Toronto, ON" with no street or postal
+  code; no US wording (state, "authorized to work in the United States",
+  USD); every line traces to the profile, and the education line keeps
+  "degree not conferred". One thing seen, not Canada's: PointClickCare puts
+  the country first in its titles ("Canada- ", "US- "; 5 of 87), and the
+  letter repeats the title as written.
+
+## Not planned
 
 - French page wording (option B; the owner chose A).
+- A nationwide source: Job Bank is refused (ADR 0020) and The Muse left out
+  (23 of 100 for Toronto, 0–3 elsewhere).

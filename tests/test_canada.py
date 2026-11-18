@@ -274,7 +274,10 @@ class TestSetupAndForms(InCanada):
         self.assertNotIn("associate's", role["line"])
         self.assertIn("Statistics Canada", role["attribution"])
         self.assertEqual(roles.for_title("Customer Service Representative")["soc"], "64409")
+        # NOC files it under corporate sales managers; marketing, as in the US.
+        self.assertEqual(roles.for_title("Product Manager")["soc"], "10022")
         with countries.using("US"):
+            self.assertEqual(roles.for_title("Product Manager")["soc"], "11-2021")
             self.assertEqual(roles.for_title("Software Engineer")["soc"], "15-1252")
 
     def test_the_authorization_question(self):

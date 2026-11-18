@@ -558,6 +558,8 @@ ROLE_OVERRIDES = {
     "technical support specialist": "22221",      # NOC: wholesale technical sales
     "solutions engineer": "21311",
     "customer service representative": "64409",   # NOC: financial institutions
+    "product manager": "10022",   # NOC: corporate sales managers; the US files it
+                                  # with marketing managers (11-2021), as here
 }
 
 
