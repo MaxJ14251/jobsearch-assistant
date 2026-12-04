@@ -238,9 +238,21 @@ document.querySelectorAll('button.copy').forEach(function (b) {
   <select name="purpose" id="pu-{{ c.id }}" aria-label="Purpose for {{ c.name }}">
     {% for p in purposes %}<option value="{{ p }}">{{ p|replace('_',' ') }}</option>{% endfor %}
   </select>
-  <button type="submit">Draft a message</button>
+  <button type="submit">Draft a message</button>{% if c.refused_drafts %}
+  <span class="meta" title="Drafts to {{ c.name }} the check refused; the refused text is not kept">{{ c.refused_drafts|plural('draft') }} refused</span>{% endif %}
 </form>
-{% endfor %}
+{% endfor %}{% if application and application.status in referral_stages and (contacts or referrer) %}
+<form method="post" action="/job/{{ job.id }}/referral" class="inline referral">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="ref-{{ job.id }}">Referred by</label>
+  <select name="contact_id" id="ref-{{ job.id }}">
+    <option value="">no one</option>
+    {% for c in contacts %}<option value="{{ c.id }}"{{ ' selected' if referrer and referrer.id == c.id }}>{{ c.name }}</option>{% endfor %}
+    {% if referrer and referrer.id not in contacts|map(attribute='id') %}<option value="{{ referrer.id }}" selected>{{ referrer.name }} (archived)</option>{% endif %}
+  </select>
+  <button class="ghost" type="submit">Save</button>
+</form>{% elif referrer %}
+<p class="meta">Referred by {{ referrer.name }}.</p>{% endif %}
 {% if contacts %}<p class="meta">Each draft is one paid model call (a few more if it needs retries). It is checked against your profile and waits in Review; nothing is ever sent. Measured 2026-10-26: 2 of 9 drafts passed the check, both LinkedIn connection notes; longer messages and emails usually come back refused.</p>{% endif %}
 <details{% if not contacts %} open{% endif %}><summary class="meta">Add someone at {{ job.company }}</summary>
 <form method="post" action="/job/{{ job.id }}/contact" class="inline">

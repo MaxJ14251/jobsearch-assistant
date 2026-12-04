@@ -1,5 +1,5 @@
 # Plan: Warm paths to a referral
-Status: approved
+Status: built on plan/warm-paths (21a7ed0)
 Refinement passes: 1
 Proposed: 2026-12-04
 Approved: 2026-12-04 (all three phases)
@@ -180,3 +180,77 @@ Questions as proposed:
   Night-shift notes read this run (application-trackers,
   simplify-autofill); neither bears on this plan; kept for the next
   IDEAS.md refresh.
+
+## Build notes
+Built 2026-12-04 by the builder on `plan/warm-paths` from 504b992, one
+commit per phase: 2f142ed (phase 1), 1f2e734 (phase 2), b8c3a17 (phase 3).
+
+Steps done:
+1. `POST /job/{id}/referral` (`jsa/web/routes_job.py`) and a "Referred
+   by" select in `job.html`, beside the contacts. It writes only
+   `applications.referral_contact_id`. Refused: another company's contact,
+   an archived one, a non-number, a job with no application row ("Save
+   this job first"). An empty choice clears it. Tests:
+   `tests/test_job_outreach.py` TestReferredBy.
+2. `"referral"` in `outcomes.GROUPINGS`, a `_group()` branch (one SELECT
+   on `applications`), the `--by` choice in `jsa/cli.py`. Tests:
+   `tests/test_outcomes.py` (`_group` referred/cold, `cmd_outcomes(by=
+   "referral")` returns 0, `jsa outcomes --by referral` parses).
+3. Pipeline cards: `a.referral_contact_id` in the card query, a
+   "referred" flag. Test: TestReferredOnPipelineCards.
+4. "People you know" (`id="contacts"`) on Companies and
+   `POST /companies/contact`. Tests: `tests/test_warm_paths.py`
+   TestPeopleYouKnow.
+5. Today's line via `known_in_queue()` (`routes_companies.py`). Tests:
+   TestTodayLine (0 shows nothing; 2 shows "2 companies"; a contact
+   outside the queue or archived doesn't count).
+6. `contacts.refused_drafts INTEGER NOT NULL DEFAULT 0` via `migrate()`;
+   `outreach.draft()` counts a refusal (`count_refusal`) and re-raises;
+   the job page and `jsa outreach-draft` commit it; the job page shows
+   "N drafts refused". Tests: `tests/test_refused_drafts.py` (model
+   mocked, `llm.complete` asserted never called; no outreach row; the
+   refused text searched for in every table).
+7. CHANGELOG lines and a dated note on ADR 0004 per phase.
+
+Deviations (small, inside the goal):
+- "Referred by" is offered at drafting too (saved, drafting, ready,
+  applied); later stages show "Referred by X" without the choice. The
+  route accepts any saved application.
+- The Companies add form offers companies with an open application or a
+  contact, not every company in the tracker, and no aggregator feed
+  (30 on the owner's tracker; 33 before feeds were left out).
+- The refusal checks moved into a helper `_checked()` in `outreach.py` so
+  one `except` counts every `FabricationError` after drafting; the checks
+  themselves are unchanged. A draft over the length limit
+  (`OutreachError`) is not counted as a refusal.
+- `tests/test_form_limits.py` lists the two new POST routes; README's
+  test count is now "about 2,250" (its 5% check failed at 2,220).
+
+Measured, owner's tracker read only (before = after; nothing here wrote
+to it): 0 contacts, 0 applications with a referral, 0 outreach rows; 40
+saved and 13 ready across 29 companies, 0 of them with a contact.
+`jsa outcomes --by referral` on a copy: one group, cold, 28 applications,
+7 heard back, 0 reached an interview stage, 0 offers (no rate: the
+grouping shows a rate only from 10 per group, and "referred" has none).
+`db.upgrade` on a copy added `contacts.refused_drafts` and nothing else.
+
+Tests: full suite 2,258 run, OK (29 skipped); 2,260 OK (29 skipped)
+after the review follow-ups; new modules clean under
+`PYTHONWARNINGS=always::ResourceWarning`; `tools/scan_secrets.py` clean.
+Golden pages (`tests/golden_pages.py`, 25 pages) byte-identical before and
+after; its fixture has no contacts, and Companies is not in that set.
+
+Visual check: the session checked 2026-12-04, on a tracker copy with a
+fictional contact: Companies "People you know" and its add form, the job
+page "Referred by" select and saving it, the Pipeline "referred" flag and
+the Today line, at narrow width, light and dark, with no console errors.
+The "N drafts refused" note is covered by tests only: triggering it for
+real needs a paid call.
+
+Review follow-ups (2026-12-04, after the review passed):
+- `str.isdigit()` accepted "²", which `int()` refuses: a crafted POST to
+  `/job/{id}/referral` or `/companies/contact` was a 500. Both use
+  `isdecimal()` now and give the usual refusal. Tests post "²".
+- The Companies add form's company select started on an aggregator feed.
+  Feeds (companies named "(aggregator) ...") are left out; real employers
+  only, by name. Test: an aggregator company is not offered.

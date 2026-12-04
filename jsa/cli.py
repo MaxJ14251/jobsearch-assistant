@@ -851,6 +851,7 @@ def cmd_outreach_draft(args: argparse.Namespace) -> int:
         ).fetchone()[0]
         con.commit()
     except FabricationError as exc:
+        con.commit()                      # the contact's refusal count, nothing else
         print(f"refused: {exc}", file=sys.stderr)
         return 1
     except out.OutreachError as exc:
@@ -1563,6 +1564,8 @@ def cmd_outcomes(args: argparse.Namespace) -> int:
     if args.by:
         if args.by == "source_kind":
             print("(the source that found each job first; later finds aren't recorded)")
+        elif args.by == "referral":
+            print("(referred: you chose \"Referred by\" on the job page; cold: you didn't)")
         head = "  ".join(f"{p.replace('_', ' '):>10}" for p in outcomes.POINTS)
         print(f"{'group':<30} {'n':>3}  {head}  closed  quiet  heard back+")
         for r in rows:
@@ -2010,7 +2013,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_out = sub.add_parser("outcomes", help="what happened to each application")
     p_out.add_argument("--by", choices=["source_kind", "role_kind", "cover_letter",
-                                        "redrafted", "speed", "via"],
+                                        "redrafted", "speed", "via", "referral"],
                        help="plain counts per group instead of the list")
     p_out.set_defaults(func=cmd_outcomes)
 

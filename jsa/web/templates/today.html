@@ -16,7 +16,8 @@
         <a class="row" href="/pipeline#first-quiet"><span>Gone quiet, no follow-up set</span><span class="n">{{ counts.quiet }}</span></a>
         <a class="row" href="/review"><span>Drafts to approve</span><span class="n">{{ counts.drafts }}</span></a>
         <a class="row" href="/replies"><span>Replies to confirm</span><span class="n">{{ counts.replies }}</span></a>
-        {% if counts.outreach %}<a class="row" href="/review"><span>Outreach messages to approve</span><span class="n">{{ counts.outreach }}</span></a>{% endif %}
+        {% if counts.outreach %}<a class="row" href="/review"><span>Outreach messages to approve</span><span class="n">{{ counts.outreach }}</span></a>{% endif %}{% if counts.known %}
+        <a class="row" href="/companies#contacts"><span>You know someone at {{ counts.known|plural('company', 'companies') }} in your queue</span></a>{% endif %}
       </div>
     </section>
   </div>
