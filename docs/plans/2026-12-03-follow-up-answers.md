@@ -1,8 +1,8 @@
 # Plan: Follow-ups you answer in one press
-Status: proposed
+Status: approved
 Refinement passes: 1
 Proposed: 2026-12-03
-Approved:
+Approved: 2026-12-04
 
 ## Goal
 After the owner records "I applied" on the dashboard, the job page's
@@ -126,6 +126,14 @@ No competitor claim is made; this fixes what the owner's own numbers show.
 None.
 
 ## Owner decisions
+Answered by the owner on 2026-12-04: yes to all four recommendations.
+- "I followed up" sets only the next follow-up date; no application event.
+- Today shows "due" and "quiet" as separate numbers.
+- 7 days for both "remind me" and "keep waiting".
+- Action text: "follow up again if no reply" (after "I followed up") and
+  "check for a reply" (after "keep waiting").
+
+Questions as proposed:
 - Should "I followed up" record an application event (it is something the
   owner did, and it would reset the quiet count), or only set the next
   follow-up date? Recommended: only the date, since events change status
