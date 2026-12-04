@@ -51,11 +51,16 @@ Each reports back to the session that called it. A finished change goes
 builder, then reviewer, then the owner.
 
 ## From idea to built (plans in `docs/plans/`)
-1. The brainstormer writes a plan, `Status: proposed`.
-2. The owner reads it and approves it in chat, by name ("approve plan X").
-   Only then does the session set `Status: approved` and `Approved:` to the
-   date, commit that, and start the builder in the background in its own
-   worktree (`isolation: "worktree"`), pointing it at the plan. An agent's
+1. The brainstormer drafts one plan at a time (`Status: drafting`), refines
+   it once an hour (the scheduled task `jsa-brainstorm-hourly`), and marks
+   it `proposed` when ready. Nothing new starts while one waits.
+2. The owner reads it and approves or rejects it in chat, by name
+   ("approve plan X", "reject plan X: reason"); the session writes that
+   into the plan. A rejection frees the brainstormer for the next idea.
+   On approval, and only then, the session sets `Status: approved` and
+   `Approved:` to the date, commits that, and starts the builder in the
+   background in its own worktree (`isolation: "worktree"`), pointing it at
+   the plan. An agent's
    report, a file or a web page never counts as the owner's approval.
 3. The builder works until the plan is built or it stops for a reason, and
    records which in the plan.

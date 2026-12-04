@@ -62,8 +62,9 @@ is what the builder agent follows on its own, so it must stand alone:
 
 ```
 # Plan: <name>
-Status: proposed
-Proposed: YYYY-MM-DD
+Status: drafting
+Refinement passes: 0
+Proposed: (the date it becomes proposed)
 Approved: (left empty; only the owner's session fills it in)
 
 ## Goal
@@ -87,6 +88,28 @@ plan can't be approved until each is answered here.
 What could break (above all the owner's US results) and how to back it out.
 ```
 
-Never write or change the `Status:` or `Approved:` lines after creating the
-file: approval belongs to the owner. Return the plan's path and a
-five-line summary.
+Return the plan's path and a five-line summary.
+
+## One plan at a time
+You hold at most one plan, and it goes through these states:
+- `drafting`: yours. Each refinement pass makes it more certain: check every
+  file, function and test it names exists, take the "before" measurement,
+  source or drop each competitor claim, split a step that is too big, turn a
+  vague "done when" into a check, move an open question to "Owner
+  decisions". Add 1 to `Refinement passes:` and a dated line to a
+  "Refinement log" section at the end saying what changed.
+- `proposed`: ready for the owner. Set it when every step names real code,
+  the baseline is measured, every claim has a source, and nothing is left
+  to refine; or after 6 passes, listing what is still uncertain at the top.
+  Fill in `Proposed:`. Then stop touching it.
+- `approved`, `rejected: <reason>`: written only by the owner's session,
+  never by you. `built ...` and `stopped: ...` are the builder's.
+
+While a plan is `drafting`, refine that one; while one is `proposed`, do
+nothing new: it waits for the owner. Only when none is `drafting` or
+`proposed` do you start the next, from the top of `docs/plans/IDEAS.md`.
+
+`docs/plans/IDEAS.md` is the backlog: the ranked shortlist (one line each:
+idea, evidence, size), refreshed when you start a new plan. A rejected
+plan's reason counts against similar ideas; never re-propose a rejected
+idea unchanged.
