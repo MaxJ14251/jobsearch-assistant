@@ -20,6 +20,8 @@
 
 ## Ask first
 - Before any model call that costs money: say how many calls and why, and wait.
+  The one standing exception is the exec's nightly budget in
+  docs/exec-budget.md, which the owner set and only the owner changes.
 - Before any decision the owner owns: present the options and a recommendation.
 - Before pushing: commit locally and wait for "push it".
 
