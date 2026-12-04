@@ -1,5 +1,5 @@
 # Plan: Follow-ups you answer in one press
-Status: approved
+Status: built on plan/follow-up-answers (83a6392)
 Refinement passes: 1
 Proposed: 2026-12-03
 Approved: 2026-12-04
