@@ -70,3 +70,86 @@ None.
 ## Refinement log
 - 2026-12-04: written by the owner's session at the owner's request, as
   the council's first plan to review; not drafted by the brainstormer.
+
+## Council 2026-12-04
+Not unanimous: 4 YES, 1 NO (qa-security veto). Status stays `proposed`;
+`Council approves plans` is off in any case. The owner decides.
+
+Votes:
+- tech-lead: VOTE: YES - four files, fail-closed, meets the amended "Done when".
+- explorer: VOTE: YES - large blast radius, but it reaches worktree runs only; no caller breaks.
+- red-team: VOTE: YES - no open blockers; the remaining risks are minors.
+- builder: VOTE: YES - clear and buildable, about 3 to 4 hours across 4 files.
+- qa-security: VOTE: NO - (1) a linked worktree whose main profile can't be
+  resolved still prints clean with 0 values checked (fail open); (2) running
+  the realpath-resolved venv Python on POSIX drops the venv and PyYAML. Fix
+  both and add the missing tests, and the vote changes to YES.
+
+Size: major (`.githooks/` and `tools/scan_secrets.py` are protected paths;
+over 50 lines).
+
+### Final Design (tech-lead, after the red team's critique)
+1. Tests first. They fail on the current code.
+2. Hook: find the main checkout in a subshell with `GIT_DIR`,
+   `GIT_WORK_TREE` and `GIT_INDEX_FILE` unset:
+   `common=$(cd "$(git rev-parse --git-common-dir)" && pwd -P)`,
+   `main=$(dirname "$common")`, used only if `$main/tools/scan_secrets.py`
+   exists. No `--path-format=absolute`. Quote every path.
+3. Hook candidates, in order: `./.venv/Scripts/python.exe`,
+   `./.venv/bin/python`, `$main/.venv/Scripts/python.exe`,
+   `$main/.venv/bin/python`, then `python3` and `python` from PATH. Reject
+   a candidate whose lowercased path contains `windowsapps`, or one that
+   fails `-c "import sys"`.
+4. No Python found: list the places tried on stderr and exit 1. The scanner
+   call is unchanged and keeps `GIT_INDEX_FILE`.
+5. Scanner: `personal_values()` falls back to the main checkout's profile
+   only when `ROOT/.git` is a file and the folder above the common dir holds
+   `tools/scan_secrets.py` and `.git`. The clean line adds a count only:
+   `(personal values checked: N)`.
+6. CHANGELOG line under Unreleased.
+
+Files: `.githooks/pre-commit`, `tools/scan_secrets.py`,
+`tests/test_release.py`, `CHANGELOG.md`.
+
+Amendments the Design makes to this plan:
+- Out of scope becomes "changing which values the scanner checks".
+- Steps name the scanner and drop `--path-format`.
+- Done when gains "a worktree scan reads the main checkout's profile, N > 0".
+- Risks gain "a main venv without PyYAML makes the scanner exit 2, and the
+  commit is refused (fails closed)".
+
+### What it would take to turn the NO into YES (qa-security)
+- A linked worktree (`.git` is a file) whose main profile can't be resolved
+  exits 2 (`ScannerUnavailable`), not clean. The fresh-clone path applies
+  only when `.git` is a directory or absent.
+- Use the resolved path only for the `windowsapps` match; run the candidate
+  path as found.
+- The Python-side lookup must not call git under an inherited `GIT_DIR` or
+  `GIT_INDEX_FILE`. For example, parse the `.git` file's `gitdir:` line,
+  relative paths included.
+- Tests to add: an unresolvable main profile exits 2; the venv Python runs
+  unresolved; `commit <path>` from a worktree; a path with a space; N > 0
+  from a worktree; a warning when N = 0; a `.git` file pointing elsewhere
+  reads no foreign profile; a fake `python3` that exits 49 is skipped; and
+  `tests/test_history_scan.py` gives the same result in a worktree and in
+  the main checkout.
+- Fixtures: build the fictional email at runtime, from parts, in a temp dir,
+  not on an `example.com`-style placeholder.
+- Label N as including derived fragments.
+
+### Open majors and dissent
+- Dissent: qa-security's two fail-open findings above.
+- Debt (explorer): the main-checkout lookup exists twice, in sh and in
+  Python. The `windowsapps` test runs on POSIX only; on Windows the probe
+  and the real worktree commit cover it.
+- Disputed minor, kept on record: the red team suggested the hook pass the
+  profile path in an env var. The tech lead kept the lookup in the scanner,
+  because the builder also runs the scanner by hand in worktrees. The red
+  team accepted that.
+- Note: a hook that uses the main checkout's venv runs code from outside
+  the worktree under review. The council finds that acceptable; it should
+  be stated.
+
+Council recommendation: revise first, then approve. Fold qa-security's
+fail-closed changes and tests into the Design. Once those are in, every
+member's conditions are met.
