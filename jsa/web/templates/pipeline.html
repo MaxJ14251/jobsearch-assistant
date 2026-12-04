@@ -62,7 +62,7 @@
     {%- if r.next_action_due %} · due {{ r.next_action_due }}{% endif %}
     {%- if r.last_activity_at %} · last activity {{ r.last_activity_at|localdate }}{% endif %}
     {%- if r.outreach %} · <a class="plain" href="/job/{{ r.job_id }}#outreach">{{ r.outreach }}</a>{% endif %}</div>
-  {% if r.status == 'applied' and ((r.days_out is not none and r.days_out < 0) or r.quiet) %}
+{%- if r.status == 'applied' and ((r.days_out is not none and r.days_out < 0) or r.quiet) %}
   <div class="answers" id="answer-{{ r.job_id }}" role="group" aria-label="No reply from {{ r.company }} yet">
     <form method="post" action="/job/{{ r.job_id }}/next">
       <input type="hidden" name="csrf" value="{{ csrf }}">

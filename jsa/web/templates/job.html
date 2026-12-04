@@ -41,7 +41,7 @@
     <span class="meta">No follow-up set. "{{ follow_up.action|capitalize }}", a week after you applied; nothing is set unless you press.</span>
   </form>
 </div>
-{% endif %}
+{% endif -%}
 {% if ask_back %}
 <div class="note bad" role="alert">
   <p>This would move {{ job.title }} from {{ application.status|replace('_',' ') }} back to {{ ask_back }}, as if you had not applied. Is that what you mean?</p>
