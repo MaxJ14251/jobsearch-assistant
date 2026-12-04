@@ -1,5 +1,5 @@
 # Plan: Feed health across runs
-Status: built on plan/feed-health (3cd3684)
+Status: built on plan/feed-health (3a39ba3)
 Refinement passes: 0
 Proposed:
 Approved: 2026-12-03
@@ -168,3 +168,19 @@ Left for the owner's session:
   phone and desktop widths, light and dark (not possible from the builder).
   It is a `.meta` line under the banner's counts, one entry per feed.
 - The first-request question stays unchecked (no probe, as decided).
+
+Review fix, 2026-12-03 (f3268c7, 3a39ba3): the reviewer blocked on a first
+Workday limit met on a detail request, which left that board "ok" (streak
+reset), paused Workday, and made every later board "not reached" and
+known, so the daily run was ok, possibly forever. Now a limit met partway
+(`SourceReport.limited`) counts toward the streak and back-off (and still
+stamps `last_ok_at`, since postings were read), and is news the first time;
+a not-reached board is known only when this run's Workday limit was, or
+it is itself in back-off. Test:
+`tests/test_workday_ratelimit.py`
+`test_a_first_limit_on_a_detail_request_fails_the_run`; the reviewer's
+repro now shows the run failed with Alpha named. Also: "due at least
+weekly" wording (a Workday board under the pause may be asked less often),
+and the schema's `created_at` alignment restored. The before/after
+numbers above were measured before this fix and were not re-run (one
+discover run each was the limit).
