@@ -186,6 +186,94 @@ class TestTheRun(Tracker):
         self.assertEqual(backup.KEEP["daily"], 7)
 
 
+def _ago(days):
+    return (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+class TestStaleFeeds(TestTheRun):
+    """Feed health (plan 2026-12-03-feed-health): a limit already reported no
+    longer fails the run (owner's decision), and each failing or skipped feed
+    is listed with the days since it last worked."""
+
+    def reports(self, *extra):
+        return [discover.SourceReport("Fine Co", "greenhouse", "ok", fetched=3, new=1),
+                discover.SourceReport("Wd One", "workday",
+                                      "skipped: rate limited 3 runs in a row, next try 2026-12-05",
+                                      streak=3, last_ok_at=_ago(10), known=True),
+                discover.SourceReport("Wd Two", "workday", "not reached (Workday paused)",
+                                      streak=1, last_ok_at=None, known=True),
+                discover.SourceReport("Muse", "themuse", "FAIL rate limited by Muse (403)",
+                                      streak=4, last_ok_at=_ago(25), known=True),
+                *extra]
+
+    def run_with(self, reports):
+        with mock.patch("jsa.discover.discover", return_value=reports), \
+             mock.patch("jsa.daily._backup", return_value=daily.Step("backup", "ok", "")), \
+             mock.patch("jsa.inbox.settings", return_value=None):
+            return daily.run((), db_path=self.path)
+
+    def test_only_known_failures_is_an_ok_run_with_the_feeds_listed(self):
+        result = self.run_with(self.reports())
+        self.assertTrue(result.ok, result.steps)
+        self.assertEqual(result.steps[1].state, "ok")
+        feeds = {f["name"]: f for f in result.summary["feeds"]}
+        self.assertEqual(set(feeds), {"Wd One", "Wd Two", "Muse"})
+        self.assertEqual(feeds["Wd One"]["days"], 10)
+        self.assertEqual(feeds["Wd One"]["state"], "skipped")
+        self.assertIsNone(feeds["Wd Two"]["days"])
+        self.assertEqual(feeds["Wd Two"]["state"], "not reached")
+        self.assertEqual(feeds["Muse"]["days"], 25)
+        self.assertEqual(feeds["Muse"]["state"], "failed")
+        row = self.con().execute("SELECT ok, summary_json FROM daily_runs").fetchone()
+        self.assertEqual(row["ok"], 1)
+        self.assertEqual(len(json.loads(row["summary_json"])["feeds"]), 3)
+        text = daily.report(result)
+        self.assertIn("Wd One", text)
+        self.assertIn("last worked 10 days ago", text)
+        self.assertIn("never recorded", text)
+        self.assertTrue(text.rstrip().endswith("ok"))
+
+    def test_a_new_kind_of_failure_still_fails_the_run(self):
+        new = discover.SourceReport("Lever Co", "lever", "FAIL HTTPStatusError: 404",
+                                    streak=1, last_ok_at=_ago(1), known=False)
+        result = self.run_with(self.reports(new))
+        self.assertFalse(result.ok)
+        self.assertEqual(result.steps[1].state, "failed")
+        self.assertIn("Lever Co", result.steps[1].detail)
+        self.assertNotIn("Muse", result.steps[1].detail)   # known ones are not news
+        self.assertIn("Lever Co", {f["name"] for f in result.summary["feeds"]})
+        self.assertEqual(self.con().execute("SELECT ok FROM daily_runs").fetchone()[0], 0)
+
+    def test_the_banner_lists_stale_feeds_with_days(self):
+        self.run_with(self.reports())
+        c, _ = self.client()
+        page = c.get("/pipeline").text
+        self.assertIn("Stale feeds", page)
+        self.assertIn("Wd One", page)
+        self.assertIn("10 days", page)
+        self.assertIn("Muse", page)
+        self.assertNotIn("failed:", page)
+
+    def test_an_older_runs_summary_still_renders(self):
+        # Runs before this change stored the failed feeds as one string.
+        self.run_daily()
+        con = self.con()
+        con.execute("UPDATE daily_runs SET summary_json = ?, ok = 0", (json.dumps(
+            {"new_matches": 0, "failed": ["discover"], "feeds": "2 feeds failed: A, B"}),))
+        con.commit()
+        c, _ = self.client()
+        page = c.get("/pipeline")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("failed: discover", page.text)
+        self.assertNotIn("Stale feeds", page.text)
+
+    def client(self):
+        app = web.create_app(db_path=self.path, profile_loader=lambda: PROFILE)
+        c = TestClient(app, base_url="http://127.0.0.1:8765")
+        self.addCleanup(c.close)
+        return c, app.state.csrf_token
+
+
 class TestBannerAndDoctor(TestTheRun):
     def client(self):
         app = web.create_app(db_path=self.path, profile_loader=lambda: PROFILE)
