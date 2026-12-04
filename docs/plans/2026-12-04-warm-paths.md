@@ -1,0 +1,117 @@
+# Plan: Warm paths to a referral
+Status: drafting
+Refinement passes: 0
+Proposed:
+Approved:
+
+## Goal
+The owner can record who referred them for an application, see which jobs
+in their queue are at a company where they know someone, and see in
+`jsa outcomes --by referral` whether referred applications hear back more
+often than cold ones. Contacts stay typed in by the owner; nothing is read
+from LinkedIn and nothing is sent. Drafting a message to a contact stays
+the existing button on the job page (paid, approved in Review).
+
+Large, in phases; each phase can be approved alone, phase 1 first.
+
+## Why
+Measured 2026-12-04 from the owner's tracker (read only, counts only):
+- 0 contacts, 0 outreach rows, 0 outreach approvals, 0 applications with
+  `referral_contact_id` set.
+- Cold results so far: 28 applications at 18 companies gave 1 interview
+  invitation and 0 offers.
+- The open queue (40 saved, 13 ready) spans 29 companies: the places a
+  referral could still help.
+- 59 outreach model calls (35 `outreach`, 24 `outreach-shorten`) were made
+  between 2026-10-11 and 2026-10-26 and left no row: a draft refused by the
+  check raises `FabricationError` before the insert
+  (`jsa/outreach.py`, `draft()`), and ADR 0010 measured 2 of 9 drafts
+  passing.
+- From the code: `applications.referral_contact_id` exists in
+  `jsa/resources/schema.sql` but nothing in `jsa/` reads or writes it
+  (grep, 2026-12-04). Contacts can be added on the job page
+  (`POST /job/{id}/contact`, `jsa/web/routes_job.py`) and from the CLI
+  (`jsa contact add`), but only per job, never per company.
+- Lead, not yet sourced: that referred applicants are interviewed at a
+  higher rate than cold ones. A refinement pass must source this from a
+  public page or drop it; the plan's measure does not depend on it,
+  because `--by referral` measures it on the owner's own data.
+
+## Done when
+- Phase 1: the job page of a saved, ready or applied job has a "Referred
+  by" choice among contacts at that company (or none); choosing writes
+  `applications.referral_contact_id` and only that column; Pipeline cards
+  show "referred" when set; `jsa outcomes --by referral` prints groups
+  "referred" and "cold". Tests for each pass; full suite passes.
+- Phase 2: a Companies page section lists the owner's contacts per company
+  with an add form (name, title, relationship; no LinkedIn URL needed), and
+  Today shows "You know someone at N companies in your queue" linking to
+  those jobs, hidden when N is 0. Tests pass.
+- Phase 3: a refused outreach draft leaves a trace the owner can see (count
+  of refusals per contact on the job page), without storing refused text.
+  Test: a mocked refusal increments the count; no `outreach` row is made.
+- Before and after, from the tracker read only: contacts, applications
+  with a referral, outreach rows, and interview rate by referral group.
+
+## Steps
+1. (Phase 1) Test first in `tests/test_job_outreach.py`: posting a contact
+   id to a new `POST /job/{job_id}/referral` sets
+   `applications.referral_contact_id`; a contact at another company is
+   refused; an empty value clears it; no stage, status or approval changes.
+   Then add the route in `jsa/web/routes_job.py` and the select in
+   `jsa/web/templates/job.html`, beside the contacts list.
+2. (Phase 1) Test first in `tests/test_outcomes.py`: `_group(..., "referral")`
+   returns "referred" or "cold". Add "referral" to `GROUPINGS` in
+   `jsa/outcomes.py` and to the `--by` choices in `jsa/cli.py`.
+3. (Phase 1) Pipeline card shows "referred" when set
+   (`jsa/web/templates/pipeline.html`, `jsa/web/routes_pipeline.py`).
+   Test the rendered text.
+4. (Phase 2) Contacts per company on `jsa/web/templates/companies.html`
+   with an add form that calls the existing `outreach.add_contact`. Test:
+   adding a contact here makes it appear on every job page at that company.
+5. (Phase 2) Today line in `jsa/web/routes_today.py`: count of distinct
+   companies in saved or ready that have at least one unarchived contact,
+   linking to a Pipeline filter. Test with a fictional fixture.
+6. (Phase 3) Record refusals: decide storage (see Owner decisions), test
+   that a mocked `FabricationError` in `outreach.draft()` is counted, then
+   show the count on the job page next to the draft button.
+7. Each phase: CHANGELOG line, a dated note on ADR 0004, full suite,
+   `tools/scan_secrets.py`.
+
+## Out of scope
+- Sending anything, or a "send" or "mark sent" path beyond what ADR 0004
+  already has.
+- Reading LinkedIn or any refused site to find contacts; importing
+  contacts from anywhere. The owner types each one.
+- Changing an application's status, or writing `decided_by='human'`.
+- Any change to the outreach check's strictness (ADR 0010) or any paid
+  call to measure its pass rate; that would be a separate plan.
+- Contact names, titles or companies in the repo, tests or commits:
+  fixtures are fictional.
+
+## Paid model calls
+None. Phases 1 to 3 add no model calls. Drafting a message stays the
+existing job-page button, paid per press as today and outside this plan.
+
+## Owner decisions
+- Does the owner have contacts at any of the 29 companies in the queue?
+  If none, phase 1's `--by referral` will show only "cold" for a while and
+  phase 2 matters more than phase 1; the order may flip.
+- Phase 3 storage: a new column on `contacts` (refusal count), a row in
+  a new table, or only the existing `model_calls` log joined by time. The
+  plan prefers no schema change if a refinement pass shows the log can be
+  tied to a contact.
+
+## Risks and undo
+- Other people's names live in the owner's tracker (allowed by ADR 0004,
+  never in the repo); the scan and fictional fixtures guard the repo.
+- The US results are untouched: no change to discovery, scoring or
+  drafting. Phase 1 writes one existing, unused column.
+- Undo: each phase is its own commit on its own branch; revert it. The
+  referral column can be cleared with the same select.
+
+## Refinement log
+- 2026-12-04: started from IDEAS.md candidate "Warm paths to a referral";
+  baseline counts taken read-only; code paths checked by grep. Not yet
+  done: source the referral-rate lead, confirm Pipeline filter support,
+  check `companies.html` structure, size phase 3 storage.
