@@ -187,3 +187,44 @@ Flexport 19, Celonis 16, Reddit 15, so 74 of the run's 99 new listings came
 from the four. The run took 17 min 56 s; the previous daily run's discovery
 took about 15 min 40 s, so the four cost about 2¼ minutes, almost all of it
 Disney's detail requests.
+
+## Note, 2026-12-03: feed health across runs
+
+Plan `docs/plans/2026-12-03-feed-health.md`. The list itself is unchanged
+(disabling a board stays the owner's call); what changed is how a feed that
+keeps failing is asked and reported.
+
+Before, from the owner's tracker (read only): the last 10 daily runs were
+all failed on discovery, by the same 13 feeds (all 12 Workday boards and
+The Muse), refused for a rate limit each run.
+
+- A feed refused for a rate limit twice in a row waits 1, 2, 4, then 7
+  days between tries (owner's decision), so each is still tried at least
+  weekly. Other failures are tried every run.
+- A Workday board not asked because an earlier board met the 429 is
+  "not reached (Workday paused)": no request, no failure, no streak.
+- A run whose only failures are limits already reported is ok (owner's
+  decision); a first limit or a new kind of failure still fails it. The
+  daily output and banner list each stale feed with the days since it last
+  worked.
+
+One discovery on a copy of the tracker before and after (counts only):
+
+| | before | after |
+|---|---|---|
+| Workday requests | 3 | 3 |
+| The Muse requests | 1 | 1 |
+| feeds reported failed | 13 | 2 (both a repeat of the last run's limit) |
+| Workday boards "not reached" | (counted as failed) | 11 |
+| new failures (would fail `jsa daily`) | 13 | 0 |
+
+The request count is the same on the first run because the upgrade only
+knows each failing feed failed once (its last status); back-off starts
+from the next run, when the first Workday board and The Muse reach 2 in a
+row. When a failing feed last worked was never recorded, so the 13 show
+"never worked on record" until they next succeed.
+
+The first-request question: no probe was made (owner's decision), so it
+stays unchecked. In both runs above the run's very first Workday request
+was answered 429, and so were its two retries; that is consistent with an
+address-level block but does not prove one.
