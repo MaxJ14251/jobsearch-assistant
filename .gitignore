@@ -2,7 +2,9 @@
 # Local agent tooling (downloaded skills) — not part of the product.
 # NOTE: .gitignore has no trailing-comment syntax; a comment on the same
 # line becomes part of the pattern and silently matches nothing.
-.claude/
+# The project's own agents (.claude/agents/, see CLAUDE.md) are shared.
+.claude/*
+!.claude/agents/
 __pycache__/
 *.pyc
 
