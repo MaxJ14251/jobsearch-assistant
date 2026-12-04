@@ -431,8 +431,10 @@ def candidate_files(staged_only: bool) -> list[Path]:
         if not path.is_file():
             continue
         parts = path.relative_to(ROOT).parts
-        # .claude/agents/ is committed (2026-12-03), so it is scanned.
-        shared_agent = parts[:2] == (".claude", "agents")
+        # .claude/agents/ is committed (2026-12-03), and so is
+        # .claude/settings.json (2026-12-04, ADR 0039), so both are scanned.
+        shared_agent = (parts[:2] == (".claude", "agents")
+                        or parts == (".claude", "settings.json"))
         if any(part in SKIP_DIRS for part in parts) and not shared_agent:
             continue
         files.append(path)
