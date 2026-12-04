@@ -173,9 +173,11 @@ Decided by the owner on 2026-12-04:
   "mark ghosted", the stage form's own `set_stage` move. "I followed up"
   records no application event: an intention is not an event (as
   `set_next_action` says), and the quiet count is left as it was.
-- Today shows "due" and "gone quiet" as two numbers, by the rule Pipeline
-  flags with (`due_items`; on 2026-12-04 that was 8 due and 61 quiet across
-  all live stages).
+- Today shows "due" and "gone quiet" as two numbers. Quiet counts sent
+  applications only (applied and later), not saved or ready jobs, which
+  are not waiting on a reply: on 2026-12-04 that was 8 due and 14 quiet.
+  Counting every live stage would have read 61 (40 saved, 7 ready, 14
+  applied); review caught it before merge.
 
 Each is a hidden-field post to the existing `/job/{id}/next` or
 `/job/{id}/stage`; no new caller of `set_next_action` or `set_stage`. To be

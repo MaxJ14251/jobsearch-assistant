@@ -129,6 +129,13 @@ class TestThePage(unittest.TestCase):
         # 40 has an overdue date; 41 and 42 have none and went quiet.
         con.execute("UPDATE applications SET next_action = 'call', next_action_due = ? "
                     "WHERE job_id = 40", ((today - timedelta(days=3)).isoformat(),))
+        # Quiet too, but never sent: a saved and a ready job are not waiting
+        # on a reply (review 2026-12-04: 40 saved and 7 ready made it read 61).
+        for job_id, stage in ((43, "saved"), (44, "ready")):
+            con.execute("INSERT INTO jobs (id,company_id,title,url) VALUES (?,1,'Analyst',?)",
+                        (job_id, f"https://x/{job_id}"))
+            con.execute("INSERT INTO applications (job_id,status,last_activity_at) "
+                        "VALUES (?, ?, ?)", (job_id, stage, long_ago))
         con.commit()
         con.close()
         page = self.client.get("/today").text
@@ -137,7 +144,12 @@ class TestThePage(unittest.TestCase):
         self.assertEqual(number("Follow-ups due"), "1")
         self.assertEqual(number("Gone quiet, no follow-up set"), "2")
         self.assertIn('href="/pipeline#first-quiet"', page)
-        self.assertIn('id="first-quiet"', self.client.get("/pipeline").text)
+        # The link lands on an applied card, the one with the answers.
+        pipeline = self.client.get("/pipeline").text
+        self.assertEqual(pipeline.count('id="first-quiet"'), 1)
+        card = re.findall(r'id="app-(\d+)"', pipeline[:pipeline.index('id="first-quiet"')])[-1]
+        self.assertIn(card, ("41", "42"))
+        self.assertIn(f'id="answer-{card}"', pipeline)
 
     def test_every_page_has_the_sidebar(self):
         for url in ("/", "/today", "/pipeline", "/review", "/replies", "/add", "/companies", "/turbo"):

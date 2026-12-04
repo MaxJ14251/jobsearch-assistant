@@ -174,19 +174,25 @@ Questions as proposed:
 Built 2026-12-04 on `plan/follow-up-answers`, from a84428d.
 - Steps 1-5 and 7 done, tests first; step 6 partly (see below).
 - Before (re-read 2026-12-04, read only): 22 at `applied`, 8 dated and all
-  overdue, 14 quiet with no date, 1 ghosted. Across all live stages
-  `due_items` lists 61 quiet, which is the rule Pipeline flags by, so
-  Today's new "gone quiet" number reads 61 (beside 8 due), not 14.
-- On a tracker copy with this code (test client, counts only): 22 applied
-  cards show the three answers (8 overdue + 14 quiet), 14 applied job
-  pages show the offer, no other stage does, and page loads wrote nothing.
+  overdue, 14 quiet with no date, 1 ghosted.
+- On a tracker copy with this code (test client, counts only): Today reads
+  8 due and 14 gone quiet; 22 applied cards show the three answers (8
+  overdue + 14 quiet), 14 applied job pages show the offer, no other stage
+  does, and page loads wrote nothing.
+- Review fix (2026-12-04): the first build counted quiet at every live
+  stage, so Today read 61 (40 saved, 7 ready, 14 applied). Quiet now counts
+  applied and later only, the Today test has a quiet saved and ready row
+  that would have caught it, and Pipeline's `first-quiet` anchor sits on
+  the first quiet sent card, the one with the answers.
 - Golden pages, before and after: only the applied job's page, Pipeline
   and Today differ. Today's change is step 5's new row, which the "every
   other snapshot unchanged" line did not foresee.
 - Deviations: steps 2-4 went in one commit (they share one test file).
   Pipeline gained a `first-quiet` anchor so Today's quiet row links to the
-  first quiet card, as "Follow-ups due" links to `first-due`.
-- Not done: the visual check in the preview at phone and desktop, light
-  and dark. The preview tool could not start this worktree's server, and
-  a static file in the pane can't be inspected. Still owed by a session.
+  first quiet applied card, as "Follow-ups due" links to `first-due`.
+- Visual check: done by the session on 2026-12-04 on a tracker copy
+  (Pipeline at phone light and dark and desktop dark, the job-page offer,
+  Today's row): no console errors; on a phone the three buttons stack in
+  three rows with no overlap. The builder could not run it (the preview
+  tool could not start this worktree's server).
 - Left: re-read the counts two weeks after the build (about 2026-12-18).

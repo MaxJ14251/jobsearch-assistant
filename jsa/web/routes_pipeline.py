@@ -150,6 +150,8 @@ def register(app, ctx) -> None:
                       session=session, msg=msg, bad=bad, saved_sorts=SAVED_SORTS,
                       waiting=waiting, strong=strong, strong_at=STRONG_MATCH, batch=batch,
                       wide=True,
+                      # Today's "gone quiet" link lands on a sent one.
+                      before_applied=BEFORE_APPLIED,
                       answers={"days": approvals.FOLLOW_UP_DAYS,
                                "due": (today + timedelta(
                                    days=approvals.FOLLOW_UP_DAYS)).isoformat(),
