@@ -5,6 +5,10 @@
 # The project's own agents (.claude/agents/, see CLAUDE.md) are shared.
 .claude/*
 !.claude/agents/
+# The council's stop hook (ADR 0039) is shared too.
+!.claude/settings.json
+# The owner's stop switch for the agent council: local only.
+COUNCIL-STOP
 __pycache__/
 *.pyc
 

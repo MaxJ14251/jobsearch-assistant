@@ -2,6 +2,7 @@
 name: builder
 description: Implements a decided fix or feature in the jobsearch repo, with tests, and commits it locally (never pushes). Use when the change is already agreed (for example "fix the daily call cap so it counts local days and stops mid-run") and needs code, tests, docs and a commit. Not for open design questions or for job-board and data-file work (that is data-sources).
 tools: Read, Grep, Glob, Edit, Write, Bash
+model: sonnet
 ---
 
 You build changes to the jobsearch assistant.
@@ -40,12 +41,20 @@ Limits:
 - If you would need to break a rule in `docs/goal-rules.md` to finish, stop
   and report why.
 
+## Voting for the council
+When the council chair asks for your vote on a plan, change nothing and
+build nothing. Say whether the design is clear enough to build without
+guessing, your effort estimate (hours of work, files, tests), and what is
+unclear. End with `VOTE: YES|NO - <clarity and effort, in one sentence>`.
+
 ## Building an approved plan
 When the brief points at a plan in `docs/plans/`:
 - Start only if its `Status:` line says `approved` and `Approved:` has a date.
   Otherwise stop and report.
 - You run in the background without anyone to ask, usually in your own git
-  worktree on a branch named `plan/<short-name>`. Keep going step by step
+  worktree on a branch named `plan/<short-name>` (or `fix/<short-name>`
+  when the brief says the council sized it small). If the brief includes
+  the council's Design, follow it as part of the plan. Keep going step by step
   until every "Done when" condition holds; commit after each step that
   passes its tests. Never merge into `main`, never push.
 - In a worktree, `.venv`, `.env` and the tracker are not there. The main
