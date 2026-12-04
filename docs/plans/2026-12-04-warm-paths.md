@@ -1,8 +1,8 @@
 # Plan: Warm paths to a referral
-Status: proposed
+Status: approved
 Refinement passes: 1
 Proposed: 2026-12-04
-Approved:
+Approved: 2026-12-04 (all three phases)
 
 ## Goal
 The owner can record who referred them for an application, see which jobs
@@ -130,6 +130,15 @@ None. Phases 1 to 3 add no model calls. Drafting a message stays the
 existing job-page button, paid per press as today and outside this plan.
 
 ## Owner decisions
+Answered by the owner on 2026-12-04 ("greenlight project warm paths"):
+- All three phases approved together, built in the order written
+  (phase 1, then 2, then 3).
+- Phase 3 storage: the recommendation, (a) one integer column on
+  `contacts` (`refused_drafts`), added through `migrate()`.
+- Contacts at queue companies: not answered; it does not change the
+  build, only which phase pays off first.
+
+Questions as proposed:
 - Does the owner have contacts at any of the 29 companies in the queue?
   If none, phase 1's `--by referral` will show only "cold" for a while and
   phase 2 matters more than phase 1; the order may flip.
