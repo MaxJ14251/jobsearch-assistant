@@ -1,7 +1,7 @@
 # Plan: A weekly apply plan
-Status: drafting
-Refinement passes: 1
-Proposed:
+Status: proposed
+Refinement passes: 2
+Proposed: 2026-12-04
 Approved:
 
 ## Goal
@@ -71,9 +71,12 @@ re-checked in pass 1 and found):
   `withdrawn` is a stage (`approvals.STAGES`, `CLOSED`).
 - `approvals.QUIET_DAYS = 21`, and `approvals.due_items` already lists
   any open application with no next action and `last_activity_at` older
-  than that as "gone quiet". Today shows only its count (`due`), the
-  daily summary uses it, and `jsa due` prints it. Phase 2 reuses this
-  rule rather than adding a second one.
+  than that as "gone quiet". `jsa due` prints it; Today's "Follow-ups
+  due" counts only due or overdue next actions from it
+  (`today_page`, `days=0`), so quiet `saved` and `ready` jobs never
+  reach Today now. Pass 2, read only: `due_items` lists 69 today, of
+  them 47 quiet `saved` (40) and `ready` (7), the rest `applied`.
+  Phase 2 reuses this rule rather than adding a second one.
 - Stale now (pass 1, `last_activity_at` or `saved_at` over 21 days, not
   archived): 7 of 13 `ready` (6 on open postings) and all 40 `saved`
   (20 on open postings). None has a `next_action_due`.
@@ -84,7 +87,12 @@ re-checked in pass 1 and found):
 - Schema changes are added to `jsa/resources/schema.sql` and applied by
   `db.upgrade`, which every writing command calls first.
 - `do_stage` returns to the job page only for `back=job`; any other value
-  returns to Pipeline. Phase 2 needs a `back=today` branch.
+  returns to Pipeline. Phase 2 needs a `back=today` branch. Today is
+  served at `/today` (`today_page`); `/` is Matches.
+- Small settings-style POST routes live in `jsa/web/routes_misc.py`
+  (`learning_reset`, `daily_seen`), with the CSRF check applied to every
+  POST by the middleware in `jsa/web/__init__.py`. No route writes the
+  `settings` table from the dashboard yet.
 - Daily run summary: `summarize` in `jsa/daily.py`.
 - Tests to extend: `tests/test_today.py`, `tests/test_outcomes.py`,
   `tests/test_applyqueue.py`, `tests/test_golden_pages.py`.
@@ -116,6 +124,9 @@ Phase 2, stale queue to decide on:
   with `back=today`, and returns to Today; "keep" writes only
   `applications.snoozed_until` (no event, no stage, no
   `last_activity_at` change); "apply now" is a link, no write.
+- A test in `tests/test_followups.py` (or wherever `due_items` is
+  tested) shows a job with `snoozed_until` in the future is left out of
+  `due_items`, and listed again from that date.
 - `TestOnlyThePersonSetsAFollowUp.test_the_only_callers` in
   `tests/test_followups.py` still passes unchanged; no new caller of
   `set_stage`.
@@ -147,8 +158,11 @@ Phase 1
    `db.local_date`), read `weekly_target` from `settings`; pass to
    `jsa/web/templates/today.html`.
 3. A small form on Today posting the target to a new
-   `/settings/weekly-target` route (CSRF, integer 0 to 30, 0 hides the
-   target). Test first: writes only the `settings` row.
+   `/settings/weekly-target` route in `jsa/web/routes_misc.py` (CSRF via
+   the existing middleware, integer 0 to 30, 0 hides the target,
+   redirect to `/today`). Test first: writes only the `settings` row.
+   The panel is at most three lines (sent / target, days since last,
+   next step link) so Today still fits at 375 px.
 4. Preview check on a copy (`JSA_DB=<copy>`); golden snapshot for Today.
 
 Phase 2
@@ -162,11 +176,18 @@ Phase 2
    it writes no `application_events` row, leaves `status` and
    `last_activity_at` unchanged, and hides the job until the date.
    Chosen over a `settings` key per job: one row per job in a key/value
-   table is harder to query and to clear.
+   table is harder to query and to clear. Also considered (pass 2) and
+   not chosen: posting to the existing `/job/{id}/next` with a 7-day due
+   date. It needs no schema change, but `due_items` lists actions due
+   within 7 days, so the job would move straight into "Follow-ups due"
+   instead of going out of sight, and the action text would be the
+   tool's words in a field that is the owner's.
+6b. `approvals.due_items` skips rows whose `snoozed_until` is after
+   today, so `jsa due` agrees with Today. Test first.
 7. "withdraw": hidden-field form to `/job/{id}/stage` with
    `stage=withdrawn&back=today`; add the `back == "today"` branch in
    `do_stage` (`jsa/web/routes_job.py`) with a test that it redirects to
-   `/`. "apply now": link to the apply session item when the job is in
+   `/today`. "apply now": link to the apply session item when the job is in
    `applyqueue.ready_to_apply`, else `applyqueue.form_link`.
 
 Phase 3 (after feed-health is built)
@@ -197,7 +218,11 @@ Phase 4
 None.
 
 ## Owner decisions
-To be answered before approval (recommendations to be refined):
+To be answered before approval:
+- Which phases to approve now. Recommended: phases 1 and 2 now; phase
+  3 only once the feed-health plan is built (2 fresh matches today
+  would make an empty lane); phase 4 any time. The builder builds only
+  the phases named in `Approved:`.
 - Weekly target: shown at all, and the default the form offers.
   Recommended: shown, no default; the owner types a number (October's
   pace was about 5 a week).
@@ -234,3 +259,16 @@ To be answered before approval (recommendations to be refined):
   this plan, kept for IDEAS.md at the next refresh. Still open for
   pass 2: phone-width check of how much Today can hold; whether phases
   should be split into separate plan files.
+- 2026-12-04 (pass 2): re-checked `db.local_date`,
+  `applyqueue.form_link`, `card.html`, `tests/test_daily.py`, ADR 0003
+  and the follow-up caller test: all exist. Corrected: Today lives at
+  `/today` (redirect target fixed), and Today's due count leaves out
+  quiet items, so stale `saved` and `ready` jobs are invisible on Today
+  today (47 of 69 `due_items`, measured read only). Added step 6b:
+  `due_items` must skip snoozed jobs. Considered and rejected reusing
+  `/job/{id}/next` for "keep". Named `routes_misc.py` for the settings
+  route; capped the panel at three lines for phone width (the builder's
+  preview check confirms). Settled phase splitting as an owner decision
+  (approve by phase) rather than separate files. Night-shift notes: the
+  same two as pass 1, not re-read; neither bears on this plan. Nothing
+  left to refine: set to proposed.
