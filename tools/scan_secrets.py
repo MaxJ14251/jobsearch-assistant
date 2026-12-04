@@ -430,7 +430,10 @@ def candidate_files(staged_only: bool) -> list[Path]:
     for path in ROOT.rglob("*"):
         if not path.is_file():
             continue
-        if any(part in SKIP_DIRS for part in path.relative_to(ROOT).parts):
+        parts = path.relative_to(ROOT).parts
+        # .claude/agents/ is committed (2026-12-03), so it is scanned.
+        shared_agent = parts[:2] == (".claude", "agents")
+        if any(part in SKIP_DIRS for part in parts) and not shared_agent:
             continue
         files.append(path)
     return drop_ignored(files)

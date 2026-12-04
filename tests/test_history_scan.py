@@ -160,6 +160,19 @@ class TestPathsThatAreTheFindingThemselves(unittest.TestCase):
                 found = " | ".join(blobs(repo))
                 self.assertIn(name, found)
 
+    def test_a_shared_agent_definition_is_not_forbidden(self):
+        """2026-12-03: the project's agents are committed on purpose."""
+        repo = repo_with({".claude/agents/reviewer.md": "---\nname: reviewer\n---\n"})
+        self.assertEqual(blobs(repo), [])
+        for name in (".claude/agents/notes.json", ".claude/agents/x/deep.md",
+                     ".claude/settings.json"):
+            with self.subTest(path=name):
+                self.assertIn(name, " | ".join(blobs(repo_with({name: "{}"}))))
+
+    def test_a_shared_agent_definition_is_still_read_for_strings(self):
+        repo = repo_with({".claude/agents/briefer.md": f"contact {OUTSIDE_EMAIL}\n"})
+        self.assertIn(OUTSIDE_EMAIL, " | ".join(blobs(repo)))
+
     def test_a_normal_file_is_not_forbidden(self):
         repo = repo_with({"db/schema.sql": "CREATE TABLE jobs (id INTEGER);"})
         self.assertEqual(blobs(repo), [])

@@ -65,9 +65,17 @@ FORBIDDEN_PATHS = [
      lambda p: p.endswith((".docx", ".pdf")) or p.startswith("documents/")),
     ("generated output",
      lambda p: p.startswith("output/")),
+    # The project's agent definitions are shared on purpose (2026-12-03) and
+    # are scanned like any other file; everything else there is local state.
     ("agent session state",
-     lambda p: p.startswith(".claude/")),
+     lambda p: p.startswith(".claude/") and not is_agent_definition(p)),
 ]
+
+
+def is_agent_definition(path: str) -> bool:
+    """`.claude/agents/<name>.md`, and nothing deeper or of another kind."""
+    parts = path.split("/")
+    return len(parts) == 3 and parts[1] == "agents" and parts[2].endswith(".md")
 
 
 def git(*args: str) -> str:
