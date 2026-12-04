@@ -8,9 +8,11 @@ a rate limit run after run. These tests use fictional feeds only.
 import shutil
 import tempfile
 import unittest
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
-from jsa import db
+from jsa import db, sources
 
 
 class TrackerCase(unittest.TestCase):
@@ -93,6 +95,114 @@ class TestMarkPolled(TrackerCase):
         row = self.row(con, sid)
         self.assertEqual(row["fail_streak"], 1)
         self.assertIsNotNone(row["last_ok_at"])        # kept from the ok poll
+
+
+GREENHOUSE = {"company": "Acme", "slug": "acme", "kind": "greenhouse",
+              "verified": True, "board": "acme"}
+PROFILE = {"job_search_preferences": {"target_titles": ["Software Engineer"],
+                                      "locations": ["Remote (US)"],
+                                      "compensation_floor_usd": "no_floor"}}
+
+
+class DiscoverCase(TrackerCase):
+    """discover() against the temp tracker, with `fetch` answering for the feed."""
+
+    def discover(self, entries, fetch):
+        from jsa import discover
+        real = db.connect
+        self.calls = []
+
+        def counted(entry):
+            self.calls.append(entry["company"])
+            return fetch(entry)
+        with mock.patch("jsa.discover.load_profile", return_value=PROFILE), \
+             mock.patch("jsa.discover.load_sources", return_value=entries), \
+             mock.patch("jsa.db.upgrade", return_value=[]), \
+             mock.patch("jsa.db.connect", side_effect=lambda *a, **k: real(self.path)), \
+             mock.patch("jsa.sources.fetch", side_effect=counted):
+            return discover.discover(min_score=0.0)
+
+    def age(self, days):
+        """Move every poll `days` back, as if the last run was then."""
+        when = (datetime.now(timezone.utc) - timedelta(days=days)).strftime(
+            "%Y-%m-%dT%H:%M:%SZ")
+        con = self.con()
+        con.execute("UPDATE sources SET last_polled_at = ?", (when,))
+        con.commit()
+
+
+def limited(_entry):
+    return sources.FetchResult(False, [], "rate limited by Acme (429)")
+
+
+def works(_entry):
+    return sources.FetchResult(True, [], "ok")
+
+
+def broken(_entry):
+    return sources.FetchResult(False, [], "HTTPStatusError: 404")
+
+
+class TestBackOff(DiscoverCase):
+    def test_two_rate_limits_in_a_row_skip_the_next_run_inside_the_window(self):
+        self.discover([GREENHOUSE], limited)
+        self.discover([GREENHOUSE], limited)
+        self.assertEqual(self.calls, ["Acme"])
+        (report,) = self.discover([GREENHOUSE], limited)
+        self.assertEqual(self.calls, [])                 # not requested at all
+        tomorrow = (date.today() + timedelta(days=1)).isoformat()
+        self.assertEqual(report.status,
+                         f"skipped: rate limited 2 runs in a row, next try {tomorrow}")
+        self.assertTrue(report.known)
+        # A skip is not a poll: the streak stays as it was.
+        row = self.con().execute("SELECT fail_streak FROM sources").fetchone()
+        self.assertEqual(row["fail_streak"], 2)
+
+    def test_one_rate_limit_is_not_enough(self):
+        self.discover([GREENHOUSE], limited)
+        self.discover([GREENHOUSE], limited)
+        self.assertEqual(self.calls, ["Acme"])
+
+    def test_the_window_grows_1_2_4_7_and_stops_at_7(self):
+        from jsa import discover
+        self.assertEqual(discover.BACKOFF_DAYS, (1, 2, 4, 7))
+        expected = {1: None, 2: 1, 3: 2, 4: 4, 5: 7, 6: 7, 9: 7}
+        for streak, wait in expected.items():
+            row = {"fail_streak": streak, "last_status": "FAIL rate limited (429)",
+                   "last_polled_at": "2026-11-01T12:00:00Z"}
+            want = None if wait is None else (
+                db.local_date(row["last_polled_at"]) + timedelta(days=wait))
+            self.assertEqual(discover.next_try(row), want, streak)
+
+    def test_outside_the_window_it_is_tried_again(self):
+        self.discover([GREENHOUSE], limited)
+        self.discover([GREENHOUSE], limited)
+        self.age(1)
+        (report,) = self.discover([GREENHOUSE], works)
+        self.assertEqual(self.calls, ["Acme"])
+        self.assertEqual(report.status, "ok")
+        row = self.con().execute("SELECT fail_streak, last_ok_at FROM sources").fetchone()
+        self.assertEqual(row["fail_streak"], 0)
+        self.assertIsNotNone(row["last_ok_at"])
+
+    def test_other_failures_are_not_backed_off(self):
+        # Only a rate limit is a reason to ask less often; a broken feed is
+        # still tried each run so the failure stays in front of the owner.
+        for _ in range(3):
+            self.discover([GREENHOUSE], broken)
+        self.assertEqual(self.calls, ["Acme"])
+
+    def test_a_repeated_rate_limit_is_known_and_a_first_one_is_not(self):
+        (first,) = self.discover([GREENHOUSE], limited)
+        self.assertTrue(first.status.startswith("FAIL"))
+        self.assertFalse(first.known)
+        self.age(3)
+        (second,) = self.discover([GREENHOUSE], limited)
+        self.assertTrue(second.known)
+        self.assertEqual(second.streak, 2)
+        self.age(3)
+        (third,) = self.discover([GREENHOUSE], broken)
+        self.assertFalse(third.known)                    # a new kind of failure
 
 
 if __name__ == "__main__":

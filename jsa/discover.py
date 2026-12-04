@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +25,44 @@ class SourceReport:
     new: int = 0
     rejected: int = 0
     duplicate: int = 0        # already stored from an employer's own board
+    # Feed health (plan 2026-12-03-feed-health): failed polls in a row after
+    # this run, the last poll that worked, and whether a failure or skip is
+    # one already reported (a rate limit seen again, a back-off, a Workday
+    # board not reached) rather than something new.
+    streak: int = 0
+    last_ok_at: str | None = None
+    known: bool = False
+
+
+# A feed refused for a rate limit run after run is asked less often: after
+# BACKOFF_AFTER failures in a row, wait 1, 2, 4, then 7 days between tries,
+# so every feed is still tried at least weekly. Owner's decision, 2026-12-03.
+# Measured that day: the same 13 feeds were refused on each of the last 10
+# daily runs, and each refusal marked the whole run failed.
+BACKOFF_AFTER = 2
+BACKOFF_DAYS = (1, 2, 4, 7)
+
+
+def rate_limited(status: str | None) -> bool:
+    """'FAIL WorkdayRateLimited: ...', 'rate limited by The Muse (403)'."""
+    text = (status or "").lower()
+    return "rate limit" in text or "ratelimit" in text
+
+
+def next_try(row: Any) -> date | None:
+    """The local day a backed-off feed may be asked again, or None when it
+    is not backed off. Only rate limits back off: a broken feed is asked
+    every run, so its failure stays in front of the owner."""
+    from datetime import timedelta
+
+    streak = row["fail_streak"] or 0
+    if streak < BACKOFF_AFTER or not rate_limited(row["last_status"]):
+        return None
+    last = db.local_date(row["last_polled_at"])
+    if last is None:
+        return None
+    wait = BACKOFF_DAYS[min(streak - BACKOFF_AFTER, len(BACKOFF_DAYS) - 1)]
+    return last + timedelta(days=wait)
 
 
 def verify_sources(entries: list[dict[str, Any]] | None = None) -> list[SourceReport]:
@@ -206,15 +245,35 @@ def discover(
             # passes and Turbo's drafter ("database is locked"; plan 18).
             con.commit()
 
+            health = con.execute(
+                "SELECT fail_streak, last_status, last_polled_at, last_ok_at "
+                "FROM sources WHERE id = ?", (source_id,)).fetchone()
+            retry = next_try(health)
+            if retry is not None and date.today() < retry:
+                reports.append(SourceReport(
+                    company, kind,
+                    f"skipped: rate limited {health['fail_streak']} runs in a row, "
+                    f"next try {retry.isoformat()}",
+                    streak=health["fail_streak"], last_ok_at=health["last_ok_at"],
+                    known=True))
+                continue
+
             result = sources.fetch(_with_context(entry, prefs))
             # Workday skips detail requests for title-rejected postings (Plan
             # 3); they were seen, and they are filtered, so say so.
             report = SourceReport(company, kind, result.status,
                                   fetched=len(result.jobs) + result.skipped,
-                                  rejected=result.skipped)
+                                  rejected=result.skipped,
+                                  last_ok_at=health["last_ok_at"])
 
             if not result.ok:
                 report.status = f"FAIL {result.status}"
+                # The same limit as last time is already reported; anything
+                # else (a first limit, a 404 after a limit) is news.
+                report.known = (rate_limited(result.status)
+                                and (health["fail_streak"] or 0) >= 1
+                                and rate_limited(health["last_status"]))
+                report.streak = (health["fail_streak"] or 0) + 1
                 db.mark_source_polled(con, source_id, report.status)
                 reports.append(report)
                 con.commit()
