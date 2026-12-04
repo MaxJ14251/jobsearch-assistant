@@ -62,6 +62,27 @@
     {%- if r.next_action_due %} · due {{ r.next_action_due }}{% endif %}
     {%- if r.last_activity_at %} · last activity {{ r.last_activity_at|localdate }}{% endif %}
     {%- if r.outreach %} · <a class="plain" href="/job/{{ r.job_id }}#outreach">{{ r.outreach }}</a>{% endif %}</div>
+  {% if r.status == 'applied' and ((r.days_out is not none and r.days_out < 0) or r.quiet) %}
+  <div class="answers" id="answer-{{ r.job_id }}" role="group" aria-label="No reply from {{ r.company }} yet">
+    <form method="post" action="/job/{{ r.job_id }}/next">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="action" value="{{ answers.followed_up }}">
+      <input type="hidden" name="due" value="{{ answers.due }}">
+      <button class="ghost" type="submit">I followed up: remind me in {{ answers.days }} days</button>
+    </form>
+    <form method="post" action="/job/{{ r.job_id }}/next">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="action" value="{{ answers.keep_waiting }}">
+      <input type="hidden" name="due" value="{{ answers.due }}">
+      <button class="ghost" type="submit">Keep waiting {{ answers.days }} days</button>
+    </form>
+    <form method="post" action="/job/{{ r.job_id }}/stage">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="stage" value="ghosted">
+      <button class="ghost" type="submit">Mark ghosted</button>
+    </form>
+  </div>
+  {% endif %}
   <details class="manage"><summary class="meta">Move stage or {{ 'change the follow-up' if r.next_action else 'set a follow-up' }}</summary>
   <form method="post" action="/job/{{ r.job_id }}/stage" class="inline">
     <input type="hidden" name="csrf" value="{{ csrf }}">
@@ -97,6 +118,9 @@
   .col .card{box-shadow:none;padding:14px;border-radius:16px;margin-bottom:10px}
   .col .card:last-child{margin-bottom:0}
   .col form.inline select{flex:1 1 140px}
+  /* An overdue or quiet applied card's three answers: they wrap on a phone. */
+  .answers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .answers form{margin:0}
 </style>
 {% if closed %}
 <h2>closed · {{ closed|length }}</h2>

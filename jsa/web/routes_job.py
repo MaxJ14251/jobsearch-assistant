@@ -24,6 +24,10 @@ OUTREACH_CHANNELS = ("linkedin_connect", "linkedin_dm", "email")
 OUTREACH_PURPOSES = ("referral_ask", "informational")
 RELATIONSHIPS = ("cold", "warm", "alum", "referral", "recruiter", "friend")
 
+# The follow-up the job page offers after "I applied": the words `jsa applied`
+# suggests, so the CLI and the dashboard read the same.
+FOLLOW_UP_ACTION = "follow up if no reply"
+
 
 def register(app, ctx) -> None:
     """Add this area's routes to `app`; shared helpers come from `ctx`."""
@@ -135,6 +139,19 @@ def register(app, ctx) -> None:
             con.close()
         facts = (answers.fact_answers(prof, dict(row))
                  if application is not None and prof else [])
+        # Applied with nothing next: a follow-up already filled in, a week
+        # after applying, set only if you press it (2026-12-03: 14 of 22
+        # applied had none, and nothing reminded the owner for 3 weeks).
+        follow_up = None
+        if (application is not None and application["status"] == "applied"
+                and not (application["next_action"] or "").strip()):
+            from datetime import date, timedelta
+
+            from .. import db
+            applied_on = db.local_date(application["applied_at"]) or date.today()
+            follow_up = {"action": FOLLOW_UP_ACTION,
+                         "due": (applied_on
+                                 + timedelta(days=approvals.FOLLOW_UP_DAYS)).isoformat()}
         education = _education(row)
         from .. import intake, posting
         # The sidebar marks where the job lives: Pipeline once it is yours.
@@ -155,7 +172,8 @@ def register(app, ctx) -> None:
                       documents=documents, preps=preps, msg=msg, bad=bad,
                       interview_rounds=INTERVIEW_ROUNDS,
                       answer_facts=facts, answer_written=written,
-                      checklist=checklist, education=education, role=_role(row))
+                      checklist=checklist, education=education, role=_role(row),
+                      follow_up=follow_up)
 
     def _education(row) -> dict | None:
         """What this posting asks for, and its company's postings (plan 32)."""
