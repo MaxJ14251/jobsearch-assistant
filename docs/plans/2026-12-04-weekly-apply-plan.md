@@ -1,8 +1,8 @@
 # Plan: A weekly apply plan
-Status: proposed
+Status: approved
 Refinement passes: 2
 Proposed: 2026-12-04
-Approved:
+Approved: 2026-12-04 (phases 1, 2 and 4; phase 3 waits until the feed-health plan is built)
 
 ## Goal
 Today opens with a "This week" panel: how many applications went out this
@@ -218,7 +218,17 @@ Phase 4
 None.
 
 ## Owner decisions
-To be answered before approval:
+Answered by the owner in chat, 2026-12-04: "Approve the weekly-apply plan",
+taking the recommendations below as given.
+- Phases approved now: 1, 2 and 4. Phase 3 is not approved yet; it waits
+  until the feed-health plan is built and needs the owner's word then.
+- Weekly target: shown, no default; the owner types the number.
+- Week start: Monday.
+- Stale threshold for `saved` and `ready`: 21 days (`QUIET_DAYS`).
+- Phase 3 lane, when approved: Today, capped at 5.
+- Phase 4 age buckets: up to 7, 8 to 30, over 30 days.
+
+The recommendations as proposed:
 - Which phases to approve now. Recommended: phases 1 and 2 now; phase
   3 only once the feed-health plan is built (2 fresh matches today
   would make an empty lane); phase 4 any time. The builder builds only
