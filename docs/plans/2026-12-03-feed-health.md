@@ -1,8 +1,8 @@
 # Plan: Feed health across runs
-Status: drafting
+Status: approved
 Refinement passes: 0
 Proposed:
-Approved:
+Approved: 2026-12-03
 
 ## Goal
 When a feed keeps failing, the owner sees which feeds are stale and since
@@ -86,14 +86,17 @@ needs a look at the request log or one careful probe (see Owner decisions).
 None.
 
 ## Owner decisions
-- Should a daily run whose only failures are feeds already in back-off
-  count as failed? Recommendation: no; mark it ok and list the stale feeds
-  in the banner, so "failed" means something new went wrong.
-- Back-off schedule: start after 2 failures, 1/2/4/7 days, weekly cap?
-- May the builder make one probe of a single Workday board (one public GET,
-  polite delay) to see whether the address is refused from the first
-  request? Without it the plan still works; it only changes what the ADR
-  note can say.
+Answered by the owner in chat, 2026-12-03, when approving at pass 0 (before
+any refinement pass, so the "before" Workday request count is not yet
+measured: take it as the first step of the build, on a copy).
+- A daily run whose only failures are feeds already in back-off does NOT
+  count as failed: mark it ok and list the stale feeds in the banner, so
+  "failed" means something new went wrong.
+- Back-off schedule: as proposed. Start after 2 failures in a row, then
+  wait 1, 2, 4 and 7 days, capped at 7, so every feed is tried at least
+  weekly.
+- No Workday probe. The builder makes no extra request to any Workday
+  board; the ADR note says the first-request question is unchecked.
 
 ## Risks and undo
 - A feed in back-off misses postings for up to a week; the weekly cap and
@@ -105,3 +108,4 @@ None.
 
 ## Refinement log
 - 2026-12-03: created from IDEAS.md item 1, with the tracker baseline above.
+- 2026-12-03: approved by the owner at pass 0, with the three owner decisions answered above.
