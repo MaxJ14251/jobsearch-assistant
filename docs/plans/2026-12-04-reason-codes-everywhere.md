@@ -1,5 +1,5 @@
 # Plan: Reason codes on every Deny
-Status: proposed
+Status: rejected: not worth it at today's rate (1 rejection since 2026-10-02); the owner, 2026-12-04
 Refinement passes: 1
 Proposed: 2026-12-04
 Approved:
