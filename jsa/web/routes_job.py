@@ -386,6 +386,7 @@ def register(app, ctx) -> None:
         """The button is the request, as with Tailor: one model call, the
         answers checked, a failed one built from your own sentences."""
         from .. import answers
+        from ..llm import CallCapReached
         from ..tailor import IdentityLeakError
         prof = profile()
         if prof is None:
@@ -394,6 +395,9 @@ def register(app, ctx) -> None:
         try:
             written = answers.write(con, job_id, prof)
             con.commit()
+        except CallCapReached as exc:
+            return back_to_job(job_id, f"Not drafted; your answers are unchanged: {exc}",
+                               True)
         except (ValueError, IdentityLeakError) as exc:
             return back_to_job(job_id, str(exc), True)
         finally:

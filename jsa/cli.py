@@ -1511,11 +1511,18 @@ def cmd_usage(args: argparse.Namespace) -> int:
     con = db.connect()
     try:
         result = ledger.usage(con, days=args.days, by=args.by)
+        used_today = ledger.used_today(con)
     finally:
         con.close()
+    # The cap's own count, so the exec and the owner read the same number;
+    # "unknown" when the tracker can't be read, never 0 (2026-12-03).
+    shown = "unknown" if used_today is None else used_today
+    cap_line = (f"Today: {shown} of {ledger.daily_cap()} model calls "
+                "(the daily cap, your local day; each call is checked first).")
     span = "today" if args.days == 1 else f"the last {args.days} days"
     if not result.total.calls:
         print(f"No model calls in {span}.")
+        print(cap_line)
         return 0
     priced = result.price_in is not None and result.price_out is not None
     width = max(len(r.group) for r in result.rows + [ledger.Spent(group=args.by)])
@@ -1536,6 +1543,7 @@ def cmd_usage(args: argparse.Namespace) -> int:
     else:
         print(f"\nSet {ledger.PRICE_IN_ENV} and {ledger.PRICE_OUT_ENV} in .env "
               "(per million tokens) to see an estimated cost.")
+    print(cap_line)
     print("Only counts are kept: no prompt or reply text is ever stored.")
     return 0
 

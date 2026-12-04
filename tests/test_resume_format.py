@@ -184,7 +184,11 @@ class TestSummaryNeverCrashes(unittest.TestCase):
         profile = example()
         profile["summaries"] = []
         profile["job_search_preferences"]["work_authorization"] = "US citizen"
-        reply = {"summary": "An invented summary.", "bullets": []}
+        # One real bullet: an empty list is refused as a malformed reply
+        # since 2026-12-03 (ADR 0038); this test is about the summary.
+        first = next(iter(tailor.collect_bullets(profile).values()))
+        reply = {"summary": "An invented summary.",
+                 "bullets": [{"id": first.id, "text": first.text}]}
         with mock.patch("jsa.tailor.llm.complete_json",
                         return_value=(reply, tailor.llm.Usage())):
             draft = tailor.tailor({"title": "Support Engineer",
