@@ -155,6 +155,32 @@ The review queue re-runs the ADR 0005 added-words check on what the document
 actually says and shows each line beside its profile source. Documents drafted
 before that check existed are where it matters.
 
+### Note, 2026-12-04: follow-ups offered, never set (plan follow-up-answers)
+
+Measured 2026-12-03 and re-read 2026-12-04 (owner's tracker, read only):
+22 applications at `applied`, 31 to 61 days since applying; 8 had a
+follow-up date, all overdue (38 days on average); 14 had none and showed only
+"quiet"; 1 application had ever been marked `ghosted`. Today counted 8
+follow-ups due while Pipeline flagged 22.
+
+Decided by the owner on 2026-12-04:
+- The job page offers a filled-in follow-up ("follow up if no reply", due
+  `approvals.FOLLOW_UP_DAYS` = 7 days after applying) while an application
+  is at `applied` with no next action. "I applied" itself still sets nothing.
+- An overdue or quiet `applied` card on Pipeline offers three presses: "I
+  followed up" ("follow up again if no reply") and "keep waiting" ("check for
+  a reply"), both due 7 days from the press through `set_next_action`, and
+  "mark ghosted", the stage form's own `set_stage` move. "I followed up"
+  records no application event: an intention is not an event (as
+  `set_next_action` says), and the quiet count is left as it was.
+- Today shows "due" and "gone quiet" as two numbers, by the rule Pipeline
+  flags with (`due_items`; on 2026-12-04 that was 8 due and 61 quiet across
+  all live stages).
+
+Each is a hidden-field post to the existing `/job/{id}/next` or
+`/job/{id}/stage`; no new caller of `set_next_action` or `set_stage`. To be
+re-read two weeks after the build: dated and overdue, quiet, ghosted.
+
 ## Consequences
 
 - The tracker holds real applications for the first time.

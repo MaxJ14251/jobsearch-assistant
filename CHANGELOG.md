@@ -16,6 +16,12 @@ version number lives in one place, `jsa/__init__.py`.
   ([ADR 0037](docs/decisions/0037-canada.md)). No nationwide job source:
   22 Canadian employers' own boards (`companies_ca.yaml`), each confirmed
   and verified. French pay text is not read yet.
+- **Follow-ups in one press.** After "I applied", the job page offers a
+  follow-up already filled in, due a week after you applied; it is set only
+  if you press it. On Pipeline, an applied card that is overdue or quiet
+  offers "I followed up: remind me in 7 days", "keep waiting 7 days" and
+  "mark ghosted". Today shows applications gone quiet as their own number
+  beside "Follow-ups due".
 
 ### Added
 

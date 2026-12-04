@@ -169,3 +169,24 @@ Questions as proposed:
   moved the button text into Owner decisions with recommendations. Read
   one night-shift note (2026-12-04-simplify-autofill.md); it does not bear
   on this plan. Ready: set to proposed.
+
+## Build notes
+Built 2026-12-04 on `plan/follow-up-answers`, from a84428d.
+- Steps 1-5 and 7 done, tests first; step 6 partly (see below).
+- Before (re-read 2026-12-04, read only): 22 at `applied`, 8 dated and all
+  overdue, 14 quiet with no date, 1 ghosted. Across all live stages
+  `due_items` lists 61 quiet, which is the rule Pipeline flags by, so
+  Today's new "gone quiet" number reads 61 (beside 8 due), not 14.
+- On a tracker copy with this code (test client, counts only): 22 applied
+  cards show the three answers (8 overdue + 14 quiet), 14 applied job
+  pages show the offer, no other stage does, and page loads wrote nothing.
+- Golden pages, before and after: only the applied job's page, Pipeline
+  and Today differ. Today's change is step 5's new row, which the "every
+  other snapshot unchanged" line did not foresee.
+- Deviations: steps 2-4 went in one commit (they share one test file).
+  Pipeline gained a `first-quiet` anchor so Today's quiet row links to the
+  first quiet card, as "Follow-ups due" links to `first-due`.
+- Not done: the visual check in the preview at phone and desktop, light
+  and dark. The preview tool could not start this worktree's server, and
+  a static file in the pane can't be inspected. Still owed by a session.
+- Left: re-read the counts two weeks after the build (about 2026-12-18).
