@@ -117,3 +117,17 @@ contact), hidden at 0. Pipeline has no company filter, so the line links
 to the Companies section. Measured before: the owner's queue (40 saved,
 13 ready) spans 29 companies; 0 have a contact, so the line is hidden today.
 The add form offers 33 companies on that tracker.
+
+Phase 3. 59 outreach model calls (35 drafts, 24 shortenings) between
+2026-10-11 and 2026-10-26 left no row: a draft the check refuses raises
+`FabricationError` before the insert. The owner chose one integer column,
+`contacts.refused_drafts INTEGER NOT NULL DEFAULT 0`, added by `migrate()`
+(the owner's tracker gets it on its next upgrade; checked on a copy: one
+column added, nothing else changed). `outreach.draft()` adds one on a
+refusal, before re-raising; the job page and `jsa outreach-draft` commit
+that count and nothing else. The refused text is not stored anywhere (a
+test searches every table for it), no `outreach` row or approval is made,
+and the check's strictness (ADR 0010) is unchanged. The job page shows
+"N drafts refused" beside each contact's draft button. A draft over the
+channel's length limit is an `OutreachError`, not a refusal, and is not
+counted.

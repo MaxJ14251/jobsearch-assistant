@@ -851,6 +851,7 @@ def cmd_outreach_draft(args: argparse.Namespace) -> int:
         ).fetchone()[0]
         con.commit()
     except FabricationError as exc:
+        con.commit()                      # the contact's refusal count, nothing else
         print(f"refused: {exc}", file=sys.stderr)
         return 1
     except out.OutreachError as exc:

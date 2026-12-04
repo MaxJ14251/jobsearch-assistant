@@ -114,8 +114,10 @@ def register(app, ctx) -> None:
                 record["drafts_hidden"] = len(events) - len(record["history"])
             # Outreach (ADR 0010): the people you added at this company, and
             # what was drafted for this job. Drafting is on request only.
+            # `*` for refused_drafts (plan warm-paths), absent on a tracker
+            # not yet upgraded.
             contacts = [dict(c) for c in con.execute(
-                "SELECT id, name, title, relationship FROM contacts "
+                "SELECT * FROM contacts "
                 "WHERE company_id = ? AND archived_at IS NULL ORDER BY id",
                 (row["company_id"],))]
             # Who referred you (plan warm-paths), named even if that contact
@@ -368,7 +370,10 @@ def register(app, ctx) -> None:
             result = outreach.draft(con, prof, contact_id=contact_id, channel=channel,
                                     purpose=purpose, job_id=job_id)
             con.commit()
-        except (FabricationError, outreach.OutreachError, LLMError) as exc:
+        except FabricationError as exc:
+            con.commit()                  # the contact's refusal count, nothing else
+            return back_to_job(job_id, f"Not drafted: {exc}", True)
+        except (outreach.OutreachError, LLMError) as exc:
             return back_to_job(job_id, f"Not drafted: {exc}", True)
         finally:
             con.close()

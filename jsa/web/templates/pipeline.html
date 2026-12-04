@@ -49,8 +49,8 @@
     {% if r.days_out is not none and r.days_out < 0 %}<span class="flag warn">overdue {{ -r.days_out }}d</span>
     {% elif r.days_out == 0 %}<span class="flag warn">due today</span>
     {% elif r.days_out is not none %}<span class="flag">due in {{ r.days_out }}d</span>{% endif %}
-    {% if r.quiet %}<span class="flag warn">quiet {{ r.quiet }}d</span>{% endif %}
-    {% if r.referral_contact_id %}<span class="flag ok" title="You recorded who referred you on the job page">referred</span>{% endif %}
+    {% if r.quiet %}<span class="flag warn">quiet {{ r.quiet }}d</span>{% endif %}{% if r.referral_contact_id %}
+    <span class="flag ok" title="You recorded who referred you on the job page">referred</span>{% endif %}
     {% if stage == 'saved' %}<span class="flag">{{ '%d+ yrs'|format(r.years_required) if r.years_required is not none else 'years not stated' }}</span>
     <span class="flag">{{ 'posted %s'|format(r.posted_on) if r.posted_on else 'posting date unknown' }}</span>{% endif %}
     {% set pf = posting_flag(r.closed_at, r.source_kind, r.source_polled) %}{% if pf %}<span class="flag" title="{{ pf.title }}">{{ pf.text }}</span>{% endif %}

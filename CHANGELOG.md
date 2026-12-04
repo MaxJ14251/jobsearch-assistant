@@ -48,6 +48,10 @@ version number lives in one place, `jsa/__init__.py`.
   a form to add someone (name, title, how you know them; you type each
   one in). Today says "You know someone at N companies in your queue" and
   links there; the line is hidden when N is 0.
+- **Refused drafts are counted.** When the check refuses an outreach
+  draft, the contact's count goes up by one and the job page shows it
+  beside "Draft a message" ("2 drafts refused"). The refused text is
+  never kept, and no message is queued.
 - **Canada** as a second country (`country: CA`): Statistics Canada towns,
   three-character postal areas (a full postal code is never kept), province
   scoring, Canadian dollars, kilometres, "legally entitled to work in
