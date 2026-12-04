@@ -9,8 +9,8 @@
 - Never put identity (name, email, phone, address, links) or the pay floor
   in a model prompt.
 - Never state or imply a degree the profile doesn't hold.
-- Never read LinkedIn, Indeed, Glassdoor or ycombinator.com, and never evade
-  bot detection.
+- Never read LinkedIn, Indeed, Glassdoor, ycombinator.com or Canada's Job
+  Bank (ADR 0020, 0037), and never evade bot detection.
 - Never edit profile/master_profile.yaml, and never print .env values.
 - Never write personal values into the repo, commits or ADRs: categories and
   counts only. Test fixtures are fictional.
