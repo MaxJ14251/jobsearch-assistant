@@ -87,3 +87,20 @@ number came from.
   not the top-level file the previous test walked.
 - `jsa contact add` stores a third party's details. The README says plainly
   what of that reaches a model and what does not.
+
+## Note, 2026-12-04 (plan warm-paths): who referred you
+
+Phase 1. `applications.referral_contact_id` existed in the schema from the
+start and nothing read or wrote it. The job page of a saved, drafting,
+ready or applied job now offers "Referred by" among the company's
+unarchived contacts, or no one (`POST /job/{id}/referral`). It writes that
+one column: no stage, no approval, no event. A contact at another company,
+an archived one, or a job never saved is refused with a message. Pipeline
+cards say "referred"; `jsa outcomes --by referral` groups "referred" and
+"cold", under the same rule as every grouping (below 10, counts only).
+
+Measured before, from the owner's tracker read only: 0 contacts, 0
+applications with a referral, 0 outreach rows. `--by referral` on a copy:
+one group, cold, 28 applications, 7 heard back, 0 reached an interview
+stage, 0 offers. Whether referred applications do better is for this
+grouping to show once there are some.

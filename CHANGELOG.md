@@ -37,6 +37,12 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **Who referred you.** The job page of a saved, ready or applied job has
+  a "Referred by" choice among your contacts at that company (or no one);
+  it records only that, never a stage. Pipeline cards say "referred" when
+  it is set, and `jsa outcomes --by referral` counts referred and cold
+  applications side by side
+  ([ADR 0004](docs/decisions/0004-outreach.md), note of 2026-12-04).
 - **Canada** as a second country (`country: CA`): Statistics Canada towns,
   three-character postal areas (a full postal code is never kept), province
   scoring, Canadian dollars, kilometres, "legally entitled to work in

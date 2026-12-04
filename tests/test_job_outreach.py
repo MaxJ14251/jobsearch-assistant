@@ -111,6 +111,107 @@ class TestOutreachOnTheJobPage(unittest.TestCase):
                 self.assertEqual(r.status_code, 403)
 
 
+class TestReferredBy(unittest.TestCase):
+    """Plan warm-paths, phase 1: who referred you, chosen on the job page.
+    It writes applications.referral_contact_id and nothing else."""
+
+    def setUp(self):
+        self.box = Sandbox()
+        self.addCleanup(self.box.cleanup)
+        con = self.box.connect()
+        con.execute("INSERT INTO companies (id,name,slug) VALUES (2,'Initech','initech')")
+        con.execute("INSERT INTO contacts (id, company_id, name, relationship) "
+                    "VALUES (1, 1, 'Dana Reyes', 'warm')")
+        con.execute("INSERT INTO contacts (id, company_id, name, relationship, archived_at) "
+                    "VALUES (2, 1, 'Sam Ortiz', 'friend', '2026-11-01T00:00:00Z')")
+        con.execute("INSERT INTO contacts (id, company_id, name, relationship) "
+                    "VALUES (3, 2, 'Lee Park', 'alum')")
+        con.commit()
+        con.close()
+        self.client, self.app = make_client(self.box.db, self.box.out, profile={"x": 1})
+        self.csrf = self.app.state.csrf_token
+
+    def post(self, url, **data):
+        return self.client.post(url, data={"csrf": self.csrf, **data},
+                                follow_redirects=False)
+
+    def referral(self):
+        con = self.box.connect()
+        try:
+            return con.execute("SELECT referral_contact_id FROM applications "
+                               "WHERE job_id = 1").fetchone()[0]
+        finally:
+            con.close()
+
+    def everything_else(self):
+        """The application row bar the referral, and the rows a stage
+        change or an approval would touch."""
+        con = self.box.connect()
+        try:
+            app = dict(con.execute("SELECT * FROM applications WHERE job_id = 1").fetchone())
+            app.pop("referral_contact_id")
+            return (app,
+                    con.execute("SELECT COUNT(*) FROM approvals").fetchone()[0],
+                    con.execute("SELECT COUNT(*) FROM application_events").fetchone()[0])
+        finally:
+            con.close()
+
+    def test_choosing_a_contact_sets_only_the_referral(self):
+        before = self.everything_else()
+        r = self.post("/job/1/referral", contact_id="1")
+        self.assertEqual(r.status_code, 303)
+        self.assertIn("bad=0", r.headers["location"])
+        self.assertEqual(self.referral(), 1)
+        self.assertEqual(self.everything_else(), before)
+
+    def test_an_empty_choice_clears_it(self):
+        self.post("/job/1/referral", contact_id="1")
+        before = self.everything_else()
+        r = self.post("/job/1/referral", contact_id="")
+        self.assertIn("bad=0", r.headers["location"])
+        self.assertIsNone(self.referral())
+        self.assertEqual(self.everything_else(), before)
+
+    def test_another_companys_or_an_archived_contact_is_refused(self):
+        for contact in ("3", "2", "999", "x"):
+            with self.subTest(contact=contact):
+                r = self.post("/job/1/referral", contact_id=contact)
+                self.assertIn("bad=1", r.headers["location"])
+                self.assertIsNone(self.referral())
+
+    def test_a_job_with_no_application_is_refused_with_a_message(self):
+        r = self.post("/job/2/referral", contact_id="1")
+        self.assertIn("bad=1", r.headers["location"])
+        self.assertIn("Save", r.headers["location"])
+        con = self.box.connect()
+        try:
+            self.assertEqual(con.execute("SELECT COUNT(*) FROM applications "
+                                         "WHERE job_id = 2").fetchone()[0], 0)
+        finally:
+            con.close()
+
+    def test_the_job_page_offers_this_companys_contacts(self):
+        page = self.client.get("/job/1").text
+        start = page.index('action="/job/1/referral"')
+        form = page[start:page.index("</form>", start)]
+        self.assertIn("Referred by", form)
+        self.assertIn('<option value="">no one</option>', form)
+        self.assertIn('value="1"', form)
+        self.assertNotIn("Sam Ortiz", form)
+        self.assertNotIn("Lee Park", form)
+        self.post("/job/1/referral", contact_id="1")
+        page = self.client.get("/job/1").text
+        self.assertIn('<option value="1" selected>', page)
+
+    def test_a_job_not_saved_has_no_choice(self):
+        self.assertNotIn('action="/job/2/referral"', self.client.get("/job/2").text)
+
+    def test_the_route_needs_the_token(self):
+        r = self.client.post("/job/1/referral", data={"contact_id": "1"})
+        self.assertEqual(r.status_code, 403)
+        self.assertIsNone(self.referral())
+
+
 class TestOutreachOnPipelineCards(unittest.TestCase):
     def setUp(self):
         self.box = Sandbox()
@@ -143,6 +244,30 @@ class TestOutreachOnPipelineCards(unittest.TestCase):
         con.commit()
         con.close()
         self.assertNotIn("#outreach", self.card())
+
+
+class TestReferredOnPipelineCards(unittest.TestCase):
+    """Plan warm-paths, phase 1: a referred application says so on its card."""
+
+    def setUp(self):
+        self.box = Sandbox()
+        self.addCleanup(self.box.cleanup)
+        con = self.box.connect()
+        con.execute("INSERT INTO contacts (id, company_id, name) VALUES (1, 1, 'Dana Reyes')")
+        con.execute("INSERT INTO applications (id, job_id, status) VALUES (2, 2, 'ready')")
+        con.execute("UPDATE applications SET referral_contact_id = 1 WHERE id = 1")
+        con.commit()
+        con.close()
+        self.client, _ = make_client(self.box.db, self.box.out, profile={"x": 1})
+
+    def card(self, page, job_id):
+        start = page.index(f'id="app-{job_id}"')
+        return page[start:page.index("</form>", start)]
+
+    def test_the_referred_card_says_referred_and_the_cold_one_does_not(self):
+        page = self.client.get("/pipeline").text
+        self.assertIn(">referred<", self.card(page, 1))
+        self.assertNotIn("referred", self.card(page, 2))
 
 
 class TestNoRouteSends(unittest.TestCase):

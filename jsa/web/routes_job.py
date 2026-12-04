@@ -23,6 +23,9 @@ from . import APPLY_BY_HAND_STAGES, _json_list, plural
 OUTREACH_CHANNELS = ("linkedin_connect", "linkedin_dm", "email")
 OUTREACH_PURPOSES = ("referral_ask", "informational")
 RELATIONSHIPS = ("cold", "warm", "alum", "referral", "recruiter", "friend")
+# Where the job page offers "Referred by" (plan warm-paths, 2026-12-04): the
+# queue and applied. Later stages show who referred you, without the choice.
+REFERRAL_STAGES = ("saved", "drafting", "ready", "applied")
 
 # The follow-up the job page offers after "I applied": the words `jsa applied`
 # suggests, so the CLI and the dashboard read the same.
@@ -115,6 +118,13 @@ def register(app, ctx) -> None:
                 "SELECT id, name, title, relationship FROM contacts "
                 "WHERE company_id = ? AND archived_at IS NULL ORDER BY id",
                 (row["company_id"],))]
+            # Who referred you (plan warm-paths), named even if that contact
+            # was archived since.
+            referrer = None
+            if application is not None and application["referral_contact_id"]:
+                found = con.execute("SELECT id, name FROM contacts WHERE id = ?",
+                                    (application["referral_contact_id"],)).fetchone()
+                referrer = dict(found) if found else None
             messages = [dict(m) for m in con.execute(
                 "SELECT o.id, o.channel, o.purpose, o.status, o.drafted_at, c.name "
                 "FROM outreach o JOIN contacts c ON c.id = o.contact_id "
@@ -166,7 +176,8 @@ def register(app, ctx) -> None:
                       application=dict(application) if application else None,
                       record=record, stages=approvals.STAGES,
                       via_labels=approvals.VIA_LABELS,
-                      contacts=contacts, messages=messages,
+                      contacts=contacts, messages=messages, referrer=referrer,
+                      referral_stages=REFERRAL_STAGES,
                       channels=OUTREACH_CHANNELS, purposes=OUTREACH_PURPOSES,
                       ask_back=ask_back if ask_back in BEFORE_APPLIED else "",
                       documents=documents, preps=preps, msg=msg, bad=bad,
@@ -301,6 +312,42 @@ def register(app, ctx) -> None:
         finally:
             con.close()
         return back_to_job(job_id, f"Added {name.strip()}.", False)
+
+    @app.post("/job/{job_id}/referral")
+    def set_referral(job_id: int, contact_id: str = Form("")):
+        """Who referred you (plan warm-paths, 2026-12-04): one of your
+        contacts at this company, or no one. It writes
+        applications.referral_contact_id and nothing else: no stage, no
+        approval, no event."""
+        choice = contact_id.strip()
+        if choice and not choice.isdigit():
+            return back_to_job(job_id, "Choose one of your contacts at this company.", True)
+        con = connect()
+        try:
+            job = con.execute("SELECT company_id FROM jobs WHERE id = ?", (job_id,)).fetchone()
+            if job is None:
+                return not_found("job")
+            app_row = con.execute("SELECT id FROM applications WHERE job_id = ?",
+                                  (job_id,)).fetchone()
+            if app_row is None:
+                return back_to_job(job_id, "Save this job first; then you can record "
+                                   "who referred you.", True)
+            name = None
+            if choice:
+                contact = con.execute(
+                    "SELECT name FROM contacts WHERE id = ? AND company_id = ? "
+                    "AND archived_at IS NULL", (int(choice), job["company_id"])).fetchone()
+                if contact is None:
+                    return back_to_job(job_id, "Choose one of your contacts at this "
+                                       "company.", True)
+                name = contact["name"]
+            con.execute("UPDATE applications SET referral_contact_id = ? WHERE id = ?",
+                        (int(choice) if choice else None, app_row["id"]))
+            con.commit()
+        finally:
+            con.close()
+        return back_to_job(job_id, f"Recorded: {name} referred you." if name
+                           else "Recorded: no referral.", False)
 
     @app.post("/job/{job_id}/outreach")
     def draft_outreach(job_id: int, contact_id: int = Form(...),

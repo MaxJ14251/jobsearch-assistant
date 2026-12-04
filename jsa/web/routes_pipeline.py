@@ -53,7 +53,7 @@ def register(app, ctx) -> None:
             rows = [dict(r) for r in con.execute(
                 "SELECT a.id AS application_id, a.job_id, a.status, a.next_action, "
                 "       a.next_action_due, a.last_activity_at, j.title, j.closed_at, "
-                "       j.years_required, j.posted_at, "
+                "       j.years_required, j.posted_at, a.referral_contact_id, "
                 "       c.name AS company, s.kind AS source_kind, "
                 "       s.last_polled_at AS source_polled "
                 "  FROM applications a JOIN jobs j ON j.id = a.job_id "
