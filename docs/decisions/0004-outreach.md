@@ -104,3 +104,16 @@ applications with a referral, 0 outreach rows. `--by referral` on a copy:
 one group, cold, 28 applications, 7 heard back, 0 reached an interview
 stage, 0 offers. Whether referred applications do better is for this
 grouping to show once there are some.
+
+Phase 2. Contacts could be added only per job. Companies now has "People
+you know" (`/companies#contacts`): per company with an unarchived contact,
+the contacts and that company's saved and ready jobs, and an add form
+(`POST /companies/contact`, the same name and relationship checks as the
+job page's, through `outreach.add_contact`; no LinkedIn URL or email is
+asked for). The form offers companies with an open application or a
+contact, not every company in the tracker. Today shows "You know someone
+at N companies in your queue" (saved or ready, at least one unarchived
+contact), hidden at 0. Pipeline has no company filter, so the line links
+to the Companies section. Measured before: the owner's queue (40 saved,
+13 ready) spans 29 companies; 0 have a contact, so the line is hidden today.
+The add form offers 33 companies on that tracker.

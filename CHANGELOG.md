@@ -43,6 +43,11 @@ version number lives in one place, `jsa/__init__.py`.
   it is set, and `jsa outcomes --by referral` counts referred and cold
   applications side by side
   ([ADR 0004](docs/decisions/0004-outreach.md), note of 2026-12-04).
+- **People you know.** Companies has a "People you know" section: your
+  contacts per company, each company's saved and ready jobs as links, and
+  a form to add someone (name, title, how you know them; you type each
+  one in). Today says "You know someone at N companies in your queue" and
+  links there; the line is hidden when N is 0.
 - **Canada** as a second country (`country: CA`): Statistics Canada towns,
   three-character postal areas (a full postal code is never kept), province
   scoring, Canadian dollars, kilometres, "legally entitled to work in

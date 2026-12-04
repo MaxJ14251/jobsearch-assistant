@@ -14,6 +14,7 @@ from ..inbox import BEFORE_APPLIED
 
 # Matches at or above this are "strong", as on Pipeline's empty-state note.
 from .routes_pipeline import STRONG_MATCH
+from .routes_companies import known_in_queue
 
 
 def next_step(counts: dict[str, int]) -> dict[str, str]:
@@ -90,6 +91,9 @@ def register(app, ctx) -> None:
                                 "AND subject_type = 'outreach'"),
                 "applied": one("SELECT COUNT(*) FROM applications WHERE status = 'applied' "
                                "AND archived_at IS NULL"),
+                # Companies in your queue where you know someone (plan
+                # warm-paths, 2026-12-04); no line when 0.
+                "known": known_in_queue(con),
             }
             newest = [dict(r) for r in con.execute(
                 "SELECT job_id, title, company, location, match_score FROM v_new_matches "
