@@ -210,8 +210,13 @@ class TestDiscoveryKeepsDeferredPostings(unittest.TestCase):
         # left Alpha "ok", paused Workday, and Beta came back "not reached"
         # and known, so a brand-new limit marked the daily run ok, run after
         # run, with Alpha's streak reset each time.
-        streak = lambda name: self.db.connect(self.path).execute(
-            "SELECT fail_streak FROM sources WHERE name = ?", (name,)).fetchone()[0]
+        def streak(name):
+            con = self.db.connect(self.path)
+            try:
+                return con.execute("SELECT fail_streak FROM sources WHERE name = ?",
+                                   (name,)).fetchone()[0]
+            finally:
+                con.close()
         reports, step = self.discover_two([FakeBoard(n=2), FakeBoard(n=2)])
         self.assertEqual(step.state, "ok")
         reports, step = self.discover_two(
