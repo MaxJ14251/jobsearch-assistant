@@ -36,6 +36,20 @@
         {% if counts.outreach %}<a class="row" href="/review"><span>Outreach messages to approve</span><span class="n">{{ counts.outreach }}</span></a>{% endif %}
       </div>
     </section>
+
+    {% if stale["items"] or stale.closed %}<section aria-labelledby="stale">
+      <h2 id="stale" class="group-head">Quiet for {{ quiet_days }} days or more</h2>
+      <div class="group glass stale">
+        {% for s in stale["items"] %}<div class="row"><span class="two"><a class="plain" href="/job/{{ s.job_id }}"><strong>{{ s.title }}</strong></a><span class="meta">{{ s.company }}{% if s.company %} · {% endif %}{{ s.status }}, quiet {{ s.quiet_days }} days</span></span>
+          <span class="acts">
+            {% if s.apply_url %}<a class="btn" data-apply="{{ s.job_id }}" href="{{ s.apply_url|safe_url }}" target="_blank" rel="noopener">Apply now</a>{% endif %}
+            <form method="post" action="/job/{{ s.job_id }}/keep"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="ghost" title="Hide for 7 days">Keep</button></form>
+            <form method="post" action="/job/{{ s.job_id }}/stage"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="stage" value="withdrawn"><input type="hidden" name="back" value="today"><button type="submit" class="ghost">Withdraw</button></form>
+          </span></div>
+        {% endfor %}{% if stale.more %}<a class="row" href="/pipeline"><span>{{ stale.more }} more on Pipeline</span></a>{% endif %}
+        {% if stale.closed %}<a class="row" href="/pipeline"><span>{{ stale.closed }} more on postings that have closed</span></a>{% endif %}
+      </div>
+    </section>{% endif %}
   </div>
 
   <div class="today-col">
@@ -86,6 +100,11 @@
   .week details.target p{margin:0}
   .week input[type=number]{font:inherit;font-size:14px;width:5em;padding:7px 10px;border:1px solid var(--rule);
     border-radius:10px;background:var(--surface);color:var(--ink)}
+  .stale .row{flex-wrap:wrap}
+  .group.stale .row > span.two{flex:1 1 240px}
+  .stale .meta{color:var(--mute);font-size:13.5px}
+  .stale .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .stale .acts form{margin:0}
   @media (max-width:460px){.stats{grid-template-columns:minmax(0,1fr)}}
 </style>
 {% endblock %}

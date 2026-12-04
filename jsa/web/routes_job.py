@@ -458,10 +458,16 @@ def register(app, ctx) -> None:
     def do_stage(job_id: int, stage: str = Form(...), back: str = Form(""),
                  confirm_back: str = Form("")):
         """The same approvals call `jsa status` makes. ADR 0003 decision 5.
-        From the job page (`back=job`) it returns there; else to Pipeline.
+        From the job page (`back=job`) it returns there, from Today's stale
+        list (`back=today`, 2026-12-04) to Today; else to Pipeline.
         A move back before applied is asked about first, on the job page."""
         from .. import prep
-        go = (lambda msg, bad: back_to_job(job_id, msg, bad)) if back == "job"             else back_to_pipeline
+
+        def back_to_today(msg: str, bad: bool) -> RedirectResponse:
+            return RedirectResponse("/today?" + urlencode({"msg": msg, "bad": int(bad)}),
+                                    status_code=303)
+        go = ((lambda msg, bad: back_to_job(job_id, msg, bad)) if back == "job"
+              else back_to_today if back == "today" else back_to_pipeline)
         con = connect()
         try:
             row = con.execute("SELECT status FROM applications WHERE job_id = ?",

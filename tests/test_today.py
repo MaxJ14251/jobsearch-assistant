@@ -248,5 +248,151 @@ class TestThisWeekOnThePage(unittest.TestCase):
         self.assertEqual(r.status_code, 403)
 
 
+def days_ago(n, hour=12):
+    from datetime import date, timedelta
+    return stamp(date.today() - timedelta(days=n), hour)
+
+
+class TestTheStaleQueue(unittest.TestCase):
+    """Phase 2 of the weekly apply plan (2026-12-04): saved and ready jobs on
+    open postings, quiet for approvals.QUIET_DAYS, listed on Today with
+    three buttons the owner presses. Measured that day: 6 stale ready and
+    20 stale saved on open postings, none of them visible on Today."""
+
+    def setUp(self):
+        self.box = Sandbox()
+        self.addCleanup(self.box.cleanup)
+        con = self.box.connect()
+        rows = (   # job, status, quiet days, posting closed, snoozed
+            (21, "ready", 30, False, None),
+            (22, "saved", 25, False, None),
+            (23, "saved", 5, False, None),             # fresh
+            (24, "saved", 40, True, None),             # posting closed
+            (25, "ready", 40, False, "2999-01-01"),    # kept
+            (26, "applied", 60, False, None),          # not saved or ready
+        )
+        for job, status, quiet, closed, snoozed in rows:
+            con.execute("INSERT INTO jobs (id,company_id,title,url,closed_at) VALUES "
+                        "(?,1,?,?,?)", (job, f"Role {job}", f"https://x/{job}",
+                                        days_ago(1) if closed else None))
+            con.execute("INSERT INTO applications (job_id,status,saved_at,last_activity_at,"
+                        "snoozed_until) VALUES (?,?,?,?,?)",
+                        (job, status, days_ago(quiet + 10), days_ago(quiet), snoozed))
+        con.commit()
+        con.close()
+        self.client, self.app = make_client(self.box.db, self.box.out, profile={"x": 1})
+        self.csrf = self.app.state.csrf_token
+
+    def post(self, url, **data):
+        return self.client.post(url, data={"csrf": self.csrf, **data},
+                                follow_redirects=False)
+
+    def row(self, job):
+        con = self.box.connect()
+        try:
+            return dict(con.execute("SELECT * FROM applications WHERE job_id = ?",
+                                    (job,)).fetchone())
+        finally:
+            con.close()
+
+    def test_only_quiet_saved_and_ready_on_open_postings_are_listed(self):
+        from jsa.web.routes_today import stale_queue
+        con = self.box.connect()
+        try:
+            stale = stale_queue(con)
+        finally:
+            con.close()
+        self.assertEqual([i["job_id"] for i in stale["items"]], [21, 22])
+        self.assertEqual(stale["closed"], 1)
+        self.assertEqual(stale["more"], 0)
+
+    def test_saved_at_counts_when_nothing_has_happened_since(self):
+        from jsa.web.routes_today import stale_queue
+        con = self.box.connect()
+        con.execute("UPDATE applications SET last_activity_at = NULL, saved_at = ? "
+                    "WHERE job_id = 23", (days_ago(22),))
+        try:
+            self.assertIn(23, [i["job_id"] for i in stale_queue(con)["items"]])
+        finally:
+            con.close()
+
+    def test_the_page_shows_three_buttons_for_each_and_none_for_the_rest(self):
+        page = self.client.get("/today").text
+        self.assertIn('aria-labelledby="stale"', page)
+        for job in (21, 22):
+            with self.subTest(job=job):
+                self.assertIn(f'action="/job/{job}/keep"', page)
+                self.assertIn(f'action="/job/{job}/stage"', page)
+                self.assertIn(f'data-apply="{job}"', page)
+        for job in (23, 24, 25, 26):
+            with self.subTest(job=job):
+                self.assertNotIn(f'action="/job/{job}/keep"', page)
+                self.assertNotIn(f'data-apply="{job}"', page)
+        self.assertIn('name="stage" value="withdrawn"', page)
+        self.assertIn('name="back" value="today"', page)
+        self.assertIn("1 more on postings that have closed", page)
+
+    def test_capped_at_five_with_the_rest_on_pipeline(self):
+        from jsa.web.routes_today import STALE_SHOWN, stale_queue
+        con = self.box.connect()
+        for job in range(40, 46):
+            con.execute("INSERT INTO jobs (id,company_id,title,url) VALUES (?,1,'R',?)",
+                        (job, f"https://x/{job}"))
+            con.execute("INSERT INTO applications (job_id,status,last_activity_at) "
+                        "VALUES (?,'saved',?)", (job, days_ago(50)))
+        con.commit()
+        try:
+            stale = stale_queue(con)
+        finally:
+            con.close()
+        self.assertEqual(STALE_SHOWN, 5)
+        self.assertEqual(len(stale["items"]), 5)
+        self.assertEqual(stale["more"], 3)
+        self.assertIn("3 more", self.client.get("/today").text)
+
+    def test_keep_writes_only_the_date_and_hides_the_job_for_a_week(self):
+        from datetime import date, timedelta
+        before = self.row(21)
+        con = self.box.connect()
+        events = con.execute("SELECT COUNT(*) FROM application_events").fetchone()[0]
+        con.close()
+        r = self.post("/job/21/keep")
+        self.assertEqual(r.status_code, 303)
+        self.assertTrue(r.headers["location"].startswith("/today"))
+        after = self.row(21)
+        self.assertEqual(after["snoozed_until"],
+                         (date.today() + timedelta(days=7)).isoformat())
+        self.assertEqual({k: v for k, v in after.items() if k != "snoozed_until"},
+                         {k: v for k, v in before.items() if k != "snoozed_until"})
+        con = self.box.connect()
+        self.assertEqual(con.execute("SELECT COUNT(*) FROM application_events")
+                         .fetchone()[0], events)
+        con.close()
+        self.assertNotIn('action="/job/21/keep"', self.client.get("/today").text)
+
+    def test_keep_needs_a_saved_or_ready_job(self):
+        for job in (26, 9999):
+            with self.subTest(job=job):
+                r = self.post(f"/job/{job}/keep")
+                self.assertIn("bad=1", r.headers["location"])
+        self.assertIsNone(self.row(26)["snoozed_until"])
+
+    def test_keep_needs_the_page_token(self):
+        r = self.client.post("/job/21/keep", follow_redirects=False)
+        self.assertEqual(r.status_code, 403)
+        self.assertIsNone(self.row(21)["snoozed_until"])
+
+    def test_withdraw_uses_the_stage_form_and_comes_back_to_today(self):
+        r = self.post("/job/22/stage", stage="withdrawn", back="today")
+        self.assertEqual(r.status_code, 303)
+        self.assertTrue(r.headers["location"].startswith("/today"))
+        self.assertEqual(self.row(22)["status"], "withdrawn")
+        self.assertNotIn('action="/job/22/keep"', self.client.get("/today").text)
+
+    def test_apply_now_is_a_link_to_the_form(self):
+        page = self.client.get("/today").text
+        self.assertIn('href="https://x/21"', page)       # no board known: the listing
+
+
 if __name__ == "__main__":
     unittest.main()

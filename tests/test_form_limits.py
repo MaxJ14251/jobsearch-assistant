@@ -117,7 +117,7 @@ class TestTheGuard(Base):
             "/daily/seen": {"run_id": 1, "back": "/"},
             "/job/1/answers": {},
             "/learning/reset": {"back": "/turbo"},
-            "/settings/weekly-target": {"target": "5"},
+            "/settings/weekly-target": {"target": "5"}, "/job/1/keep": {},
             "/setup/start": {}, "/setup/preferences": {"target_titles": "Engineer"},
             "/setup/adopt": {},
             "/setup/discover": {},

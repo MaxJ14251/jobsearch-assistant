@@ -7,8 +7,9 @@ from __future__ import annotations
 
 import sqlite3
 from datetime import date, timedelta
+from urllib.parse import urlencode
 
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 
 from .. import approvals, db
 
@@ -80,6 +81,61 @@ def this_week(con: sqlite3.Connection, today: date | None = None) -> dict:
             "target": weekly_target(con)}
 
 
+# Saved and ready jobs gone quiet, listed on Today with the person's three
+# buttons (weekly apply plan, 2026-12-04). Measured that day: 6 stale ready
+# and 20 stale saved on open postings, and Today showed none of them.
+STALE_STAGES = ("saved", "ready")
+STALE_SHOWN = 5
+KEEP_DAYS = 7
+
+
+def stale_queue(con: sqlite3.Connection, today: date | None = None,
+                session: list[dict] | None = None) -> dict:
+    """{items: the first STALE_SHOWN, more: how many past those, closed: how
+    many stale ones are on postings that have closed}.
+
+    Quiet means approvals.QUIET_DAYS (the owner's threshold, the same rule
+    `jsa due` uses) since the last activity, else since it was saved. A job
+    kept with "keep" is left out until its date. Ready jobs first, then the
+    quietest."""
+    from .. import applyqueue
+    today = today or date.today()
+    if session is None:
+        session = applyqueue.ready_to_apply(con)["items"]
+    in_session = {i["job_id"]: i["apply_url"] for i in session}
+    rows = con.execute(
+        "SELECT a.job_id, a.status, a.snoozed_until, "
+        "       COALESCE(a.last_activity_at, a.saved_at) AS since, "
+        "       j.title, j.url, j.external_id, j.closed_at, j.archived_at, "
+        "       c.name AS company, s.kind, s.url AS source_url "
+        "  FROM applications a JOIN jobs j ON j.id = a.job_id "
+        "  LEFT JOIN companies c ON c.id = j.company_id "
+        "  LEFT JOIN sources s ON s.id = j.source_id "
+        " WHERE a.archived_at IS NULL AND a.status IN (?, ?)", STALE_STAGES).fetchall()
+    found, closed = [], 0
+    for r in rows:
+        seen = db.local_date(r["since"])
+        quiet = (today - seen).days if seen else None
+        if quiet is None or quiet < approvals.QUIET_DAYS:
+            continue
+        if r["closed_at"] or r["archived_at"]:
+            closed += 1
+            continue
+        if (r["snoozed_until"] or "") > today.isoformat():
+            continue
+        session_url = in_session.get(r["job_id"])
+        found.append({
+            "job_id": r["job_id"], "status": r["status"], "title": r["title"],
+            "company": r["company"] or "", "quiet_days": quiet,
+            "apply_url": (session_url + "#jsa-apply-session") if session_url else
+                         applyqueue.form_link(r["kind"], r["source_url"],
+                                              r["external_id"], r["url"]),
+        })
+    found.sort(key=lambda i: (i["status"] != "ready", -i["quiet_days"], i["job_id"]))
+    return {"items": found[:STALE_SHOWN], "more": max(0, len(found) - STALE_SHOWN),
+            "closed": closed}
+
+
 def plural_n(n: int, one: str, many: str | None = None) -> str:
     from . import plural
     return plural(n, one, many)
@@ -101,6 +157,7 @@ def register(app, ctx) -> None:
                 replies = 0
             session = applyqueue.ready_to_apply(con)["items"]
             week = this_week(con)
+            stale = stale_queue(con, session=session)
             counts = {
                 "replies": replies,
                 # Documents only: an outreach note waiting is not a draft
@@ -127,5 +184,29 @@ def register(app, ctx) -> None:
         return render("today", "today", title="Today", counts=counts,
                       step=next_step(counts), newest=newest, week=week,
                       next_ready=session[0] if session else None, msg=msg, bad=bad,
+                      stale=stale, quiet_days=approvals.QUIET_DAYS,
                       target_max=WEEKLY_TARGET_MAX, strong_at=STRONG_MATCH,
                       day=date.today().strftime("%A, %B %d").replace(" 0", " "))
+
+    @app.post("/job/{job_id}/keep")
+    def keep_job(job_id: int):
+        """"Keep" on Today's stale list: out of sight for KEEP_DAYS. Writes only
+        snoozed_until: no event, no stage, no last_activity_at, so keeping a
+        job is never mistaken for progress on it."""
+        until = (date.today() + timedelta(days=KEEP_DAYS)).isoformat()
+        con = connect()
+        try:
+            changed = con.execute(
+                "UPDATE applications SET snoozed_until = ? WHERE job_id = ? "
+                "AND archived_at IS NULL AND status IN (?, ?)",
+                (until, job_id, *STALE_STAGES)).rowcount
+            con.commit()
+        finally:
+            con.close()
+        if not changed:
+            return RedirectResponse("/today?" + urlencode(
+                {"msg": "Only a saved or ready job can be kept.", "bad": 1}),
+                status_code=303)
+        return RedirectResponse("/today?" + urlencode(
+            {"msg": f"Kept. It is out of sight until {until}.", "bad": 0}),
+            status_code=303)

@@ -11,6 +11,10 @@ version number lives in one place, `jsa/__init__.py`.
 - Today has a "This week" panel: applications sent this week (Monday
   start), days since your last one, and the next ready job. You can set a
   weekly target there; none is set for you, and 0 hides it.
+- Today lists saved and ready jobs on open postings that have been quiet for
+  21 days or more (up to 5, the rest on Pipeline), each with "Apply now",
+  "Keep" (out of sight for 7 days, in `jsa due` too) and "Withdraw". Stale
+  ones on closed postings are counted with a link to Pipeline.
 - **Canada** as a second country (`country: CA`): Statistics Canada towns,
   three-character postal areas (a full postal code is never kept), province
   scoring, Canadian dollars, kilometres, "legally entitled to work in

@@ -224,6 +224,21 @@ class TestNextActions(unittest.TestCase):
         self.assertEqual(self.con.execute(
             "SELECT status FROM applications WHERE job_id=1").fetchone()[0], "saved")
 
+    def test_a_kept_job_is_out_of_sight_until_its_date(self):
+        """"Keep" on Today (weekly apply plan, 2026-12-04) hides a quiet job
+        for 7 days; `jsa due` must agree with Today, then list it again."""
+        today = date(2026, 10, 1)
+        self.con.execute(
+            "UPDATE applications SET last_activity_at = ? WHERE job_id = 1",
+            ((today - timedelta(days=40)).isoformat() + "T12:00:00Z",))
+        self.con.execute("UPDATE applications SET snoozed_until = ? WHERE job_id = 1",
+                         ((today + timedelta(days=7)).isoformat(),))
+        self.assertEqual(approvals.due_items(self.con, days=7, today=today), [])
+        self.assertEqual(approvals.due_items(
+            self.con, days=7, today=today + timedelta(days=6)), [])
+        back = approvals.due_items(self.con, days=7, today=today + timedelta(days=7))
+        self.assertEqual([i.job_id for i in back], [1])
+
     def test_a_bad_date_is_refused_rather_than_stored(self):
         for bad in ("next tuesday", "2026-13-01", "01/10/2026", "2026-10"):
             with self.subTest(due=bad):
