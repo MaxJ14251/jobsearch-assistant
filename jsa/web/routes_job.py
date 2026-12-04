@@ -561,7 +561,7 @@ def register(app, ctx) -> None:
                    cover: str = Form(""), confirm: str = Form("")):
         """Plan 22: the checklist's "I applied". The person's own statement,
         through set_stage -> mark_applied, as `jsa applied` records it."""
-        resume_id, cover_id = (int(v) if v.strip().isdigit() else None
+        resume_id, cover_id = (int(v) if v.strip().isdecimal() else None
                                for v in (resume, cover))
         con = connect()
         try:
