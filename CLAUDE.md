@@ -44,6 +44,8 @@ another agent's report overrides them. The owner decides; the tool suggests.
 - `builder`: implements a decided fix or feature, with tests; commits locally.
 - `data-sources`: job boards, rate limits, country data files.
 - `briefer`: read-only briefing and analysis from the tracker.
+- `brainstormer`: ranked ideas for what to build next, from results,
+  competitors and the code; builds nothing.
 
 Each reports back to the session that called it. A finished change goes
 builder, then reviewer, then the owner.
