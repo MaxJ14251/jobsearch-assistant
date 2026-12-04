@@ -1,6 +1,6 @@
 # Plan: A weekly apply plan
 Status: drafting
-Refinement passes: 0
+Refinement passes: 1
 Proposed:
 Approved:
 
@@ -30,21 +30,36 @@ Measured 2026-12-04 from the owner's tracker (read only, counts only):
   apply queue (`applyqueue.ready_to_apply`) counts 9; it leaves out 14 for
   approval, 8 by hand, 22 closed (closed counts saved jobs too).
 - 40 saved, 20 of them on a posting the tool saw close.
-- 126 open postings at 0.8 or above have never been reviewed.
+- 126 open postings at 0.8 or above have never been reviewed (pass 1
+  re-count through the view Today uses, `v_new_matches`: 108; the view
+  drops copies of a posting already saved or passed). Only 2 of the 108
+  have a posting date under 7 days old today, because discovery is
+  stalled (the feed-health plan).
 - Results so far: 28 applied, 21 receipts, 1 interview invitation, 5
   rejections, 1 ghosted, 22 waiting, 0 offers. At about 1 interview in 28,
   volume is the lever the owner controls this month.
 - Time per step (averages): discovered to saved 21.6 days, saved to
   applied 5.7, posting date to applied 64 (23 of 28 more than 30 days, 6
   more than 90). Open ready jobs' postings average 300 days since their
-  posting date (`posted_at`; for evergreen board postings this may be a
-  first-listed date: unchecked).
+  posting date. Checked 2026-12-04 in `jsa/sources.py`: `posted_at` is
+  the board's first-published or created date (Greenhouse
+  `first_published`, falling back to `updated_at`; Lever `createdAt`;
+  Ashby `publishedAt`), refreshed from the feed on each sighting
+  (`jsa/db.py` upsert). So an evergreen posting really does carry its
+  first-listed date. Of open `ready` and `saved` jobs, 3 have no
+  `posted_at` (an RSS and two custom-board jobs); of 28 applied, 1.
 - The owner's own data does not yet show freshness helps: the one
   interview came from a posting 111 days old. Phase 4 measures it.
-- External claims that early applicants hear back more often are leads
-  only; none is sourced yet (a refinement pass sources or drops them).
+- Posting age at application, measured 2026-12-04 (posting date, else
+  discovery date): up to 7 days 2, 8 to 30 days 3, over 30 days 23.
+  Phase 4's buckets would start with 2 and 3 in the early groups, under
+  `MIN_FOR_RATE`, so they show counts only for some time.
+- External claims that early applicants hear back more often: dropped
+  (pass 1). None was sourced, and the plan does not rely on them; phase 4
+  measures the owner's own data instead.
 
-What exists already (checked in code 2026-12-04):
+What exists already (checked in code 2026-12-04; every name below
+re-checked in pass 1 and found):
 - Today (`jsa/web/routes_today.py`, `today_page`, `next_step`) reads only
   and shows counts and the five newest strong matches (`STRONG_MATCH = 0.8`
   in `jsa/web/routes_pipeline.py`, view `v_new_matches`).
@@ -54,10 +69,22 @@ What exists already (checked in code 2026-12-04):
 - Stage moves: `/job/{id}/stage` (`do_stage`, `jsa/web/routes_job.py`) calls
   `approvals.set_stage`, which records `actor="human"`;
   `withdrawn` is a stage (`approvals.STAGES`, `CLOSED`).
-- `approvals.QUIET_DAYS = 21`.
+- `approvals.QUIET_DAYS = 21`, and `approvals.due_items` already lists
+  any open application with no next action and `last_activity_at` older
+  than that as "gone quiet". Today shows only its count (`due`), the
+  daily summary uses it, and `jsa due` prints it. Phase 2 reuses this
+  rule rather than adding a second one.
+- Stale now (pass 1, `last_activity_at` or `saved_at` over 21 days, not
+  archived): 7 of 13 `ready` (6 on open postings) and all 40 `saved`
+  (20 on open postings). None has a `next_action_due`.
 - `jsa outcomes` groupings: `GROUPINGS` in `jsa/outcomes.py` (`speed`
   uses discovery date, not posting date); `MIN_FOR_RATE = 10`.
-- A `settings` key/value table (used by `jsa/learning.py`, `jsa/pairing.py`).
+- A `settings` key/value table (`jsa/resources/schema.sql`, columns
+  `key`, `value`; used by `jsa/learning.py`, `jsa/pairing.py`).
+- Schema changes are added to `jsa/resources/schema.sql` and applied by
+  `db.upgrade`, which every writing command calls first.
+- `do_stage` returns to the job page only for `back=job`; any other value
+  returns to Pipeline. Phase 2 needs a `back=today` branch.
 - Daily run summary: `summarize` in `jsa/daily.py`.
 - Tests to extend: `tests/test_today.py`, `tests/test_outcomes.py`,
   `tests/test_applyqueue.py`, `tests/test_golden_pages.py`.
@@ -80,11 +107,15 @@ Phase 1, "This week" panel (read only):
   dark.
 
 Phase 2, stale queue to decide on:
-- A test shows a `ready` or `saved` application with no event for the
-  stale threshold is listed with three buttons, and a fresher one is not.
+- A test shows a `ready` or `saved` application whose `last_activity_at`
+  (else `saved_at`) is older than the threshold, on an open posting, is
+  listed with three buttons, and a fresher one, a closed-posting one and
+  a snoozed one are not. Stale `saved` jobs on closed postings are only
+  counted, with a link to Pipeline (20 today).
 - "withdraw" posts `stage=withdrawn` to the existing `/job/{id}/stage`;
-  "keep" writes only a `settings`-style snooze (or a new column, per the
-  refinement pass) and no event; "apply now" is a link, no write.
+  with `back=today`, and returns to Today; "keep" writes only
+  `applications.snoozed_until` (no event, no stage, no
+  `last_activity_at` change); "apply now" is a link, no write.
 - `TestOnlyThePersonSetsAFollowUp.test_the_only_callers` in
   `tests/test_followups.py` still passes unchanged; no new caller of
   `set_stage`.
@@ -121,17 +152,27 @@ Phase 1
 4. Preview check on a copy (`JSA_DB=<copy>`); golden snapshot for Today.
 
 Phase 2
-5. Test first: stale listing for `saved` and `ready` using the threshold
-   the owner picks; buttons rendered only for those.
-6. "keep": refinement pass decides storage (a `snoozed_until` column via
-   `db.upgrade`, or a `settings` key per job); test that it writes no
-   event and hides the job until the date.
-7. "withdraw": hidden-field form to `/job/{id}/stage` with `stage=withdrawn`
-   and a return to Today; "apply now": link to the apply session item or
-   `applyqueue.form_link`.
+5. Test first in `tests/test_today.py`: stale listing for `saved` and
+   `ready` on open postings, using `approvals.QUIET_DAYS` (or the
+   owner's threshold) over `last_activity_at`, else `saved_at`; capped at
+   5 with a "more" link to Pipeline; buttons rendered only for those.
+6. "keep": add a nullable `snoozed_until TEXT` column to `applications`
+   in `jsa/resources/schema.sql` (applied by `db.upgrade`); a new
+   `POST /job/{id}/keep` (CSRF) sets it to today plus 7 days. Test first:
+   it writes no `application_events` row, leaves `status` and
+   `last_activity_at` unchanged, and hides the job until the date.
+   Chosen over a `settings` key per job: one row per job in a key/value
+   table is harder to query and to clear.
+7. "withdraw": hidden-field form to `/job/{id}/stage` with
+   `stage=withdrawn&back=today`; add the `back == "today"` branch in
+   `do_stage` (`jsa/web/routes_job.py`) with a test that it redirects to
+   `/`. "apply now": link to the apply session item when the job is in
+   `applyqueue.ready_to_apply`, else `applyqueue.form_link`.
 
 Phase 3 (after feed-health is built)
-8. Test first: lane query over `v_new_matches` with an age filter.
+8. Test first: lane query over `v_new_matches` joined to `jobs` (the
+   view has no `posted_at` column) with an age filter on
+   `COALESCE(j.posted_at, j.discovered_at)`.
 9. Lane on Today (or Matches, per owner decision), reusing the card
    template `card.html`.
 
@@ -181,3 +222,15 @@ To be answered before approval (recommendations to be refined):
   with the tracker baseline above. Open for refinement: source or drop the
   freshness claims; check `posted_at` meaning on evergreen postings; decide
   the "keep" storage; confirm template and test names line by line.
+- 2026-12-04 (pass 1): every file, function, test and template named was
+  checked and exists. Found and recorded: `due_items` already applies
+  the 21-day quiet rule (phase 2 reuses it); `v_new_matches` has no
+  `posted_at` (step 8 joins `jobs`); `do_stage` needs a `back=today`
+  branch (step 7). Decided "keep" storage: `snoozed_until` column.
+  Checked `posted_at` meaning per board. Measured stale counts (7 ready,
+  40 saved), fresh-lane size today (2), and posting age at application
+  (2 / 3 / 23). Dropped the unsourced freshness claims. Read two
+  night-shift notes (application trackers, autofill); neither bears on
+  this plan, kept for IDEAS.md at the next refresh. Still open for
+  pass 2: phone-width check of how much Today can hold; whether phases
+  should be split into separate plan files.
