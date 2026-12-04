@@ -88,10 +88,13 @@ def feed_list(reports: list[Any]) -> list[dict[str, Any]]:
     out = []
     for r in reports:
         status = str(r.status)
-        if not status.startswith(("FAIL", "skipped: rate limited", "not reached")):
+        limited = bool(getattr(r, "limited", False))
+        if not limited and not status.startswith(
+                ("FAIL", "skipped: rate limited", "not reached")):
             continue
         last = db.local_date(getattr(r, "last_ok_at", None))
-        out.append({"name": r.company, "kind": r.kind, "state": _feed_state(status),
+        out.append({"name": r.company, "kind": r.kind,
+                    "state": "limited" if limited else _feed_state(status),
                     "detail": status, "known": bool(getattr(r, "known", False)),
                     "days": (today - last).days if last else None})
     return out
@@ -105,15 +108,22 @@ def _discover(db_path: Path | None = None) -> Step:
     # again, a skip, a Workday board not reached) is listed, not failed, so
     # "failed" means something new went wrong. Measured that day: the last
     # 10 daily runs were all failed by the same 13 rate-limited feeds.
-    failed = [f["name"] for f in feeds if f["state"] == "failed" and not f["known"]]
+    # A feed limited partway counts too: a first limit is news wherever it
+    # was met (review, 2026-12-03).
+    failed = [f["name"] for f in feeds
+              if f["state"] in ("failed", "limited") and not f["known"]]
     new = sum(getattr(r, "new", 0) for r in reports)
     polled = sum(1 for r in reports if str(r.status).startswith(("ok", "FAIL")))
     detail = f"{plural(polled, 'feed')}, {plural(new, 'new posting')}"
     if failed:
         detail += f"; {plural(len(failed), 'feed')} failed: {', '.join(failed)}"
-    known = len(feeds) - len(failed)
+    known = sum(1 for f in feeds if f["known"])
     if known:
         detail += f"; {plural(known, 'stale feed')} already reported"
+    # Not reached behind a new limit: listed, not failed, and not "known".
+    others = len(feeds) - len(failed) - known
+    if others:
+        detail += f"; {plural(others, 'feed')} not reached"
     return Step("discover", "failed" if failed else "ok", detail, feeds=feeds)
 
 

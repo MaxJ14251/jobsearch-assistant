@@ -32,11 +32,14 @@ class SourceReport:
     streak: int = 0
     last_ok_at: str | None = None
     known: bool = False
+    limited: bool = False     # answered, but met a rate limit partway (Workday)
 
 
 # A feed refused for a rate limit run after run is asked less often: after
 # BACKOFF_AFTER failures in a row, wait 1, 2, 4, then 7 days between tries,
-# so every feed is still tried at least weekly. Owner's decision, 2026-12-03.
+# so every feed is due at least weekly (under the run-wide Workday pause a
+# Workday board may be not reached, and so asked less often). Owner's
+# decision, 2026-12-03.
 # Measured that day: the same 13 feeds were refused on each of the last 10
 # daily runs, and each refusal marked the whole run failed.
 BACKOFF_AFTER = 2
@@ -207,6 +210,9 @@ def discover(
 
     con = db.connect(db_path) if db_path else db.connect()
     reports: list[SourceReport] = []
+    # Whether the Workday limit met this run (which pauses every later
+    # Workday board) was already reported; None until one is met.
+    workday_limit_known: bool | None = None
     if upgraded:
         reports.append(SourceReport("(tracker)", "schema",
                                     "upgraded: " + ", ".join(upgraded)))
@@ -266,24 +272,31 @@ def discover(
                                   rejected=result.skipped,
                                   last_ok_at=health["last_ok_at"])
 
+            # The same limit as last time is already reported; anything else
+            # (a first limit, a 404 after a limit) is news.
+            repeat_limit = ((health["fail_streak"] or 0) >= 1
+                            and rate_limited(health["last_status"]))
+
             if result.not_reached:
                 # No request went out: not a poll, so the record stays as it
                 # was and the streak does not grow. The board that met the
-                # limit carries the failure.
+                # limit carries the failure, and the not-reached boards are
+                # only as known as it is (review, 2026-12-03: a first limit
+                # made them all "known" and the run ok), unless the board is
+                # already in back-off itself.
                 report.status = sources.WORKDAY_NOT_REACHED
                 report.streak = health["fail_streak"] or 0
-                report.known = True
+                report.known = bool(workday_limit_known) or (
+                    report.streak >= BACKOFF_AFTER and rate_limited(health["last_status"]))
                 reports.append(report)
                 continue
 
             if not result.ok:
                 report.status = f"FAIL {result.status}"
-                # The same limit as last time is already reported; anything
-                # else (a first limit, a 404 after a limit) is news.
-                report.known = (rate_limited(result.status)
-                                and (health["fail_streak"] or 0) >= 1
-                                and rate_limited(health["last_status"]))
+                report.known = rate_limited(result.status) and repeat_limit
                 report.streak = (health["fail_streak"] or 0) + 1
+                if kind == "workday" and rate_limited(result.status):
+                    workday_limit_known = report.known
                 db.mark_source_polled(con, source_id, report.status)
                 reports.append(report)
                 con.commit()
@@ -293,6 +306,13 @@ def discover(
             if result.deferred_ids:
                 report.status = (f"ok, {len(result.deferred_ids)} postings left for "
                                  "the next run (Workday rate limit)")
+                # A limit met partway is a limit: it counts toward the streak
+                # and back-off, and a first one is news (review, 2026-12-03:
+                # it used to reset the streak and could recur unseen).
+                report.limited = True
+                report.known = repeat_limit
+                report.streak = (health["fail_streak"] or 0) + 1
+                workday_limit_known = report.known
             for job in result.jobs:
                 # An aggregator names a different employer on every posting.
                 job_company_id = company_id
@@ -326,7 +346,9 @@ def discover(
                 report.new += int(is_new)
 
             db.close_missing_jobs(con, source_id, seen)
-            db.mark_source_polled(con, source_id, "ok")
+            db.mark_source_polled(con, source_id,
+                                  report.status if report.limited else "ok",
+                                  limited=report.limited)
             reports.append(report)
             con.commit()
     finally:

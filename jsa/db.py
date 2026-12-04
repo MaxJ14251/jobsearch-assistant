@@ -518,12 +518,19 @@ def _seed_feed_health(con: sqlite3.Connection) -> None:
 
 
 def mark_source_polled(
-    con: sqlite3.Connection, source_id: int, status: str
+    con: sqlite3.Connection, source_id: int, status: str, *, limited: bool = False
 ) -> None:
     """Record a poll. 'ok' stamps last_ok_at and clears the failure streak;
-    anything else adds one to it (feed health, 2026-12-03)."""
+    anything else adds one to it (feed health, 2026-12-03). `limited`: the
+    feed answered but met a rate limit partway, so it worked (last_ok_at)
+    and the limit still counts toward the streak."""
     now = utcnow()
-    if status == "ok":
+    if limited:
+        con.execute(
+            "UPDATE sources SET last_polled_at = ?, last_status = ?, last_ok_at = ?, "
+            "fail_streak = COALESCE(fail_streak, 0) + 1 WHERE id = ?",
+            (now, status, now, source_id))
+    elif status == "ok":
         con.execute(
             "UPDATE sources SET last_polled_at = ?, last_status = ?, fail_streak = 0, "
             "last_ok_at = ? WHERE id = ?", (now, status, now, source_id))
