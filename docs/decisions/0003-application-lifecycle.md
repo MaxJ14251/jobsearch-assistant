@@ -162,3 +162,30 @@ before that check existed are where it matters.
 - `jsa tailor`, when built, must call `require_application()` and must set the
   denormalized document pointers through the single function named in
   decision 2.
+
+## Note, 2026-12-04: the weekly apply plan
+
+Built from `docs/plans/2026-12-04-weekly-apply-plan.md` (phases 1, 2 and 4;
+the owner's decisions are recorded there). Measured before, from the
+tracker read-only (counts only): 28 applications, none since 2026-11-02;
+13 `ready` and 40 `saved`; `due_items` listed 69.
+
+- Today shows this local week's applications (Monday start), days since
+  the last one, and the owner's weekly target from `settings.weekly_target`.
+  No target is written for the owner; 0 hides it.
+- Saved and ready jobs quiet for `QUIET_DAYS` (21) since their last
+  activity, else since saved, are listed on Today with three presses. Same
+  threshold as `due_items`, which also skips a job until its
+  `applications.snoozed_until`. "Keep" writes only that column: no event,
+  no stage, no `last_activity_at`, because keeping a job is not progress
+  on it. "Withdraw" goes through `/job/{id}/stage` and `set_stage` as every
+  other move does. On a copy: 26 listed on open postings (5 shown), 21 on
+  closed postings counted.
+- `jsa outcomes --by age` groups by the posting's age when applied (posting
+  date, else the day found; a stand-in date after the application counts as
+  not recorded). On the tracker: up to 7 days 2, 8 to 30 days 6, over 30
+  days 18, not recorded 2; only "over 30" reaches `MIN_FOR_RATE`. The
+  plan's estimate (2 / 3 / 23) was a separate count; this is what
+  `jsa outcomes` counts.
+- The daily run's first report of each local week carries last week's
+  applications sent, replies heard and median posting age.

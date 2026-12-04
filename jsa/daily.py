@@ -13,7 +13,7 @@ import re
 import sqlite3
 import sys
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -111,8 +111,10 @@ def _run_step(name: str, db_path: Path) -> Step:
 # --- the summary ------------------------------------------------------------------
 
 
-def summarize(con: sqlite3.Connection, since: str) -> dict[str, Any]:
-    """What's new since `since` (a stored UTC stamp)."""
+def summarize(con: sqlite3.Connection, since: str,
+              week_of: date | None = None) -> dict[str, Any]:
+    """What's new since `since` (a stored UTC stamp). With `week_of` (a
+    Monday), also the week before it: see last_week()."""
     from . import approvals
 
     new = con.execute(
@@ -132,13 +134,46 @@ def summarize(con: sqlite3.Connection, since: str) -> dict[str, Any]:
         "review": con.execute("SELECT COUNT(*) FROM approvals WHERE decision = 'pending' "
                               "AND subject_type = 'document'").fetchone()[0],
         "model_calls": _yesterday(con),
+        **({"week": last_week(con, week_of)} if week_of else {}),
     }
+
+
+def last_week(con: sqlite3.Connection, monday: date) -> dict[str, Any]:
+    """The local week before `monday` (weekly apply plan, 2026-12-04):
+    applications sent, replies heard (as `jsa outcomes` counts hearing back:
+    not an automatic receipt, not a reply you dismissed) and the median
+    posting age at application, so the owner's own data can show whether
+    applying early pays. Counts only."""
+    import statistics
+
+    from .outcomes import posting_age
+    start, end = monday - timedelta(days=7), monday - timedelta(days=1)
+    within = lambda stamp: (lambda d: d is not None and start <= d <= end)(  # noqa: E731
+        db.local_date(stamp))
+    sent = [r for r in con.execute(
+        "SELECT a.applied_at, j.posted_at, j.discovered_at FROM applications a "
+        "JOIN jobs j ON j.id = a.job_id WHERE a.applied_at IS NOT NULL")
+        if within(r["applied_at"])]
+    ages = [a for a in (posting_age(r["posted_at"], r["discovered_at"], r["applied_at"])
+                        for r in sent) if a is not None]
+    replies = sum(1 for (at,) in con.execute(
+        "SELECT received_at FROM inbox_replies WHERE kind != 'received' "
+        "AND state != 'dismissed'") if within(at))
+    return {"from": start.isoformat(), "to": end.isoformat(), "sent": len(sent),
+            "replies": replies,
+            "median_age_days": round(statistics.median(ages)) if ages else None}
+
+
+def week_line(week: dict[str, Any]) -> str:
+    line = (f"Last week: {plural(week.get('sent', 0), 'application')} sent, "
+            f"{plural(week.get('replies', 0), 'reply', 'replies')} heard")
+    if week.get("median_age_days") is not None:
+        line += f", median posting age {plural(week['median_age_days'], 'day')}"
+    return line
 
 
 def _yesterday(con: sqlite3.Connection) -> dict[str, int]:
     """Yesterday's model calls (plan 26): what the day before this run cost."""
-    from datetime import date
-
     from . import ledger
     spent = ledger.on_day(date.today() - timedelta(days=1), con)
     return {"calls": spent.calls, "tokens_in": spent.tokens_in,
@@ -175,6 +210,12 @@ def run(skip: tuple[str, ...] = (), db_path: Path | None = None,
         # From the end of the run before: what it found, it already reported.
         since = (before["finished_at"] or before["started_at"]) if before else (
             now - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        # The weekly line: on the first run of a local week (Monday start,
+        # the owner's choice 2026-12-04), once.
+        today = now.astimezone().date()
+        monday = today - timedelta(days=today.weekday())
+        last_run = db.local_date(before["started_at"]) if before else None
+        week_of = monday if last_run is None or last_run < monday else None
         cur = con.execute("INSERT INTO daily_runs (started_at) VALUES (?)", (started,))
         con.commit()
         result = Run(cur.lastrowid, started)
@@ -189,7 +230,7 @@ def run(skip: tuple[str, ...] = (), db_path: Path | None = None,
 
     con = db.connect(db_path)
     try:
-        result.summary = summarize(con, since)
+        result.summary = summarize(con, since, week_of)
         failed_feeds = next((s.detail for s in result.steps
                              if s.name == "discover" and s.state == "failed"), "")
         result.summary["failed"] = [s.name for s in result.steps if s.state == "failed"]
@@ -215,6 +256,8 @@ def report(result: Run) -> str:
                  + summary_line(result.summary))
     for t in result.summary.get("top") or []:
         lines.append(f"  {t['score']:.2f}  #{t['job_id']} {t['company']} — {t['title']}")
+    if result.summary.get("week"):
+        lines.append(week_line(result.summary["week"]))
     calls = result.summary.get("model_calls") or {}
     if calls.get("calls"):
         tokens = (f", {calls['tokens_in']:,} tokens in / {calls['tokens_out']:,} out"

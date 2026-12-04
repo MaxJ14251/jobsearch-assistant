@@ -129,6 +129,33 @@ class TestTable(Tracker):
         speed = {r.group: r.n for r in outcomes.table(self.con, "speed", NOW)}
         self.assertEqual(speed, {"within 3 days of finding it": 1, "later": 1})
 
+    def test_age_groups_by_the_postings_age_when_applied(self):
+        """Weekly apply plan, phase 4 (2026-12-04): the owner's buckets, up to
+        7 / 8 to 30 / over 30 days, from the posting date, else the day it
+        was found. Measured that day on the owner's tracker: 2 / 3 / 23."""
+        fresh = self.app("applied", days_ago=10, discovered_days_ago=40)
+        middle = self.app("applied", days_ago=10, discovered_days_ago=40)
+        old = self.app("applied", days_ago=10, discovered_days_ago=40)
+        no_date = self.app("applied", days_ago=10, discovered_days_ago=15)
+        edge = self.app("applied", days_ago=10, discovered_days_ago=40)
+        # Boundaries: 7 days is "up to 7", 8 starts the next, 30 is still in it.
+        for app_id, posted in ((fresh, 17), (middle, 40), (old, 100), (edge, 18)):
+            self.con.execute("UPDATE jobs SET posted_at = ? WHERE id = "
+                             "(SELECT job_id FROM applications WHERE id = ?)",
+                             (stamp(posted), app_id))
+        self.app("ready")                                  # never went out
+        rows = {r.group: r for r in outcomes.table(self.con, "age", NOW)}
+        self.assertEqual({g: r.n for g, r in rows.items()},
+                         {"up to 7 days": 2, "8 to 30 days": 2, "over 30 days": 1})
+        self.assertTrue(all(r.rate is None for r in rows.values()))   # counts only
+        self.assertIn("age", outcomes.GROUPINGS)
+
+    def test_age_rates_appear_only_from_min_for_rate(self):
+        for _ in range(outcomes.MIN_FOR_RATE):
+            self.app("applied", days_ago=1, discovered_days_ago=3)
+        (row,) = outcomes.table(self.con, "age", NOW)
+        self.assertEqual((row.group, row.n, row.rate), ("up to 7 days", 10, 0.0))
+
     def test_cover_letter_and_redrafted(self):
         a = self.app("applied")
         self.con.execute("INSERT INTO documents (id,job_id,kind,path,version) "

@@ -31,13 +31,18 @@ from .words import plural
 POINTS = ("applied", "heard_back", "interview", "offer")
 _LEVEL = {"saved": 0, "drafting": 0, "ready": 0, "applied": 1,
           "phone_screen": 3, "technical": 3, "onsite": 3, "offer": 4}
-GROUPINGS = ("source_kind", "role_kind", "cover_letter", "redrafted", "speed", "via")
+GROUPINGS = ("source_kind", "role_kind", "cover_letter", "redrafted", "speed", "via",
+             "age")
 # Below this many applications a group shows counts only, no rate. On
 # 2026-10-02 the owner had 4 applications in all: any percentage would be
 # one person's luck, and ADR 0011 already refused to analyse twelve notes.
 MIN_FOR_RATE = 10
 # "speed": applied within this many days of the posting being found.
 FAST_DAYS = 3
+# "age": the posting's age when you applied, in the owner's buckets (weekly
+# apply plan, 2026-12-04): (upper bound in days or None, label). Measured
+# that day: 2, 3 and 23 of 28 applications.
+AGE_BUCKETS = ((7, "up to 7 days"), (30, "8 to 30 days"), (None, "over 30 days"))
 
 
 @dataclass
@@ -50,6 +55,25 @@ class Outcome:
     closed: bool
     quiet: bool
     days_since_applied: int | None
+
+
+def posting_age(posted_at: str | None, discovered_at: str | None,
+                applied_at: str | None) -> int | None:
+    """Whole days from the posting date (else the day the tool found it) to
+    the application. `posted_at` is the board's first-published date
+    (checked 2026-12-04), so an evergreen posting reads old. None when a date
+    is missing, or the stand-in date comes after the application."""
+    start, applied = _when(posted_at) or _when(discovered_at), _when(applied_at)
+    if not (start and applied):
+        return None
+    days = (applied - start).days
+    return days if days >= 0 else None
+
+
+def age_bucket(days: int | None) -> str:
+    if days is None:
+        return "not recorded"
+    return next(label for top, label in AGE_BUCKETS if top is None or days <= top)
 
 
 def _when(stamp: str | None) -> datetime | None:
@@ -158,6 +182,12 @@ def _group(con: sqlite3.Connection, o: Outcome, by: str) -> str:
             return "not recorded"
         return (f"within {FAST_DAYS} days of finding it"
                 if (applied - found).days <= FAST_DAYS else "later")
+    if by == "age":
+        row = con.execute("SELECT j.posted_at, j.discovered_at, a.applied_at "
+                          "FROM applications a JOIN jobs j ON j.id = a.job_id "
+                          "WHERE a.id = ?", (o.application_id,)).fetchone()
+        return age_bucket(posting_age(row["posted_at"], row["discovered_at"],
+                                      row["applied_at"]))
     raise ValueError(f"group by one of {', '.join(GROUPINGS)}")
 
 

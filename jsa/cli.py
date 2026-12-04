@@ -2002,7 +2002,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_out = sub.add_parser("outcomes", help="what happened to each application")
     p_out.add_argument("--by", choices=["source_kind", "role_kind", "cover_letter",
-                                        "redrafted", "speed", "via"],
+                                        "redrafted", "speed", "via", "age"],
                        help="plain counts per group instead of the list")
     p_out.set_defaults(func=cmd_outcomes)
 
