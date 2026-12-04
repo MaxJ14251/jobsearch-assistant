@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS sources (
     last_status     TEXT,                          -- 'ok' or the error message
     fail_streak     INTEGER NOT NULL DEFAULT 0,    -- failed polls in a row (feed health)
     last_ok_at      TEXT,                          -- the last poll that worked
-    created_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+    created_at      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
     archived_at     TEXT
 );
 

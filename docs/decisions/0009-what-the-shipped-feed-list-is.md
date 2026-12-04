@@ -199,12 +199,18 @@ all failed on discovery, by the same 13 feeds (all 12 Workday boards and
 The Muse), refused for a rate limit each run.
 
 - A feed refused for a rate limit twice in a row waits 1, 2, 4, then 7
-  days between tries (owner's decision), so each is still tried at least
-  weekly. Other failures are tried every run.
+  days between tries (owner's decision), so each is due at least weekly.
+  A Workday limit met partway through a board (on a detail request) counts
+  as a limit too. Other failures are tried every run.
 - A Workday board not asked because an earlier board met the 429 is
-  "not reached (Workday paused)": no request, no failure, no streak.
+  "not reached (Workday paused)": no request, no failure, no streak. So
+  under the run-wide pause a Workday board may actually be asked less
+  often than weekly; the banner keeps it listed meanwhile. It counts as
+  already reported only when the limit met this run was, or the board is
+  itself in back-off.
 - A run whose only failures are limits already reported is ok (owner's
-  decision); a first limit or a new kind of failure still fails it. The
+  decision); a first limit (wherever it is met) or a new kind of failure
+  still fails it. The
   daily output and banner list each stale feed with the days since it last
   worked.
 
