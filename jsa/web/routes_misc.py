@@ -46,6 +46,31 @@ def register(app, ctx) -> None:
         return RedirectResponse(back if back in ("/", "/pipeline", "/today") else "/",
                                 status_code=303)
 
+    @app.post("/settings/weekly-target")
+    def weekly_target_set(target: str = Form("")):
+        """The owner's weekly application target on Today (weekly apply plan,
+        2026-12-04). Writes only its settings row; 0 hides the target."""
+        from .routes_today import WEEKLY_TARGET_KEY, WEEKLY_TARGET_MAX
+        try:
+            n = int(target.strip())
+        except ValueError:
+            n = -1
+        if not 0 <= n <= WEEKLY_TARGET_MAX:
+            return RedirectResponse("/today?" + urlencode(
+                {"msg": f"The weekly target is a whole number from 0 to "
+                        f"{WEEKLY_TARGET_MAX}; 0 hides it.", "bad": 1}), status_code=303)
+        con = connect()
+        try:
+            con.execute("INSERT INTO settings (key, value) VALUES (?, ?) "
+                        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                        (WEEKLY_TARGET_KEY, str(n)))
+            con.commit()
+        finally:
+            con.close()
+        return RedirectResponse("/today?" + urlencode(
+            {"msg": f"Weekly target set to {n}." if n else "Weekly target hidden.",
+             "bad": 0}), status_code=303)
+
     @app.get("/basemap/{tier}")
     def basemap_tier(tier: str, home: str = "", x: float = 0.0, y: float = 0.0,
                      v: str = ""):   # v: only makes the URL change with the data

@@ -118,5 +118,135 @@ class TestThePage(unittest.TestCase):
                 self.assertIn('<nav class="side" aria-label="Main">', self.client.get(url).text)
 
 
+def stamp(day, hour=17):
+    """A UTC stamp for `hour` o'clock local time on `day`, so the test reads
+    the same week in any timezone."""
+    from datetime import datetime, timezone
+    local = datetime(day.year, day.month, day.day, hour).astimezone()
+    return local.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+class TestThisWeek(unittest.TestCase):
+    """Phase 1 of the weekly apply plan (2026-12-04): applications sent this
+    local week (Monday start, the owner's choice), days since the last one,
+    and the owner's own weekly target, shown only when set."""
+
+    def setUp(self):
+        self.box = Sandbox()
+        self.addCleanup(self.box.cleanup)
+        self.con = self.box.connect()
+        self.addCleanup(self.con.close)
+        for jid in (11, 12, 13, 14):
+            self.con.execute("INSERT INTO jobs (id,company_id,title,url) "
+                             "VALUES (?,1,'Analyst',?)", (jid, f"https://x/{jid}"))
+
+    def applied(self, app_id, day, hour=17):
+        self.con.execute("INSERT INTO applications (id,job_id,status,applied_at) "
+                         "VALUES (?,?,'applied',?)", (app_id, app_id, stamp(day, hour)))
+
+    def test_counts_this_local_week_from_monday(self):
+        from datetime import date
+        from jsa.web.routes_today import this_week
+        thursday = date(2026, 12, 3)
+        self.applied(11, date(2026, 11, 30), hour=0)     # Monday, just after midnight
+        self.applied(12, date(2026, 12, 2))              # Wednesday
+        self.applied(13, date(2026, 11, 29), hour=23)    # the Sunday before: last week
+        week = this_week(self.con, thursday)
+        self.assertEqual(week["sent"], 2)
+        self.assertEqual(week["days_since"], 1)
+        self.assertIsNone(week["target"])
+
+    def test_a_monday_starts_a_new_week(self):
+        from datetime import date
+        from jsa.web.routes_today import this_week
+        self.applied(11, date(2026, 11, 29))             # Sunday
+        week = this_week(self.con, date(2026, 11, 30))   # Monday
+        self.assertEqual(week["sent"], 0)
+        self.assertEqual(week["days_since"], 1)
+
+    def test_nothing_applied_yet(self):
+        from datetime import date
+        from jsa.web.routes_today import this_week
+        week = this_week(self.con, date(2026, 12, 3))
+        self.assertEqual((week["sent"], week["days_since"]), (0, None))
+
+    def test_the_target_is_the_owners_setting_and_zero_hides_it(self):
+        from datetime import date
+        from jsa.web.routes_today import this_week
+        self.con.execute("INSERT INTO settings (key, value) VALUES ('weekly_target', '5')")
+        self.assertEqual(this_week(self.con, date(2026, 12, 3))["target"], 5)
+        self.con.execute("UPDATE settings SET value = '0' WHERE key = 'weekly_target'")
+        self.assertIsNone(this_week(self.con, date(2026, 12, 3))["target"])
+        self.con.execute("UPDATE settings SET value = 'lots' WHERE key = 'weekly_target'")
+        self.assertIsNone(this_week(self.con, date(2026, 12, 3))["target"])
+
+
+class TestThisWeekOnThePage(unittest.TestCase):
+    def setUp(self):
+        self.box = Sandbox()
+        self.addCleanup(self.box.cleanup)
+        self.client, self.app = make_client(self.box.db, self.box.out, profile={"x": 1})
+        self.csrf = self.app.state.csrf_token
+
+    def set_target(self, value):
+        return self.client.post("/settings/weekly-target",
+                                data={"csrf": self.csrf, "target": value},
+                                follow_redirects=False)
+
+    def test_no_target_until_the_owner_sets_one(self):
+        page = self.client.get("/today").text
+        self.assertIn('aria-labelledby="this-week"', page)
+        self.assertIn("sent this week", page)
+        self.assertNotIn("weekly target of", page)
+        self.assertIn('name="target"', page)                 # the form, empty
+        self.assertNotIn('name="target" value=', page)       # no default offered
+
+    def test_a_target_is_shown_once_set_and_zero_hides_it(self):
+        r = self.set_target("4")
+        self.assertEqual(r.status_code, 303)
+        self.assertTrue(r.headers["location"].startswith("/today"))
+        page = self.client.get("/today").text
+        self.assertIn("0 of 4", page)
+        self.set_target("0")
+        self.assertNotIn(" of 4", self.client.get("/today").text)
+
+    def test_saving_the_target_writes_only_the_settings_row(self):
+        tables = ("applications", "application_events", "approvals", "documents",
+                  "jobs", "daily_runs")
+        def snapshot():
+            con = self.box.connect()
+            try:
+                return [[tuple(r) for r in con.execute(f"SELECT * FROM {t} ORDER BY rowid")]
+                        for t in tables]
+            finally:
+                con.close()
+        before = snapshot()
+        self.set_target("5")
+        self.assertEqual(snapshot(), before)
+        con = self.box.connect()
+        try:
+            rows = [tuple(r) for r in con.execute("SELECT key, value FROM settings")]
+        finally:
+            con.close()
+        self.assertEqual(rows, [("weekly_target", "5")])
+
+    def test_a_target_out_of_range_is_refused(self):
+        for bad in ("31", "-1", "five", ""):
+            with self.subTest(value=bad):
+                r = self.set_target(bad)
+                self.assertEqual(r.status_code, 303)
+                self.assertIn("bad=1", r.headers["location"])
+        con = self.box.connect()
+        try:
+            self.assertEqual(con.execute("SELECT COUNT(*) FROM settings").fetchone()[0], 0)
+        finally:
+            con.close()
+
+    def test_the_form_needs_the_page_token(self):
+        r = self.client.post("/settings/weekly-target", data={"target": "5"},
+                             follow_redirects=False)
+        self.assertEqual(r.status_code, 403)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -8,6 +8,9 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- Today has a "This week" panel: applications sent this week (Monday
+  start), days since your last one, and the next ready job. You can set a
+  weekly target there; none is set for you, and 0 hides it.
 - **Canada** as a second country (`country: CA`): Statistics Canada towns,
   three-character postal areas (a full postal code is never kept), province
   scoring, Canadian dollars, kilometres, "legally entitled to work in

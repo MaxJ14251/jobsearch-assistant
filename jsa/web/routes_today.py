@@ -1,15 +1,16 @@
-"""Today: the redesign's home page (2026-10-27). One next step, what is
-waiting on you, three numbers and the newest strong matches. It reads only;
-every action it points to lives on its own page."""
+"""Today: the redesign's home page (2026-10-27). One next step, this week's
+applications (2026-12-04), what is waiting on you, three numbers and the
+newest strong matches. It reads only; every action it points to lives on its
+own page, and the weekly target's form posts to /settings/weekly-target."""
 
 from __future__ import annotations
 
 import sqlite3
-from datetime import date
+from datetime import date, timedelta
 
 from fastapi.responses import HTMLResponse
 
-from .. import approvals
+from .. import approvals, db
 
 # Matches at or above this are "strong", as on Pipeline's empty-state note.
 from .routes_pipeline import STRONG_MATCH
@@ -47,6 +48,38 @@ def next_step(counts: dict[str, int]) -> dict[str, str]:
     return {"text": "You're caught up", "href": "/", "action": "Browse matches"}
 
 
+# The owner's weekly target, set on Today; absent or 0 shows none (weekly
+# apply plan, 2026-12-04: shown, no default).
+WEEKLY_TARGET_KEY = "weekly_target"
+WEEKLY_TARGET_MAX = 30
+
+
+def weekly_target(con: sqlite3.Connection) -> int | None:
+    row = con.execute("SELECT value FROM settings WHERE key = ?",
+                      (WEEKLY_TARGET_KEY,)).fetchone()
+    try:
+        n = int(row[0]) if row else 0
+    except (TypeError, ValueError):
+        return None
+    return n if 0 < n <= WEEKLY_TARGET_MAX else None
+
+
+def this_week(con: sqlite3.Connection, today: date | None = None) -> dict:
+    """Applications sent this local week (Monday start, the owner's choice
+    2026-12-04), whole days since the last one, and the target if set.
+
+    Every applied_at counts, whatever stage the application has moved to
+    since: a rejection later does not unsend it."""
+    today = today or date.today()
+    monday = today - timedelta(days=today.weekday())
+    days = [d for d in (db.local_date(r[0]) for r in con.execute(
+        "SELECT applied_at FROM applications WHERE applied_at IS NOT NULL")) if d]
+    last = max(days, default=None)
+    return {"sent": sum(1 for d in days if monday <= d <= today),
+            "days_since": (today - last).days if last else None,
+            "target": weekly_target(con)}
+
+
 def plural_n(n: int, one: str, many: str | None = None) -> str:
     from . import plural
     return plural(n, one, many)
@@ -57,7 +90,7 @@ def register(app, ctx) -> None:
     render = ctx.render
 
     @app.get("/today", response_class=HTMLResponse)
-    def today_page():
+    def today_page(msg: str = "", bad: int = 0):
         from .. import applyqueue, turbo
         con = connect()
         try:
@@ -66,13 +99,15 @@ def register(app, ctx) -> None:
                 replies = one("SELECT COUNT(*) FROM inbox_replies WHERE state = 'pending'")
             except sqlite3.OperationalError:          # an older tracker: no inbox yet
                 replies = 0
+            session = applyqueue.ready_to_apply(con)["items"]
+            week = this_week(con)
             counts = {
                 "replies": replies,
                 # Documents only: an outreach note waiting is not a draft
                 # that stands between you and applying.
                 "drafts": one("SELECT COUNT(*) FROM approvals WHERE decision = 'pending' "
                               "AND subject_type = 'document'"),
-                "ready": len(applyqueue.ready_to_apply(con)["items"]),
+                "ready": len(session),
                 "due": sum(1 for d in approvals.due_items(con, days=0)
                            if d.days_out is not None and d.days_out <= 0),
                 "undrafted": len(turbo.batch_candidates(con)[0]),
@@ -90,5 +125,7 @@ def register(app, ctx) -> None:
         finally:
             con.close()
         return render("today", "today", title="Today", counts=counts,
-                      step=next_step(counts), newest=newest, strong_at=STRONG_MATCH,
+                      step=next_step(counts), newest=newest, week=week,
+                      next_ready=session[0] if session else None, msg=msg, bad=bad,
+                      target_max=WEEKLY_TARGET_MAX, strong_at=STRONG_MATCH,
                       day=date.today().strftime("%A, %B %d").replace(" 0", " "))
