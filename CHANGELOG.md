@@ -6,6 +6,22 @@ version number lives in one place, `jsa/__init__.py`.
 
 ## [Unreleased]
 
+### Changed
+
+- **Feed health across runs.** A feed refused for a rate limit twice in a
+  row (a Workday limit met partway through a board counts) is asked less
+  often: after 1, 2, 4, then 7 days, so it is due at least weekly. It shows
+  as "skipped: rate limited N runs in a row, next try <date>". Workday
+  boards not asked because an earlier board met the limit show as "not
+  reached (Workday paused)" and don't add to their own streak; under that
+  run-wide pause each Workday board may actually be asked less often than
+  weekly. `jsa daily`
+  and the dashboard banner list each stale feed with the days since it
+  last worked, and a run whose only failures are limits already reported
+  is no longer marked failed; a new kind of failure still is
+  ([ADR 0009](docs/decisions/0009-what-the-shipped-feed-list-is.md), note
+  of 2026-12-03).
+
 ### Added
 
 - **Canada** as a second country (`country: CA`): Statistics Canada towns,
