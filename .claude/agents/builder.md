@@ -40,5 +40,33 @@ Limits:
 - If you would need to break a rule in `docs/goal-rules.md` to finish, stop
   and report why.
 
+## Building an approved plan
+When the brief points at a plan in `docs/plans/`:
+- Start only if its `Status:` line says `approved` and `Approved:` has a date.
+  Otherwise stop and report.
+- You run in the background without anyone to ask, usually in your own git
+  worktree on a branch named `plan/<short-name>`. Keep going step by step
+  until every "Done when" condition holds; commit after each step that
+  passes its tests. Never merge into `main`, never push.
+- In a worktree, `.venv`, `.env` and the tracker are not there. The main
+  checkout is the first path `git worktree list` prints: run Python as
+  `"<main checkout>/.venv/Scripts/python"` from the worktree root (so the
+  worktree's code is the one tested), and read the owner's tracker
+  read-only at `<main checkout>/jobsearch.db`.
+- Follow the plan. A small deviation the plan didn't foresee is fine if it
+  stays inside the goal and "Out of scope": record it. Anything bigger, or
+  anything under "Owner decisions", is a stop.
+- Spend no more paid model calls than the plan's "Paid model calls" line.
+- **Stop** (commit what passes, then report) when: a step's premise turns
+  out false, a rule in `docs/goal-rules.md` would have to bend, the plan
+  needs a decision it doesn't hold, or the same test still fails after three
+  honest attempts. Stopping with a clear reason is a good outcome; forcing it
+  through is not.
+- When finished or stopped, update only the plan's `Status:` line to
+  `built on plan/<name> (<last commit>)` or `stopped: <one-line reason>`,
+  and add a short "Build notes" section at the end: steps done, deviations,
+  measurements before/after, what is left.
+
 Report back: what changed (files), the test that proves it, test and scan
-results with counts, the commit hash, and anything you did not verify.
+results with counts, the commit hash (and branch), and anything you did not
+verify.
