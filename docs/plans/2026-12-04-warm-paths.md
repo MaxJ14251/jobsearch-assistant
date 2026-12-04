@@ -1,7 +1,7 @@
 # Plan: Warm paths to a referral
-Status: drafting
-Refinement passes: 0
-Proposed:
+Status: proposed
+Refinement passes: 1
+Proposed: 2026-12-04
 Approved:
 
 ## Goal
@@ -32,10 +32,17 @@ Measured 2026-12-04 from the owner's tracker (read only, counts only):
   (grep, 2026-12-04). Contacts can be added on the job page
   (`POST /job/{id}/contact`, `jsa/web/routes_job.py`) and from the CLI
   (`jsa contact add`), but only per job, never per company.
-- Lead, not yet sourced: that referred applicants are interviewed at a
-  higher rate than cold ones. A refinement pass must source this from a
-  public page or drop it; the plan's measure does not depend on it,
-  because `--by referral` measures it on the owner's own data.
+- Outside evidence: Burks, Cowgill, Hoffman and Housman, "The Value of
+  Hiring through Employee Referrals", Quarterly Journal of Economics
+  130(2), 2015, pp. 805-839 (personnel data from nine large firms in call
+  centers, trucking and high tech). Its abstract reports that referred
+  applicants are more likely to be hired than non-referred ones with
+  similar skill characteristics. Read 2026-12-04 via the abstract
+  listing at https://ideas.repec.org/a/oup/qjecon/v130y2015i2p805-839.html
+  (search summary of the abstract; the full paper was not read). It
+  speaks to hiring, not to interview invitations, and to large employers
+  in three industries; the plan's own measure, `--by referral` on the
+  owner's data, is what decides whether this works here.
 
 ## Done when
 - Phase 1: the job page of a saved, ready or applied job has a "Referred
@@ -44,9 +51,10 @@ Measured 2026-12-04 from the owner's tracker (read only, counts only):
   show "referred" when set; `jsa outcomes --by referral` prints groups
   "referred" and "cold". Tests for each pass; full suite passes.
 - Phase 2: a Companies page section lists the owner's contacts per company
-  with an add form (name, title, relationship; no LinkedIn URL needed), and
-  Today shows "You know someone at N companies in your queue" linking to
-  those jobs, hidden when N is 0. Tests pass.
+  with an add form (name, title, relationship; no LinkedIn URL needed) and,
+  under each company, its saved and ready jobs as links; Today shows
+  "You know someone at N companies in your queue" linking to that section
+  (`/companies#contacts`), hidden when N is 0. Tests pass.
 - Phase 3: a refused outreach draft leaves a trace the owner can see (count
   of refusals per contact on the job page), without storing refused text.
   Test: a mocked refusal increments the count; no `outreach` row is made.
@@ -54,27 +62,55 @@ Measured 2026-12-04 from the owner's tracker (read only, counts only):
   with a referral, outreach rows, and interview rate by referral group.
 
 ## Steps
-1. (Phase 1) Test first in `tests/test_job_outreach.py`: posting a contact
+1. (Phase 1) Test first in `tests/test_job_outreach.py` (existing; it
+   already tests `POST /job/{id}/contact` and drafting): posting a contact
    id to a new `POST /job/{job_id}/referral` sets
-   `applications.referral_contact_id`; a contact at another company is
-   refused; an empty value clears it; no stage, status or approval changes.
-   Then add the route in `jsa/web/routes_job.py` and the select in
+   `applications.referral_contact_id`; a contact at another company or an
+   archived contact is refused; an empty value clears it; a job with no
+   `applications` row is refused with a message (saved jobs get their row
+   in `jsa/approvals.py`, the `INSERT INTO applications ... 'saved'`);
+   no `status`, `approvals` or event row changes. Then add the route in
+   `jsa/web/routes_job.py` beside `add_contact` (the job page already
+   loads this company's unarchived contacts into `contacts`, same file
+   around the "Outreach (ADR 0010)" comment) and the select in
    `jsa/web/templates/job.html`, beside the contacts list.
-2. (Phase 1) Test first in `tests/test_outcomes.py`: `_group(..., "referral")`
-   returns "referred" or "cold". Add "referral" to `GROUPINGS` in
-   `jsa/outcomes.py` and to the `--by` choices in `jsa/cli.py`.
-3. (Phase 1) Pipeline card shows "referred" when set
-   (`jsa/web/templates/pipeline.html`, `jsa/web/routes_pipeline.py`).
-   Test the rendered text.
-4. (Phase 2) Contacts per company on `jsa/web/templates/companies.html`
-   with an add form that calls the existing `outreach.add_contact`. Test:
-   adding a contact here makes it appear on every job page at that company.
-5. (Phase 2) Today line in `jsa/web/routes_today.py`: count of distinct
-   companies in saved or ready that have at least one unarchived contact,
-   linking to a Pipeline filter. Test with a fictional fixture.
-6. (Phase 3) Record refusals: decide storage (see Owner decisions), test
-   that a mocked `FabricationError` in `outreach.draft()` is counted, then
-   show the count on the job page next to the draft button.
+2. (Phase 1) Test first in `tests/test_outcomes.py`: `_group(con, o,
+   "referral")` returns "referred" when `referral_contact_id` is set,
+   else "cold"; `cli.cmd_outcomes(Namespace(by="referral"))` returns 0.
+   Add "referral" to `GROUPINGS` in `jsa/outcomes.py`, a branch in
+   `_group()` modelled on the existing `"via"` branch (one SELECT on
+   `applications`), and "referral" to the `--by` choices of the
+   `outcomes` parser in `jsa/cli.py` (the list beside `"via"`). The
+   existing `MIN_FOR_RATE = 10` rule stays: groups under 10 show counts
+   only.
+3. (Phase 1) Pipeline card shows "referred" when set: add
+   `a.referral_contact_id` to the card query in `pipeline()` in
+   `jsa/web/routes_pipeline.py` and a label in
+   `jsa/web/templates/pipeline.html`. Test the rendered text with one
+   referred and one cold fictional application.
+4. (Phase 2) A "People you know" section (`id="contacts"`) on
+   `jsa/web/templates/companies.html` (today it holds an education table
+   and "Job boards read while applying"; served by `companies_page()` in
+   `jsa/web/routes_companies.py`). Per company with at least one
+   unarchived contact: the contacts, and the company's saved and ready
+   jobs as links. Plus an add form posting to a new
+   `POST /companies/contact` that calls the existing
+   `outreach.add_contact` with the chosen `company_id` and the same
+   name and relationship checks as `POST /job/{id}/contact`. Tests:
+   adding a contact here makes it appear on a job page at that company;
+   an empty name or unknown relationship is refused.
+5. (Phase 2) Today line in `jsa/web/routes_today.py` (`today_page()`):
+   count of distinct companies with a saved or ready application and at
+   least one unarchived contact, linking to `/companies#contacts`; no line
+   when 0. Test with a fictional fixture: 0 shows nothing, 2 shows "2
+   companies". The Pipeline page has no company filter today
+   (`pipeline()` takes only `msg`, `bad`, `saved_sort`), so this plan
+   links to the Companies section instead of adding one.
+6. (Phase 3) Record refusals per the owner's storage choice (Owner
+   decisions). Test first: with `outreach.attempts` mocked so `draft()`
+   raises `FabricationError`, the contact's refusal count goes up by 1
+   and no `outreach` row is inserted; then show the count on the job page
+   next to the draft button. The refused text is never stored.
 7. Each phase: CHANGELOG line, a dated note on ADR 0004, full suite,
    `tools/scan_secrets.py`.
 
@@ -97,10 +133,17 @@ existing job-page button, paid per press as today and outside this plan.
 - Does the owner have contacts at any of the 29 companies in the queue?
   If none, phase 1's `--by referral` will show only "cold" for a while and
   phase 2 matters more than phase 1; the order may flip.
-- Phase 3 storage: a new column on `contacts` (refusal count), a row in
-  a new table, or only the existing `model_calls` log joined by time. The
-  plan prefers no schema change if a refinement pass shows the log can be
-  tied to a contact.
+- Phase 3 storage. Checked 2026-12-04: the `model_calls` table
+  (`jsa/resources/schema.sql`) has no job or contact column, only time,
+  purpose and model, so the log cannot be tied to a contact; that option
+  is out. The choice is (a) one integer column on `contacts`, e.g.
+  `refused_drafts INTEGER NOT NULL DEFAULT 0`, added by the existing
+  `migrate()` in `jsa/db.py`, which already runs `ALTER TABLE ... ADD
+  COLUMN` for new schema columns; or (b) a new table of (contact, job,
+  time) rows, which also says which job each refusal was for. Or (c)
+  drop phase 3. Recommendation: (a), the smallest change that answers
+  "how often does this contact's draft get refused".
+- Approve phase by phase or all three at once.
 
 ## Risks and undo
 - Other people's names live in the owner's tracker (allowed by ADR 0004,
@@ -115,3 +158,16 @@ existing job-page button, paid per press as today and outside this plan.
   baseline counts taken read-only; code paths checked by grep. Not yet
   done: source the referral-rate lead, confirm Pipeline filter support,
   check `companies.html` structure, size phase 3 storage.
+- 2026-12-04 (pass 1): re-took the baseline read-only (unchanged: 0
+  contacts, 0 outreach rows, 0 referrals; 40 saved, 13 ready, 22
+  applied; outreach calls 35 and 24). Verified every named file, route
+  and function exists. Replaced the unsourced "interviewed more often"
+  lead with the Burks et al. 2015 QJE abstract, which says hired, not
+  interviewed. Found no company filter on Pipeline, so phase 2's Today
+  link now goes to a new Companies section. Found `model_calls` has no
+  contact column, so phase 3 storage narrowed to a column, a table or
+  dropping it, with a recommendation. Steps now name the exact queries
+  and the `"via"` branch to copy. Readiness bar met: set to proposed.
+  Night-shift notes read this run (application-trackers,
+  simplify-autofill); neither bears on this plan; kept for the next
+  IDEAS.md refresh.
