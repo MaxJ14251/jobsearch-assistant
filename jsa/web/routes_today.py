@@ -66,6 +66,9 @@ def register(app, ctx) -> None:
                 replies = one("SELECT COUNT(*) FROM inbox_replies WHERE state = 'pending'")
             except sqlite3.OperationalError:          # an older tracker: no inbox yet
                 replies = 0
+            # Due and gone quiet, the same rule Pipeline flags by, shown as
+            # two numbers so a date you set stays distinct (2026-12-04).
+            attention = approvals.due_items(con, days=0)
             counts = {
                 "replies": replies,
                 # Documents only: an outreach note waiting is not a draft
@@ -73,8 +76,9 @@ def register(app, ctx) -> None:
                 "drafts": one("SELECT COUNT(*) FROM approvals WHERE decision = 'pending' "
                               "AND subject_type = 'document'"),
                 "ready": len(applyqueue.ready_to_apply(con)["items"]),
-                "due": sum(1 for d in approvals.due_items(con, days=0)
+                "due": sum(1 for d in attention
                            if d.days_out is not None and d.days_out <= 0),
+                "quiet": sum(1 for d in attention if d.days_out is None),
                 "undrafted": len(turbo.batch_candidates(con)[0]),
                 "strong": one("SELECT COUNT(*) FROM v_new_matches WHERE match_score >= ?",
                               STRONG_MATCH),

@@ -20,7 +20,7 @@
   {% if strong %}<a class="plain" href="/">{{ strong|plural('unreviewed match', 'unreviewed matches') }} score{{ 's' if strong == 1 }} {{ strong_at }} or higher</a>: save the ones you want on Matches, or go through them in <a class="plain" href="/turbo">Turbo</a>.
   {% else %}And no unreviewed match scores {{ strong_at }} or higher: <a class="plain" href="/">see all matches</a>.{% endif %}</p>{% endif %}
 {% if replies_count %}<p class="note" role="status"><a class="plain" href="/replies">{{ replies_count|plural('email reply', 'email replies') }} waiting on you</a> in Replies.</p>{% endif %}
-{% set ns = namespace(first_due=false) %}
+{% set ns = namespace(first_due=false, first_quiet=false) %}
 <div class="board">
 {% for stage, items in groups %}
 <section class="col glass" aria-label="{{ stage|replace('_',' ') }}">
@@ -42,7 +42,7 @@
 </form>{% endif %}
 {% for r in items %}
 {% set is_due = r.days_out is not none and r.days_out <= 0 %}
-<div class="card" id="app-{{ r.job_id }}">{% if is_due and not ns.first_due %}{% set ns.first_due = true %}<span id="first-due"></span>{% endif %}
+<div class="card" id="app-{{ r.job_id }}">{% if is_due and not ns.first_due %}{% set ns.first_due = true %}<span id="first-due"></span>{% endif %}{% if r.quiet and not ns.first_quiet %}{% set ns.first_quiet = true %}<span id="first-quiet"></span>{% endif %}
   <div class="row1">
     <span class="title"><a class="plain" href="/job/{{ r.job_id }}">{{ r.title }}</a></span>
     <span class="co">{{ r.company }}</span>

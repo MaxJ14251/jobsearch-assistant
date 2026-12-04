@@ -13,6 +13,7 @@
       <h2 id="waiting" class="group-head">Waiting on you</h2>
       <div class="group glass">
         <a class="row" href="/pipeline#first-due"><span>Follow-ups due</span><span class="n {{ 'due' if counts.due }}">{{ counts.due }}</span></a>
+        <a class="row" href="/pipeline#first-quiet"><span>Gone quiet, no follow-up set</span><span class="n">{{ counts.quiet }}</span></a>
         <a class="row" href="/review"><span>Drafts to approve</span><span class="n">{{ counts.drafts }}</span></a>
         <a class="row" href="/replies"><span>Replies to confirm</span><span class="n">{{ counts.replies }}</span></a>
         {% if counts.outreach %}<a class="row" href="/review"><span>Outreach messages to approve</span><span class="n">{{ counts.outreach }}</span></a>{% endif %}
