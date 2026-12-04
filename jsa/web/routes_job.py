@@ -322,7 +322,8 @@ def register(app, ctx) -> None:
         applications.referral_contact_id and nothing else: no stage, no
         approval, no event."""
         choice = contact_id.strip()
-        if choice and not choice.isdigit():
+        # isdecimal, not isdigit: "²" is a digit int() refuses (review 2026-12-04).
+        if choice and not choice.isdecimal():
             return back_to_job(job_id, "Choose one of your contacts at this company.", True)
         con = connect()
         try:

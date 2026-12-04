@@ -36,12 +36,16 @@ def people_you_know(con) -> tuple[list[dict], list[dict]]:
             by_company[j["company_id"]]["jobs"].append(dict(j))
     from ..approvals import CLOSED
     closed = tuple(sorted(CLOSED))
+    # Real employers only: an aggregator feed is stored as a company named
+    # "(aggregator) ..." (inbox.py reads it the same way), and nobody works
+    # at a feed (session check 2026-12-04: the select started on one).
     choices = [dict(r) for r in con.execute(
-        "SELECT co.id, co.name FROM companies co WHERE co.id IN ("
+        "SELECT co.id, co.name FROM companies co WHERE co.name NOT LIKE '(aggregator)%' "
+        "AND (co.id IN ("
         "SELECT j.company_id FROM applications a JOIN jobs j ON j.id = a.job_id "
         f"WHERE a.archived_at IS NULL AND a.status NOT IN ({','.join('?' * len(closed))})) "
-        "OR co.id IN (SELECT company_id FROM contacts WHERE archived_at IS NULL) "
-        "ORDER BY co.name", closed)]
+        "OR co.id IN (SELECT company_id FROM contacts WHERE archived_at IS NULL)) "
+        "ORDER BY co.name COLLATE NOCASE", closed)]
     return list(by_company.values()), choices
 
 
@@ -95,7 +99,8 @@ def register(app, ctx) -> None:
             return back_to_contacts("A contact needs a name.", True)
         if relationship not in RELATIONSHIPS:
             return back_to_contacts(f"Unknown relationship {relationship!r}.", True)
-        if not company_id.strip().isdigit():
+        # isdecimal, not isdigit: "²" is a digit int() refuses (review 2026-12-04).
+        if not company_id.strip().isdecimal():
             return back_to_contacts("Choose a company.", True)
         con = connect()
         try:

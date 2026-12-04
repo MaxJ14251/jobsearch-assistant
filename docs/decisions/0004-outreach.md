@@ -111,12 +111,14 @@ the contacts and that company's saved and ready jobs, and an add form
 (`POST /companies/contact`, the same name and relationship checks as the
 job page's, through `outreach.add_contact`; no LinkedIn URL or email is
 asked for). The form offers companies with an open application or a
-contact, not every company in the tracker. Today shows "You know someone
+contact, not every company in the tracker, and never an aggregator feed
+(a company named "(aggregator) ..."): nobody works at a feed. Today shows "You know someone
 at N companies in your queue" (saved or ready, at least one unarchived
 contact), hidden at 0. Pipeline has no company filter, so the line links
 to the Companies section. Measured before: the owner's queue (40 saved,
 13 ready) spans 29 companies; 0 have a contact, so the line is hidden today.
-The add form offers 33 companies on that tracker.
+The add form offers 30 companies on that tracker (33 before aggregator
+feeds were left out).
 
 Phase 3. 59 outreach model calls (35 drafts, 24 shortenings) between
 2026-10-11 and 2026-10-26 left no row: a draft the check refuses raises

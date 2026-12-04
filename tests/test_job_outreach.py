@@ -173,7 +173,8 @@ class TestReferredBy(unittest.TestCase):
         self.assertEqual(self.everything_else(), before)
 
     def test_another_companys_or_an_archived_contact_is_refused(self):
-        for contact in ("3", "2", "999", "x"):
+        # "²": isdigit() but not int() (review, 2026-12-04).
+        for contact in ("3", "2", "999", "x", "²"):
             with self.subTest(contact=contact):
                 r = self.post("/job/1/referral", contact_id=contact)
                 self.assertIn("bad=1", r.headers["location"])

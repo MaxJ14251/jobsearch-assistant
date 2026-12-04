@@ -90,6 +90,29 @@ class TestPeopleYouKnow(WarmBox):
         self.assertIn('action="/companies/contact"', section)
         self.assertIn('<option value="1">Acme</option>', section)
 
+    def test_a_digit_int_rejects_is_refused_not_a_server_error(self):
+        # "²".isdigit() is True but int("²") raises (review, 2026-12-04).
+        r = self.post("/companies/contact", company_id="²", name="Dana")
+        self.assertEqual(r.status_code, 303)
+        self.assertIn("bad=1", r.headers["location"])
+        self.assertEqual(self.rows("SELECT COUNT(*) FROM contacts"), [(0,)])
+
+    def test_an_aggregator_feed_is_not_offered(self):
+        # Nobody works at a feed (session check, 2026-12-04: the select
+        # started on one). Real employers only, by name.
+        self.run_sql(
+            "INSERT INTO companies (id,name,slug) VALUES (2,'(aggregator) Job Feed','feed')",
+            "INSERT INTO companies (id,name,slug) VALUES (3,'Beta Works','beta')",
+            "INSERT INTO jobs (id,company_id,title,url) VALUES (3,2,'Analyst','https://x/3')",
+            "INSERT INTO jobs (id,company_id,title,url) VALUES (4,3,'Analyst','https://x/4')",
+            "INSERT INTO applications (id,job_id,status) VALUES (3,3,'saved')",
+            "INSERT INTO applications (id,job_id,status) VALUES (4,4,'saved')")
+        section = self.section()
+        start = section.index('name="company_id"')
+        select = section[start:section.index("</select>", start)]
+        self.assertNotIn("aggregator", select)
+        self.assertLess(select.index(">Acme<"), select.index(">Beta Works<"))
+
     def test_the_route_needs_the_token(self):
         r = self.client.post("/companies/contact", data={"company_id": "1", "name": "x"})
         self.assertEqual(r.status_code, 403)
