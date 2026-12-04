@@ -102,6 +102,10 @@ class FetchResult:
     # answering partway (Workday's rate limit). Seen, so not closed as
     # vanished; never stored without their description.
     deferred_ids: list[str] = field(default_factory=list)
+    # Not asked at all, because an earlier board this run met Workday's rate
+    # limit and paused them all. No request went out, so it did not fail
+    # either, and it does not add to the feed's failure streak (2026-12-03).
+    not_reached: bool = False
 
 
 # A caller that must limit where requests go (jsa find's host allowlist)
@@ -295,6 +299,13 @@ class WorkdayRateLimited(Exception):
     pass
 
 
+class WorkdayPaused(WorkdayRateLimited):
+    """Refused before any request: an earlier board this run met the limit."""
+
+
+WORKDAY_NOT_REACHED = "not reached (Workday paused)"
+
+
 def _retry_after(resp: Any) -> float | None:
     value = getattr(resp, "headers", {}).get("Retry-After")
     if isinstance(value, str) and value.strip().isdigit():
@@ -306,7 +317,7 @@ def _workday_send(send: Callable[[], Any]) -> Any:
     """`send()`'s response, waiting out a 429; raises WorkdayRateLimited."""
     global _workday_paused_until
     if time.monotonic() < _workday_paused_until:
-        raise WorkdayRateLimited("Workday is rate limiting this address; "
+        raise WorkdayPaused("Workday is rate limiting this address; "
                                  "paused for the rest of this run, try again later")
     for wait in (*WORKDAY_BACKOFF_S, None):
         resp = send()
@@ -406,6 +417,8 @@ def fetch_workday(entry: dict[str, Any]) -> FetchResult:
                         info = {}
                     time.sleep(DETAIL_DELAY_S)
                 jobs.append(workday_job(info, detail_base, path, posting))
+    except WorkdayPaused:
+        return FetchResult(False, [], WORKDAY_NOT_REACHED, not_reached=True)
     except Exception as exc:  # noqa: BLE001
         return _fail(exc)
 

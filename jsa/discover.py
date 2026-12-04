@@ -266,6 +266,16 @@ def discover(
                                   rejected=result.skipped,
                                   last_ok_at=health["last_ok_at"])
 
+            if result.not_reached:
+                # No request went out: not a poll, so the record stays as it
+                # was and the streak does not grow. The board that met the
+                # limit carries the failure.
+                report.status = sources.WORKDAY_NOT_REACHED
+                report.streak = health["fail_streak"] or 0
+                report.known = True
+                reports.append(report)
+                continue
+
             if not result.ok:
                 report.status = f"FAIL {result.status}"
                 # The same limit as last time is already reported; anything

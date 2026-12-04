@@ -98,6 +98,16 @@ class TestRateLimit(unittest.TestCase):
         self.assertIn("paused", result.status)
         self.assertEqual(other.posts, 0)
 
+    def test_a_board_not_reached_under_the_pause_says_so(self):
+        # Feed health, 2026-12-03: it never asked, so it did not fail; only
+        # the board that met the 429 did.
+        first = self.run_board(FakeBoard(listing=[429, 429, 429]))
+        self.assertFalse(first.not_reached)
+        other = self.run_board(FakeBoard())
+        self.assertTrue(other.not_reached)
+        self.assertEqual(other.status, sources.WORKDAY_NOT_REACHED)
+        self.assertEqual(other.status, "not reached (Workday paused)")
+
     def test_a_detail_429_is_never_stored_without_its_description(self):
         # R0 is read; R1 gets 429 three times; R1 and R2 are left for next run.
         board = FakeBoard(n=3)
@@ -170,6 +180,24 @@ class TestDiscoveryKeepsDeferredPostings(unittest.TestCase):
         closed = con.execute("SELECT closed_at FROM jobs WHERE external_id = 'R1'"
                              ).fetchone()[0]
         self.assertIsNone(closed)
+
+    def test_boards_not_reached_keep_their_streak(self):
+        con = self.db.connect(self.path)
+        self.addCleanup(con.close)
+        (first,) = self.discover(FakeBoard(listing=[429, 429, 429]))
+        self.assertTrue(first.status.startswith("FAIL"))
+        before = con.execute("SELECT fail_streak, last_status, last_polled_at "
+                             "FROM sources").fetchone()
+        self.assertEqual(before["fail_streak"], 1)
+        # Still paused: the board is not asked, and its record is untouched.
+        board = FakeBoard()
+        (report,) = self.discover(board)
+        self.assertEqual(board.posts, 0)
+        self.assertEqual(report.status, "not reached (Workday paused)")
+        self.assertTrue(report.known)
+        after = con.execute("SELECT fail_streak, last_status, last_polled_at "
+                            "FROM sources").fetchone()
+        self.assertEqual(tuple(after), tuple(before))
 
 
 if __name__ == "__main__":
