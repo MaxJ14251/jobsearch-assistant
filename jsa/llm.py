@@ -87,13 +87,16 @@ class ResponseTruncated(LLMError):
 
 # Called once per HTTP attempt, success or failure, with a dict of counts (no
 # prompt or reply text). `cli.main` and `serve` set it to `ledger.record`;
-# tests leave it None. A failing recorder never fails a model call (plan 26).
+# tests leave it None. A failing recorder never fails a model call (plan 26),
+# but it is said, and the call still counts against the cap in this process.
 recorder: Callable[[dict[str, Any]], None] | None = None
 
 
-# Calls sent and not yet recorded, so the cap counts them too (2026-12-03).
+# Calls sent and not yet recorded, so the cap counts them too (2026-12-03):
+# those still out, and the stamps of those whose row failed to write.
 _admit_lock = threading.Lock()
 _in_flight = 0
+_unrecorded: list[str] = []
 
 
 def _admit() -> None:
@@ -103,7 +106,7 @@ def _admit() -> None:
     admit = getattr(recorder, "admit", None)
     with _admit_lock:
         if admit is not None:
-            admit(_in_flight)
+            admit(_in_flight, tuple(_unrecorded))
         _in_flight += 1
 
 
@@ -119,8 +122,15 @@ def _record(**row: Any) -> None:
     row.setdefault("at", datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     try:
         recorder(row)
-    except Exception:  # noqa: BLE001 - bookkeeping must not cost a draft
-        logging.getLogger("jsa").debug("model-call ledger: not recorded", exc_info=True)
+    except Exception as exc:  # noqa: BLE001 - bookkeeping must not cost a draft
+        # A paid call the ledger missed: said out loud, and still counted
+        # here, so a locked tracker can't hide calls from the cap (2026-12-03).
+        with _admit_lock:
+            _unrecorded.append(row["at"])
+        logging.getLogger("jsa").warning(
+            "model-call ledger: a %s call was made but not recorded (%s); this "
+            "process still counts it against today's cap, `jsa usage` won't show it",
+            row.get("purpose") or "model", type(exc).__name__)
 
 
 @dataclass

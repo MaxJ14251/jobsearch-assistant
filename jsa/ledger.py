@@ -6,7 +6,8 @@ letter, prep...), the model, the token counts the provider reported, the
 attempt's latency and whether it worked. No prompt or reply text is ever
 stored; a test holds the table to its columns.
 
-Recording never fails a model call: `llm._record` swallows any error here.
+Recording never fails a model call: `llm._record` catches any error here,
+logs a warning, and keeps counting that call against the cap in-process.
 Each row opens and closes its own short connection, so the dashboard's
 request threads and enrichment's worker threads can all record at once.
 
@@ -44,6 +45,10 @@ GROUPINGS = ("purpose", "model", "day")
 # wants a bigger Turbo day raises it in .env; nothing else changes it.
 DAILY_CALL_CAP = 20
 CAP_ENV = "JSA_DAILY_CALL_CAP"
+# Seconds to wait for another writer before the cap's read gives up (and
+# refuses the call), and before a row's write gives up (and says so).
+CHECK_TIMEOUT_S = 5
+RECORD_TIMEOUT_S = 5
 
 
 def stamp(when: datetime | None = None) -> str:
@@ -56,7 +61,7 @@ def record(row: dict[str, Any], db_path: Path | None = None) -> None:
     path = Path(db_path or config.DB_PATH)
     if not path.exists():
         return
-    con = sqlite3.connect(path, timeout=5)
+    con = sqlite3.connect(path, timeout=RECORD_TIMEOUT_S)
     try:
         con.execute(
             f"INSERT INTO model_calls (at, {', '.join(COLUMNS)}) "
@@ -87,8 +92,8 @@ class Recorder:
     def __call__(self, row: dict[str, Any]) -> None:
         record(row, self.db_path)
 
-    def admit(self, pending: int = 0) -> None:
-        check(pending, self.db_path)
+    def admit(self, pending: int = 0, unrecorded: tuple[str, ...] = ()) -> None:
+        check(pending, self.db_path, unrecorded)
 
 
 def install(db_path: Path | None = None):
@@ -113,22 +118,54 @@ def today() -> date:
     return db.local_date(stamp(_now()))
 
 
-def check(pending: int = 0, db_path: Path | None = None) -> None:
+def count_on(day: date, con: sqlite3.Connection) -> int:
+    """Calls on one local day, strictly: an older tracker with no table is 0,
+    any other failure to read (a lock, a damaged file) raises. `on_day` reads
+    a failure as no rows, which a cap must never do (review, 2026-12-03)."""
+    since = stamp(datetime.combine(day, datetime.min.time()).astimezone(timezone.utc)
+                  - timedelta(days=1))
+    try:
+        stamps = con.execute("SELECT at FROM model_calls WHERE at >= ?", (since,)).fetchall()
+    except sqlite3.OperationalError as exc:
+        if "no such table" in str(exc):
+            return 0
+        raise
+    return sum(db.local_date(s[0]) == day for s in stamps)
+
+
+def used_today(con: sqlite3.Connection) -> int | None:
+    """Today's count for display, or None when it can't be read (never 0)."""
+    try:
+        return count_on(today(), con)
+    except sqlite3.Error:
+        return None
+
+
+def check(pending: int = 0, db_path: Path | None = None,
+          unrecorded: tuple[str, ...] = ()) -> None:
     """Raise llm.CallCapReached when one more call would pass today's cap.
 
-    `pending` is calls this process has sent and not yet recorded, so two
-    threads at 19 can't both go. With no tracker there is nothing to count."""
+    `pending` is calls this process sent and hasn't recorded (still out, or
+    their row failed to write), so two threads at 19 can't both go. With no
+    tracker there is nothing to count. A count that can't be read refuses
+    the call: the exec spends unattended, so this fails closed."""
     from . import config, llm
     path = Path(db_path or config.DB_PATH)
     if not path.exists():
         return
-    con = sqlite3.connect(path, timeout=5)
-    con.row_factory = sqlite3.Row
+    day = today()
     try:
-        day = today()
-        used = on_day(day, con).calls
-    finally:
-        con.close()
+        con = sqlite3.connect(path, timeout=CHECK_TIMEOUT_S)
+        try:
+            used = count_on(day, con)
+        finally:
+            con.close()
+    except sqlite3.Error as exc:
+        raise llm.CallCapReached(
+            f"couldn't read today's model-call count ({exc}), so the call was not "
+            "made. Anything already finished is kept; try again when the tracker is "
+            "free.") from exc
+    used += sum(db.local_date(s) == day for s in unrecorded)
     cap = daily_cap()
     if used + pending >= cap:
         running = f" ({pending} more running)" if pending else ""

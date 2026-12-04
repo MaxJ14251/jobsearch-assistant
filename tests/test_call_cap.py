@@ -28,7 +28,7 @@ from tests.test_tailor_cmd import PROFILE, fake_completion, some_bullet_ids
 
 REAL_CONNECT = db.connect
 REAL_CLIENT = httpx.Client
-PST = timezone(timedelta(hours=-8))
+UTC_MINUS_8 = timezone(timedelta(hours=-8))
 
 
 def reply(text="ok", usage=None, finish="stop"):
@@ -37,10 +37,10 @@ def reply(text="ok", usage=None, finish="stop"):
         **({"usage": usage} if usage else {})})
 
 
-def pacific_date(stamp):
-    """db.local_date on a machine set to California in November."""
+def minus8_date(stamp):
+    """db.local_date on a machine eight hours behind UTC."""
     when = db._parse(stamp or "")
-    return when.astimezone(PST).date() if when else None
+    return when.astimezone(UTC_MINUS_8).date() if when else None
 
 
 class CapCase(unittest.TestCase):
@@ -54,6 +54,7 @@ class CapCase(unittest.TestCase):
         self.sent = []
         for patch in (mock.patch("jsa.llm.api_key", return_value="test-key"),
                       mock.patch("jsa.llm.time.sleep"),
+                      mock.patch.object(llm, "_unrecorded", []),
                       mock.patch.dict("os.environ", {ledger.CAP_ENV: ""})):
             patch.start()
             self.addCleanup(patch.stop)
@@ -93,11 +94,11 @@ class TestTheLocalDay(CapCase):
 
     def at(self, stamp):
         now = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
-        return (mock.patch("jsa.db.local_date", side_effect=pacific_date),
+        return (mock.patch("jsa.db.local_date", side_effect=minus8_date),
                 mock.patch("jsa.ledger._now", return_value=now))
 
     def test_last_evenings_calls_do_not_count_this_morning(self):
-        # 20 calls at 19:00 Pacific on the 16th: the same UTC day as 09:30 on the 17th.
+        # 20 calls at 19:00 local on the 16th (UTC-8): the same UTC day as 09:30 on the 17th.
         self.spend(20, at="2026-11-17T03:00:00Z")
         self.fake(reply("fine"))
         clock, tz = self.at("2026-11-17T17:30:00Z")
@@ -105,7 +106,7 @@ class TestTheLocalDay(CapCase):
             self.assertEqual(llm.complete("p", models=["m/one"], purpose="tailor").text, "fine")
 
     def test_this_evenings_call_counts_against_this_morning(self):
-        # 20 calls at 01:00 Pacific on the 17th; 21:00 Pacific is the next UTC day.
+        # 20 calls at 01:00 local on the 17th (UTC-8); 21:00 local is the next UTC day.
         self.spend(20, at="2026-11-17T09:00:00Z")
         self.fake(reply("never sent"))
         clock, tz = self.at("2026-11-18T05:00:00Z")
@@ -278,6 +279,209 @@ class TestACutOffResumeIsNotADraft(DraftCase):
         self.assertIn("bullet", str(ctx.exception))
         self.assertEqual(self.documents(), (0, 0))
         self.assertEqual(len(self.rows()), 1)
+
+    def test_an_empty_or_shapeless_bullet_list_drafts_nothing(self):
+        for bullets in ([], ["one", "two"], [{"id": "", "text": "x"}, {"text": "y"}]):
+            with self.subTest(bullets=bullets):
+                self.sent.clear()
+                self.fake(reply(json.dumps({"summary": "A summary.", "bullets": bullets})))
+                with self.assertRaises(llm.LLMError):
+                    self.draft("resume")
+                self.assertEqual(self.documents(), (0, 0))
+
+
+class LockedCase(CapCase):
+    """A second connection holds an exclusive lock on the scratch tracker."""
+
+    def setUp(self):
+        super().setUp()
+        for patch in (mock.patch("jsa.ledger.CHECK_TIMEOUT_S", 0.2),
+                      mock.patch("jsa.ledger.RECORD_TIMEOUT_S", 0.2)):
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.holder = None
+
+    def lock(self, readers_too=False):
+        """The tracker is WAL: BEGIN EXCLUSIVE stops writers only. With
+        locking_mode EXCLUSIVE and a write, readers are locked out too."""
+        self.holder = REAL_CONNECT(self.path)
+        self.holder.isolation_level = None
+        if readers_too:
+            self.holder.execute("PRAGMA locking_mode = EXCLUSIVE")
+        self.holder.execute("BEGIN EXCLUSIVE")
+        if readers_too:
+            self.holder.execute("DELETE FROM model_calls WHERE id < 0")
+        self.addCleanup(self.unlock)
+
+    def unlock(self):
+        if self.holder is not None:
+            self.holder.execute("ROLLBACK")
+            self.holder.close()
+            self.holder = None
+
+
+class TestALockedTrackerFailsClosed(LockedCase):
+    def test_a_count_that_cannot_be_read_refuses_the_call(self):
+        self.fake(reply("never sent"))
+        self.lock(readers_too=True)
+        with self.assertRaises(llm.CallCapReached) as ctx:
+            llm.complete("p", models=["m/one"], purpose="tailor")
+        self.assertEqual(self.sent, [])
+        self.assertIn("couldn't read", str(ctx.exception))
+
+    def test_an_older_tracker_without_the_table_is_not_locked_out(self):
+        con = REAL_CONNECT(self.path)
+        con.execute("DROP TABLE model_calls")
+        con.commit()
+        con.close()
+        self.fake(reply("fine"))
+        self.assertEqual(llm.complete("p", models=["m/one"], purpose="x").text, "fine")
+
+    def test_a_call_sent_but_not_recorded_is_said_and_still_counted(self):
+        # The lock lands while the call is out: the reply can't be recorded.
+        self.spend(19)
+
+        def locked_then_reply():
+            self.lock()
+            return reply("paid for")
+        self.fake(locked_then_reply, reply("never sent"))
+        with self.assertLogs("jsa", level="WARNING") as logs:
+            self.assertEqual(llm.complete("p", models=["m/one"], purpose="tailor").text,
+                             "paid for")
+        self.assertTrue(any("not recorded" in line for line in logs.output), logs.output)
+        self.unlock()
+        self.assertEqual(len(self.rows()), 19)
+        with self.assertRaises(llm.CallCapReached):        # 19 recorded + 1 not
+            llm.complete("p", models=["m/one"], purpose="tailor")
+        self.assertEqual(len(self.sent), 1)
+
+    def test_jsa_usage_says_unknown_never_zero(self):
+        import io
+        from contextlib import redirect_stdout
+
+        from jsa import cli
+        self.spend(3)
+        self.lock(readers_too=True)
+        out = io.StringIO()
+        with mock.patch("jsa.cli.DB_PATH", self.path), \
+             mock.patch("jsa.db.BUSY_TIMEOUT_S", 0.2), \
+             mock.patch("jsa.db.connect", side_effect=lambda *a, **k: REAL_CONNECT(self.path)), \
+             redirect_stdout(out):
+            cli.main(["usage", "--days", "1"])
+        self.assertIn("Today: unknown", out.getvalue())
+        self.assertNotIn("Today: 0", out.getvalue())
+
+
+class TestAnswersAtTheCap(unittest.TestCase):
+    """The stored answers are untouched and the cap is what the person reads."""
+
+    def setUp(self):
+        from tests.test_answers import GOOD, Base
+        self.base = Base("run")
+        self.base.setUp()
+        self.addCleanup(self.base.doCleanups)
+        self.good = {"why_role": GOOD, "relevant_project": GOOD, "why_company": GOOD}
+        self.base.write(self.good)
+        self.before = self.stored()
+        self.cap = llm.CallCapReached("today's model-call cap is reached: 20 of 20")
+
+    def stored(self):
+        con = REAL_CONNECT(self.base.path)
+        try:
+            return [tuple(r) for r in con.execute(
+                "SELECT id, body, source, archived_at FROM application_answers ORDER BY id")]
+        finally:
+            con.close()
+
+    def test_write_raises_and_keeps_what_was_stored(self):
+        with self.assertRaises(llm.CallCapReached):
+            self.base.write(self.cap)
+        self.assertEqual(self.stored(), self.before)
+
+    def test_the_dashboard_shows_the_cap_not_a_draft(self):
+        from fastapi.testclient import TestClient
+
+        from jsa import web
+        app = web.create_app(db_path=self.base.path, profile_loader=lambda: self.base.profile)
+        c = TestClient(app, base_url="http://127.0.0.1:8765")
+        self.addCleanup(c.close)
+        with mock.patch("jsa.answers.llm.complete_json", side_effect=self.cap):
+            r = c.post("/job/1/answers", data={"csrf": app.state.csrf_token},
+                       follow_redirects=True)
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("model-call cap", r.text)
+        self.assertEqual(self.stored(), self.before)
+
+    def test_jsa_answers_regenerate_says_the_cap(self):
+        import io
+        from contextlib import redirect_stderr, redirect_stdout
+
+        from jsa import cli
+        err = io.StringIO()
+        with mock.patch("jsa.db.connect", side_effect=lambda *a, **k: REAL_CONNECT(self.base.path)), \
+             mock.patch("jsa.db.upgrade"), \
+             mock.patch("jsa.cli.load_profile", return_value=self.base.profile), \
+             mock.patch("jsa.answers.llm.complete_json", side_effect=self.cap), \
+             redirect_stdout(io.StringIO()), redirect_stderr(err):
+            code = cli.main(["answers", "1", "--regenerate"])
+        self.assertEqual(code, 2)
+        self.assertIn("model-call cap", err.getvalue())
+        self.assertEqual(self.stored(), self.before)
+
+
+class TestSuggestAtTheCap(unittest.TestCase):
+    """No composed stand-ins and no press used: the panel says the cap."""
+
+    def setUp(self):
+        from tests.test_suggest import Press
+        self.press = Press("run")
+        self.press.setUp()
+        self.addCleanup(self.press.doCleanups)
+
+    def test_the_route_says_the_cap_and_uses_no_press(self):
+        from jsa import suggest
+        from tests.test_ext import GREENHOUSE
+        cap = llm.CallCapReached("today's model-call cap is reached: 20 of 20")
+        with mock.patch("jsa.suggest.llm.complete_json", side_effect=cap):
+            r = self.press.post("/ext/suggest", {"url": GREENHOUSE,
+                                                 "question": "Anything else we should know?",
+                                                 "maxlength": ""}).json()
+        self.assertEqual(r["state"], "failed")
+        self.assertIn("model-call cap", r["message"])
+        self.assertNotIn("options", r)
+        con = self.press.con
+        self.assertEqual(con.execute("SELECT COUNT(*) FROM suggest_requests").fetchone()[0], 0)
+        self.assertEqual(suggest.left_today(con, self.press.profile), suggest.SUGGEST_DAILY)
+
+
+class TestTheMeasurementToolKeepsTheCap(unittest.TestCase):
+    def test_the_counting_wrapper_still_admits(self):
+        import sys
+
+        from jsa.config import ROOT
+        sys.path.insert(0, str(ROOT / "tools"))
+        import measure_verifier
+        inner = mock.Mock()
+        inner.admit.side_effect = llm.CallCapReached("cap")
+        seen = {}
+
+        def no_job(con, job_id):
+            seen["recorder"] = llm.recorder
+            return None
+        with mock.patch.object(llm, "recorder", inner), \
+             mock.patch.object(measure_verifier, "_job", side_effect=no_job), \
+             redirect_stdout_quiet():
+            measure_verifier.run_presses({}, None, [(1, "Why us?", "")], 5)
+        with self.assertRaises(llm.CallCapReached):
+            seen["recorder"].admit(0)
+        seen["recorder"]({"ok": True})
+        inner.assert_called_once()
+
+
+def redirect_stdout_quiet():
+    import io
+    from contextlib import redirect_stdout
+    return redirect_stdout(io.StringIO())
 
 
 if __name__ == "__main__":

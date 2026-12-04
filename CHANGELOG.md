@@ -11,8 +11,10 @@ version number lives in one place, `jsa/__init__.py`.
 - **Model calls are capped at 20 a day, for real**: counted by your local
   calendar day (as `jsa usage` shows, which now ends with "Today: N of
   20"), checked before every call including retries and fallbacks, and the
-  call that would go over is refused with a clear error, leaving no
-  half-made draft. `JSA_DAILY_CALL_CAP` in .env changes the number. A
+  call that would go over is refused with a clear error. A draft stopped
+  there isn't saved and no composed stand-in replaces it (stored answers
+  stay, a Suggest press isn't used). A locked tracker refuses calls rather
+  than reading as 0. `JSA_DAILY_CALL_CAP` in .env changes the number. A
   fallback model gets room for its reply (it was cut off at 1,200 tokens),
   and a cut-off reply is a counted failure, never a draft
   ([ADR 0038](docs/decisions/0038-a-daily-cap-on-model-calls.md)).

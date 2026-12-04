@@ -1511,11 +1511,13 @@ def cmd_usage(args: argparse.Namespace) -> int:
     con = db.connect()
     try:
         result = ledger.usage(con, days=args.days, by=args.by)
-        used_today = ledger.on_day(ledger.today(), con).calls
+        used_today = ledger.used_today(con)
     finally:
         con.close()
-    # The cap's own count, so the exec and the owner read the same number.
-    cap_line = (f"Today: {used_today} of {ledger.daily_cap()} model calls "
+    # The cap's own count, so the exec and the owner read the same number;
+    # "unknown" when the tracker can't be read, never 0 (2026-12-03).
+    shown = "unknown" if used_today is None else used_today
+    cap_line = (f"Today: {shown} of {ledger.daily_cap()} model calls "
                 "(the daily cap, your local day; each call is checked first).")
     span = "today" if args.days == 1 else f"the last {args.days} days"
     if not result.total.calls:

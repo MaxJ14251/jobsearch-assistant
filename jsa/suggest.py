@@ -1117,6 +1117,10 @@ def options(profile: dict[str, Any], job: dict[str, Any], bullets: list[Any],
                         found[k] = problems(k, text)
             if split:
                 mark_repeats()
+    except llm.CallCapReached:
+        # No call was made: composed stand-ins here used up a press and read
+        # as the press's answer (review, 2026-12-03). The panel says the cap.
+        raise
     except llm.LLMError as exc:
         failure = f"the model call failed ({exc})"
 
