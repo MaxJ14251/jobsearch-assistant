@@ -1585,8 +1585,8 @@ def cmd_outcomes(args: argparse.Namespace) -> int:
     return 0
 
 
-# A week is the usual point to chase an application that has had no reply.
-FOLLOW_UP_DAYS = 7
+# One value for the CLI and the dashboard; it lives with the lifecycle.
+FOLLOW_UP_DAYS = approvals.FOLLOW_UP_DAYS
 
 
 def _shown_path(path: str) -> str:

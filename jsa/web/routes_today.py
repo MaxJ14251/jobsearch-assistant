@@ -10,6 +10,7 @@ from datetime import date
 from fastapi.responses import HTMLResponse
 
 from .. import approvals
+from ..inbox import BEFORE_APPLIED
 
 # Matches at or above this are "strong", as on Pipeline's empty-state note.
 from .routes_pipeline import STRONG_MATCH
@@ -66,6 +67,11 @@ def register(app, ctx) -> None:
                 replies = one("SELECT COUNT(*) FROM inbox_replies WHERE state = 'pending'")
             except sqlite3.OperationalError:          # an older tracker: no inbox yet
                 replies = 0
+            # Due and gone quiet, shown as two numbers so a date you set
+            # stays distinct (2026-12-04). Quiet counts sent applications
+            # only: a saved or ready job is not waiting on a reply (review
+            # 2026-12-04: counting them read 61 where 14 were applied).
+            attention = approvals.due_items(con, days=0)
             counts = {
                 "replies": replies,
                 # Documents only: an outreach note waiting is not a draft
@@ -73,8 +79,10 @@ def register(app, ctx) -> None:
                 "drafts": one("SELECT COUNT(*) FROM approvals WHERE decision = 'pending' "
                               "AND subject_type = 'document'"),
                 "ready": len(applyqueue.ready_to_apply(con)["items"]),
-                "due": sum(1 for d in approvals.due_items(con, days=0)
+                "due": sum(1 for d in attention
                            if d.days_out is not None and d.days_out <= 0),
+                "quiet": sum(1 for d in attention
+                             if d.days_out is None and d.status not in BEFORE_APPLIED),
                 "undrafted": len(turbo.batch_candidates(con)[0]),
                 "strong": one("SELECT COUNT(*) FROM v_new_matches WHERE match_score >= ?",
                               STRONG_MATCH),
