@@ -6,6 +6,17 @@ version number lives in one place, `jsa/__init__.py`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Model calls are capped at 20 a day, for real**: counted by your local
+  calendar day (as `jsa usage` shows, which now ends with "Today: N of
+  20"), checked before every call including retries and fallbacks, and the
+  call that would go over is refused with a clear error, leaving no
+  half-made draft. `JSA_DAILY_CALL_CAP` in .env changes the number. A
+  fallback model gets room for its reply (it was cut off at 1,200 tokens),
+  and a cut-off reply is a counted failure, never a draft
+  ([ADR 0038](docs/decisions/0038-a-daily-cap-on-model-calls.md)).
+
 ### Added
 
 - **Canada** as a second country (`country: CA`): Statistics Canada towns,

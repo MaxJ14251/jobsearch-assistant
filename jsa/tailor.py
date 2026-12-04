@@ -1046,6 +1046,13 @@ def tailor(
         prompt, system=SYSTEM, models=models, max_tokens=1200, purpose="tailor",
         temperature=0.3, thinking=False, attempts=2,
     )
+    # A reply cut off inside its bullets still parses: its last balanced
+    # object is one bullet, and every bullet then fell back to the profile's
+    # words unchanged, a silent bad draft (2026-11-17). No list, no draft.
+    if not isinstance(data, dict) or not isinstance(data.get("bullets"), list):
+        raise llm.LLMError(
+            f"the model's reply had no bullet list (cut off or malformed; model "
+            f"{usage.model or 'unknown'}), so nothing was drafted. The call is counted.")
 
     by_id = {b.id: b for b in chosen}
     bullets = []

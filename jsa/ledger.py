@@ -12,6 +12,10 @@ request threads and enrichment's worker threads can all record at once.
 
 `jsa usage` reads it back. Dollar figures appear only when the owner sets
 prices in .env, and are labelled an estimate.
+
+The same rows hold the daily cap (2026-12-03): before every HTTP attempt,
+`llm.complete` asks `check()` whether today's count, by the owner's local
+calendar day as `jsa usage` shows it, leaves room for one more call.
 """
 
 from __future__ import annotations
@@ -34,6 +38,12 @@ COLUMNS = ("purpose", "model", "prompt_tokens", "completion_tokens", "total_toke
 USAGE_WARN_CALLS = 200
 PRICE_IN_ENV, PRICE_OUT_ENV = "JSA_PRICE_IN_PER_MTOK", "JSA_PRICE_OUT_PER_MTOK"
 GROUPINGS = ("purpose", "model", "day")
+# Model calls a local day, every purpose, retries and fallbacks included.
+# Found 2026-11-17: nothing enforced the 20 the docs promised, and 22 calls
+# landed on one UTC day (17 on the owner's 16th, 5 on the 17th). An owner who
+# wants a bigger Turbo day raises it in .env; nothing else changes it.
+DAILY_CALL_CAP = 20
+CAP_ENV = "JSA_DAILY_CALL_CAP"
 
 
 def stamp(when: datetime | None = None) -> str:
@@ -68,12 +78,65 @@ def _value(row: dict[str, Any], column: str) -> Any:
     return value
 
 
+class Recorder:
+    """`llm.recorder`: writes each attempt, and before each one holds the cap."""
+
+    def __init__(self, db_path: Path | None = None):
+        self.db_path = db_path
+
+    def __call__(self, row: dict[str, Any]) -> None:
+        record(row, self.db_path)
+
+    def admit(self, pending: int = 0) -> None:
+        check(pending, self.db_path)
+
+
 def install(db_path: Path | None = None):
     """Point `llm.recorder` here; returns what it was, to put back."""
     from . import llm
     previous = llm.recorder
-    llm.recorder = (lambda row: record(row, db_path)) if db_path else record
+    llm.recorder = Recorder(db_path)
     return previous
+
+
+def daily_cap() -> int:
+    text = (os.environ.get(CAP_ENV) or "").strip()
+    return int(text) if text.isdigit() else DAILY_CALL_CAP
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def today() -> date:
+    """The owner's local calendar day, the one `jsa usage` counts."""
+    return db.local_date(stamp(_now()))
+
+
+def check(pending: int = 0, db_path: Path | None = None) -> None:
+    """Raise llm.CallCapReached when one more call would pass today's cap.
+
+    `pending` is calls this process has sent and not yet recorded, so two
+    threads at 19 can't both go. With no tracker there is nothing to count."""
+    from . import config, llm
+    path = Path(db_path or config.DB_PATH)
+    if not path.exists():
+        return
+    con = sqlite3.connect(path, timeout=5)
+    con.row_factory = sqlite3.Row
+    try:
+        day = today()
+        used = on_day(day, con).calls
+    finally:
+        con.close()
+    cap = daily_cap()
+    if used + pending >= cap:
+        running = f" ({pending} more running)" if pending else ""
+        raise llm.CallCapReached(
+            f"today's model-call cap is reached: {used} of {cap} calls used on "
+            f"{day.isoformat()}{running}, your local day. This call was not made; "
+            "anything already finished is kept. `jsa usage --days 1` lists them, "
+            "and the count starts again tomorrow.")
 
 
 @dataclass
