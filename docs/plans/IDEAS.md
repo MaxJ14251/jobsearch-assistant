@@ -13,7 +13,7 @@ Refreshed 2026-12-04, second time (no plans rejected yet; night-shift notes read
 2. **Follow-ups you answer in one press**: built on plan/follow-up-answers, merged. Plan: `2026-12-03-follow-up-answers.md`.
 3. **A weekly apply plan**: approved 2026-12-04 (phases 1, 2, 4), waiting for the builder. Plan: `2026-12-04-weekly-apply-plan.md`. Absorbs the closed-postings and apply-while-fresh items.
 4. **Warm paths to a referral**: built on plan/warm-paths, merged. Plan: `2026-12-04-warm-paths.md`.
-5. **Reason codes on every Deny**: 0 of 16 rejections coded; 15 of 16 predate codes (ADR 0024), 1 since. The extension panel's Deny is the one path that never sends a code. Small, no paid calls; low data rate is an owner decision. Plan: `2026-12-04-reason-codes-everywhere.md` (drafting).
+5. **Reason codes on every Deny**: 0 of 16 rejections coded; 15 of 16 predate codes (ADR 0024), 1 since. The extension panel's Deny is the one path that never sends a code. Small, no paid calls; low data rate is an owner decision. Plan: `2026-12-04-reason-codes-everywhere.md` (proposed 2026-12-04).
 6. **Fresh first**: 23 of 28 applications went out more than 30 days after the posting date. Rank and badge fresh postings. Medium; after the weekly plan's `--by age` line measures whether freshness pays.
 7. **Screen-out check before saving**: 5 of 6 decided outcomes were rejections. Rule-based years/degree/stack check on the card. Medium; revisit at about 20 outcomes.
 8. **Interview to offer kit**: 1 interview in 28. Low leverage until interviews come. Medium.

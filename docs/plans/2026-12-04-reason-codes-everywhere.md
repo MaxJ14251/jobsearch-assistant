@@ -1,7 +1,7 @@
 # Plan: Reason codes on every Deny
-Status: drafting
-Refinement passes: 0
-Proposed:
+Status: proposed
+Refinement passes: 1
+Proposed: 2026-12-04
 Approved:
 
 ## Goal
@@ -42,9 +42,14 @@ Checked in the code 2026-12-04:
   refused with "Nothing decided" and nothing is written.
 - `/ext/review` returns the list of codes (from `approvals.REJECT_REASONS`,
   not a copy in the extension), and a test checks it.
-- `extension/test/background.test.mjs` checks that `decide` forwards
-  `reason`, trimmed to at most 40 characters, and sends an empty string when
-  none was picked.
+- `extension/test/background.test.mjs` checks, with its existing `worker()`
+  harness (background.js run in `vm` with `fetch` stood in for), that
+  `decide` posts `reason` trimmed to at most 40 characters, and an empty
+  `reason` when none was picked.
+- `tests/test_ext_decide.py`'s source checks still pass: `type: "decide"`
+  appears exactly twice in `content.js`, `denyDraft` is still called only
+  from its definition and its Deny button, and `window.confirm` still comes
+  before the message.
 - The panel's deny card shows an optional "Kind of problem" select with a
   "none" first option; Deny still works with none picked
   (`test_deny_without_a_reason_still_says_where_it_came_from` still passes).
@@ -65,16 +70,25 @@ Checked in the code 2026-12-04:
    passes `reason or None`); confirm the unknown-code test passes through
    the existing `ApprovalError` branch.
 3. Test first, extension: in `extension/test/background.test.mjs`, a test
-   that `decide` sets the `reason` form field from `message.reason`.
+   using the file's `worker()` harness that sends a `decide` message with
+   `reason: "formatting"` and one with none, and checks the posted form body
+   has `reason=formatting` and `reason=` respectively. (No `decide` test
+   exists in that file today; the only `decide` checks are the source-text
+   tests in `tests/test_ext_decide.py`, class at line ~125.)
 4. In `extension/background.js` `decide()`, add
    `form.set("reason", String(message.reason || "").slice(0, 40));`.
 5. In `extension/content.js`, `draftCard()` adds a `<select>` built from
    the review answer's `reasons` (label: code with `_` as a space; first
    option empty, "Kind of problem (optional)"), with an `aria-label`;
    `denyDraft()` sends its value as `reason`. Pass `reasons` from
-   `loadDrafts` into `draftCard`. No fixture form change needed; add a
-   Node test if `content.js` card building is already covered by one,
-   otherwise rely on the owner checklist.
+   `loadDrafts` into `draftCard`. Keep the select out of the `reason`
+   CSS class's free-text meaning only if it renders badly; reuse it
+   otherwise. Change `denyDraft(w, label, reasonBox, holder)` to also take
+   the select, keeping the one call from the Deny button (the source test
+   counts exactly two `denyDraft(` occurrences). If `answer.reasons` is
+   missing (older server), render no select and send no `reason`.
+   `content.js` card building has no Node test today; rely on the source
+   tests plus the owner checklist.
 6. CHANGELOG line under Unreleased; a dated note on ADR 0024 saying all
    three rejection paths now take a code, with the 0 of 16 baseline.
 
@@ -93,7 +107,11 @@ None.
 - Is this worth building at today's rate? 1 rejection since 2026-10-02;
   at that rate 30 coded rejections is years away. The case for it is
   consistency across the three paths and that it is small (about a day).
-  (Brainstormer's recommendation to be added after a refinement pass.)
+  Brainstormer's recommendation: approve only if you expect to deny drafts
+  from the panel; it is about a day and touches nothing risky. Otherwise
+  reject it, which frees the next idea in IDEAS.md ("Fresh first": 23 of
+  28 applications went out more than 30 days after posting), though that
+  one is meant to wait for the weekly apply plan's `--by age` numbers.
 
 ## Risks and undo
 - Extension and server out of step: an older extension sends no `reason`,
@@ -106,3 +124,19 @@ None.
 - 2026-12-04: created from IDEAS.md item 5 ("rejection reasons actually
   recorded"). Found which path skips the code: the extension panel's Deny.
   Baseline measured: 0 of 16 rejections coded, 15 of 16 predate codes.
+- 2026-12-04 (pass 1): checked every named piece exists:
+  `approvals.reject` and `REJECT_REASONS` (jsa/approvals.py:93-117, unknown
+  code raises before anything is written), `ext_review`/`ext_decide`
+  (jsa/web/routes_ext.py:420-462, `reason` already passed on),
+  `decide()` (extension/background.js:159, no `reason` set),
+  `loadDrafts`/`draftCard`/`denyDraft` (extension/content.js:968-1020),
+  `test_deny_without_a_reason_still_says_where_it_came_from`, and
+  tests/test_reject_reasons.py. Corrected step 3: background.test.mjs has
+  no decide test yet, but its `worker()` harness can host one. Added the
+  source-text tests in test_ext_decide.py to Done when, and the
+  older-server case to step 5. Re-measured the baseline read-only: still
+  0 of 16 coded, 1 since 2026-10-02. No competitor claims to source.
+  Added a recommendation to the owner decision. Read two night-shift notes
+  (2026-12-04 application trackers, Simplify autofill), unchanged since
+  IDEAS.md's last refresh, which already ranked or dropped their ideas;
+  neither bears on this plan. Set proposed.
