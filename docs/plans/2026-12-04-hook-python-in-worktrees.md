@@ -1,8 +1,8 @@
 # Plan: The pre-commit hook finds Python in a worktree
-Status: proposed
+Status: approved
 Refinement passes: 0
 Proposed: 2026-12-04 (the owner asked for this one directly, to be the council's first review)
-Approved:
+Approved: 2026-12-04
 
 ## Goal
 A commit made from a git worktree (the builder's `.claude/worktrees/...`,
