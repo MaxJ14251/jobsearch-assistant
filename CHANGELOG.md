@@ -8,6 +8,13 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Changed
 
+- **The pre-commit hook works from a git worktree.** It now finds the main
+  checkout's `.venv` Python (never a Windows Store stub, and never a
+  Python that can't run), and the scanner reads the main checkout's
+  profile there instead of checking nothing. If no Python is found, or the
+  main profile can't be resolved, the commit is refused. The clean line now
+  ends with `(personal values and fragments checked: N)`, and a profile
+  that yields zero values prints a warning.
 - **Feed health across runs.** A feed refused for a rate limit twice in a
   row (a Workday limit met partway through a board counts) is asked less
   often: after 1, 2, 4, then 7 days, so it is due at least weekly. It shows
