@@ -421,6 +421,61 @@ class TestScanTiering(unittest.TestCase):
         self.assertIn(".env.example", SKIP_PERSONAL_FILES)
 
 
+def tools_without_python(dirs, dest):
+    """`dirs` for a test PATH, with every Python in them hidden.
+
+    Found 2026-12-04 in CI: on Linux, git, sh and python3 all live in
+    /usr/bin, so a PATH of "the folders holding git and sh" still reached a
+    real Python, and the tests that need no Python found passed commits.
+    (On Windows, Git's folders hold no Python, so they passed locally.) A
+    folder that holds a python* is replaced by a new one under `dest` that
+    links to everything else in it.
+    """
+    out = []
+    for i, d in enumerate(dirs):
+        names = os.listdir(d)
+        if not any(n.lower().startswith("python") for n in names):
+            out.append(str(d))
+            continue
+        target = Path(dest) / f"no python {i}"
+        target.mkdir(parents=True, exist_ok=True)
+        for name in names:
+            src = Path(d) / name
+            if name.lower().startswith("python") or src.is_dir():
+                continue
+            link = target / name
+            try:
+                os.symlink(src, link)
+            except OSError:         # Windows without symlink rights
+                try:
+                    os.link(src, link)
+                except OSError:
+                    shutil.copy2(src, link)
+        out.append(str(target))
+    return out
+
+
+class TestToolsWithoutPython(unittest.TestCase):
+    def test_a_folder_with_python_is_replaced_without_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            usr_bin = Path(tmp) / "usr bin"
+            usr_bin.mkdir()
+            for name in ("git", "sh", "dirname", "python3", "python3.12",
+                         "Python.exe", "pythonw.exe"):
+                (usr_bin / name).write_text("x", encoding="utf-8")
+            clean = Path(tmp) / "clean"
+            clean.mkdir()
+            (clean / "git").write_text("x", encoding="utf-8")
+            dirs = tools_without_python([clean, usr_bin], Path(tmp) / "out")
+            self.assertEqual(dirs[0], str(clean))
+            self.assertNotEqual(dirs[1], str(usr_bin))
+            self.assertEqual(sorted(os.listdir(dirs[1])),
+                             ["dirname", "git", "sh"])
+            for name in ("python3", "python", "python.exe"):
+                self.assertIsNone(shutil.which(
+                    name, path=os.pathsep.join(dirs)), name)
+
+
 class TestHookInWorktrees(unittest.TestCase):
     """The pre-commit hook and the scanner, run from a git worktree.
 
@@ -457,8 +512,9 @@ class TestHookInWorktrees(unittest.TestCase):
              "import sysconfig;print(sysconfig.get_paths()['purelib'])"],
             check=True, capture_output=True, text=True).stdout.strip()
         cls.purelib_rel = Path(purelib).relative_to(cls.template)
-        cls.tool_dirs = sorted({str(Path(cls.GIT).parent),
-                                str(Path(cls.SH).parent)})
+        cls.tool_dirs = tools_without_python(
+            sorted({str(Path(cls.GIT).parent), str(Path(cls.SH).parent)}),
+            cls.base / "tools")
 
     @classmethod
     def tearDownClass(cls):
