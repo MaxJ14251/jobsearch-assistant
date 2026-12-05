@@ -368,11 +368,19 @@ def run_presses(profile, con, rows, max_calls):
     calls = [0]
     inner = llm.recorder
 
-    def counted(*a, **k):
-        calls[0] += 1
-        return inner(*a, **k) if inner else None
+    class Counted:
+        """Counts each call and keeps the recorder's cap check (2026-12-03):
+        a bare function dropped `admit`, so --presses skipped the cap."""
 
-    llm.recorder = counted
+        def __call__(self, *a, **k):
+            calls[0] += 1
+            return inner(*a, **k) if inner else None
+
+        def admit(self, *a, **k):
+            check = getattr(inner, "admit", None)
+            return check(*a, **k) if check else None
+
+    llm.recorder = Counted()
     saved = []
     try:
         for job_id, question, reason in rows:
@@ -385,7 +393,12 @@ def run_presses(profile, con, rows, max_calls):
                 continue
             question = suggest.clean_question(question)
             bullets = answers.evidence(con, job, profile)
-            options, model = suggest.options(profile, job, bullets, question, reason=reason)
+            try:
+                options, model = suggest.options(profile, job, bullets, question,
+                                                 reason=reason)
+            except llm.CallCapReached as exc:
+                print(f"stopped: {exc}")
+                break
             excerpt = suggest.build(job, profile, bullets, question, split=True, reason=reason)[2]
             saved.append({"job_id": job_id, "company": job.get("company"), "question": question,
                           "reason": reason, "job": job, "excerpt": excerpt, "options": options,

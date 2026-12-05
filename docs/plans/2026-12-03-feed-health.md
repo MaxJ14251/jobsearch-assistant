@@ -1,5 +1,5 @@
 # Plan: Feed health across runs
-Status: approved
+Status: built on plan/feed-health (3a39ba3)
 Refinement passes: 0
 Proposed:
 Approved: 2026-12-03
@@ -109,3 +109,78 @@ measured: take it as the first step of the build, on a copy).
 ## Refinement log
 - 2026-12-03: created from IDEAS.md item 1, with the tracker baseline above.
 - 2026-12-03: approved by the owner at pass 0, with the three owner decisions answered above.
+
+## Build notes
+Built 2026-12-03 by the builder on `plan/feed-health`, one commit per step:
+225d1e3 (steps 1-2), aa805ef (3), 64c20fd (4), ba92807 (5-6), 3cd3684 (7).
+
+Steps done:
+1-2. `sources.fail_streak` and `sources.last_ok_at` (additive); upgrade
+   fills them from the old columns: `last_ok_at = last_polled_at` where the
+   last status was ok, `fail_streak = 1` where it was a FAIL.
+   `mark_source_polled` resets/stamps on ok, adds one otherwise.
+   Tests: `tests/test_feed_health.py` TestSchema, TestMarkPolled.
+3. Back-off in `discover()` (`BACKOFF_DAYS = (1, 2, 4, 7)`, `next_try`).
+   Tests: TestBackOff (skip inside the window with the exact status text,
+   window sizes, retry outside it, non-rate-limit failures not backed off).
+4. `WorkdayPaused` / `FetchResult.not_reached`: boards not reached are
+   reported "not reached (Workday paused)" and their record is untouched.
+   Tests: `tests/test_workday_ratelimit.py`
+   `test_a_board_not_reached_under_the_pause_says_so`,
+   `test_boards_not_reached_keep_their_streak`.
+5-6. `daily.feed_list`, `summary["feeds"]` (now a list of name, kind,
+   state, detail, known, days), stale-feed lines in `jsa daily` output, and
+   the banner list. Tests: `tests/test_daily.py` TestStaleFeeds.
+7. CHANGELOG line; ADR 0009 note with the numbers below.
+
+Deviations (small, inside the goal):
+- "Already in back-off" is read as: skipped by back-off, not reached under
+  the Workday pause, or a rate-limit failure whose previous poll was also a
+  rate-limit failure (the second limit in a row, which is the one that
+  starts back-off). A first limit, or any other failure, still fails the run.
+- Only rate-limit failures back off (the goal's wording); a broken feed
+  (404, timeout) is still asked every run and still fails the run.
+- "Wait N days" counts local calendar days from the last poll: after 2
+  failures the next day's run tries again (1 day), after 3 one daily run
+  is skipped, and so on to a weekly try.
+- The banner lives in `jsa/web/templates/base.html`, fed by
+  `daily_banner` in `jsa/web/__init__.py`, not `routes_misc.py`; only the
+  template changed.
+- The upgrade seeds the new columns from the old ones (above), so the
+  owner's 13 failing feeds start at streak 1 rather than 0.
+- Steps 5 and 6 were committed together (one test class covers both).
+
+Measured, one `jsa discover` on a copy of the tracker each (JSA_HOME
+scratch home, requests counted through `sources.REQUEST_GUARD`; no extra
+requests):
+- Before: 3 Workday requests (the first board's listing, 429 three
+  times), 1 The Muse request, 13 feeds failed, 140 new postings, 226 s.
+- After: 3 Workday requests, 1 The Muse request; 2 feeds failed (both a
+  repeated limit, so known), 11 Workday boards not reached; 0 new
+  failures, so `jsa daily` would mark the run ok; 140 new, 231 s.
+- Requests drop from the next run on, when back-off starts (streak 2).
+  None of the 13 has a recorded last good poll, so they show "never
+  worked on record" until they next succeed.
+- Full suite: 2201 tests OK (29 skipped). `tools/scan_secrets.py` clean.
+
+Left for the owner's session:
+- Step 6's visual check: the banner's stale-feed line in the preview at
+  phone and desktop widths, light and dark (not possible from the builder).
+  It is a `.meta` line under the banner's counts, one entry per feed.
+- The first-request question stays unchecked (no probe, as decided).
+
+Review fix, 2026-12-03 (f3268c7, 3a39ba3): the reviewer blocked on a first
+Workday limit met on a detail request, which left that board "ok" (streak
+reset), paused Workday, and made every later board "not reached" and
+known, so the daily run was ok, possibly forever. Now a limit met partway
+(`SourceReport.limited`) counts toward the streak and back-off (and still
+stamps `last_ok_at`, since postings were read), and is news the first time;
+a not-reached board is known only when this run's Workday limit was, or
+it is itself in back-off. Test:
+`tests/test_workday_ratelimit.py`
+`test_a_first_limit_on_a_detail_request_fails_the_run`; the reviewer's
+repro now shows the run failed with Alpha named. Also: "due at least
+weekly" wording (a Workday board under the pause may be asked less often),
+and the schema's `created_at` alignment restored. The before/after
+numbers above were measured before this fix and were not re-run (one
+discover run each was the limit).

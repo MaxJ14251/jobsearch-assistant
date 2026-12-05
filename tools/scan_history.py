@@ -65,11 +65,18 @@ FORBIDDEN_PATHS = [
      lambda p: p.endswith((".docx", ".pdf")) or p.startswith("documents/")),
     ("generated output",
      lambda p: p.startswith("output/")),
-    # The project's agent definitions are shared on purpose (2026-12-03) and
-    # are scanned like any other file; everything else there is local state.
+    # The project's agent definitions are shared on purpose (2026-12-03), and
+    # so is .claude/settings.json, which holds only the council's stop hook
+    # (2026-12-04, ADR 0039). Both are scanned like any other file; everything
+    # else there (settings.local.json, sessions, skills) is local state.
     ("agent session state",
-     lambda p: p.startswith(".claude/") and not is_agent_definition(p)),
+     lambda p: p.startswith(".claude/") and not is_shared_claude_file(p)),
 ]
+
+
+def is_shared_claude_file(path: str) -> bool:
+    """A file under .claude/ that the project commits on purpose."""
+    return path == ".claude/settings.json" or is_agent_definition(path)
 
 
 def is_agent_definition(path: str) -> bool:

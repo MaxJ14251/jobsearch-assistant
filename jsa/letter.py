@@ -594,6 +594,10 @@ def write(job: dict[str, Any], profile: dict[str, Any], draft: TailoredDraft,
                 temperature=0.4 if attempt == 0 else 0.2, thinking=False,
                 purpose="letter",
             )
+        except llm.CallCapReached:
+            # Not a failed call: none was made. A composed stand-in here was
+            # queued as a finished letter (2026-12-03), so the draft stops.
+            raise
         except Exception as exc:  # noqa: BLE001 - a failed call falls back
             last = [f"the model call failed ({type(exc).__name__})"]
             break

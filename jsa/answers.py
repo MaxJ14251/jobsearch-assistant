@@ -403,6 +403,10 @@ def write(con: sqlite3.Connection, job_id: int, profile: dict[str, Any],
                     if again.get(key):
                         drafted[key] = again[key]
                 found = problems_of(drafted)
+    except llm.CallCapReached:
+        # No call was made: composed stand-ins here archived the stored
+        # answers and read as a normal draft (review, 2026-12-03).
+        raise
     except llm.LLMError as exc:
         failure = f"the model call failed ({exc})"
 

@@ -44,7 +44,10 @@ applies to the job for you".
 - **A daily limit** (`TURBO_DAILY_JOBS = 20` jobs; `turbo.daily_jobs` in the
   profile overrides it; the busiest drafting day so far was 10 resumes).
   Past it a right swipe still saves but queues nothing, and nothing is
-  queued for tomorrow on its own.
+  queued for tomorrow on its own. (2026-12-03: model calls themselves are
+  now capped at 20 a local day, every purpose, checked before each call;
+  a full Turbo day no longer fits under it. See
+  [ADR 0038](0038-a-daily-cap-on-model-calls.md).)
 - **No unattended draft from a stub.** A posting with almost no text
   (`posting.thin`) is saved, not drafted. Plan 1 warns and still drafts when
   a person asks; an unattended draft from a stub is a guess nobody reviews

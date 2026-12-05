@@ -603,7 +603,46 @@ def draft(
     body, unsupported, rules, _ = attempts(
         prompt, system, profile, job_row, contact, limit=limit, models=models,
         tries=VERIFY_ATTEMPTS)
+    try:
+        body = _checked(body, unsupported, rules, profile, job_row, contact, channel)
+    except FabricationError:
+        # Plan warm-paths (2026-12-04): 59 outreach calls from 2026-10-11 to
+        # 10-26 left no trace, every refusal raising before the insert. Count
+        # it on the contact; the refused text is never kept. The caller
+        # commits it (the job page and `jsa outreach-draft` both do).
+        count_refusal(con, contact_id)
+        raise
 
+    cur = con.execute(
+        "INSERT INTO outreach (contact_id, job_id, channel, purpose, draft_body) "
+        "VALUES (?,?,?,?,?)",
+        (contact_id, job_id, channel, purpose, body),
+    )
+    outreach_id = int(cur.lastrowid)
+    approvals.queue(
+        con, "outreach", outreach_id,
+        f"Send {purpose.replace('_', ' ')} to {contact['name']} "
+        f"({channel.replace('_', ' ')})",
+    )
+    thin_note = (posting_text.thin(job["description"], job_id, for_what="outreach")
+                 if job is not None else "")
+    return Draft(contact_id, job_id, channel, purpose, body, thin_note)
+
+
+def count_refusal(con: sqlite3.Connection, contact_id: int) -> None:
+    """One more draft for this contact refused by the check. A count only."""
+    try:
+        con.execute("UPDATE contacts SET refused_drafts = refused_drafts + 1 "
+                    "WHERE id = ?", (contact_id,))
+    except sqlite3.OperationalError:      # an older tracker: no column until upgraded
+        pass
+
+
+def _checked(body: str, unsupported: list[str], rules: list[str],
+             profile: dict[str, Any], job_row: dict[str, Any] | None, contact: Any,
+             channel: str) -> str:
+    """The checks a draft must pass before it is queued; the signed body, or
+    FabricationError (OutreachError for a draft still over the limit)."""
     if rules and not unsupported:
         raise FabricationError(
             "The draft kept saying something about the recipient it can't know: "
@@ -635,21 +674,7 @@ def draft(
 
     verify_message(body, profile, job=job_row, contact=contact)
     enforce_limit(body, channel)
-
-    cur = con.execute(
-        "INSERT INTO outreach (contact_id, job_id, channel, purpose, draft_body) "
-        "VALUES (?,?,?,?,?)",
-        (contact_id, job_id, channel, purpose, body),
-    )
-    outreach_id = int(cur.lastrowid)
-    approvals.queue(
-        con, "outreach", outreach_id,
-        f"Send {purpose.replace('_', ' ')} to {contact['name']} "
-        f"({channel.replace('_', ' ')})",
-    )
-    thin_note = (posting_text.thin(job["description"], job_id, for_what="outreach")
-                 if job is not None else "")
-    return Draft(contact_id, job_id, channel, purpose, body, thin_note)
+    return body
 
 
 def mark_sent(con: sqlite3.Connection, outreach_id: int) -> None:

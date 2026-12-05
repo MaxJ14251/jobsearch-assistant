@@ -168,6 +168,22 @@ class TestTable(Tracker):
         self.assertEqual([r.group for r in outcomes.table(self.con, "redrafted", NOW)],
                          ["redrafted first"])
 
+    def test_referral_groups_referred_and_cold(self):
+        # Plan warm-paths: referred when the application names a contact.
+        self.con.execute("INSERT INTO contacts (id, company_id, name) "
+                         "VALUES (1, 1, 'Dana Reyes')")
+        referred = self.app("applied", "phone_screen")
+        cold = self.app("applied")
+        self.con.execute("UPDATE applications SET referral_contact_id = 1 WHERE id = ?",
+                         (referred,))
+        found = {o.application_id: o for o in outcomes.all_outcomes(self.con, NOW)}
+        self.assertEqual(outcomes._group(self.con, found[referred], "referral"), "referred")
+        self.assertEqual(outcomes._group(self.con, found[cold], "referral"), "cold")
+        rows = {r.group: r for r in outcomes.table(self.con, "referral", NOW)}
+        self.assertEqual(set(rows), {"referred", "cold"})
+        self.assertEqual(rows["referred"].counts["interview"], 1)
+        self.assertIsNone(rows["referred"].rate)       # under MIN_FOR_RATE
+
     def test_nine_show_no_rate_and_ten_do(self):
         for _ in range(9):
             self.app("applied")
@@ -188,11 +204,19 @@ class TestReadOnly(Tracker):
              redirect_stdout(out):
             self.assertEqual(cli.cmd_outcomes(Namespace(by=None)), 0)
             self.assertEqual(cli.cmd_outcomes(Namespace(by="source_kind")), 0)
+            self.assertEqual(cli.cmd_outcomes(Namespace(by="referral")), 0)
         said = out.getvalue()
+        self.assertIn("cold", said)
         self.assertIn("1 application:", said)
         self.assertIn("too few to compare", said)
         self.assertIn("Nothing here changed anything.", said)
         self.assertEqual(self.path.read_bytes(), before)
+
+    def test_the_command_line_offers_by_referral(self):
+        from jsa import cli
+        with mock.patch("jsa.cli.cmd_outcomes", return_value=0) as called:
+            self.assertEqual(cli.main(["outcomes", "--by", "referral"]), 0)
+        self.assertEqual(called.call_args.args[0].by, "referral")
 
     def test_the_pipeline_page_renders_with_none_and_with_some(self):
         from fastapi.testclient import TestClient

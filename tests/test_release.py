@@ -5,8 +5,12 @@ no check, because it is trusted. This one reported "clean" while silently
 skipping the personal-data scan, because the hook's python lacked PyYAML.
 """
 
+import os
+import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -415,6 +419,288 @@ class TestScanTiering(unittest.TestCase):
         self.assertNotIn(".env.example", NEVER_SCAN)
         self.assertNotIn("master_profile.example.yaml", NEVER_SCAN)
         self.assertIn(".env.example", SKIP_PERSONAL_FILES)
+
+
+class TestHookInWorktrees(unittest.TestCase):
+    """The pre-commit hook and the scanner, run from a git worktree.
+
+    Seen 2026-12-04: a commit made from a worktree was refused because the
+    hook found no Python (the venv lives in the main checkout only, and
+    `python3` on PATH was the Windows Store stub). Every fixture is built at
+    run time, in a temporary folder whose name holds a space, from parts: no
+    personal-shaped value is written in this file.
+    """
+
+    GIT = shutil.which("git")
+    SH = shutil.which("sh")
+    # A fictional person, assembled so the literals never appear here.
+    LOCAL = "".join(["maren", ".", "vosskamp"])
+    DOMAIN = "".join(["quill", "haven", ".", "net"])
+    EMAIL = LOCAL + "@" + DOMAIN
+    FULL_NAME = " ".join(["Maren", "Vosskamp"])
+    COUNT_RE = re.compile(r"personal values and fragments checked: (\d+)")
+
+    @classmethod
+    def setUpClass(cls):
+        if not (cls.GIT and cls.SH):
+            raise unittest.SkipTest("git and sh are needed")
+        import yaml
+        cls.base = Path(tempfile.mkdtemp(prefix="jsa hook "))
+        cls.yaml_dir = str(Path(yaml.__file__).resolve().parent.parent)
+        cls.template = cls.base / "venv template"
+        subprocess.run([sys.executable, "-m", "venv", "--without-pip",
+                        str(cls.template)], check=True, capture_output=True)
+        cls.venv_python = ("Scripts/python.exe" if os.name == "nt"
+                           else "bin/python")
+        purelib = subprocess.run(
+            [str(cls.template / cls.venv_python), "-c",
+             "import sysconfig;print(sysconfig.get_paths()['purelib'])"],
+            check=True, capture_output=True, text=True).stdout.strip()
+        cls.purelib_rel = Path(purelib).relative_to(cls.template)
+        cls.tool_dirs = sorted({str(Path(cls.GIT).parent),
+                                str(Path(cls.SH).parent)})
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.base, ignore_errors=True)
+
+    # -- helpers -----------------------------------------------------------
+    def env(self, *first):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        env["PATH"] = os.pathsep.join([*map(str, first), *self.tool_dirs])
+        env["GIT_CEILING_DIRECTORIES"] = str(self.base)
+        return env
+
+    def run_git(self, cwd, *args, env=None):
+        return subprocess.run([self.GIT, *args], cwd=cwd, text=True,
+                              capture_output=True, env=env or self.env())
+
+    def head(self, cwd):
+        return self.run_git(cwd, "rev-parse", "HEAD").stdout.strip()
+
+    def shim(self, folder, name, body):
+        folder = Path(folder)
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / name
+        path.write_text("#!/bin/sh\n" + body, encoding="utf-8", newline="\n")
+        path.chmod(0o755)
+        return folder
+
+    def real_python_shim(self, folder, name, log=None):
+        record = f'echo called >> "{Path(log).as_posix()}"\n' if log else ""
+        return self.shim(
+            folder, name,
+            record + f'exec "{Path(sys.executable).as_posix()}" "$@"\n')
+
+    def copy_scanner(self, root, hook=False):
+        (root / "tools").mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / "tools" / "scan_secrets.py", root / "tools")
+        if hook:
+            (root / ".githooks").mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / ".githooks" / "pre-commit", root / ".githooks")
+            (root / ".githooks" / "pre-commit").chmod(0o755)
+
+    def write_profile(self, root, email=None, name=None):
+        (root / "profile").mkdir(parents=True, exist_ok=True)
+        (root / "profile" / "master_profile.yaml").write_text(
+            "identity:\n"
+            f"  email: {email or self.EMAIL}\n"
+            f"  full_name: {name or self.FULL_NAME}\n", encoding="utf-8")
+
+    def make_main(self, venv=True, profile=True):
+        main = Path(tempfile.mkdtemp(dir=self.base, prefix="main repo ")) / "m"
+        main.mkdir()
+        self.run_git(main, "init", "-q", "-b", "main")
+        self.run_git(main, "config", "user.name", "Tester")
+        self.run_git(main, "config", "user.email",
+                     "tester@users.noreply.github.com")
+        self.run_git(main, "config", "core.autocrlf", "false")
+        self.copy_scanner(main, hook=True)
+        (main / "jsa" / "resources").mkdir(parents=True)
+        shutil.copy(
+            ROOT / "jsa" / "resources" / "master_profile.example.yaml",
+            main / "jsa" / "resources")
+        (main / ".gitignore").write_text(".venv/\nprofile/master_profile.yaml\n")
+        (main / "notes.txt").write_text("plain notes\n")
+        self.run_git(main, "add", "-A")
+        done = self.run_git(main, "commit", "-q", "-m", "start")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.run_git(main, "config", "core.hooksPath", ".githooks")
+        self.log = main.parent / "interpreter.log"
+        if profile:
+            self.write_profile(main)
+        if venv:
+            shutil.copytree(self.template, main / ".venv", symlinks=True)
+            pth = main / ".venv" / self.purelib_rel / "fixture.pth"
+            pth.write_text(
+                f"{self.yaml_dir}\n"
+                "import sys; open(r\"%s\", \"a\").write("
+                "sys.prefix + \"|\" + sys.base_prefix + \"\\n\")\n" % self.log,
+                encoding="utf-8")
+        return main
+
+    def make_worktree(self, main):
+        wt = Path(tempfile.mkdtemp(dir=self.base, prefix="wt tree ")) / "w"
+        done = self.run_git(main, "worktree", "add", "-q", "-b", "side", str(wt))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return wt
+
+    def commit_clean_file(self, wt, env):
+        (wt / "a.txt").write_text("a clean line\n")
+        self.run_git(wt, "add", "a.txt")
+        return self.run_git(wt, "commit", "-m", "clean", env=env)
+
+    # -- hook --------------------------------------------------------------
+    def test_a_worktree_uses_the_main_checkouts_venv(self):
+        main = self.make_main()
+        wt = self.make_worktree(main)
+        self.assertFalse((wt / ".venv").exists())
+        done = self.commit_clean_file(wt, self.env())
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        runs = [line.split("|") for line in
+                self.log.read_text().splitlines() if "|" in line]
+        venv = os.path.normcase(os.path.realpath(main / ".venv"))
+        # The venv ran as found: its prefix is the venv, not the base Python.
+        self.assertTrue(any(
+            os.path.normcase(os.path.realpath(p)) == venv and p != b
+            for p, b in runs), runs)
+
+    def test_no_python_anywhere_refuses_the_commit(self):
+        main = self.make_main(venv=False)
+        wt = self.make_worktree(main)
+        before = self.head(wt)
+        done = self.commit_clean_file(wt, self.env())
+        self.assertNotEqual(done.returncode, 0)
+        self.assertEqual(self.head(wt), before)
+        self.assertIn("Tried", done.stdout + done.stderr)
+
+    def test_a_failed_main_lookup_does_not_become_the_root_folder(self):
+        plain = self.base / "plain folder"
+        plain.mkdir(exist_ok=True)
+        done = subprocess.run(
+            [self.SH, str(ROOT / ".githooks" / "pre-commit")], cwd=plain,
+            text=True, capture_output=True, env=self.env())
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("Tried", done.stderr)
+        for line in done.stderr.splitlines():
+            self.assertFalse(
+                line.strip().startswith(("/.venv", "//.venv")), line)
+
+    def test_a_python3_that_exits_49_is_skipped(self):
+        main = self.make_main(venv=False)
+        wt = self.make_worktree(main)
+        shims = self.base / "store stub"
+        called = self.base / "stub.log"
+        self.shim(shims, "python3",
+                  f'echo called >> "{called.as_posix()}"\nexit 49\n')
+        self.real_python_shim(shims, "python")
+        done = self.commit_clean_file(wt, self.env(shims))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertTrue(called.exists())    # it was tried, then skipped
+
+    def test_a_python_under_windowsapps_is_never_called(self):
+        main = self.make_main(venv=False)
+        wt = self.make_worktree(main)
+        apps = self.base / "WindowsApps"
+        called = self.base / "apps.log"
+        self.real_python_shim(apps, "python3", log=called)
+        before = self.head(wt)
+        done = self.commit_clean_file(wt, self.env(apps))
+        self.assertNotEqual(done.returncode, 0)
+        self.assertFalse(called.exists())
+        self.assertEqual(self.head(wt), before)
+
+    def test_commit_with_a_path_from_a_worktree_is_blocked(self):
+        main = self.make_main()
+        wt = self.make_worktree(main)
+        (wt / "notes.txt").write_text("write to " + self.EMAIL + "\n")
+        before = self.head(wt)
+        done = self.run_git(wt, "commit", "-m", "x", "notes.txt")
+        out = done.stdout + done.stderr
+        self.assertNotEqual(done.returncode, 0, out)
+        self.assertIn("personal detail", out)
+        self.assertEqual(self.head(wt), before)
+
+    def test_a_worktree_scan_checks_the_main_profile_and_blocks_a_leak(self):
+        main = self.make_main()
+        wt = self.make_worktree(main)
+        done = self.commit_clean_file(wt, self.env())
+        out = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 0, out)
+        found = self.COUNT_RE.search(out)
+        self.assertIsNotNone(found, out)
+        self.assertGreater(int(found.group(1)), 0)
+        (wt / "b.txt").write_text(self.EMAIL + "\n")
+        self.run_git(wt, "add", "b.txt")
+        blocked = self.run_git(wt, "commit", "-m", "leak")
+        self.assertNotEqual(blocked.returncode, 0)
+        self.assertIn("personal detail", blocked.stdout + blocked.stderr)
+
+    # -- scanner -----------------------------------------------------------
+    def run_scanner(self, root):
+        return subprocess.run(
+            [sys.executable, str(root / "tools" / "scan_secrets.py"),
+             "--staged"],
+            cwd=root, text=True, capture_output=True, env=self.env())
+
+    def test_a_git_file_with_a_missing_gitdir_exits_2(self):
+        root = self.base / "orphan root"
+        self.copy_scanner(root, hook=True)
+        (root / ".git").write_text(
+            "gitdir: " + (root / "nowhere").as_posix() + "\n")
+        done = self.run_scanner(root)
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn("SCANNER UNAVAILABLE", done.stderr)
+        # and the hook reports it, with no python but a shim to the real one
+        shims = self.real_python_shim(self.base / "orphan shims", "python3")
+        hooked = subprocess.run(
+            [self.SH, str(root / ".githooks" / "pre-commit")], cwd=root,
+            text=True, capture_output=True, env=self.env(shims))
+        self.assertEqual(hooked.returncode, 1)
+        self.assertIn("scanner exit 2", hooked.stdout + hooked.stderr)
+
+    def test_a_git_file_pointing_at_a_foreign_gitdir_exits_2(self):
+        main = self.make_main()
+        wt = self.make_worktree(main)
+        gitdir = (wt / ".git").read_text().split(":", 1)[1].strip()
+        root = self.base / "foreign root"
+        self.copy_scanner(root)
+        (root / ".git").write_text("gitdir: " + gitdir + "\n")
+        done = self.run_scanner(root)
+        out = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 2, out)
+        for secret in (self.EMAIL, self.LOCAL, self.DOMAIN, "Vosskamp"):
+            self.assertNotIn(secret, out)
+
+    def test_a_placeholder_only_profile_warns_and_exits_0(self):
+        root = self.base / "placeholder root"
+        self.copy_scanner(root)
+        self.write_profile(root, email="you@example.com", name="Your Full Name")
+        done = self.run_scanner(root)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("checked: 0", done.stdout)
+        self.assertIn("warning", done.stderr.lower())
+
+    def test_a_plain_root_with_no_git_and_no_profile_has_no_values(self):
+        import tools.scan_secrets as scanner
+        from unittest import mock
+        root = Path(tempfile.mkdtemp(dir=self.base, prefix="bare "))
+        with mock.patch.object(scanner, "ROOT", root):
+            self.assertEqual(scanner.personal_values(), ([], []))
+
+    def test_a_worktree_and_its_main_checkout_give_the_same_values(self):
+        import tools.scan_secrets as scanner
+        from unittest import mock
+        main = self.make_main()
+        wt = self.make_worktree(main)
+        self.addCleanup(
+            lambda: (scanner.LIFE.clear(), scanner.LIFE_SHORT.clear()))
+        with mock.patch.object(scanner, "ROOT", main):
+            from_main = scanner.personal_values()
+        with mock.patch.object(scanner, "ROOT", wt):
+            from_worktree = scanner.personal_values()
+        self.assertEqual(from_main, from_worktree)
+        self.assertGreater(len(from_main[0]), 0)
 
 
 if __name__ == "__main__":

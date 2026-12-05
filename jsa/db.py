@@ -206,6 +206,8 @@ def migrate(con: sqlite3.Connection, schema: Path = SCHEMA_PATH) -> list[str]:
     if "jobs.degree_level" in applied:
         filled = backfill_degree(con)
         applied.append(f"jobs.degree_level read for {plural(filled, 'posting')}")
+    if "sources.fail_streak" in applied or "sources.last_ok_at" in applied:
+        _seed_feed_health(con)
 
     applied += _rebuild_approvals_if_stale(con, text)
     applied += _rebuild_sources_if_stale(con, text)
@@ -504,13 +506,39 @@ def backfill_degree(con: sqlite3.Connection, only_missing: bool = True) -> int:
     return len(rows)
 
 
+def _seed_feed_health(con: sqlite3.Connection) -> None:
+    """Fill the feed-health columns from what an older tracker already holds
+    (2026-12-03), and no more: a feed whose last poll worked was ok then, one
+    whose last poll failed has failed at least once. When a failing feed last
+    worked was never recorded, so it stays empty rather than guessed."""
+    con.execute("UPDATE sources SET last_ok_at = last_polled_at "
+                "WHERE last_status = 'ok' AND last_ok_at IS NULL")
+    con.execute("UPDATE sources SET fail_streak = 1 "
+                "WHERE last_status LIKE 'FAIL%' AND fail_streak = 0")
+
+
 def mark_source_polled(
-    con: sqlite3.Connection, source_id: int, status: str
+    con: sqlite3.Connection, source_id: int, status: str, *, limited: bool = False
 ) -> None:
-    con.execute(
-        "UPDATE sources SET last_polled_at = ?, last_status = ? WHERE id = ?",
-        (utcnow(), status, source_id),
-    )
+    """Record a poll. 'ok' stamps last_ok_at and clears the failure streak;
+    anything else adds one to it (feed health, 2026-12-03). `limited`: the
+    feed answered but met a rate limit partway, so it worked (last_ok_at)
+    and the limit still counts toward the streak."""
+    now = utcnow()
+    if limited:
+        con.execute(
+            "UPDATE sources SET last_polled_at = ?, last_status = ?, last_ok_at = ?, "
+            "fail_streak = COALESCE(fail_streak, 0) + 1 WHERE id = ?",
+            (now, status, now, source_id))
+    elif status == "ok":
+        con.execute(
+            "UPDATE sources SET last_polled_at = ?, last_status = ?, fail_streak = 0, "
+            "last_ok_at = ? WHERE id = ?", (now, status, now, source_id))
+    else:
+        con.execute(
+            "UPDATE sources SET last_polled_at = ?, last_status = ?, "
+            "fail_streak = COALESCE(fail_streak, 0) + 1 WHERE id = ?",
+            (now, status, source_id))
 
 
 def _norm(text: Any) -> str:

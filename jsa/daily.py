@@ -32,6 +32,9 @@ class Step:
     name: str
     state: str          # ok | failed | skipped
     detail: str = ""
+    # discover only: each failing or skipped feed (feed_list); kept in the
+    # run's summary, not in steps_json.
+    feeds: list[dict[str, Any]] = field(default_factory=list, compare=False, repr=False)
 
 
 @dataclass
@@ -70,17 +73,58 @@ def _backup(db_path: Path) -> Step:
                                 f"{check.files} files, verified")
 
 
+def _feed_state(status: str) -> str:
+    if status.startswith("FAIL"):
+        return "failed"
+    return "not reached" if status.startswith("not reached") else "skipped"
+
+
+def feed_list(reports: list[Any]) -> list[dict[str, Any]]:
+    """Each feed that failed, was backed off or was not reached this run,
+    with the days since its last poll that worked (None: never recorded).
+    Feed health, plan 2026-12-03."""
+    from datetime import date
+    today = date.today()
+    out = []
+    for r in reports:
+        status = str(r.status)
+        limited = bool(getattr(r, "limited", False))
+        if not limited and not status.startswith(
+                ("FAIL", "skipped: rate limited", "not reached")):
+            continue
+        last = db.local_date(getattr(r, "last_ok_at", None))
+        out.append({"name": r.company, "kind": r.kind,
+                    "state": "limited" if limited else _feed_state(status),
+                    "detail": status, "known": bool(getattr(r, "known", False)),
+                    "days": (today - last).days if last else None})
+    return out
+
+
 def _discover(db_path: Path | None = None) -> Step:
     from . import discover
     reports = discover.discover(db_path=db_path)
-    failed = [r.company for r in reports if str(r.status).startswith("FAIL")]
+    feeds = feed_list(reports)
+    # Owner's decision, 2026-12-03: a feed already in back-off (a limit seen
+    # again, a skip, a Workday board not reached) is listed, not failed, so
+    # "failed" means something new went wrong. Measured that day: the last
+    # 10 daily runs were all failed by the same 13 rate-limited feeds.
+    # A feed limited partway counts too: a first limit is news wherever it
+    # was met (review, 2026-12-03).
+    failed = [f["name"] for f in feeds
+              if f["state"] in ("failed", "limited") and not f["known"]]
     new = sum(getattr(r, "new", 0) for r in reports)
     polled = sum(1 for r in reports if str(r.status).startswith(("ok", "FAIL")))
     detail = f"{plural(polled, 'feed')}, {plural(new, 'new posting')}"
     if failed:
-        return Step("discover", "failed",
-                    f"{detail}; {plural(len(failed), 'feed')} failed: {', '.join(failed)}")
-    return Step("discover", "ok", detail)
+        detail += f"; {plural(len(failed), 'feed')} failed: {', '.join(failed)}"
+    known = sum(1 for f in feeds if f["known"])
+    if known:
+        detail += f"; {plural(known, 'stale feed')} already reported"
+    # Not reached behind a new limit: listed, not failed, and not "known".
+    others = len(feeds) - len(failed) - known
+    if others:
+        detail += f"; {plural(others, 'feed')} not reached"
+    return Step("discover", "failed" if failed else "ok", detail, feeds=feeds)
 
 
 def _inbox(db_path: Path) -> Step:
@@ -180,6 +224,15 @@ def _yesterday(con: sqlite3.Connection) -> dict[str, int]:
             "tokens_out": spent.tokens_out}
 
 
+def feed_age(days: int | None) -> str:
+    """'last worked 10 days ago', for a stale feed."""
+    if days is None:
+        return "last worked: never recorded"
+    if days == 0:
+        return "last worked today"
+    return f"last worked {plural(days, 'day')} ago"
+
+
 def summary_line(summary: dict[str, Any]) -> str:
     return (f"{plural(summary.get('new_matches', 0), 'new match', 'new matches')} · "
             f"{plural(summary.get('replies', 0), 'reply', 'replies')} to confirm · "
@@ -231,14 +284,17 @@ def run(skip: tuple[str, ...] = (), db_path: Path | None = None,
     con = db.connect(db_path)
     try:
         result.summary = summarize(con, since, week_of)
-        failed_feeds = next((s.detail for s in result.steps
-                             if s.name == "discover" and s.state == "failed"), "")
         result.summary["failed"] = [s.name for s in result.steps if s.state == "failed"]
-        result.summary["feeds"] = failed_feeds
+        # Was the failed step's text; now each failing or skipped feed with
+        # the days since it last worked (feed health, 2026-12-03).
+        result.summary["feeds"] = next((s.feeds for s in result.steps
+                                        if s.name == "discover"), [])
+        steps = [{k: v for k, v in asdict(s).items() if k != "feeds"}
+                 for s in result.steps]
         con.execute(
             "UPDATE daily_runs SET finished_at = ?, ok = ?, steps_json = ?, "
             "summary_json = ? WHERE id = ?",
-            (db.utcnow(), int(result.ok), json.dumps([asdict(s) for s in result.steps]),
+            (db.utcnow(), int(result.ok), json.dumps(steps),
              json.dumps(result.summary), result.id))
         con.commit()
     finally:
@@ -251,6 +307,12 @@ def report(result: Run) -> str:
     lines = [f"jsa daily -- {db.local_time(result.started_at)}"]
     for s in result.steps:
         lines.append(f"  {s.name:<9} {s.state:<8} {s.detail}")
+    feeds = result.summary.get("feeds")
+    if isinstance(feeds, list) and feeds:
+        lines.append("")
+        lines.append("stale feeds:")
+        for f in feeds:
+            lines.append(f"  {f['name']}: {f['detail']}; {feed_age(f.get('days'))}")
     lines.append("")
     lines.append(f"since {db.local_time(result.summary.get('since'))}: "
                  + summary_line(result.summary))

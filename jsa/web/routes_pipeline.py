@@ -24,6 +24,11 @@ SAVED_SORTS = {"years_asc": "fewest years first", "years_desc": "most years firs
 # How an outreach message's status reads on a Pipeline card, in order.
 OUTREACH_ORDER = ("drafted", "approved", "sent", "replied", "declined")
 
+# The follow-up each answer on an overdue or quiet applied card sets, the
+# owner's words (2026-12-04). Both are due FOLLOW_UP_DAYS from the press.
+FOLLOWED_UP_ACTION = "follow up again if no reply"
+KEEP_WAITING_ACTION = "check for a reply"
+
 
 def register(app, ctx) -> None:
     """Add this area's routes to `app`; shared helpers come from `ctx`."""
@@ -41,14 +46,14 @@ def register(app, ctx) -> None:
 
     @app.get("/pipeline", response_class=HTMLResponse)
     def pipeline(msg: str = "", bad: int = 0, saved_sort: str = ""):
-        from datetime import date
+        from datetime import date, timedelta
 
         con = connect()
         try:
             rows = [dict(r) for r in con.execute(
                 "SELECT a.id AS application_id, a.job_id, a.status, a.next_action, "
                 "       a.next_action_due, a.last_activity_at, j.title, j.closed_at, "
-                "       j.years_required, j.posted_at, "
+                "       j.years_required, j.posted_at, a.referral_contact_id, "
                 "       c.name AS company, s.kind AS source_kind, "
                 "       s.last_polled_at AS source_polled "
                 "  FROM applications a JOIN jobs j ON j.id = a.job_id "
@@ -145,6 +150,13 @@ def register(app, ctx) -> None:
                       session=session, msg=msg, bad=bad, saved_sorts=SAVED_SORTS,
                       waiting=waiting, strong=strong, strong_at=STRONG_MATCH, batch=batch,
                       wide=True,
+                      # Today's "gone quiet" link lands on a sent one.
+                      before_applied=BEFORE_APPLIED,
+                      answers={"days": approvals.FOLLOW_UP_DAYS,
+                               "due": (today + timedelta(
+                                   days=approvals.FOLLOW_UP_DAYS)).isoformat(),
+                               "followed_up": FOLLOWED_UP_ACTION,
+                               "keep_waiting": KEEP_WAITING_ACTION},
                       saved_sort=saved_sort if saved_sort in SAVED_SORTS else "")
 
     @app.post("/pipeline/draft-batch")

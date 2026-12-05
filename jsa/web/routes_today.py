@@ -12,9 +12,11 @@ from urllib.parse import urlencode
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from .. import approvals, db
+from ..inbox import BEFORE_APPLIED
 
 # Matches at or above this are "strong", as on Pipeline's empty-state note.
 from .routes_pipeline import STRONG_MATCH
+from .routes_companies import known_in_queue
 
 
 def next_step(counts: dict[str, int]) -> dict[str, str]:
@@ -158,6 +160,11 @@ def register(app, ctx) -> None:
             session = applyqueue.ready_to_apply(con)["items"]
             week = this_week(con)
             stale = stale_queue(con, session=session)
+            # Due and gone quiet, shown as two numbers so a date you set
+            # stays distinct (2026-12-04). Quiet counts sent applications
+            # only: a saved or ready job is not waiting on a reply (review
+            # 2026-12-04: counting them read 61 where 14 were applied).
+            attention = approvals.due_items(con, days=0)
             counts = {
                 "replies": replies,
                 # Documents only: an outreach note waiting is not a draft
@@ -165,8 +172,10 @@ def register(app, ctx) -> None:
                 "drafts": one("SELECT COUNT(*) FROM approvals WHERE decision = 'pending' "
                               "AND subject_type = 'document'"),
                 "ready": len(session),
-                "due": sum(1 for d in approvals.due_items(con, days=0)
+                "due": sum(1 for d in attention
                            if d.days_out is not None and d.days_out <= 0),
+                "quiet": sum(1 for d in attention
+                             if d.days_out is None and d.status not in BEFORE_APPLIED),
                 "undrafted": len(turbo.batch_candidates(con)[0]),
                 "strong": one("SELECT COUNT(*) FROM v_new_matches WHERE match_score >= ?",
                               STRONG_MATCH),
@@ -174,6 +183,9 @@ def register(app, ctx) -> None:
                                 "AND subject_type = 'outreach'"),
                 "applied": one("SELECT COUNT(*) FROM applications WHERE status = 'applied' "
                                "AND archived_at IS NULL"),
+                # Companies in your queue where you know someone (plan
+                # warm-paths, 2026-12-04); no line when 0.
+                "known": known_in_queue(con),
             }
             newest = [dict(r) for r in con.execute(
                 "SELECT job_id, title, company, location, match_score FROM v_new_matches "

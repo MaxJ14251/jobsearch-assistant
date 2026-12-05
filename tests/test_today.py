@@ -2,6 +2,7 @@
 order a search moves, what is waiting on you, three numbers and the newest
 strong matches. It reads only."""
 
+import re
 import unittest
 
 from jsa.web.routes_today import next_step
@@ -111,6 +112,44 @@ class TestThePage(unittest.TestCase):
         self.assertIn(':root[data-theme="dark"]{', page)     # one set of dark tokens
         self.assertIn("prefers-color-scheme: dark", page)    # what "auto" reads
         self.assertLess(page.index("jsaTheme"), page.index("<style>"))   # set before paint
+
+    def test_quiet_applications_count_apart_from_dated_follow_ups(self):
+        """2026-12-03: Today said 8 follow-ups due while Pipeline flagged 22;
+        the 14 gone quiet with no date were not counted. The owner chose to
+        see them as their own number (2026-12-04)."""
+        from datetime import date, timedelta
+        today = date.today()
+        long_ago = (today - timedelta(days=40)).isoformat() + "T15:00:00Z"
+        con = self.box.connect()
+        for job_id in (40, 41, 42):
+            con.execute("INSERT INTO jobs (id,company_id,title,url) VALUES (?,1,'Analyst',?)",
+                        (job_id, f"https://x/{job_id}"))
+            con.execute("INSERT INTO applications (job_id,status,applied_at,last_activity_at) "
+                        "VALUES (?, 'applied', ?, ?)", (job_id, long_ago, long_ago))
+        # 40 has an overdue date; 41 and 42 have none and went quiet.
+        con.execute("UPDATE applications SET next_action = 'call', next_action_due = ? "
+                    "WHERE job_id = 40", ((today - timedelta(days=3)).isoformat(),))
+        # Quiet too, but never sent: a saved and a ready job are not waiting
+        # on a reply (review 2026-12-04: 40 saved and 7 ready made it read 61).
+        for job_id, stage in ((43, "saved"), (44, "ready")):
+            con.execute("INSERT INTO jobs (id,company_id,title,url) VALUES (?,1,'Analyst',?)",
+                        (job_id, f"https://x/{job_id}"))
+            con.execute("INSERT INTO applications (job_id,status,last_activity_at) "
+                        "VALUES (?, ?, ?)", (job_id, stage, long_ago))
+        con.commit()
+        con.close()
+        page = self.client.get("/today").text
+        number = lambda label: re.search(  # noqa: E731
+            re.escape(label) + r'</span><span class="n[^"]*">(\d+)<', page).group(1)
+        self.assertEqual(number("Follow-ups due"), "1")
+        self.assertEqual(number("Gone quiet, no follow-up set"), "2")
+        self.assertIn('href="/pipeline#first-quiet"', page)
+        # The link lands on an applied card, the one with the answers.
+        pipeline = self.client.get("/pipeline").text
+        self.assertEqual(pipeline.count('id="first-quiet"'), 1)
+        card = re.findall(r'id="app-(\d+)"', pipeline[:pipeline.index('id="first-quiet"')])[-1]
+        self.assertIn(card, ("41", "42"))
+        self.assertIn(f'id="answer-{card}"', pipeline)
 
     def test_every_page_has_the_sidebar(self):
         for url in ("/", "/today", "/pipeline", "/review", "/replies", "/add", "/companies", "/turbo"):

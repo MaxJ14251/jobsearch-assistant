@@ -28,6 +28,8 @@ CREATE TABLE IF NOT EXISTS sources (
     poll_interval_h INTEGER NOT NULL DEFAULT 24,
     last_polled_at  TEXT,
     last_status     TEXT,                          -- 'ok' or the error message
+    fail_streak     INTEGER NOT NULL DEFAULT 0,    -- failed polls in a row (feed health)
+    last_ok_at      TEXT,                          -- the last poll that worked
     created_at      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
     archived_at     TEXT
 );
@@ -267,7 +269,10 @@ CREATE TABLE IF NOT EXISTS contacts (
     relationship    TEXT CHECK (relationship IN ('cold','warm','alum','referral','recruiter','friend')),
     notes           TEXT,
     created_at      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
-    archived_at     TEXT
+    archived_at     TEXT,
+    -- Drafts to this person the check refused (plan warm-paths): a count
+    -- only; the refused text is never kept.
+    refused_drafts  INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS outreach (

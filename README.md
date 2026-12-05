@@ -596,7 +596,7 @@ pipeline and keeps its whole history.
 
 ```bash
 .venv/Scripts/python -m jsa outcomes
-.venv/Scripts/python -m jsa outcomes --by source_kind   # or role_kind, cover_letter, redrafted, speed, via, age
+.venv/Scripts/python -m jsa outcomes --by source_kind   # or role_kind, cover_letter, redrafted, speed, via, age, referral
 ```
 What happened to each application you sent: the furthest point it reached,
 *applied*, *heard back* (a reply from the employer, a rejection, or any later
@@ -625,6 +625,16 @@ only counts are shown. NVIDIA's API reports token counts (checked
 it says so and counts calls. Turbo's status strip shows today's calls, `jsa daily`
 reports yesterday's, and `jsa doctor` mentions a day over 200. Only counts
 are kept, never the text of a prompt or a reply.
+
+The same count caps the day: 20 model calls per local calendar day, checked
+before every call (retries and fallbacks included). The call that would go
+over is not made and you see the cap's message; a draft stopped there is not
+saved, and no composed stand-in replaces it (your stored answers stay as they
+were, and a Suggest press isn't used up). If the tracker is locked and the
+count can't be read, the call is refused too. `jsa usage` ends with today's
+count against the cap ("unknown" when it can't be read). Set
+`JSA_DAILY_CALL_CAP` in `.env` for a different number
+([ADR 0038](docs/decisions/0038-a-daily-cap-on-model-calls.md)).
 
 ```bash
 .venv/Scripts/python -m jsa add https://job-boards.greenhouse.io/company/jobs/1234567
@@ -1032,7 +1042,7 @@ drafts stay, and discovery will not overwrite the text. See
 
 ## Test coverage
 
-About 2,100 Python tests and 41 extension tests (`node --test extension/test/*.test.mjs`).
+About 2,250 Python tests and 41 extension tests (`node --test extension/test/*.test.mjs`).
 Line coverage **89%**, measured 2026-10-24 with `coverage run --source=jsa -m
 unittest discover -s tests -t .` (80% at the 888-test run before it), reported as
 measured rather than tuned.
@@ -1216,7 +1226,7 @@ jobsearch/
   tools/build_map_data.py       # rebuilds jsa/resources/data/ from its public sources
   tools/build_ca_data.py        # rebuilds jsa/resources/data/ca/ (Statistics Canada)
   tools/build_role_data.py      # rebuilds the role education data (BLS, O*NET)
-  tests/                        # about 2,100 tests
+  tests/                        # about 2,250 tests
 ```
 
 ## Configure it for yourself

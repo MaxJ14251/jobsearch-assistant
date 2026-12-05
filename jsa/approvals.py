@@ -604,6 +604,10 @@ CLOSED = frozenset({"rejected", "withdrawn", "ghosted"})
 # REPORT, never a status change: the tool does not decide you were ghosted.
 QUIET_DAYS = 21
 
+# A week is the usual point to chase an application that has had no reply.
+# Shared by `jsa applied`'s suggestion and the dashboard's offers (2026-12-04).
+FOLLOW_UP_DAYS = 7
+
 
 def set_stage(
     con: sqlite3.Connection, job_id: int, stage: str, *, note: str | None = None,

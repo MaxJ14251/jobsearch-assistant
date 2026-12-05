@@ -282,7 +282,7 @@ def register(app, ctx) -> None:
         return answers.job_row(con, job_id), None
 
     def maxlength_of(value: str) -> int | None:
-        return int(value) if value.strip().isdigit() and int(value) > 0 else None
+        return int(value) if value.strip().isdecimal() and int(value) > 0 else None
 
     @app.post("/ext/suggest")
     def ext_suggest(url: str = Form(""), question: str = Form(""),
@@ -494,7 +494,7 @@ def register(app, ctx) -> None:
         if confirm != "submitted":
             return JSONResponse({"ok": False, "error": "Nothing recorded: confirm that "
                                  "you submitted it."}, status_code=400)
-        resume_id, cover_id = (int(v) if v.strip().isdigit() else None
+        resume_id, cover_id = (int(v) if v.strip().isdecimal() else None
                                for v in (resume, cover))
         con = connect()
         try:
