@@ -1,5 +1,5 @@
 # Plan: The pre-commit hook finds Python in a worktree
-Status: approved
+Status: built on plan/hook-python-in-worktrees (bf79a73)
 Refinement passes: 0
 Proposed: 2026-12-04 (the owner asked for this one directly, to be the council's first review)
 Approved: 2026-12-04
@@ -33,8 +33,11 @@ worktree is refused, or depends on luck in PATH order.
 - If no Python is found at all, the hook still refuses the commit (exit 1)
   with a message naming what it looked for. Failing open is not allowed:
   the scan is the repo's privacy guard.
-- A real commit from a worktree in this repo succeeds with no help, and
-  the scan's "clean" line shows in its output.
+- A worktree scan reads the main checkout's profile, N > 0.
+- A real `git worktree add` commit on this Windows machine succeeds with no
+  help and N > 0, and the scan's "clean" line shows in its output
+  (mandatory; pending the owner's merge, because `core.hooksPath` points at
+  the main checkout's hook).
 - Full suite passes; `tools/scan_secrets.py` clean.
 
 ## Steps
@@ -43,15 +46,21 @@ worktree is refused, or depends on luck in PATH order.
    the real interpreter), add a worktree, and run the hook from the
    worktree with a PATH that holds no Python. Expect the fake to be called.
 2. In `.githooks/pre-commit`, after the current folder's `.venv`, try the
-   main checkout's: its root is the parent of
-   `git rev-parse --path-format=absolute --git-common-dir`. Skip any
-   candidate whose path contains `WindowsApps`.
+   main checkout's: its root is the parent of `git rev-parse
+   --git-common-dir` (resolved with `pwd -P`, git's variables unset, used
+   only if it holds `tools/scan_secrets.py`). Skip any candidate whose
+   resolved path contains `WindowsApps`, or that cannot run.
 3. When nothing is found, print the places tried and exit 1.
-4. CHANGELOG line under Unreleased (contributor-facing).
+4. In `tools/scan_secrets.py`, a `profile_path()` that makes no git call:
+   in a linked worktree (`.git` is a file) it parses the `gitdir:` line and
+   checks `commondir`, the back-link, the `.git` folder and the scanner,
+   reading the main checkout's profile; any failure exits 2. The clean line
+   ends with `(personal values and fragments checked: N)`.
+5. CHANGELOG line under Unreleased (contributor-facing).
 
 ## Out of scope
 - Creating a `.venv` in worktrees, or symlinking one.
-- Changing what the scanner checks.
+- Changing which values the scanner checks.
 - `--no-verify` anywhere, ever.
 
 ## Paid model calls
@@ -65,6 +74,14 @@ None.
   "never fail open" condition and its test guard that.
 - `.githooks/` is a protected path in `docs/council-rules.md`, so this is
   not a small fix by the gate's rules: merging it waits for the owner.
+- A main venv without PyYAML makes the scanner exit 2, and the commit is
+  refused (fails closed).
+- A main checkout with a separate git dir, or a submodule, makes its
+  worktrees exit 2 (fails closed).
+- In a worktree, `tests/test_history_scan.py` and `scan_history` now scan
+  with the real profile values, as the main checkout already does.
+- The hook runs the main checkout's venv interpreter, which is gitignored
+  and the owner's own.
 - Undo: revert the commit.
 
 ## Refinement log
@@ -278,3 +295,51 @@ non-placeholder domain. It is written only to the temp dir.
   path instead of the lookup. The red team accepted the dispute.
 
 Council recommendation: approve. Every member's conditions are met.
+
+## Build notes
+Built on `plan/hook-python-in-worktrees` from `main` (ba821e4), following
+Revision 2.
+
+Steps done: the 12 tests first (11 new in `TestHookInWorktrees` in
+`tests/test_release.py`, plus the unchanged string test); 10 of the 11 failed
+on the old code, and the 11th (a failed lookup must not become `/`) was
+tightened to also expect the "Tried" listing, so it failed too. Then the
+hook, the scanner (`_main_checkout`, `profile_path`, the count line and the
+N = 0 warning) and the CHANGELOG line. Files: `.githooks/pre-commit`,
+`tools/scan_secrets.py`, `tests/test_release.py`, `CHANGELOG.md`.
+
+Measured on this Windows machine (Git for Windows 2.55):
+- `sys.prefix` differs from `sys.base_prefix` in a `venv --without-pip`:
+  yes (test 1 asserts it on a copy of one).
+- `#!/bin/sh` shims run under Git for Windows: yes (a shim that exits 49
+  was called and skipped; a shim under a `WindowsApps` folder was never
+  called). So shim tests 3 and 4 are not POSIX-only and no owner OK was
+  needed.
+- The scanner's exit 2 reaches the hook as "scanner exit 2": yes (test 7).
+- The back-link comparison (resolve plus normcase) was proven by a real
+  `git worktree add` under a path containing a space (tests 1, 5, 6, 11).
+- Scanner run from this worktree: clean, N = 16 (was 0 values read before).
+- The new hook run directly from this worktree, with a PATH that holds no
+  Python, against the staged change: clean, N = 16, exit 0.
+
+Deviations: none from the Design. Two small additions: the hook's "Tried"
+message ends with a hint, and test 2's second part asserts "Tried" too.
+
+Left, pending the owner's merge: "a real commit from a worktree succeeds
+with no help, N > 0". `core.hooksPath` is the absolute path of the main
+checkout's `.githooks`, so worktree commits keep running the old hook until
+this lands in main. The commits on this branch were made with a `python3`
+shim (outside the repo) on PATH that runs the main venv; the scanner's clean
+line showed in each, and `--no-verify` was never used.
+
+### Verified by qa-security from this worktree
+- Full suite: 2290 tests, 0 failures, 0 errors, 29 skipped.
+- `tests/test_release.py`: 55 OK.
+- `tests/test_history_scan.py`: 26 OK in the worktree.
+- `tools/scan_secrets.py` over the whole tree: clean, N = 16.
+
+### Minor deviations
+- N also counts the short-employer fragments (`LIFE_SHORT`), beyond what the
+  Design stated.
+- Test 8 does not cover the submodule-style case (no `commondir`) or a
+  relative `gitdir:` line. The code fails closed for both.
