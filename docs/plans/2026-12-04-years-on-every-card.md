@@ -1,7 +1,7 @@
 # Plan: Years on every card
-Status: drafting
-Refinement passes: 0
-Proposed:
+Status: proposed
+Refinement passes: 1
+Proposed: 2026-12-04
 Approved:
 
 ## Goal
@@ -30,8 +30,28 @@ Measured 2026-12-04 from the tracker, read only, counts only:
 - Where both exist, they don't always agree: on the 45 strong unreviewed
   matches with an enrichment figure, the rule agrees on 23 and reads
   higher on 22 (it takes the largest "N years" anywhere in the text). On
-  the 7 saved/ready jobs with both, it agrees on all 7. So the rule's
-  precision must be measured before its figure is shown (step 1).
+  the 7 saved/ready jobs with both, it agrees on all 7.
+- Precision measured 2026-12-04 (refinement pass 1), read only: a seeded
+  random sample of 30 of the 962 open postings where the rule reads a
+  number and enrichment has none, each read by hand. The rule's figure is
+  the stated requirement on 23 of 30. The 7 misses are of three kinds:
+  5 are an "OR N+ years ... in lieu of a degree" alternative (the rule shows
+  the no-degree path's figure, which overstates it for a degree holder),
+  1 is a "Preferred qualifications" figure, 1 is a job-level ladder where
+  the rule takes the most senior level's figure. 23 of 30 is below the
+  recommended bar, so the shown figure needs its own, tighter reading
+  (step 1).
+- A scratch prototype of that tighter reading (not committed): skip an
+  "OR N years ... in lieu of / instead of a degree" match, skip a match
+  inside a "preferred" section, take the first qualifying match instead of
+  the largest. On the same 30: it shows a figure on 26, correct on 25 (the
+  preferred one still slips through), hides the 3 in-lieu cases that had
+  no other figure, and drops 1 correct figure (its "plus" keyword was too
+  broad). Against enrichment on all 353 open enriched postings, agreement
+  goes from 252 of 348 to 287 of 314. It reads a number on 861 open
+  unenriched postings instead of 962; 33 instead of 41 of the 82 strong
+  unreviewed cards with no years; 13 instead of 14 of the 23 saved/ready
+  jobs. So the bar looks reachable, at a small cost in coverage.
 - Origin: backlog item "Screen-out check before saving" (IDEAS.md). Its
   outcome evidence did not hold up: of the 6 closed outcomes (5 rejected,
   1 ghosted), 4 had no years stated and 2 asked for years within the
@@ -49,24 +69,42 @@ Measured 2026-12-04 from the tracker, read only, counts only:
 - A test shows "years not stated" appears on Pipeline only when neither
   figure exists.
 - A test shows the Pipeline years sort orders by the shown figure.
+- A test per miss kind (in-lieu alternative, preferred section, level
+  ladder), with fictional text, shows the new reading does not show the
+  wrong figure.
+- `required_years()` and the years filter give the same results as before
+  on the existing tests (the filter is not changed).
 - After: on today's tracker, cards with no years shown among the open
-  strong unreviewed matches go from 82 toward 41; among open saved and
-  ready jobs, "years not stated" goes from 23 toward 9. Measured read only
-  and recorded here.
+  strong unreviewed matches go from 82 to about 49 (prototype: 33 read);
+  among open saved and ready jobs, "years not stated" goes from 23 to
+  about 10 (prototype: 13 read). Measured read only and recorded here,
+  with the precision re-count on the same seeded sample.
 - Full suite passes; `tools/scan_secrets.py` clean; CHANGELOG line.
 
 ## Steps
-1. Precision first, no code change: sample up to 30 open postings where
-   the rule reads a number and enrichment has none; for each, check by
-   reading the text whether the number is a stated experience requirement.
-   Record only counts (correct, wrong, and the wrong kinds, such as
-   "years in business" or a benefit). If below the bar, tighten
-   `_YEARS_RE` (for example, require "experience" within a few words) with
-   a fictional-text test for each wrong kind, then re-measure.
-2. Store or compute: decide between computing `required_years()` at render
-   time from the description, or storing it in a new column at discovery
-   (Owner decisions). Test first in `tests/test_scoring.py` or a new test
-   file, with fictional descriptions.
+1. A display-only reading, `stated_years(description)` in
+   `jsa/scoring.py`, next to `required_years()` (line 408), which stays as
+   it is because the years filter and scoring use it. Tests first, in
+   `tests/test_scoring.py`, one fictional description per miss kind found
+   in Why: an "OR N+ years ... in lieu of a degree" alternative (shows the
+   degree path's figure if one is stated, else nothing), a figure under a
+   "Preferred qualifications" heading (ignored), a level ladder (shows the
+   first, lowest level), plus the plain "3+ years of experience" case and
+   the Canadian French form via the pack's `YEARS_ASKED`. Keep the
+   "preferred" keyword list narrow ("preferred", "nice to have", "bonus");
+   the prototype's "plus" hid a correct figure. Re-count the seeded sample
+   of 30 and record correct/shown here; it must meet the owner's bar
+   before step 3.
+2. Compute at render time, or store at discovery, as the owner decides.
+   Measured cost: the rule over all 1,863 open descriptions takes 0.12 s,
+   so per-card computing is cheap; the catch is that the Matches cards
+   come from the `v_new_matches` view (`jsa/resources/schema.sql` line
+   446), which does not select the description, and neither does
+   `_pipeline_rows` in `jsa/web/__init__.py` (line 340) or the Pipeline
+   query in `jsa/web/routes_pipeline.py` (line 53). Render-time computing
+   means adding the description to those queries; the view change needs a
+   matching step in `jsa/db.py`'s view rebuild (see its comment near line
+   218).
 3. Templates: `jsa/web/templates/card.html` (line 17),
    `jsa/web/templates/job.html` (line 9), `jsa/web/templates/pipeline.html`
    (line 54) show the enrichment figure if present, else the rule's figure
@@ -91,18 +129,23 @@ Measured 2026-12-04 from the tracker, read only, counts only:
 None.
 
 ## Owner decisions
-- The precision bar for showing the rule's figure. Recommended: at least
-  27 of 30 correct.
+- The precision bar for showing the text's figure. Recommended: at least
+  27 of the figures shown in the seeded sample of 30 correct, and no more
+  than 1 wrong. Today's rule: 23 of 30; the prototype: 25 of 26.
 - Compute at render time or store in a new column. Recommended: compute at
-  render time (no schema change; the descriptions are already loaded for
-  the job page; to be checked for the Matches list's cost in a
-  refinement pass).
+  render time (no new column; 0.12 s for all open postings; costs adding
+  the description to the two list queries and the view).
 - The label. Recommended: "3+ yrs (from the text)" for the rule's figure,
   "3+ yrs" for enrichment's.
 
 ## Risks and undo
 - A wrong figure shown as fact: the label and step 1's bar limit this.
-- Slower Matches page if computed per card: measure in a refinement pass.
+- Slower Matches page if computed per card: the reading itself is 0.12 s
+  for all open postings; loading descriptions into the list queries is the
+  larger cost; the builder measures the page before and after.
+- Two readings of years in one file can drift: the shown figure and the
+  filter's may differ on the same posting. That is accepted here (the
+  filter stays loose on purpose); the docstrings say which is which.
 - US and Canada both: the rule already reads Canada's French years text
   (`YEARS_ASKED` in `jsa/countries/ca/__init__.py`); step 1's sample should
   include Canadian postings.
@@ -113,3 +156,12 @@ None.
 - 2026-12-04: drafted from the backlog's screen-out item after measuring
   it (see Why). Named code checked to exist: `required_years`,
   `_YEARS_RE`, the three template lines, the Pipeline years sort.
+- 2026-12-04, pass 1: measured the rule's precision on a seeded sample of
+  30 (23 correct; 5 in-lieu-of-degree, 1 preferred, 1 level ladder) and a
+  scratch prototype of a tighter reading (25 of 26 shown correct). Step 1
+  is now a separate display-only `stated_years()`, so the years filter is
+  untouched; Done when gained a test per miss kind and prototype-based
+  targets. Measured render-time cost (0.12 s for 1,863) and found the list
+  queries and `v_new_matches` lack the description. Re-checked every
+  named file and line. Set to proposed: steps name real code, baseline
+  measured, three owner decisions listed.
