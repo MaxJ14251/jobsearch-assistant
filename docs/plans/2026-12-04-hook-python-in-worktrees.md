@@ -153,3 +153,128 @@ Amendments the Design makes to this plan:
 Council recommendation: revise first, then approve. Fold qa-security's
 fail-closed changes and tests into the Design. Once those are in, every
 member's conditions are met.
+
+### Revision 2 (2026-12-04)
+The owner said "revise and revote". The tech lead folded in qa-security's
+conditions. This is round 2 of `Max revision rounds`; no further rounds.
+
+Unanimous: 5 YES. Status stays `proposed` because `Council approves plans`
+is off. The owner decides.
+
+Votes:
+- tech-lead: VOTE: YES - meets every qa-security condition and fails
+  closed; four files.
+- red-team: VOTE: YES - the revision adds no fail-open path, guard break or
+  rule break.
+- qa-security: VOTE: YES - all seven conditions met; the earlier NO is
+  withdrawn.
+- explorer: VOTE: YES - the large blast radius is confined to `.git`-file
+  checkouts. No CI, fresh-clone or existing test path newly fails.
+- builder: VOTE: YES - clear and buildable in about 5 to 7 hours.
+
+#### Revised Design (supersedes the Final Design above)
+1. **Tests first.** They fail on the current code.
+2. **Hook, main checkout.** In a subshell with `GIT_DIR`, `GIT_WORK_TREE`
+   and `GIT_INDEX_FILE` unset:
+   `common=$(cd "$(git rev-parse --git-common-dir)" && pwd -P)` and
+   `main=$(dirname "$common")`. Use `$main` only if
+   `"$main/tools/scan_secrets.py"` exists. If `rev-parse` fails, `$main`
+   stays empty and its candidates are skipped. Quote every path.
+3. **Hook, candidates in order:**
+   - `./.venv/Scripts/python.exe`
+   - `./.venv/bin/python`
+   - `"$main/.venv/Scripts/python.exe"`
+   - `"$main/.venv/bin/python"`
+   - `python3`, then `python`, from PATH
+
+   For the `windowsapps` check only, resolve the path (`realpath`, else
+   `readlink -f`, else as found), lowercase it and turn `\` into `/`. The
+   candidate then runs as found, never resolved, so a venv keeps its own
+   packages. It must also pass `"$c" -c "import sys"`.
+4. **Hook, nothing found.** List the places tried on stderr and exit 1.
+   The scanner call is unchanged and keeps git's `GIT_INDEX_FILE`, so
+   `git commit <path>` scans the temporary index.
+5. **Scanner: a new `profile_path()` that makes no git call.**
+   - If `ROOT/.git` is a directory or absent, use the profile under `ROOT`,
+     as today.
+   - If `ROOT/.git` is a file, parse its `gitdir:` line, with a relative
+     path resolved against `ROOT`. All of these must hold:
+     - the gitdir has a `commondir` file;
+     - the gitdir's back-link resolves to `ROOT/.git`, compared as
+       normalized paths (resolve plus normcase) so that Windows slashes and
+       drive-letter case don't matter;
+     - the common dir is a `.git` directory;
+     - `tools/scan_secrets.py` exists in the main checkout.
+   - If any of those fails, raise `ScannerUnavailable` (exit 2). No foreign
+     profile is ever opened.
+   - If the main checkout resolves but has no profile, return empty lists.
+   - `personal_values()` keeps its signature.
+6. **Clean line.** It reads `(personal values and fragments checked: N)`,
+   a count only. If a profile was read and N = 0, print a stderr warning
+   and exit 0.
+7. **CHANGELOG** line under Unreleased.
+
+**Trust note.** The hook runs the main checkout's venv interpreter, which
+is code from outside the worktree under review. That is acceptable for
+three reasons:
+- `.venv/` is gitignored, so no branch can change it.
+- It is the owner's own interpreter, the one every main-checkout commit
+  already uses.
+- The scanning code is still the branch's own protected
+  `tools/scan_secrets.py`.
+
+**Files:** `.githooks/pre-commit`, `tools/scan_secrets.py`,
+`tests/test_release.py`, `CHANGELOG.md`. Size: major. Estimate: about 55
+lines of hook, 60 of scanner and 260 of tests.
+
+**Tests.** Every test uses a temporary repo under a path that contains a
+space, with the commit made from a worktree.
+1. A worktree uses the main checkout's venv. Assert `sys.prefix` is that
+   venv and differs from `sys.base_prefix`, which proves the interpreter
+   ran unresolved.
+2. No Python anywhere: exit 1, HEAD unchanged. Also check that a failed
+   `rev-parse` doesn't turn `$main` into `/`.
+3. A `python3` shim that exits 49 is skipped.
+4. A working shim inside a `WindowsApps` folder is never called.
+5. `git commit <path>` from a worktree is blocked by the fictional email.
+6. With a real `git worktree add` and a main profile: N > 0, asserted in
+   the same test that blocks the email.
+7. A `.git` file whose gitdir is missing exits 2.
+8. A `.git` file pointing at a foreign gitdir exits 2, and none of the
+   foreign profile's values appear in the output.
+9. A profile that holds only placeholders gives N = 0, the warning, and
+   exit 0.
+10. A plain `ROOT` with no `.git` and no profile returns empty lists.
+11. `personal_values()` gives the same result in a worktree and in its
+    main checkout. The patch covers whatever `profile_path()` derives
+    from `ROOT`.
+12. The existing string test is unchanged.
+
+**Fixtures.** The fictional email is built at runtime from parts, on a
+non-placeholder domain. It is written only to the temp dir.
+
+**Plan amendments (in addition to the round-1 list):**
+- Done when: a real `git worktree add` commit on this Windows machine
+  succeeds with N > 0. This item is mandatory, because it is the only
+  Windows check of the back-link comparison and of the `windowsapps` skip.
+- Risks:
+  - A main checkout that uses a separate git dir makes its worktrees exit
+    2. This fails closed.
+  - In a worktree, `tests/test_history_scan.py` and `scan_history` now
+    scan with the real profile values, as they already do in the main
+    checkout.
+
+#### Remaining notes (no dissent)
+- **Unmeasured, for the builder to measure first.** Whether shim tests 3
+  and 4 run on Git for Windows. If they don't, make them POSIX-only and
+  rely on the mandatory real worktree commit. That fallback needs the
+  owner's OK.
+- **Windows behaviour to confirm** (builder):
+  - `sys.prefix` differs from `sys.base_prefix` in a `venv --without-pip`;
+  - exit 2 reaches the hook as "scanner exit 2".
+- **Debt** (explorer): finding the main checkout is written twice, once in
+  sh and once in Python.
+- **Disputed minor, carried from round 1:** an env var for the profile
+  path instead of the lookup. The red team accepted the dispute.
+
+Council recommendation: approve. Every member's conditions are met.
