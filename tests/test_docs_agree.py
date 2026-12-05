@@ -121,16 +121,29 @@ class TestScoring(unittest.TestCase):
         self.assertNotIn("clearance", listed)
 
 
+class TestOutcomeGroupings(unittest.TestCase):
+    """`jsa outcomes --by`: the README, the command and the code name the same
+    groupings (weekly apply plan, 2026-12-04, added `age`)."""
+
+    def test_the_readme_and_the_command_name_every_grouping(self):
+        from jsa import cli, outcomes
+        line = next(l for l in README.splitlines() if "jsa outcomes --by" in l and "#" in l)
+        named = set(re.findall(r"[a-z_]+", line.split("--by", 1)[1])) - {"or"}
+        self.assertEqual(named, set(outcomes.GROUPINGS))
+        source = Path(cli.__file__).read_text(encoding="utf-8")
+        block = source[source.index('sub.add_parser("outcomes"'):]
+        choices = re.search(r'choices=\[([^\]]*)\]', block, re.S).group(1)
+        self.assertEqual(set(re.findall(r'"([a-z_]+)"', choices)), set(outcomes.GROUPINGS))
+
+
 class TestNamedThingsExist(unittest.TestCase):
     def test_every_command_the_docs_name_exists(self):
         from jsa import cli
-        parser = cli.build_parser() if hasattr(cli, "build_parser") else None
         source = (ROOT / "jsa" / "cli.py").read_text(encoding="utf-8")
         commands = set(re.findall(r'add_parser\(\s*"([a-z-]+)"', source))
         named = set(re.findall(r"`jsa ([a-z][a-z-]+)", README + SECURITY))
         self.assertTrue(named)
         self.assertEqual(sorted(named - commands), [], "the docs name commands that don't exist")
-        del parser
 
     def test_every_setting_the_docs_name_is_read_by_the_code(self):
         code = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "jsa").rglob("*.py"))

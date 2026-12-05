@@ -28,6 +28,8 @@ CREATE TABLE IF NOT EXISTS sources (
     poll_interval_h INTEGER NOT NULL DEFAULT 24,
     last_polled_at  TEXT,
     last_status     TEXT,                          -- 'ok' or the error message
+    fail_streak     INTEGER NOT NULL DEFAULT 0,    -- failed polls in a row (feed health)
+    last_ok_at      TEXT,                          -- the last poll that worked
     created_at      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
     archived_at     TEXT
 );
@@ -157,7 +159,10 @@ CREATE TABLE IF NOT EXISTS applications (
     cover_doc_id      INTEGER REFERENCES documents(id) ON DELETE SET NULL,
     referral_contact_id INTEGER REFERENCES contacts(id) ON DELETE SET NULL,
     notes             TEXT,
-    archived_at       TEXT
+    archived_at       TEXT,
+    -- "Keep" on Today: a quiet saved or ready job stays out of sight until
+    -- this local date (YYYY-MM-DD). The person's press; no event, no stage.
+    snoozed_until     TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_apps_status ON applications(status) WHERE archived_at IS NULL;
@@ -264,7 +269,10 @@ CREATE TABLE IF NOT EXISTS contacts (
     relationship    TEXT CHECK (relationship IN ('cold','warm','alum','referral','recruiter','friend')),
     notes           TEXT,
     created_at      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
-    archived_at     TEXT
+    archived_at     TEXT,
+    -- Drafts to this person the check refused (plan warm-paths): a count
+    -- only; the refused text is never kept.
+    refused_drafts  INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS outreach (

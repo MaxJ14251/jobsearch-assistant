@@ -279,6 +279,14 @@ class TestApplied(Ext):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(self.status()["status"], "applied")
 
+    def test_a_digit_that_is_not_a_number_is_no_document(self):
+        # "²".isdigit() is True but int() refuses it: no document, so the
+        # second confirmation is asked, never a 500.
+        r = self.post("/ext/applied", {"job_id": 1, "resume": "²", "cover": "²",
+                                       "confirm": "submitted"})
+        self.assertEqual(r.status_code, 409, r.text)
+        self.assertEqual(self.status()["status"], "saved")
+
     def test_the_confirmation_page_prompt_is_noted_and_is_still_your_record(self):
         # Plan 36: the same route, the same person; the note says where the
         # click was. Without confirm=submitted it still records nothing.

@@ -20,7 +20,7 @@
   {% if strong %}<a class="plain" href="/">{{ strong|plural('unreviewed match', 'unreviewed matches') }} score{{ 's' if strong == 1 }} {{ strong_at }} or higher</a>: save the ones you want on Matches, or go through them in <a class="plain" href="/turbo">Turbo</a>.
   {% else %}And no unreviewed match scores {{ strong_at }} or higher: <a class="plain" href="/">see all matches</a>.{% endif %}</p>{% endif %}
 {% if replies_count %}<p class="note" role="status"><a class="plain" href="/replies">{{ replies_count|plural('email reply', 'email replies') }} waiting on you</a> in Replies.</p>{% endif %}
-{% set ns = namespace(first_due=false) %}
+{% set ns = namespace(first_due=false, first_quiet=false) %}
 <div class="board">
 {% for stage, items in groups %}
 <section class="col glass" aria-label="{{ stage|replace('_',' ') }}">
@@ -42,14 +42,15 @@
 </form>{% endif %}
 {% for r in items %}
 {% set is_due = r.days_out is not none and r.days_out <= 0 %}
-<div class="card" id="app-{{ r.job_id }}">{% if is_due and not ns.first_due %}{% set ns.first_due = true %}<span id="first-due"></span>{% endif %}
+<div class="card" id="app-{{ r.job_id }}">{% if is_due and not ns.first_due %}{% set ns.first_due = true %}<span id="first-due"></span>{% endif %}{% if r.quiet and r.status not in before_applied and not ns.first_quiet %}{% set ns.first_quiet = true %}<span id="first-quiet"></span>{% endif %}
   <div class="row1">
     <span class="title"><a class="plain" href="/job/{{ r.job_id }}">{{ r.title }}</a></span>
     <span class="co">{{ r.company }}</span>
     {% if r.days_out is not none and r.days_out < 0 %}<span class="flag warn">overdue {{ -r.days_out }}d</span>
     {% elif r.days_out == 0 %}<span class="flag warn">due today</span>
     {% elif r.days_out is not none %}<span class="flag">due in {{ r.days_out }}d</span>{% endif %}
-    {% if r.quiet %}<span class="flag warn">quiet {{ r.quiet }}d</span>{% endif %}
+    {% if r.quiet %}<span class="flag warn">quiet {{ r.quiet }}d</span>{% endif %}{% if r.referral_contact_id %}
+    <span class="flag ok" title="You recorded who referred you on the job page">referred</span>{% endif %}
     {% if stage == 'saved' %}<span class="flag">{{ '%d+ yrs'|format(r.years_required) if r.years_required is not none else 'years not stated' }}</span>
     <span class="flag">{{ 'posted %s'|format(r.posted_on) if r.posted_on else 'posting date unknown' }}</span>{% endif %}
     {% set pf = posting_flag(r.closed_at, r.source_kind, r.source_polled) %}{% if pf %}<span class="flag" title="{{ pf.title }}">{{ pf.text }}</span>{% endif %}
@@ -62,6 +63,27 @@
     {%- if r.next_action_due %} · due {{ r.next_action_due }}{% endif %}
     {%- if r.last_activity_at %} · last activity {{ r.last_activity_at|localdate }}{% endif %}
     {%- if r.outreach %} · <a class="plain" href="/job/{{ r.job_id }}#outreach">{{ r.outreach }}</a>{% endif %}</div>
+{%- if r.status == 'applied' and ((r.days_out is not none and r.days_out < 0) or r.quiet) %}
+  <div class="answers" id="answer-{{ r.job_id }}" role="group" aria-label="No reply from {{ r.company }} yet">
+    <form method="post" action="/job/{{ r.job_id }}/next">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="action" value="{{ answers.followed_up }}">
+      <input type="hidden" name="due" value="{{ answers.due }}">
+      <button class="ghost" type="submit">I followed up: remind me in {{ answers.days }} days</button>
+    </form>
+    <form method="post" action="/job/{{ r.job_id }}/next">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="action" value="{{ answers.keep_waiting }}">
+      <input type="hidden" name="due" value="{{ answers.due }}">
+      <button class="ghost" type="submit">Keep waiting {{ answers.days }} days</button>
+    </form>
+    <form method="post" action="/job/{{ r.job_id }}/stage">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="stage" value="ghosted">
+      <button class="ghost" type="submit">Mark ghosted</button>
+    </form>
+  </div>
+  {% endif %}
   <details class="manage"><summary class="meta">Move stage or {{ 'change the follow-up' if r.next_action else 'set a follow-up' }}</summary>
   <form method="post" action="/job/{{ r.job_id }}/stage" class="inline">
     <input type="hidden" name="csrf" value="{{ csrf }}">
@@ -97,6 +119,9 @@
   .col .card{box-shadow:none;padding:14px;border-radius:16px;margin-bottom:10px}
   .col .card:last-child{margin-bottom:0}
   .col form.inline select{flex:1 1 140px}
+  /* An overdue or quiet applied card's three answers: they wrap on a phone. */
+  .answers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .answers form{margin:0}
 </style>
 {% if closed %}
 <h2>closed · {{ closed|length }}</h2>

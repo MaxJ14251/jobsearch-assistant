@@ -6,8 +6,70 @@ version number lives in one place, `jsa/__init__.py`.
 
 ## [Unreleased]
 
+### Changed
+
+- **The pre-commit hook works from a git worktree.** It now finds the main
+  checkout's `.venv` Python (never a Windows Store stub, and never a
+  Python that can't run), and the scanner reads the main checkout's
+  profile there instead of checking nothing. If no Python is found, or the
+  main profile can't be resolved, the commit is refused. The clean line now
+  ends with `(personal values and fragments checked: N)`, and a profile
+  that yields zero values prints a warning.
+- **Feed health across runs.** A feed refused for a rate limit twice in a
+  row (a Workday limit met partway through a board counts) is asked less
+  often: after 1, 2, 4, then 7 days, so it is due at least weekly. It shows
+  as "skipped: rate limited N runs in a row, next try <date>". Workday
+  boards not asked because an earlier board met the limit show as "not
+  reached (Workday paused)" and don't add to their own streak; under that
+  run-wide pause each Workday board may actually be asked less often than
+  weekly. `jsa daily`
+  and the dashboard banner list each stale feed with the days since it
+  last worked, and a run whose only failures are limits already reported
+  is no longer marked failed; a new kind of failure still is
+  ([ADR 0009](docs/decisions/0009-what-the-shipped-feed-list-is.md), note
+  of 2026-12-03).
+
+### Fixed
+
+- **Model calls are capped at 20 a day, for real**: counted by your local
+  calendar day (as `jsa usage` shows, which now ends with "Today: N of
+  20"), checked before every call including retries and fallbacks, and the
+  call that would go over is refused with a clear error. A draft stopped
+  there isn't saved and no composed stand-in replaces it (stored answers
+  stay, a Suggest press isn't used). A locked tracker refuses calls rather
+  than reading as 0. `JSA_DAILY_CALL_CAP` in .env changes the number. A
+  fallback model gets room for its reply (it was cut off at 1,200 tokens),
+  and a cut-off reply is a counted failure, never a draft
+  ([ADR 0038](docs/decisions/0038-a-daily-cap-on-model-calls.md)).
+
 ### Added
 
+- Today has a "This week" panel: applications sent this week (Monday
+  start), days since your last one, and the next ready job. You can set a
+  weekly target there; none is set for you, and 0 hides it.
+- Today lists saved and ready jobs on open postings that have been quiet for
+  21 days or more (up to 5, the rest on Pipeline), each with "Apply now",
+  "Keep" (out of sight for 7 days, in `jsa due` too) and "Withdraw". Stale
+  ones on closed postings are counted with a link to Pipeline.
+- `jsa outcomes --by age`: results grouped by how old the posting was when
+  you applied (up to 7 days, 8 to 30, over 30). The first daily run of
+  each week adds one line: last week's applications sent, replies heard,
+  and the median posting age.
+- **Who referred you.** The job page of a saved, ready or applied job has
+  a "Referred by" choice among your contacts at that company (or no one);
+  it records only that, never a stage. Pipeline cards say "referred" when
+  it is set, and `jsa outcomes --by referral` counts referred and cold
+  applications side by side
+  ([ADR 0004](docs/decisions/0004-outreach.md), note of 2026-12-04).
+- **People you know.** Companies has a "People you know" section: your
+  contacts per company, each company's saved and ready jobs as links, and
+  a form to add someone (name, title, how you know them; you type each
+  one in). Today says "You know someone at N companies in your queue" and
+  links there; the line is hidden when N is 0.
+- **Refused drafts are counted.** When the check refuses an outreach
+  draft, the contact's count goes up by one and the job page shows it
+  beside "Draft a message" ("2 drafts refused"). The refused text is
+  never kept, and no message is queued.
 - **Canada** as a second country (`country: CA`): Statistics Canada towns,
   three-character postal areas (a full postal code is never kept), province
   scoring, Canadian dollars, kilometres, "legally entitled to work in
@@ -16,6 +78,12 @@ version number lives in one place, `jsa/__init__.py`.
   ([ADR 0037](docs/decisions/0037-canada.md)). No nationwide job source:
   22 Canadian employers' own boards (`companies_ca.yaml`), each confirmed
   and verified. French pay text is not read yet.
+- **Follow-ups in one press.** After "I applied", the job page offers a
+  follow-up already filled in, due a week after you applied; it is set only
+  if you press it. On Pipeline, an applied card that is overdue or quiet
+  offers "I followed up: remind me in 7 days", "keep waiting 7 days" and
+  "mark ghosted". Today shows applications gone quiet as their own number
+  beside "Follow-ups due".
 
 ### Added
 

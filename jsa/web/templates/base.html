@@ -486,7 +486,11 @@
     <a class="plain" href="/pipeline#first-due">{{ daily.s.due|plural('follow-up') }} due</a> ·
     <a class="plain" href="/review">{{ daily.s.review|plural('draft') }} waiting in Review</a>
     {%- if not daily.ok %} · <strong>failed: {{ daily.s.failed|join(', ') }}</strong> (see logs/){% endif %}
-    {%- if daily.s.top %}<br><span class="meta">Newest best: {% for t in daily.s.top %}<a class="plain" href="/job/{{ t.job_id }}">{{ t.company }}, {{ t.title }}</a>{{ ' · ' if not loop.last }}{% endfor %}</span>{% endif %}</span>
+    {%- if daily.s.week %}<br><span class="meta">Last week: {{ daily.s.week.sent|plural('application') }} sent, {{ daily.s.week.replies|plural('reply', 'replies') }} heard{% if daily.s.week.median_age_days is not none %}, median posting age {{ daily.s.week.median_age_days|plural('day') }}{% endif %}</span>{% endif %}
+    {%- if daily.s.top %}<br><span class="meta">Newest best: {% for t in daily.s.top %}<a class="plain" href="/job/{{ t.job_id }}">{{ t.company }}, {{ t.title }}</a>{{ ' · ' if not loop.last }}{% endfor %}</span>{% endif %}
+    {#- Feed health (2026-12-03): each failing or skipped feed, with the days
+        since it last worked. Runs before then stored a string here. #}
+    {%- if daily.s.feeds and daily.s.feeds is not string %}<br><span class="meta" id="stale-feeds">Stale feeds: {% for f in daily.s.feeds %}<span title="{{ f.detail }}">{{ f.name }} ({{ f.state }}, {% if f.days is none %}never worked on record{% elif f.days == 0 %}worked today{% else %}{{ f.days|plural('day') }} since it worked{% endif %})</span>{{ ' · ' if not loop.last }}{% endfor %}</span>{% endif %}</span>
   <form method="post" action="/daily/seen" class="inline">
     <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="run_id" value="{{ daily.id }}">
     <input type="hidden" name="back" value="{{ page_path }}">

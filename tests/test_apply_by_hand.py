@@ -269,6 +269,14 @@ class TestIApplied(Page):
         self.assertEqual(r.status_code, 403)
         self.assertIsNone(self.application()["applied_at"])
 
+    def test_a_digit_that_is_not_a_number_is_no_document(self):
+        # "²".isdigit() is True but int() refuses it: it reads as no
+        # document, so the second confirmation is asked, never a 500.
+        r = self.applied(via="other", resume="²", cover="²")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("Nothing recorded", r.text)
+        self.assertIsNone(self.application()["applied_at"])
+
 
 class TestOnlyThePersonRecordsApplied(unittest.TestCase):
     """mark_applied is reached only from set_stage and `jsa applied`, and

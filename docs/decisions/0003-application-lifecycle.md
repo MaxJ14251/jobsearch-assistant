@@ -155,6 +155,34 @@ The review queue re-runs the ADR 0005 added-words check on what the document
 actually says and shows each line beside its profile source. Documents drafted
 before that check existed are where it matters.
 
+### Note, 2026-12-04: follow-ups offered, never set (plan follow-up-answers)
+
+Measured 2026-12-03 and re-read 2026-12-04 (owner's tracker, read only):
+22 applications at `applied`, 31 to 61 days since applying; 8 had a
+follow-up date, all overdue (38 days on average); 14 had none and showed only
+"quiet"; 1 application had ever been marked `ghosted`. Today counted 8
+follow-ups due while Pipeline flagged 22.
+
+Decided by the owner on 2026-12-04:
+- The job page offers a filled-in follow-up ("follow up if no reply", due
+  `approvals.FOLLOW_UP_DAYS` = 7 days after applying) while an application
+  is at `applied` with no next action. "I applied" itself still sets nothing.
+- An overdue or quiet `applied` card on Pipeline offers three presses: "I
+  followed up" ("follow up again if no reply") and "keep waiting" ("check for
+  a reply"), both due 7 days from the press through `set_next_action`, and
+  "mark ghosted", the stage form's own `set_stage` move. "I followed up"
+  records no application event: an intention is not an event (as
+  `set_next_action` says), and the quiet count is left as it was.
+- Today shows "due" and "gone quiet" as two numbers. Quiet counts sent
+  applications only (applied and later), not saved or ready jobs, which
+  are not waiting on a reply: on 2026-12-04 that was 8 due and 14 quiet.
+  Counting every live stage would have read 61 (40 saved, 7 ready, 14
+  applied); review caught it before merge.
+
+Each is a hidden-field post to the existing `/job/{id}/next` or
+`/job/{id}/stage`; no new caller of `set_next_action` or `set_stage`. To be
+re-read two weeks after the build: dated and overdue, quiet, ghosted.
+
 ## Consequences
 
 - The tracker holds real applications for the first time.
@@ -162,3 +190,30 @@ before that check existed are where it matters.
 - `jsa tailor`, when built, must call `require_application()` and must set the
   denormalized document pointers through the single function named in
   decision 2.
+
+## Note, 2026-12-04: the weekly apply plan
+
+Built from `docs/plans/2026-12-04-weekly-apply-plan.md` (phases 1, 2 and 4;
+the owner's decisions are recorded there). Measured before, from the
+tracker read-only (counts only): 28 applications, none since 2026-11-02;
+13 `ready` and 40 `saved`; `due_items` listed 69.
+
+- Today shows this local week's applications (Monday start), days since
+  the last one, and the owner's weekly target from `settings.weekly_target`.
+  No target is written for the owner; 0 hides it.
+- Saved and ready jobs quiet for `QUIET_DAYS` (21) since their last
+  activity, else since saved, are listed on Today with three presses. Same
+  threshold as `due_items`, which also skips a job until its
+  `applications.snoozed_until`. "Keep" writes only that column: no event,
+  no stage, no `last_activity_at`, because keeping a job is not progress
+  on it. "Withdraw" goes through `/job/{id}/stage` and `set_stage` as every
+  other move does. On a copy: 26 listed on open postings (5 shown), 21 on
+  closed postings counted.
+- `jsa outcomes --by age` groups by the posting's age when applied (posting
+  date, else the day found; a stand-in date after the application counts as
+  not recorded). On the tracker: up to 7 days 2, 8 to 30 days 6, over 30
+  days 18, not recorded 2; only "over 30" reaches `MIN_FOR_RATE`. The
+  plan's estimate (2 / 3 / 23) was a separate count; this is what
+  `jsa outcomes` counts.
+- The daily run's first report of each local week carries last week's
+  applications sent, replies heard and median posting age.

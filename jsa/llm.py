@@ -25,6 +25,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import threading
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -64,16 +65,55 @@ DEFAULT_MODELS = [
 
 RETRY_STATUS = {429, 500, 502, 503, 504}
 MAX_ATTEMPTS_PER_MODEL = 2
+# The least room a fallback model gets for its reply. On 2026-11-17 both
+# fallback tailor replies (gpt-oss-20b, whose reasoning counts against
+# max_tokens) stopped at exactly 1,200 of 1,200 and their JSON was cut off;
+# the first model's longest tailor reply so far is under 850 tokens. Tokens
+# are paid as used, so the room costs nothing unless it is needed.
+FALLBACK_MIN_TOKENS = 4000
 
 
 class LLMError(RuntimeError):
     """Every model in the chain failed."""
 
 
+class CallCapReached(LLMError):
+    """Today's model-call cap is reached; this call was not made (2026-12-03)."""
+
+
+class ResponseTruncated(LLMError):
+    """The reply stopped at its token limit, so it is cut off and not used."""
+
+
 # Called once per HTTP attempt, success or failure, with a dict of counts (no
 # prompt or reply text). `cli.main` and `serve` set it to `ledger.record`;
-# tests leave it None. A failing recorder never fails a model call (plan 26).
+# tests leave it None. A failing recorder never fails a model call (plan 26),
+# but it is said, and the call still counts against the cap in this process.
 recorder: Callable[[dict[str, Any]], None] | None = None
+
+
+# Calls sent and not yet recorded, so the cap counts them too (2026-12-03):
+# those still out, and the stamps of those whose row failed to write.
+_admit_lock = threading.Lock()
+_in_flight = 0
+_unrecorded: list[str] = []
+
+
+def _admit() -> None:
+    """Before every HTTP attempt: the recorder's cap check, if it has one.
+    Raises CallCapReached; a refused call is never sent nor recorded."""
+    global _in_flight
+    admit = getattr(recorder, "admit", None)
+    with _admit_lock:
+        if admit is not None:
+            admit(_in_flight, tuple(_unrecorded))
+        _in_flight += 1
+
+
+def _release() -> None:
+    global _in_flight
+    with _admit_lock:
+        _in_flight -= 1
 
 
 def _record(**row: Any) -> None:
@@ -82,8 +122,15 @@ def _record(**row: Any) -> None:
     row.setdefault("at", datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     try:
         recorder(row)
-    except Exception:  # noqa: BLE001 - bookkeeping must not cost a draft
-        logging.getLogger("jsa").debug("model-call ledger: not recorded", exc_info=True)
+    except Exception as exc:  # noqa: BLE001 - bookkeeping must not cost a draft
+        # A paid call the ledger missed: said out loud, and still counted
+        # here, so a locked tracker can't hide calls from the cap (2026-12-03).
+        with _admit_lock:
+            _unrecorded.append(row["at"])
+        logging.getLogger("jsa").warning(
+            "model-call ledger: a %s call was made but not recorded (%s); this "
+            "process still counts it against today's cap, `jsa usage` won't show it",
+            row.get("purpose") or "model", type(exc).__name__)
 
 
 @dataclass
@@ -247,10 +294,11 @@ def complete(
 
     with httpx.Client(timeout=timeout) as client:
         for index, model in enumerate(chain):
+            limit = max(max_tokens, FALLBACK_MIN_TOKENS) if index and not route else max_tokens
             payload: dict[str, Any] = {
                 "model": model,
                 "messages": messages,
-                "max_tokens": max_tokens,
+                "max_tokens": limit,
                 "temperature": temperature,
             }
             if json_mode:
@@ -266,45 +314,62 @@ def complete(
                 payload["chat_template_kwargs"] = {"enable_thinking": thinking}
 
             for attempt in range(MAX_ATTEMPTS_PER_MODEL):
-                attempts += 1
-                tried = time.time()
-                common = {"purpose": purpose or "unspecified", "model": model,
-                          "attempt": attempts, "fell_back": index > 0}
+                _admit()        # the daily cap, before every attempt (2026-12-03)
                 try:
-                    resp = client.post(f"{url}/chat/completions",
-                                       headers=headers, json=payload)
-                except Exception as exc:  # noqa: BLE001
-                    errors.append(f"{model}: {type(exc).__name__}")
-                    _record(**common, ok=False, error_kind=type(exc).__name__,
+                    attempts += 1
+                    tried = time.time()
+                    common = {"purpose": purpose or "unspecified", "model": model,
+                              "attempt": attempts, "fell_back": index > 0}
+                    try:
+                        resp = client.post(f"{url}/chat/completions",
+                                           headers=headers, json=payload)
+                    except Exception as exc:  # noqa: BLE001
+                        errors.append(f"{model}: {type(exc).__name__}")
+                        _record(**common, ok=False, error_kind=type(exc).__name__,
+                                latency_s=round(time.time() - tried, 2))
+                        break  # transport failure — move to the next model
+
+                    if resp.status_code == 200:
+                        body = resp.json()
+                        choice = body["choices"][0]
+                        text = choice["message"]["content"] or ""
+                        u = body.get("usage") or {}
+                        out = int(u.get("completion_tokens") or 0)
+                        # Cut off at the limit: the provider says so, or every
+                        # token was used (both fallback replies on 2026-11-17
+                        # were 1,200 of 1,200). A failed call, counted, and
+                        # never a draft.
+                        cut = choice.get("finish_reason") == "length" or out >= limit
+                        _record(**common, ok=not cut,
+                                error_kind="truncated" if cut else None,
+                                latency_s=round(time.time() - tried, 2),
+                                prompt_tokens=int(u.get("prompt_tokens") or 0),
+                                completion_tokens=out,
+                                total_tokens=int(u.get("total_tokens") or 0))
+                        if cut:
+                            raise ResponseTruncated(
+                                f"{model}'s reply was cut off at its {limit}-token "
+                                "limit, so it was not used and nothing was drafted "
+                                "from it (the call is counted).")
+                        return Completion(
+                            text=_strip_reasoning(text),
+                            usage=Usage(
+                                model=model,
+                                prompt_tokens=u.get("prompt_tokens", 0),
+                                completion_tokens=u.get("completion_tokens", 0),
+                                total_tokens=u.get("total_tokens", 0),
+                                latency_s=round(time.time() - started, 2),
+                                attempts=attempts,
+                                fell_back=index > 0,
+                            ),
+                            raw=body,
+                        )
+
+                    errors.append(f"{model}: {resp.status_code} {resp.text[:90]}")
+                    _record(**common, ok=False, error_kind=f"http {resp.status_code}",
                             latency_s=round(time.time() - tried, 2))
-                    break  # transport failure — move to the next model
-
-                if resp.status_code == 200:
-                    body = resp.json()
-                    text = body["choices"][0]["message"]["content"] or ""
-                    u = body.get("usage") or {}
-                    _record(**common, ok=True, error_kind=None,
-                            latency_s=round(time.time() - tried, 2),
-                            prompt_tokens=int(u.get("prompt_tokens") or 0),
-                            completion_tokens=int(u.get("completion_tokens") or 0),
-                            total_tokens=int(u.get("total_tokens") or 0))
-                    return Completion(
-                        text=_strip_reasoning(text),
-                        usage=Usage(
-                            model=model,
-                            prompt_tokens=u.get("prompt_tokens", 0),
-                            completion_tokens=u.get("completion_tokens", 0),
-                            total_tokens=u.get("total_tokens", 0),
-                            latency_s=round(time.time() - started, 2),
-                            attempts=attempts,
-                            fell_back=index > 0,
-                        ),
-                        raw=body,
-                    )
-
-                errors.append(f"{model}: {resp.status_code} {resp.text[:90]}")
-                _record(**common, ok=False, error_kind=f"http {resp.status_code}",
-                        latency_s=round(time.time() - tried, 2))
+                finally:
+                    _release()
                 if resp.status_code in RETRY_STATUS:
                     time.sleep(1.5 * (attempt + 1))
                     continue
@@ -448,6 +513,7 @@ def probe_models(candidates: list[str] | None = None) -> list[tuple[str, bool, s
     out = []
     with httpx.Client(timeout=60.0) as client:
         for model in chain:
+            _admit()            # a probe is a paid call too (2026-12-03)
             try:
                 tried = time.time()
                 r = client.post(
@@ -469,4 +535,6 @@ def probe_models(candidates: list[str] | None = None) -> list[tuple[str, bool, s
                 )
             except Exception as exc:  # noqa: BLE001
                 out.append((model, False, type(exc).__name__))
+            finally:
+                _release()
     return out

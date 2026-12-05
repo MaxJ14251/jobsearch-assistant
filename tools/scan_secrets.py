@@ -15,6 +15,7 @@ different problems:
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -257,6 +258,63 @@ def looks_like_a_placeholder(value: str) -> bool:
     return False
 
 
+def _main_checkout(dot_git: Path) -> Path:
+    """The main checkout a linked worktree belongs to, read from files only.
+
+    No git call: the hook may run with GIT_DIR or GIT_INDEX_FILE set by git,
+    and a lookup that obeyed them could point anywhere. Every check below
+    must hold, or the scanner stops (exit 2): a worktree whose main profile
+    cannot be found must never report "clean" with nothing checked, and a
+    `.git` file pointing at somebody else's repository must never make this
+    read that repository's profile.
+    """
+    def stop(why: str) -> ScannerUnavailable:
+        return ScannerUnavailable(
+            f"this is a linked worktree, but its main checkout could not be "
+            f"found ({why}), so personal data cannot be checked.")
+
+    def real(path: Path) -> str:
+        # Normalized, so Windows slashes and drive-letter case don't matter.
+        return os.path.normcase(os.path.realpath(path))
+
+    try:
+        lines = dot_git.read_text(encoding="utf-8").splitlines()
+        line = next(l for l in lines if l.startswith("gitdir:"))
+    except (OSError, StopIteration) as exc:
+        raise stop(".git file has no gitdir line") from exc
+    gitdir = Path(line[len("gitdir:"):].strip())
+    if not gitdir.is_absolute():
+        gitdir = dot_git.parent / gitdir
+    try:
+        commondir = (gitdir / "commondir").read_text(encoding="utf-8").strip()
+        backlink = Path((gitdir / "gitdir").read_text(encoding="utf-8").strip())
+    except OSError as exc:
+        raise stop("its git folder is missing or incomplete") from exc
+    if not backlink.is_absolute():
+        backlink = gitdir / backlink
+    if real(backlink) != real(dot_git):
+        raise stop("its git folder belongs to another checkout")
+    common = Path(real(gitdir / commondir))
+    if common.name.lower() != ".git" or not common.is_dir():
+        raise stop("the main checkout keeps its git folder elsewhere")
+    main = common.parent
+    if not (main / "tools" / "scan_secrets.py").is_file():
+        raise stop("the main checkout has no scanner")
+    return main
+
+
+def profile_path() -> Path:
+    """Where the profile is read from: here, or the main checkout's.
+
+    A linked worktree has no profile of its own (it is gitignored), so a
+    scan there read nothing and said "clean" (2026-12-04).
+    """
+    dot_git = ROOT / ".git"
+    if dot_git.is_file():
+        return _main_checkout(dot_git) / "profile" / "master_profile.yaml"
+    return ROOT / "profile" / "master_profile.yaml"
+
+
 def personal_values() -> tuple[list[str], list[str]]:
     """(never_anywhere, authorship_only), read from the live profile.
 
@@ -268,7 +326,7 @@ def personal_values() -> tuple[list[str], list[str]]:
     """
     never: list[str] = []
     authorship: list[str] = []
-    path = ROOT / "profile" / "master_profile.yaml"
+    path = profile_path()
     if not path.exists():
         # A fresh clone genuinely has no profile; there is nothing to leak.
         return never, authorship
@@ -431,8 +489,10 @@ def candidate_files(staged_only: bool) -> list[Path]:
         if not path.is_file():
             continue
         parts = path.relative_to(ROOT).parts
-        # .claude/agents/ is committed (2026-12-03), so it is scanned.
-        shared_agent = parts[:2] == (".claude", "agents")
+        # .claude/agents/ is committed (2026-12-03), and so is
+        # .claude/settings.json (2026-12-04, ADR 0039), so both are scanned.
+        shared_agent = (parts[:2] == (".claude", "agents")
+                        or parts == (".claude", "settings.json"))
         if any(part in SKIP_DIRS for part in parts) and not shared_agent:
             continue
         files.append(path)
@@ -563,13 +623,20 @@ def main(argv: list[str]) -> int:
         problems.extend(scan_text(path.name, rel, text, never, authorship))
 
     scope = "staged files" if staged_only else "the working tree"
+    # Counted so that "clean" can't hide a scan that had nothing to look for
+    # (2026-12-04): a profile that was read but held no values warns.
+    checked = len(never) + len(authorship) + len(LIFE_SHORT)
+    if checked == 0 and profile_path().exists():
+        print("warning: the profile holds no personal values to check "
+              "(only placeholders, or nothing)", file=sys.stderr)
     if problems:
         print(f"BLOCKED — secrets or personal data in {scope}:\n", file=sys.stderr)
         for p in sorted(set(problems)):
             print(f"  {p}", file=sys.stderr)
         print("\nRemove them, or add the file to .gitignore.", file=sys.stderr)
         return 1
-    print(f"clean: no secrets or personal data in {scope}")
+    print(f"clean: no secrets or personal data in {scope} "
+          f"(personal values and fragments checked: {checked})")
     return 0
 
 

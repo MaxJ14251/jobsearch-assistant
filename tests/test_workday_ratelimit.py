@@ -98,6 +98,16 @@ class TestRateLimit(unittest.TestCase):
         self.assertIn("paused", result.status)
         self.assertEqual(other.posts, 0)
 
+    def test_a_board_not_reached_under_the_pause_says_so(self):
+        # Feed health, 2026-12-03: it never asked, so it did not fail; only
+        # the board that met the 429 did.
+        first = self.run_board(FakeBoard(listing=[429, 429, 429]))
+        self.assertFalse(first.not_reached)
+        other = self.run_board(FakeBoard())
+        self.assertTrue(other.not_reached)
+        self.assertEqual(other.status, sources.WORKDAY_NOT_REACHED)
+        self.assertEqual(other.status, "not reached (Workday paused)")
+
     def test_a_detail_429_is_never_stored_without_its_description(self):
         # R0 is read; R1 gets 429 three times; R1 and R2 are left for next run.
         board = FakeBoard(n=3)
@@ -170,6 +180,87 @@ class TestDiscoveryKeepsDeferredPostings(unittest.TestCase):
         closed = con.execute("SELECT closed_at FROM jobs WHERE external_id = 'R1'"
                              ).fetchone()[0]
         self.assertIsNone(closed)
+
+    def discover_two(self, boards):
+        """Two fictional Workday boards, Alpha then Beta, in one run."""
+        from jsa import daily, discover
+        from jsa.config import Preferences
+        db, real = self.db, self.db.connect
+        sources._workday_paused_until = 0.0
+        prefs = Preferences.from_profile({"job_search_preferences": {
+            "target_titles": ["Software Engineer"], "locations": ["Remote (US)"],
+            "compensation_floor_usd": "no_floor"}})
+        entries = [{**ENTRY, "tenant": t, "company": c, "slug": t, "verified": True}
+                   for t, c in (("alpha", "Alpha"), ("beta", "Beta"))]
+        it = iter(boards)
+        with mock.patch("jsa.discover.load_profile", return_value={}), \
+             mock.patch("jsa.discover.Preferences.from_profile", return_value=prefs), \
+             mock.patch("jsa.discover.load_sources", return_value=entries), \
+             mock.patch("jsa.db.upgrade", return_value=[]), \
+             mock.patch("jsa.db.connect", side_effect=lambda *a, **k: real(self.path)), \
+             mock.patch.object(sources, "_client", side_effect=lambda *a: next(it)), \
+             mock.patch.object(sources.time, "sleep"):
+            reports = discover.discover(min_score=0.0)
+        with mock.patch("jsa.discover.discover", return_value=reports):
+            step = daily._discover(self.path)
+        return {r.company: r for r in reports}, step
+
+    def test_a_first_limit_on_a_detail_request_fails_the_run(self):
+        # Review of plan feed-health, 2026-12-03: a 429 on a detail request
+        # left Alpha "ok", paused Workday, and Beta came back "not reached"
+        # and known, so a brand-new limit marked the daily run ok, run after
+        # run, with Alpha's streak reset each time.
+        def streak(name):
+            con = self.db.connect(self.path)
+            try:
+                return con.execute("SELECT fail_streak FROM sources WHERE name = ?",
+                                   (name,)).fetchone()[0]
+            finally:
+                con.close()
+        reports, step = self.discover_two([FakeBoard(n=2), FakeBoard(n=2)])
+        self.assertEqual(step.state, "ok")
+        reports, step = self.discover_two(
+            [FakeBoard(n=2, detail=[200, 429, 429, 429]), FakeBoard(n=2)])
+        self.assertIn("left for the next run", reports["Alpha"].status)
+        self.assertFalse(reports["Alpha"].known)
+        self.assertEqual(reports["Beta"].status, "not reached (Workday paused)")
+        self.assertFalse(reports["Beta"].known)
+        self.assertEqual(step.state, "failed", step.detail)
+        self.assertIn("Alpha", step.detail)
+        self.assertNotIn("already reported", step.detail)
+        self.assertIn("1 feed not reached", step.detail)
+        self.assertEqual(streak("alpha-workday"), 1)       # counted, not reset
+        # The same limit again is known: the run is ok, Beta included.
+        reports, step = self.discover_two(
+            [FakeBoard(n=2, detail=[200, 429, 429, 429]), FakeBoard(n=2)])
+        self.assertTrue(reports["Alpha"].known)
+        self.assertTrue(reports["Beta"].known)
+        self.assertEqual(step.state, "ok", step.detail)
+        self.assertEqual(streak("alpha-workday"), 2)
+        # ...and from there Alpha backs off like any rate-limited feed.
+        reports, step = self.discover_two([FakeBoard(n=2)])
+        self.assertTrue(reports["Alpha"].status.startswith("skipped: rate limited 2"))
+        self.assertEqual(reports["Beta"].status, "ok")
+
+    def test_boards_not_reached_keep_their_streak(self):
+        con = self.db.connect(self.path)
+        self.addCleanup(con.close)
+        (first,) = self.discover(FakeBoard(listing=[429, 429, 429]))
+        self.assertTrue(first.status.startswith("FAIL"))
+        before = con.execute("SELECT fail_streak, last_status, last_polled_at "
+                             "FROM sources").fetchone()
+        self.assertEqual(before["fail_streak"], 1)
+        # Still paused: the board is not asked, and its record is untouched.
+        board = FakeBoard()
+        (report,) = self.discover(board)
+        self.assertEqual(board.posts, 0)
+        self.assertEqual(report.status, "not reached (Workday paused)")
+        # No known limit met this run and the board is not in back-off, so
+        # this is not "already reported" (review, 2026-12-03).
+        self.assertFalse(report.known)
+        after = con.execute("SELECT fail_streak, last_status, last_polled_at "
+                            "FROM sources").fetchone()
+        self.assertEqual(tuple(after), tuple(before))
 
 
 if __name__ == "__main__":

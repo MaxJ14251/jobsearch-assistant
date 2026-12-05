@@ -33,11 +33,40 @@
   <li>{{ p.line() }} <span class="meta">{{ kind|title }} board <code>{{ board }}</code>{% if not fresh %} · over a week old{% endif %}</span></li>
 {% endfor %}</ul>
 {% endif %}
+<section id="contacts" aria-labelledby="contacts-h">
+<h2 id="contacts-h">People you know</h2>
+{% if msg %}<p class="note {{ 'bad' if bad else 'good' }}" role="status">{{ msg }}</p>{% endif %}
+<p class="meta">Someone at a company can refer you. You type each person in; nothing is looked up or sent. On a job's page you can draft a message to them (one paid call; it waits in Review) and record who referred you.</p>
+{% if known %}<ul class="known">{% for co in known %}
+  <li><strong>{{ co.name }}</strong>
+    <span class="meta">{% for c in co.contacts %}{{ c.name }}{% if c.title %}, {{ c.title }}{% endif %} ({{ c.relationship or 'cold' }}){{ '; ' if not loop.last }}{% endfor %}</span>
+    {% if co.jobs %}<ul>{% for j in co.jobs %}<li><a class="plain" href="/job/{{ j.id }}">{{ j.title }}</a> <span class="meta">{{ j.status }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="meta">No saved or ready jobs here.</p>{% endif %}</li>
+{% endfor %}</ul>
+{% else %}<p class="empty">No one added yet.</p>{% endif %}
+{% if company_choices %}
+<form method="post" action="/companies/contact" class="inline">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <select name="company_id" id="pk-company" aria-label="Company" required>
+    {% for co in company_choices %}<option value="{{ co.id }}">{{ co.name }}</option>{% endfor %}
+  </select>
+  <input type="text" name="name" id="pk-name" maxlength="120" required placeholder="Name" aria-label="Contact name">
+  <input type="text" name="title" id="pk-title" maxlength="120" placeholder="Their title (optional)" aria-label="Contact title">
+  <select name="relationship" id="pk-rel" aria-label="How you know them">
+    {% for r in relationships %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+  </select>
+  <button class="ghost" type="submit">Add</button>
+</form>
+{% else %}<p class="meta">Save a job first; then you can add someone at its company here.</p>{% endif %}
+</section>
 <p class="meta">"Open to equivalent experience" counts postings that name no degree, ask for an associate's, or accept experience instead of a bachelor's. Each posting's own reading, with the sentence it came from, is on its job page. CLI: <code>jsa companies --sort open|certs</code>. <a class="plain" href="/about-data">About this data</a>.</p>
 <style>.tablewrap{overflow-x:auto;padding:6px 8px;border-radius:20px}
   table.companies{border-collapse:collapse;width:100%;font-size:14px}
   table.companies th,table.companies td{padding:9px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
   table.companies tr:last-child td{border-bottom:0}
   table.companies th{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
-  table.companies .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}</style>
+  table.companies .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  ul.known{padding-left:18px}
+  ul.known > li{margin:8px 0}
+  ul.known ul{margin:4px 0 0;padding-left:18px}</style>
 {% endblock %}

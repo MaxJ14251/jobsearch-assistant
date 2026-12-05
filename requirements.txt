@@ -11,6 +11,8 @@ fastapi>=0.115.0
 uvicorn[standard]>=0.32.0
 jinja2>=3.1.4
 python-multipart>=0.0.9   # HTML form posts (approve/reject)
+opentelemetry-api<1.46    # FastAPI installs it; 1.46 makes every request fail
+                          # (get_logger() signature change, seen 2026-12-04)
 
 # Tests: Starlette's test client (the dashboard tests). It imports httpx2 and
 # falls back to httpx with a deprecation warning; the app itself uses httpx.

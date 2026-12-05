@@ -560,7 +560,7 @@ def create_app(db_path: Path | None = None, output_dir: Path | None = None,
             # a Content-Length is sent too), so it is refused outright (review
             # R-16). The length check after reading is a second line.
             length = request.headers.get("content-length", "")
-            if not length.isdigit() or "transfer-encoding" in request.headers:
+            if not length.isdecimal() or "transfer-encoding" in request.headers:
                 return PlainTextResponse("Length required.", status_code=411)
             limit = MAX_UPLOAD_BYTES if kind == "multipart/form-data" else MAX_FORM_BYTES
             if int(length) > limit:

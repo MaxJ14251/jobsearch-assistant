@@ -165,9 +165,15 @@ class TestPathsThatAreTheFindingThemselves(unittest.TestCase):
         repo = repo_with({".claude/agents/reviewer.md": "---\nname: reviewer\n---\n"})
         self.assertEqual(blobs(repo), [])
         for name in (".claude/agents/notes.json", ".claude/agents/x/deep.md",
-                     ".claude/settings.json"):
+                     ".claude/settings.local.json", ".claude/sub/settings.json"):
             with self.subTest(path=name):
                 self.assertIn(name, " | ".join(blobs(repo_with({name: "{}"}))))
+
+    def test_the_shared_settings_file_is_allowed_and_still_read(self):
+        """2026-12-04 (ADR 0039): it holds only the council's stop hook."""
+        self.assertEqual(blobs(repo_with({".claude/settings.json": "{}"})), [])
+        repo = repo_with({".claude/settings.json": f'{{"x": "{OUTSIDE_EMAIL}"}}'})
+        self.assertIn(OUTSIDE_EMAIL, " | ".join(blobs(repo)))
 
     def test_a_shared_agent_definition_is_still_read_for_strings(self):
         repo = repo_with({".claude/agents/briefer.md": f"contact {OUTSIDE_EMAIL}\n"})

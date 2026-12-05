@@ -3,14 +3,54 @@
 # Enable with:  git config core.hooksPath .githooks
 # Bypass only if certain:  git commit --no-verify
 
-# Prefer the project venv: a bare `python` may lack PyYAML, and the scanner
-# exits 2 rather than silently skipping the personal-data check.
-for candidate in .venv/Scripts/python.exe .venv/bin/python python3 python; do
-  if [ -x "$candidate" ] || command -v "$candidate" >/dev/null 2>&1; then
+# The main checkout, for a worktree: it has no .venv of its own (2026-12-04:
+# every commit from a worktree was refused). Looked up with git's own
+# variables unset, and only trusted if it holds the scanner. A failed lookup
+# leaves $main empty, and its candidates are left out (never "/.venv").
+main=$(
+  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+  rel=$(git rev-parse --git-common-dir 2>/dev/null) || exit 0
+  [ -n "$rel" ] || exit 0
+  common=$(cd "$rel" 2>/dev/null && pwd -P) || exit 0
+  [ -n "$common" ] || exit 0
+  dir=$(dirname "$common")
+  [ -f "$dir/tools/scan_secrets.py" ] && printf '%s' "$dir"
+)
+
+# A candidate is refused if its resolved path is under WindowsApps (the
+# Microsoft Store stub, which exits 49 without running anything) or if it
+# cannot run. The path is only resolved for that test: the candidate itself
+# runs as found, so a venv keeps its own packages (PyYAML).
+usable() {
+  found=$(command -v "$1" 2>/dev/null) || return 1
+  [ -n "$found" ] || return 1
+  resolved=$(realpath "$found" 2>/dev/null || readlink -f "$found" 2>/dev/null || printf '%s' "$found")
+  case $(printf '%s' "$resolved" | tr 'A-Z\\' 'a-z/') in
+    *windowsapps*) return 1 ;;
+  esac
+  "$1" -c "import sys" >/dev/null 2>&1
+}
+
+PY=""
+tried=""
+for candidate in ./.venv/Scripts/python.exe ./.venv/bin/python \
+    "${main:+$main/.venv/Scripts/python.exe}" "${main:+$main/.venv/bin/python}" \
+    python3 python; do
+  [ -n "$candidate" ] || continue
+  tried="$tried
+  $candidate"
+  if usable "$candidate"; then
     PY="$candidate"
     break
   fi
 done
+
+if [ -z "$PY" ]; then
+  echo "Commit blocked: no usable Python found, so the personal-data scan" >&2
+  echo "could not run. Tried:$tried" >&2
+  echo "Nothing was committed. Make a .venv in the main checkout." >&2
+  exit 1
+fi
 
 "$PY" tools/scan_secrets.py --staged
 status=$?
