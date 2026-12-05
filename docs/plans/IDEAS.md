@@ -6,21 +6,25 @@ here is approved; the top idea not yet planned becomes the next plan when
 none is in hand. Competitor claims are only leads until a refinement pass
 sources them from a public page.
 
-Refreshed 2026-12-04, second time (no plans rejected yet; night-shift notes read, unchanged since the first refresh:
-2026-12-04-simplify-autofill.md, 2026-12-04-application-trackers.md).
+Refreshed 2026-12-04, third time (after the owner rejected the reason-codes plan; night-shift notes read,
+unchanged: 2026-12-04-simplify-autofill.md, 2026-12-04-application-trackers.md).
 
 1. **Feed health across runs**: built on plan/feed-health, merged. Plan: `2026-12-03-feed-health.md`.
 2. **Follow-ups you answer in one press**: built on plan/follow-up-answers, merged. Plan: `2026-12-03-follow-up-answers.md`.
-3. **A weekly apply plan**: approved 2026-12-04 (phases 1, 2, 4), waiting for the builder. Plan: `2026-12-04-weekly-apply-plan.md`. Absorbs the closed-postings and apply-while-fresh items.
-4. **Warm paths to a referral**: built on plan/warm-paths, merged. Plan: `2026-12-04-warm-paths.md`.
-5. **Reason codes on every Deny**: 0 of 16 rejections coded; 15 of 16 predate codes (ADR 0024), 1 since. The extension panel's Deny is the one path that never sends a code. Small, no paid calls; low data rate is an owner decision. Plan: `2026-12-04-reason-codes-everywhere.md` (proposed 2026-12-04).
-6. **Fresh first**: 23 of 28 applications went out more than 30 days after the posting date. Rank and badge fresh postings. Medium; after the weekly plan's `--by age` line measures whether freshness pays.
-7. **Screen-out check before saving**: 5 of 6 decided outcomes were rejections. Rule-based years/degree/stack check on the card. Medium; revisit at about 20 outcomes.
-8. **Interview to offer kit**: 1 interview in 28. Low leverage until interviews come. Medium.
-9. **Workday share before any Workday fill** (from night-shift note 2026-12-04-simplify-autofill.md): 4 of 53 open-queue applications on Workday. Too few today. Large if ever built.
-10. **French pay text for Canada**: not read yet (CHANGELOG, Unreleased). Medium; needs real French postings from allowed boards.
+3. **Warm paths to a referral**: built on plan/warm-paths, merged. Plan: `2026-12-04-warm-paths.md`.
+4. **Hook and scanner in worktrees**: built on plan/hook-python-in-worktrees, merged. Plan: `2026-12-04-hook-python-in-worktrees.md`.
+5. **A weekly apply plan**: built on plan/weekly-apply (phases 1, 2, 4), not merged. Phase 3 (the "New this week" lane) waited for feed-health, which is now merged: approving it is the owner's call. Plan: `2026-12-04-weekly-apply-plan.md`.
+6. **Years on every card** (now drafting): the card's years flag comes only from model enrichment; the free scoring rule reads a number on 41 of the 82 strong unreviewed matches that show none, and on 14 of the 23 saved/ready jobs Pipeline calls "years not stated". Small, no paid calls. Plan: `2026-12-04-years-on-every-card.md`.
+7. **Fresh first**: 23 of 28 applications went out more than 30 days after the posting date; of 127 open strong unreviewed matches, 6 were posted in the last 7 days and 102 more than 30 days ago. Mostly covered by the weekly plan's phases 3 and 4; anything more waits for phase 4's `--by age` numbers.
+8. **Screen-out check before saving**: re-measured: of 6 closed outcomes, 4 had no years stated and 2 asked within the profile's years; none asked for more. The years and degree flags already exist on cards. What is left became item 6; the rest waits for about 20 closed outcomes.
+9. **Interview to offer kit**: 1 interview in 28. Low leverage until interviews come. Medium.
+10. **Workday share before any Workday fill** (from night-shift note 2026-12-04-simplify-autofill.md): 4 of 53 open-queue applications on Workday. Too few today. Large if ever built.
+
+Rejected by the owner:
+- **Reason codes on every Deny** (`2026-12-04-reason-codes-everywhere.md`): "not worth it at today's rate (1 rejection since 2026-10-02)". Not re-proposed unless the rejection rate rises.
 
 Considered and dropped this refresh:
+- French pay text for Canada (was item 10): already read. `FRENCH_PAY = True` in `jsa/countries/ca/__init__.py` (measured 2026-11-11: 1 of 727 Canadian postings states pay that way). The CHANGELOG line saying French pay text is not read yet is stale; the owner may want it fixed (outside docs/plans, so not edited here).
 - Row view with the next action visible (from night-shift note 2026-12-04-application-trackers.md): Pipeline cards already show "due <date>" and offer "set a follow-up" (`jsa/web/templates/pipeline.html`). Parity already. The note's source (one Teal Trustpilot review) was a search summary only.
 - Suggested follow-up date on mark-applied (same note): built by the follow-up-answers plan.
 - Read Huntr and Teal reminder docs (same note): research only, and their hosts were not reachable from the night shift; no plan depends on it.
