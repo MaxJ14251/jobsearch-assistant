@@ -36,8 +36,7 @@ worktree is refused, or depends on luck in PATH order.
 - A worktree scan reads the main checkout's profile, N > 0.
 - A real `git worktree add` commit on this Windows machine succeeds with no
   help and N > 0, and the scan's "clean" line shows in its output
-  (mandatory; pending the owner's merge, because `core.hooksPath` points at
-  the main checkout's hook).
+  (mandatory; verified 2026-12-04 after the merge, see Build notes).
 - Full suite passes; `tools/scan_secrets.py` clean.
 
 ## Steps
@@ -325,7 +324,13 @@ Measured on this Windows machine (Git for Windows 2.55):
 Deviations: none from the Design. Two small additions: the hook's "Tried"
 message ends with a hint, and test 2's second part asserts "Tried" too.
 
-Left, pending the owner's merge: "a real commit from a worktree succeeds
+Verified 2026-12-04 after the merge (3ef5b94): a commit from a fresh
+`git worktree add` with no `.venv` of its own, with the Windows Store
+stub as `python3` on PATH and no help, succeeded; its clean line showed
+"personal values and fragments checked: 16". The throwaway worktree,
+branch and commit were discarded.
+
+Before the merge, this item was left pending: "a real commit from a worktree succeeds
 with no help, N > 0". `core.hooksPath` is the absolute path of the main
 checkout's `.githooks`, so worktree commits keep running the old hook until
 this lands in main. The commits on this branch were made with a `python3`
