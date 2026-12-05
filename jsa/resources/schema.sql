@@ -159,7 +159,10 @@ CREATE TABLE IF NOT EXISTS applications (
     cover_doc_id      INTEGER REFERENCES documents(id) ON DELETE SET NULL,
     referral_contact_id INTEGER REFERENCES contacts(id) ON DELETE SET NULL,
     notes             TEXT,
-    archived_at       TEXT
+    archived_at       TEXT,
+    -- "Keep" on Today: a quiet saved or ready job stays out of sight until
+    -- this local date (YYYY-MM-DD). The person's press; no event, no stage.
+    snoozed_until     TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_apps_status ON applications(status) WHERE archived_at IS NULL;

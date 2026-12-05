@@ -44,6 +44,17 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- Today has a "This week" panel: applications sent this week (Monday
+  start), days since your last one, and the next ready job. You can set a
+  weekly target there; none is set for you, and 0 hides it.
+- Today lists saved and ready jobs on open postings that have been quiet for
+  21 days or more (up to 5, the rest on Pipeline), each with "Apply now",
+  "Keep" (out of sight for 7 days, in `jsa due` too) and "Withdraw". Stale
+  ones on closed postings are counted with a link to Pipeline.
+- `jsa outcomes --by age`: results grouped by how old the posting was when
+  you applied (up to 7 days, 8 to 30, over 30). The first daily run of
+  each week adds one line: last week's applications sent, replies heard,
+  and the median posting age.
 - **Who referred you.** The job page of a saved, ready or applied job has
   a "Referred by" choice among your contacts at that company (or no one);
   it records only that, never a stage. Pipeline cards say "referred" when

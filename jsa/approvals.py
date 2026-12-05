@@ -751,9 +751,15 @@ def due_items(con: sqlite3.Connection, *, days: int = 7,
     last, as a question rather than a verdict.
     """
     today = today or date.today()
+    # `jsa due` reads without upgrading, so a tracker from before "Keep"
+    # (2026-12-04) may not have the column yet.
+    kept = any(r[1] == "snoozed_until"
+               for r in con.execute("PRAGMA table_info(applications)"))
     rows = con.execute(
         "SELECT a.id AS application_id, a.job_id, a.status, a.next_action, "
-        "       a.next_action_due, a.last_activity_at, j.title, c.name AS company "
+        "       a.next_action_due, a.last_activity_at, "
+        + ("a.snoozed_until, " if kept else "NULL AS snoozed_until, ") +
+        "       j.title, c.name AS company "
         "  FROM applications a "
         "  JOIN jobs j ON j.id = a.job_id "
         "  LEFT JOIN companies c ON c.id = j.company_id "
@@ -764,6 +770,10 @@ def due_items(con: sqlite3.Connection, *, days: int = 7,
 
     items: list[DueItem] = []
     for row in rows:
+        # "Keep" on Today (2026-12-04) hides a job until its date; `jsa due`
+        # agrees, and lists it again from that day.
+        if (row["snoozed_until"] or "") > today.isoformat():
+            continue
         days_out = None
         if row["next_action_due"]:
             try:

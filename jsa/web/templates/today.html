@@ -1,12 +1,30 @@
 {% extends "base" %}{% block body %}
 <p class="eyebrow">{{ day }}</p>
 <h1>Today</h1>
+{% if msg %}<p class="note {{ 'bad' if bad else 'good' }}" role="status">{{ msg }}</p>{% endif %}
 <div class="today">
   <div class="today-col">
     <section class="hero" aria-labelledby="next-step">
       <span class="hero-label">Your next step</span>
       <h2 id="next-step">{{ step.text }}</h2>
       <a class="btn primary" href="{{ step.href }}">{{ step.action }}</a>
+    </section>
+
+    <section aria-labelledby="this-week">
+      <h2 id="this-week" class="group-head">This week</h2>
+      <div class="group glass week">
+        <div class="row"><span><strong class="big">{{ week.sent }}{% if week.target %} of {{ week.target }}{% endif %}</strong> sent this week</span>
+          <details class="target"><summary>{{ 'Change target' if week.target else 'Set a weekly target' }}</summary>
+            <form method="post" action="/settings/weekly-target" class="inline">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <label>Applications a week <input type="number" name="target"{% if week.target %} value="{{ week.target }}"{% endif %} min="0" max="{{ target_max }}" inputmode="numeric" required></label>
+              <button type="submit">Save</button>
+            </form>
+            <p class="meta">0 hides the target.</p>
+          </details></div>
+        <div class="row"><span>{% if week.days_since is none %}No applications sent yet{% elif week.days_since == 0 %}Last application sent today{% else %}{{ week.days_since }} {{ 'day' if week.days_since == 1 else 'days' }} since your last application{% endif %}</span></div>
+        {% if next_ready %}<a class="row" href="/job/{{ next_ready.job_id }}"><span class="two"><span>Next to apply to</span><span class="meta">{{ next_ready.title }}{% if next_ready.company %} · {{ next_ready.company }}{% endif %}</span></span></a>{% endif %}
+      </div>
     </section>
 
     <section aria-labelledby="waiting">
@@ -20,6 +38,20 @@
         <a class="row" href="/companies#contacts"><span>You know someone at {{ counts.known|plural('company', 'companies') }} in your queue</span></a>{% endif %}
       </div>
     </section>
+
+    {% if stale["items"] or stale.closed %}<section aria-labelledby="stale">
+      <h2 id="stale" class="group-head">Quiet for {{ quiet_days }} days or more</h2>
+      <div class="group glass stale">
+        {% for s in stale["items"] %}<div class="row"><span class="two"><a class="plain" href="/job/{{ s.job_id }}"><strong>{{ s.title }}</strong></a><span class="meta">{{ s.company }}{% if s.company %} · {% endif %}{{ s.status }}, quiet {{ s.quiet_days }} days</span></span>
+          <span class="acts">
+            {% if s.apply_url %}<a class="btn" data-apply="{{ s.job_id }}" href="{{ s.apply_url|safe_url }}" target="_blank" rel="noopener">Apply now</a>{% endif %}
+            <form method="post" action="/job/{{ s.job_id }}/keep"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="ghost" title="Hide for 7 days">Keep</button></form>
+            <form method="post" action="/job/{{ s.job_id }}/stage"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="stage" value="withdrawn"><input type="hidden" name="back" value="today"><button type="submit" class="ghost">Withdraw</button></form>
+          </span></div>
+        {% endfor %}{% if stale.more %}<a class="row" href="/pipeline"><span>{{ stale.more }} more on Pipeline</span></a>{% endif %}
+        {% if stale.closed %}<a class="row" href="/pipeline"><span>{{ stale.closed }} more on postings that have closed</span></a>{% endif %}
+      </div>
+    </section>{% endif %}
   </div>
 
   <div class="today-col">
@@ -62,6 +94,19 @@
   .stat{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:18px;text-decoration:none;color:var(--ink)}
   .stat strong{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
   .stat span{font-size:13.5px;color:var(--mute)}
+  .week .row{flex-wrap:wrap}
+  .week .big{font-size:20px;font-variant-numeric:tabular-nums;margin-right:4px}
+  .week .meta{color:var(--mute);font-size:13.5px}
+  .week details.target summary{cursor:pointer;color:var(--accent-text);font-size:14px}
+  .week details.target[open]{flex-basis:100%}
+  .week details.target p{margin:0}
+  .week input[type=number]{font:inherit;font-size:14px;width:5em;padding:7px 10px;border:1px solid var(--rule);
+    border-radius:10px;background:var(--surface);color:var(--ink)}
+  .stale .row{flex-wrap:wrap}
+  .group.stale .row > span.two{flex:1 1 240px}
+  .stale .meta{color:var(--mute);font-size:13.5px}
+  .stale .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .stale .acts form{margin:0}
   @media (max-width:460px){.stats{grid-template-columns:minmax(0,1fr)}}
 </style>
 {% endblock %}

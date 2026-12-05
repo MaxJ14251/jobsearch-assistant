@@ -1,5 +1,5 @@
 # Plan: A weekly apply plan
-Status: approved
+Status: built on plan/weekly-apply (4720fee); phases 1, 2 and 4; phase 3 not built (not approved)
 Refinement passes: 2
 Proposed: 2026-12-04
 Approved: 2026-12-04 (phases 1, 2 and 4; phase 3 waits until the feed-health plan is built)
@@ -282,3 +282,41 @@ The recommendations as proposed:
   (approve by phase) rather than separate files. Night-shift notes: the
   same two as pass 1, not re-read; neither bears on this plan. Nothing
   left to refine: set to proposed.
+
+## Build notes (2026-12-04, builder)
+Steps done: 1-7 and 6b (phases 1 and 2), 10-12 (phase 4). Phase 3
+(steps 8-9) not built: not approved. Commits on `plan/weekly-apply`:
+494c438 (phase 1), 400b065 (phase 2), 4720fee (phase 4). Full suite 2204
+tests OK (29 skipped); `tools/scan_secrets.py` clean before each commit.
+
+Before (tracker read-only): 28 applied, none since 2026-11-02; no
+`weekly_target` setting; `due_items` 69.
+Checked on a copy (`JSA_HOME`/`JSA_DB` in a scratch folder): the stale
+list shows 26 jobs on open postings (5 shown, 21 more) and counts 21 on
+closed postings; one "keep" and one "withdraw" took `due_items` from 69
+to 67 and wrote one human stage event (the withdraw). Today previewed at
+1280 px light and dark and at 375 px light and dark, target form included.
+Golden pages: only `today.html` changed.
+`jsa outcomes --by age` on the tracker: up to 7 days 2, 8 to 30 days 6,
+over 30 days 18, not recorded 2 (pass 1's 2 / 3 / 23 counted every
+`applied_at`; this counts what `jsa outcomes` counts, and a found-date
+later than the application is "not recorded").
+
+Deviations, all small:
+- The stale "closed postings" count includes stale `ready` jobs too (1
+  today), not only `saved`, so none drops out of sight.
+- `/job/{id}/keep` lives in `routes_today.py` beside the list it serves.
+  It accepts any non-archived `saved` or `ready` job, not only stale ones.
+- Quiet uses `>= QUIET_DAYS`, as `due_items` does.
+- The panel's third line is the first job in `ready_to_apply`, linking to
+  its job page.
+- The `due_items` test is in `tests/test_stages.py`, where `due_items` is
+  tested; `tests/test_form_limits.py` lists the two new POST routes.
+- The weekly line reports the previous local week (Monday to Sunday) on
+  the first daily run of a new week; "replies heard" counts inbox replies
+  that are not receipts and not dismissed, as `jsa outcomes` does.
+
+Not verified: the daily banner's weekly line in the browser (covered by a
+test that renders /pipeline; no daily run was made on the copy, since
+`jsa daily` reads job boards). Left: the after-measure 2 weeks after this
+lands (applications per week, ready queue size, stale count).
