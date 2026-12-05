@@ -1,5 +1,5 @@
 # Plan: The pre-commit hook finds Python in a worktree
-Status: approved
+Status: built on plan/hook-python-in-worktrees (bf79a73)
 Refinement passes: 0
 Proposed: 2026-12-04 (the owner asked for this one directly, to be the council's first review)
 Approved: 2026-12-04
@@ -278,3 +278,39 @@ non-placeholder domain. It is written only to the temp dir.
   path instead of the lookup. The red team accepted the dispute.
 
 Council recommendation: approve. Every member's conditions are met.
+
+## Build notes
+Built on `plan/hook-python-in-worktrees` from `main` (ba821e4), following
+Revision 2.
+
+Steps done: the 12 tests first (11 new in `TestHookInWorktrees` in
+`tests/test_release.py`, plus the unchanged string test); 10 of the 11 failed
+on the old code, and the 11th (a failed lookup must not become `/`) was
+tightened to also expect the "Tried" listing, so it failed too. Then the
+hook, the scanner (`_main_checkout`, `profile_path`, the count line and the
+N = 0 warning) and the CHANGELOG line. Files: `.githooks/pre-commit`,
+`tools/scan_secrets.py`, `tests/test_release.py`, `CHANGELOG.md`.
+
+Measured on this Windows machine (Git for Windows 2.55):
+- `sys.prefix` differs from `sys.base_prefix` in a `venv --without-pip`:
+  yes (test 1 asserts it on a copy of one).
+- `#!/bin/sh` shims run under Git for Windows: yes (a shim that exits 49
+  was called and skipped; a shim under a `WindowsApps` folder was never
+  called). So shim tests 3 and 4 are not POSIX-only and no owner OK was
+  needed.
+- The scanner's exit 2 reaches the hook as "scanner exit 2": yes (test 7).
+- The back-link comparison (resolve plus normcase) was proven by a real
+  `git worktree add` under a path containing a space (tests 1, 5, 6, 11).
+- Scanner run from this worktree: clean, N = 16 (was 0 values read before).
+- The new hook run directly from this worktree, with a PATH that holds no
+  Python, against the staged change: clean, N = 16, exit 0.
+
+Deviations: none from the Design. Two small additions: the hook's "Tried"
+message ends with a hint, and test 2's second part asserts "Tried" too.
+
+Left, pending the owner's merge: "a real commit from a worktree succeeds
+with no help, N > 0". `core.hooksPath` is the absolute path of the main
+checkout's `.githooks`, so worktree commits keep running the old hook until
+this lands in main. The commits on this branch were made with a `python3`
+shim (outside the repo) on PATH that runs the main venv; the scanner's clean
+line showed in each, and `--no-verify` was never used.
