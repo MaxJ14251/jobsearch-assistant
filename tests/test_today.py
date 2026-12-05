@@ -270,7 +270,7 @@ class TestThisWeekOnThePage(unittest.TestCase):
         self.assertEqual(rows, [("weekly_target", "5")])
 
     def test_a_target_out_of_range_is_refused(self):
-        for bad in ("31", "-1", "five", ""):
+        for bad in ("31", "-1", "five", "", "+5", "1_0", "²"):
             with self.subTest(value=bad):
                 r = self.set_target(bad)
                 self.assertEqual(r.status_code, 303)

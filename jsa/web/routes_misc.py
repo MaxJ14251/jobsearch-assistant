@@ -51,10 +51,8 @@ def register(app, ctx) -> None:
         """The owner's weekly application target on Today (weekly apply plan,
         2026-12-04). Writes only its settings row; 0 hides the target."""
         from .routes_today import WEEKLY_TARGET_KEY, WEEKLY_TARGET_MAX
-        try:
-            n = int(target.strip())
-        except ValueError:
-            n = -1
+        # isdecimal, not int(): int() takes "+5", "1_0" and spaces inside.
+        n = int(target.strip()) if target.strip().isdecimal() else -1
         if not 0 <= n <= WEEKLY_TARGET_MAX:
             return RedirectResponse("/today?" + urlencode(
                 {"msg": f"The weekly target is a whole number from 0 to "

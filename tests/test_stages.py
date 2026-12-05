@@ -239,6 +239,28 @@ class TestNextActions(unittest.TestCase):
         back = approvals.due_items(self.con, days=7, today=today + timedelta(days=7))
         self.assertEqual([i.job_id for i in back], [1])
 
+    def test_a_tracker_without_the_keep_column_still_lists_due_items(self):
+        """`jsa due` does not upgrade the tracker; one from before "Keep"
+        (2026-12-04) has no snoozed_until column and must still work."""
+        today = date(2026, 10, 1)
+        old = sqlite3.connect(":memory:")
+        try:
+            old.row_factory = sqlite3.Row
+            old.executescript(
+                "CREATE TABLE companies (id INTEGER PRIMARY KEY, name TEXT);"
+                "CREATE TABLE jobs (id INTEGER PRIMARY KEY, title TEXT, company_id INTEGER);"
+                "CREATE TABLE applications (id INTEGER PRIMARY KEY, job_id INTEGER,"
+                " status TEXT, next_action TEXT, next_action_due TEXT,"
+                " last_activity_at TEXT, archived_at TEXT);"
+                "INSERT INTO companies VALUES (1, 'Example Co');"
+                "INSERT INTO jobs VALUES (1, 'Analyst', 1);")
+            old.execute("INSERT INTO applications VALUES (1, 1, 'applied', NULL, NULL, ?, NULL)",
+                        ((today - timedelta(days=40)).isoformat() + "T12:00:00Z",))
+            due = approvals.due_items(old, days=7, today=today)
+            self.assertEqual([i.job_id for i in due], [1])
+        finally:
+            old.close()
+
     def test_a_bad_date_is_refused_rather_than_stored(self):
         for bad in ("next tuesday", "2026-13-01", "01/10/2026", "2026-10"):
             with self.subTest(due=bad):

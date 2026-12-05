@@ -751,9 +751,14 @@ def due_items(con: sqlite3.Connection, *, days: int = 7,
     last, as a question rather than a verdict.
     """
     today = today or date.today()
+    # `jsa due` reads without upgrading, so a tracker from before "Keep"
+    # (2026-12-04) may not have the column yet.
+    kept = any(r[1] == "snoozed_until"
+               for r in con.execute("PRAGMA table_info(applications)"))
     rows = con.execute(
         "SELECT a.id AS application_id, a.job_id, a.status, a.next_action, "
-        "       a.next_action_due, a.last_activity_at, a.snoozed_until, "
+        "       a.next_action_due, a.last_activity_at, "
+        + ("a.snoozed_until, " if kept else "NULL AS snoozed_until, ") +
         "       j.title, c.name AS company "
         "  FROM applications a "
         "  JOIN jobs j ON j.id = a.job_id "
