@@ -36,6 +36,22 @@ class TestCanada(unittest.TestCase):
         self.assertEqual(of("Vancouver, British Columbia"), {"CA"})
         self.assertEqual(of("Kitchener Ontario"), {"CA"})
 
+    def test_the_words_can_and_on_are_no_sign(self):
+        # Review of 2026-12-06: "can" and "on" after a comma, a dash or a
+        # paren are English words, not Canada's or Ontario's codes. These
+        # postings keep their US work-authorization answer.
+        for location in ("Hybrid, on site", "Remote, on call",
+                         "Remote - can travel", "Remote (can be anywhere)",
+                         "Remote (can relocate)", "Remote, ON call"):
+            self.assertNotIn("CA", of(location), location)
+
+    def test_a_code_ends_the_part(self):
+        self.assertEqual(of("Remote (CAN)"), {"CA"})
+        self.assertEqual(of("Kanata, ON, Canada"), {"CA"})
+        self.assertEqual(of("Guelph, ON"), {"CA"})
+        self.assertEqual(of("Guelph, ON; Austin, TX"), {"CA", "US"})
+        self.assertEqual(of("Guelph, ON N1H"), {"CA"})
+
     def test_bare_larger_cities(self):
         for town in ("Calgary", "Mississauga", "Montréal", "Toronto (Hybrid)",
                      "Vancouver", "Hybrid - Ottawa"):

@@ -161,9 +161,13 @@ TITLE_REGION_SUFFIX = r"\s*[-–—,]\s*(remote|canada|ca|emea|apac|latam)\b.*$"
 # only on an explicit sign, because "<town>, CA" is California and many small
 # Canadian towns share a name with somewhere abroad. Unlike HOME_SIGNAL, a
 # "Remote - CA" is no sign: most postings that write it mean California.
+# The codes are capitals and end their part (the end, a comma, a closing
+# paren, ";", "|", "/", or a postal code's first three characters): "can"
+# and "on" are English words ("Remote - can travel", "Hybrid, on site").
+_CODE_END = r"(?=\s*(?:$|[,);|/])|\s+(?-i:[A-Z]\d[A-Z])\b)"
 CLAIM_SIGNAL = (
-    r"(\bcanada\b|\bcanadian\b|[,(\-–—]\s*can\b(?![\w'-])|"
-    r",\s*(?:" + _PROVINCE_CODES + r")(?![\w-]))"
+    r"(\bcanada\b|\bcanadian\b|[,(\-–—]\s*(?-i:CAN)" + _CODE_END + r"|"
+    r",\s*(?-i:" + _PROVINCE_CODES.upper() + r")" + _CODE_END + r")"
 )
 # A province name is a sign too, unless another country has a town of that
 # name ("Ontario", California) and nothing else in the location is Canadian.
