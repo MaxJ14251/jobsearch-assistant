@@ -373,6 +373,9 @@ def rescore(con, prefs: Preferences) -> RescoreReport:
     below the discovery minimum stays, with its new score and reasons.
     """
     report = RescoreReport()
+    # Which country each posting is in, decided again with today's rules
+    # (ADR 0040), before scoring reads it. No network.
+    db.backfill_country(con)
     rows = con.execute(
         "SELECT id, title, description, location, remote, match_score, "
         "salary_min, salary_max, salary_period, salary_text, salary_currency, "

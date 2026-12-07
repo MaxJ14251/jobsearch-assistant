@@ -117,6 +117,10 @@ CREATE TABLE IF NOT EXISTS jobs (
     certs_named       TEXT,                        -- JSON list of certification names
     degree_evidence   TEXT,                        -- the sentence it was read from
     archived_at       TEXT,
+    -- Which country the posting is in (jsa/where.py, ADR 0040): 'US', 'CA',
+    -- 'CA US' for both, NULL when nobody can tell. Read only when the profile
+    -- also follows another country (also_countries).
+    country           TEXT,
     UNIQUE (source_id, external_id)
 );
 
