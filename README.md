@@ -1271,19 +1271,20 @@ counts as five years. Prepared answers ask whether you are legally entitled
 to work in Canada, and the extension fills the province and "City &
 Country" questions. Job pages show the education of people in the role from
 the 2021 Census. The pages themselves are in English.
+A degree requirement is never a filter: it is shown on the job as "asks for a
+degree" and changes neither whether a job appears nor its score.
 
 **Following a second country** (`also_countries: [CA]`,
 [ADR 0040](docs/decisions/0040-more-than-one-country-in-one-tracker.md)).
 A US profile can also keep postings located in Canada, without moving home:
 add the line, and Matches shows a US / Canada switch. The Canada view lists
 postings in Canada only (no radius: your home is not there), pay in the
-currency the posting states, never compared with your floor. Your US list
+currency the posting states (a bare "$" is Canada's dollar), never compared
+with your floor. Your US list
 and every count on Today and Pipeline stay US. A Canadian job's prepared
 answers ask Canada's work-authorization question and leave it for you unless
 you set `authorized_to_work_ca`; nothing assumes you can work there. Remove
 the line to stop; Canadian cards stay in the tracker, out of the US view.
-A degree requirement is never a filter: it is shown on the job as "asks for a
-degree" and changes neither whether a job appears nor its score.
 
 **How the resume reads.** All optional; leave them out and the resume is
 built as before. `experience[].company_descriptor` is printed beside the
