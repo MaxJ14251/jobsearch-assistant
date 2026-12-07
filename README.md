@@ -1042,7 +1042,7 @@ drafts stay, and discovery will not overwrite the text. See
 
 ## Test coverage
 
-About 2,250 Python tests and 41 extension tests (`node --test extension/test/*.test.mjs`).
+About 2,400 Python tests and 41 extension tests (`node --test extension/test/*.test.mjs`).
 Line coverage **89%**, measured 2026-10-24 with `coverage run --source=jsa -m
 unittest discover -s tests -t .` (80% at the 888-test run before it), reported as
 measured rather than tuned.
@@ -1141,8 +1141,9 @@ Worth knowing before you rely on this.
   part. `NULL` means "unknown", never "no".
 - **Nothing is submitted for you.** By design. The tool drafts and tracks; you apply
   and you send. There is no code path that transmits an application or a message.
-- **One country per profile, and it excludes rather than deprioritises.** The US
-  or Canada. A job in Berlin scores 0, not "low". The pages and documents are in
+- **One home country per profile, and it excludes rather than deprioritises.** The US
+  or Canada (a US profile may also follow Canada, in a view of its own). A job in
+  Berlin scores 0, not "low". The pages and documents are in
   English; in Canada, French postings are read for pay, titles and years asked,
   not translated.
 - **Pay is read with patterns, not understood.** Measured on 514 postings: 1 of
@@ -1226,7 +1227,7 @@ jobsearch/
   tools/build_map_data.py       # rebuilds jsa/resources/data/ from its public sources
   tools/build_ca_data.py        # rebuilds jsa/resources/data/ca/ (Statistics Canada)
   tools/build_role_data.py      # rebuilds the role education data (BLS, O*NET)
-  tests/                        # about 2,250 tests
+  tests/                        # about 2,400 tests
 ```
 
 ## Configure it for yourself
@@ -1272,6 +1273,18 @@ Country" questions. Job pages show the education of people in the role from
 the 2021 Census. The pages themselves are in English.
 A degree requirement is never a filter: it is shown on the job as "asks for a
 degree" and changes neither whether a job appears nor its score.
+
+**Following a second country** (`also_countries: [CA]`,
+[ADR 0040](docs/decisions/0040-more-than-one-country-in-one-tracker.md)).
+A US profile can also keep postings located in Canada, without moving home:
+add the line, and Matches shows a US / Canada switch. The Canada view lists
+postings in Canada only (no radius: your home is not there), pay in the
+currency the posting states (a bare "$" is Canada's dollar), never compared
+with your floor. Your US list
+and every count on Today and Pipeline stay US. A Canadian job's prepared
+answers ask Canada's work-authorization question and leave it for you unless
+you set `authorized_to_work_ca`; nothing assumes you can work there. Remove
+the line to stop; Canadian cards stay in the tracker, out of the US view.
 
 **How the resume reads.** All optional; leave them out and the resume is
 built as before. `experience[].company_descriptor` is printed beside the

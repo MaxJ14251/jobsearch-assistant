@@ -53,7 +53,7 @@
     <span class="flag ok" title="You recorded who referred you on the job page">referred</span>{% endif %}
     {% if stage == 'saved' %}<span class="flag">{{ '%d+ yrs'|format(r.years_required) if r.years_required is not none else 'years not stated' }}</span>
     <span class="flag">{{ 'posted %s'|format(r.posted_on) if r.posted_on else 'posting date unknown' }}</span>{% endif %}
-    {% set pf = posting_flag(r.closed_at, r.source_kind, r.source_polled) %}{% if pf %}<span class="flag" title="{{ pf.title }}">{{ pf.text }}</span>{% endif %}
+    {% set pf = posting_flag(r.closed_at, r.source_kind, r.source_polled) %}{% if pf %}<span class="flag" title="{{ pf.title }}">{{ pf.text }}</span>{% endif %}{% if r.elsewhere %}<span class="flag" title="Located in {{ r.elsewhere }} only">{{ r.elsewhere }}</span>{% endif %}
   </div>
   {% if r.status in ('saved', 'drafting', 'ready') %}<div class="status-line">{% if r.drafts.pending %}<a class="flag warn" href="/review">{{ r.drafts.pending|plural('draft') }} to review</a>
     {% elif r.drafts.approved %}<span class="flag ok">resume approved</span>

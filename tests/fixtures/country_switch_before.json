@@ -1,0 +1,57 @@
+{
+ "a3": [
+  0.815,
+  [
+   "title matches 'Support Engineer' (100%)",
+   "remote role and remote is acceptable",
+   "JD mentions Python, SQL, APIs",
+   "seniority unstated",
+   "pay not stated (scored neutral)"
+  ],
+  null
+ ],
+ "a4": [
+  0.632,
+  [
+   "title matches 'Support Engineer' (100%)",
+   "location 'Calgary' could not be placed on a map",
+   "JD mentions Python, SQL, APIs",
+   "seniority unstated",
+   "pays $120,000–$140,000/yr (ranked on the low end)"
+  ],
+  "USD"
+ ],
+ "a5": [
+  0.815,
+  [
+   "title matches 'Support Engineer' (100%)",
+   "remote role and remote is acceptable",
+   "JD mentions Python, SQL, APIs",
+   "seniority unstated",
+   "pay not stated (scored neutral)"
+  ],
+  null
+ ],
+ "a6": [
+  0.815,
+  [
+   "title matches 'Support Engineer' (100%)",
+   "remote role and remote is acceptable",
+   "JD mentions Python, SQL, APIs",
+   "seniority unstated",
+   "pay not stated (scored neutral)"
+  ],
+  null
+ ],
+ "a8": [
+  0.815,
+  [
+   "title matches 'Support Engineer' (100%)",
+   "remote role and remote is acceptable",
+   "JD mentions Python, SQL, APIs",
+   "seniority unstated",
+   "pay not stated (scored neutral)"
+  ],
+  null
+ ]
+}

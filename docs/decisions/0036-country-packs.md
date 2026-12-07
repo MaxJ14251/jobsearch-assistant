@@ -1,7 +1,8 @@
 # ADR 0036 — Country packs
 
 Status: accepted; the US is the only pack (2026-10-29). Canada added as
-the second, 2026-10-30 (ADR 0037).
+the second, 2026-10-30 (ADR 0037). One home country plus optional "also"
+countries, 2026-12-06 (ADR 0040).
 Date: 2026-10-29
 Relates to: ADR 0001 (the pay floor, renamed here), ADR 0006 (pay
 extraction), ADR 0013 and 0029 (the nationwide sources), ADR 0019 (the
@@ -113,3 +114,14 @@ without changing anything for the existing US user.
   `radius`, with `radius_miles` still read (always miles).
 - The live map's nationwide view needs a pack's outline; until one is
   built, a country without one shows the local map only.
+
+## Note, 2026-12-06: one home country, plus "also" countries (ADR 0040)
+
+Decision 2 still holds: a profile has one home country, and loading it is
+the only place that calls `activate()`. A profile may now also follow other
+countries (`also_countries: [CA]`): their postings are kept, read in their
+own pack, and shown in a view of their own on Matches. `countries.using()`
+is per thread since then, so a request or a discovery thread working in
+another country changes nothing for the others. With no `also_countries`,
+measured on a copy of the owner's tracker: 0 of 2,919 scores, reasons or pay
+readings changed, and the golden pages are byte-identical.

@@ -202,9 +202,14 @@ def register(app, ctx) -> None:
         prefs = prof.get("job_search_preferences") or {}
         # The profile key is the country's; "authorized_to_work_us" is also the
         # name the extension (fill.js) reads the answer by.
-        key = countries.active().AUTHORIZED_KEY
+        # A job in another country (ADR 0040) is never handed the home
+        # answer: only that country's own key, under its own name, and only
+        # when the profile sets it (the extension reads none but the home one).
+        abroad = answers.posting_abroad(prof, job)
+        key = (abroad or countries.active()).AUTHORIZED_KEY
         if isinstance(prefs.get(key), bool):
-            facts["authorized_to_work_us"] = "Yes" if prefs[key] else "No"
+            facts["authorized_to_work_us" if abroad is None else key] = (
+                "Yes" if prefs[key] else "No")
         warnings = list(docs["warnings"])
         thin = posting.thin(job.get("description"), job_id)
         if thin:

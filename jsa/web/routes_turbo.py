@@ -52,14 +52,20 @@ def register(app, ctx) -> None:
     def turbo_page(request: Request, near: str = "", track: str = "",
                    degree: str = "", remote: str = "", home: str = "",
                    radius: str = "", anywhere: str = "", q: str = "",
-                   msg: str = "", bad: int = 0):
-        from .. import posting, roles, turbo
+                   msg: str = "", bad: int = 0, country: str = ""):
+        from .. import countries, posting, roles, turbo
+        from .. import where as country_of
         q = q.strip()
-        where, params = match_filters(near, track, q, degree, remote)
+        where, params = match_filters(near, track, q, degree, remote, "", country)
         kept = [(k, v) for k, v in request.query_params.multi_items()
                 if k not in ("msg", "bad")]
         origin, _, _, wanted, _ = match_place(not kept, home, radius, anywhere)
         prof = profile()
+        # The country switch (ADR 0040): another followed country's deck has
+        # no home in it, so no radius; the role line is that country's.
+        view_code = country_of.view_of(country, country_of.followed(prof)[1])
+        if view_code:
+            origin, wanted = None, None
         con = match_connect(q)
         try:
             rows = learned(con, new_rows(con, where, params))
@@ -80,12 +86,17 @@ def register(app, ctx) -> None:
             r["excerpt"] = posting.visible(text).text[:1200] if text else ""
             r["thin"] = bool(posting.thin(text, r["job_id"]))
             # Who holds this kind of job, nationwide (plan 33), or nothing.
-            r["role"] = roles.for_title(r["title"])
+            if view_code:
+                with countries.using(view_code):
+                    r["role"] = roles.for_title(r["title"])
+            else:
+                r["role"] = roles.for_title(r["title"])
         back = urlencode(kept)
         return render("turbo", "turbo", title="Turbo", rows=rows, more=more,
                       back_query=f"?{back}" if back else "", msg=msg, bad=bad,
                       blocker=turbo.drafting_blocker(prof), limit=limit,
-                      left_today=left, strip=strip, learn=learn)
+                      left_today=left, strip=strip, learn=learn,
+                      view_name=countries.get(view_code).NAME if view_code else "")
 
     def turbo_reply(js: str, back: str, message: str, bad: bool, page: str = "",
                     next_id: str = "", passed: int | None = None, **extra):

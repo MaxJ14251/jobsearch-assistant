@@ -156,6 +156,45 @@ REGION_WORDS = {
 }
 TITLE_REGION_SUFFIX = r"\s*[-–—,]\s*(remote|canada|ca|emea|apac|latam)\b.*$"
 
+# --- which country a posting is in (jsa/where.py, country switch 2026-12-06) ----
+# Read when a profile elsewhere also follows Canada. Canada claims a location
+# only on an explicit sign, because "<town>, CA" is California and many small
+# Canadian towns share a name with somewhere abroad. Unlike HOME_SIGNAL, a
+# "Remote - CA" is no sign: most postings that write it mean California.
+# The codes are capitals and end their part: the end, a comma, a closing
+# paren, ";", "|", "/", a postal code's first three characters, or a note
+# or an alternative after them ("Toronto, ON (Remote)", "Toronto, ON -
+# Hybrid", "Toronto, ON or Remote"). "can" and "on" are English words
+# ("Remote - can travel", "Hybrid, on site"), and so is a capital "ON"
+# followed by a word ("Remote, ON call") or joined to one by a hyphen
+# ("Remote, ON-site", "Remote, CAN-do"): a "-" counts only after a space.
+_CODE_END = (r"(?=\s*(?:$|[,);|/(–—])|\s+-|\s+or\b|"
+             r"\s+(?-i:[A-Z]\d[A-Z])\b)")
+CLAIM_SIGNAL = (
+    r"(\bcanada\b|\bcanadian\b|[,(\-–—]\s*(?-i:CAN)" + _CODE_END + r"|"
+    r",\s*(?-i:" + _PROVINCE_CODES.upper() + r")" + _CODE_END + r")"
+)
+# A province name is a sign too, unless another country has a town of that
+# name ("Ontario", California) and nothing else in the location is Canadian.
+CLAIM_REGION_NAMES = True
+# A bare town is a sign only when it is one of the larger cities: the 42 town
+# names on the map (50,000 people or more, ADR 0037), plus large cities inside
+# a metro the map names once (measured 2026-12-06: bare "Mississauga" on the
+# Canadian boards, which no pack places on its own).
+LARGE_CITIES = frozenset({
+    "toronto", "montreal", "vancouver", "ottawa", "calgary", "edmonton",
+    "hamilton", "winnipeg", "quebec", "oshawa", "kitchener", "halifax", "london",
+    "windsor", "victoria", "saskatoon", "barrie", "regina", "greater sudbury",
+    "abbotsford", "sarnia", "sherbrooke", "st. john's", "kelowna", "trois-rivieres",
+    "kingston", "thunder bay", "moncton", "saint john", "nanaimo", "peterborough",
+    "saint-jerome", "red deer", "lethbridge", "kamloops", "prince george",
+    "medicine hat", "drummondville", "saguenay", "fredericton", "chilliwack",
+    "north bay",
+    # inside a larger metro the map names once
+    "mississauga", "brampton", "markham", "vaughan", "burnaby", "gatineau",
+    "longueuil", "quebec city", "sudbury",
+})
+
 
 # --- French titles ---------------------------------------------------------------
 # Scoring reads a French title in English, so "Spécialiste du soutien à la

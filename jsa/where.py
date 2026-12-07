@@ -1,0 +1,238 @@
+"""Which country a posting is in, whatever country the app works in.
+
+A profile has one home country (ADR 0036); with `also_countries` it follows
+others too (the country switch, ADR 0040), and the dashboard shows each
+country's postings apart. Deciding a posting's country is the hard part,
+measured on 2026-12-06: a naive rule (a pack places a town, and it is not
+abroad) put 18 tracker postings in Canada and only 5 were. "<town>, CA" is
+California, "Ontario - Remote" may be Ontario, California, and small
+Canadian towns share names with cities in Europe.
+
+So each pack claims a location on its own terms, read from its pack:
+- `CLAIM_SIGNAL`: an explicit sign ("Canada", "United States", a province
+  code after a comma);
+- a town it places (a pack with no `LARGE_CITIES`), or only a bare town in
+  `LARGE_CITIES` that it does not list as abroad;
+- with `CLAIM_REGION_NAMES`, a region's name, unless another pack has a town
+  of that name and nothing else in the location is the pack's;
+- `CLAIM_WEAK_SIGNAL` ("Remote - CA"), only when no other pack claims it.
+- `CLAIM_BESIDE_SIGNAL` ("US, Canada"), only when another pack claims it.
+When no pack claims it, a source that searches one country (USAJOBS) says
+which; an employer's board belongs to no country, so the answer is unknown.
+
+Each pack is read under `countries.using()`, which is per thread, so this is
+safe in the web app and in setup's discovery thread.
+"""
+
+from __future__ import annotations
+
+import re
+from functools import lru_cache
+
+from . import countries, places
+from .scoring import _fold, outside_home_country
+
+
+def codes_text(codes) -> str | None:
+    """How `jobs.country` stores a set of codes: "CA US"; None for unknown."""
+    return " ".join(sorted(codes)) or None
+
+
+def codes_of(text: str | None) -> set[str]:
+    return set((text or "").split())
+
+
+def followed_elsewhere(country: str | None, prefs) -> str | None:
+    """The other country a posting is read in: set only when the profile
+    follows it (`also_countries`) and the posting is in that country alone.
+    A posting in both, or in none we can tell, is read as at home."""
+    codes = codes_of(country)
+    also = getattr(prefs, "also_countries", None) or []
+    if len(codes) == 1:
+        (code,) = codes
+        if code in also and code != getattr(prefs, "country", countries.DEFAULT):
+            return code
+    return None
+
+
+def followed(profile) -> tuple[str, list[str]]:
+    """(home country, the other countries followed) from a profile dict. A
+    profile that cannot be read follows nothing else: every page as before."""
+    from .config import ConfigError, parse_also_countries, parse_country
+
+    try:
+        prefs = (profile or {}).get("job_search_preferences") or {}
+        if not isinstance(prefs, dict):
+            return countries.DEFAULT, []
+        home = parse_country(prefs.get("country"))
+        return home, parse_also_countries(prefs.get("also_countries"), home)
+    except ConfigError:
+        return countries.DEFAULT, []
+
+
+def view_of(country: str | None, also: list[str]) -> str | None:
+    """Which followed country a `?country=` asks for; None is the home view."""
+    code = (country or "").strip().upper()
+    return code if code in also else None
+
+
+def view_clause(view: str | None, also: list[str], alias: str = "m",
+                prefix: str = "ctry") -> tuple[str | None, dict[str, str]]:
+    """The SQL condition for one view of the cards, or None when the profile
+    follows no other country (then nothing is filtered: every page as before).
+
+    `alias` is a row of `jobs` or of `v_new_matches`: both have `country` and
+    `dedup_key`. A folded card counts if any open copy does, as the radius
+    reads copies. The home view keeps every card but those whose copies are
+    all in a followed country alone; a followed country's view keeps cards
+    with any copy in it.
+    """
+    if not also:
+        return None, {}
+
+    def any_copy(test: str) -> str:
+        return (f"({test.format(c=alias)} OR ({alias}.dedup_key IS NOT NULL AND EXISTS ("
+                f"SELECT 1 FROM jobs cc WHERE cc.dedup_key = {alias}.dedup_key "
+                f"AND cc.archived_at IS NULL AND cc.closed_at IS NULL "
+                f"AND {test.format(c='cc')})))")
+
+    if view:
+        return (any_copy("(' ' || COALESCE({c}.country, '') || ' ') LIKE :" + prefix),
+                {prefix: f"% {view} %"})
+    names = [f"{prefix}{n}" for n in range(len(also))]
+    listed = ", ".join(":" + n for n in names)
+    return (any_copy("COALESCE({c}.country, '') NOT IN (" + listed + ")"),
+            dict(zip(names, also)))
+
+
+def home_clause(profile, alias: str = "m", view: str | None = None
+                ) -> tuple[str, dict[str, str]]:
+    """The condition every count of matches uses (Today, Pipeline, the
+    morning summary, `jsa matches`): the home view, or `view`'s. "1=1" when
+    the profile follows no other country, so those numbers never move."""
+    _, also = followed(profile)
+    clause, params = view_clause(view_of(view, also), also, alias)
+    return clause or "1=1", params
+
+
+# Copies of one req fold into one card by dedup_key, whatever their city. A
+# copy read in another followed country gets its own group, marked with the
+# country, so the US card stays the US card it was (its best copy is never a
+# Canadian one) and Canada's copies fold among themselves. Only discovery
+# and rescore with the opt-in mark a key; rescore without it unmarks it.
+GROUP_MARK = " @"
+
+
+def group_key(key: str | None, elsewhere: str | None) -> str | None:
+    """A dedup_key with the other country's mark, or without any."""
+    if key is None:
+        return None
+    base = key.split(GROUP_MARK, 1)[0]
+    return f"{base}{GROUP_MARK}{elsewhere}" if elsewhere else base
+
+
+def group_mark(key: str | None) -> str | None:
+    """The country a dedup_key is marked with, or None."""
+    if not key or GROUP_MARK not in key:
+        return None
+    return key.split(GROUP_MARK, 1)[1] or None
+
+
+@lru_cache(maxsize=None)
+def _compiled(pattern: str) -> re.Pattern:
+    return re.compile(pattern, re.I)
+
+
+def _bare(part: str) -> str:
+    """A fragment without its arrangement, remote words, notes and the working
+    pack's country noise: "Hybrid - Ottawa (HQ)" -> "ottawa"."""
+    part = places.ARRANGEMENT.sub("", part)
+    part = places.REMOTE.sub("", part)
+    part = re.sub(r"\s*\(.*?\)\s*", " ", part)
+    part = places._noise(countries.active().COUNTRY_NOISE).sub("", part.strip(" ,-–—()"))
+    return places.fold(part.strip(" ,-–—()"))
+
+
+def _towns_of_others(code: str) -> set[str]:
+    names: set[str] = set()
+    for other in countries.PACKS:
+        if other != code:
+            names |= set(places._places_of(other)[1])
+    return names
+
+
+def _places_something(pack, text: str) -> bool:
+    """A town of this pack named in `text`, read part by part; a part the
+    pack itself lists as abroad does not count ("Vancouver" from the US)."""
+    large = getattr(pack, "LARGE_CITIES", None)
+    for part in places.SPLIT.split(text or ""):
+        part = part.strip()
+        if not part or outside_home_country(part):
+            continue
+        if large is None:
+            stripped = places.REMOTE.sub("", part).strip(" ,-–—()")
+            if stripped and places.parse(stripped).places:
+                return True
+        elif _bare(part) in large:
+            return True
+    return False
+
+
+def _claims(code: str, location: str) -> bool:
+    pack = countries.get(code)
+    folded = _fold(location)
+    with countries.using(code):
+        signal = getattr(pack, "CLAIM_SIGNAL", pack.HOME_SIGNAL)
+        if _compiled(signal).search(folded):
+            return True
+        if _places_something(pack, location):
+            return True
+        if not getattr(pack, "CLAIM_REGION_NAMES", False):
+            return False
+        named = [name for name in pack.REGION_BY_NAME
+                 if re.search(r"(?<![\w-])" + re.escape(name) + r"(?![\w-])",
+                              folded, re.I)]
+        if not named:
+            return False
+        shared = _towns_of_others(code)
+        if any(name not in shared for name in named):
+            return True
+        # Only names another country also has as a town: Canadian only if
+        # something else in the location is ("Kitchener Ontario").
+        rest = folded
+        for name in named:
+            rest = re.sub(r"(?<![\w-])" + re.escape(name) + r"(?![\w-])", " ", rest,
+                          flags=re.I)
+        rest = rest.strip(" ,-–—;|/")
+        return bool(rest) and (bool(places.parse(rest).places)
+                               or _places_something(pack, rest))
+
+
+def _weak(code: str, location: str) -> bool:
+    signal = getattr(countries.get(code), "CLAIM_WEAK_SIGNAL", None)
+    return bool(signal and _compiled(signal).search(_fold(location)))
+
+
+def _beside(code: str, location: str) -> bool:
+    signal = getattr(countries.get(code), "CLAIM_BESIDE_SIGNAL", None)
+    return bool(signal and _compiled(signal).search(_fold(location)))
+
+
+@lru_cache(maxsize=50_000)
+def posting_countries(location: str | None, source_kind: str | None = None) -> frozenset:
+    """The country codes a posting's location is in: {"US"}, {"CA"}, both, or
+    empty when nobody can tell. Never depends on the working country."""
+    location = (location or "").strip()
+    found: set[str] = set()
+    if location:
+        found = {code for code in countries.PACKS if _claims(code, location)}
+        if found:
+            found |= {code for code in countries.PACKS
+                      if _beside(code, location)}
+        if not found:
+            found = {code for code in countries.PACKS if _weak(code, location)}
+    if not found and source_kind:
+        home = countries.country_of_source(source_kind)
+        if home:
+            found = {home}
+    return frozenset(found)

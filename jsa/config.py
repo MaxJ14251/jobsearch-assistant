@@ -325,6 +325,30 @@ def parse_country(value: Any) -> str:
     return code
 
 
+def parse_also_countries(value: Any, home: str) -> list[str]:
+    """`also_countries`: other countries whose postings this profile follows
+    as well (the country switch, ADR 0040). Unset is none; the home country
+    in the list is ignored; an unknown code is a plain message, as `country`."""
+    from . import countries
+
+    if value is None or value == "":
+        return []
+    items = value if isinstance(value, (list, tuple)) else [value]
+    out: list[str] = []
+    for item in items:
+        code = str(item or "").strip().upper()
+        if not code:
+            continue
+        if code not in countries.PACKS:
+            raise ConfigError(
+                f"master_profile.yaml: job_search_preferences.also_countries has "
+                f"{item!r}. Use codes from: {', '.join(countries.codes())} "
+                f"(two-letter country codes).")
+        if code != home and code not in out:
+            out.append(code)
+    return out
+
+
 @dataclass
 class Preferences:
     """The subset of the master profile that drives discovery."""
@@ -360,6 +384,9 @@ class Preferences:
     willing_to_relocate: bool | None = None
     # The one home country this profile searches in (a countries pack code).
     country: str = "US"
+    # Other countries whose postings it follows as well, each in a view of
+    # its own (the country switch, ADR 0040). Empty: everything as before.
+    also_countries: list[str] = field(default_factory=list)
 
     def home(self):
         """The operator's origin as a Place, or None if it cannot be placed.
@@ -414,6 +441,8 @@ class Preferences:
                 prefs.get("willing_to_relocate"), "willing_to_relocate"
             ),
             country=parse_country(prefs.get("country")),
+            also_countries=parse_also_countries(prefs.get("also_countries"),
+                                                parse_country(prefs.get("country"))),
         )
 
 
@@ -465,6 +494,56 @@ def companies_path() -> Path:
     if COMPANIES_PATH == SEED_COMPANIES:
         return countries.active().SEED_COMPANIES
     return COMPANIES_PATH
+
+
+def followed_companies_path(code: str) -> Path:
+    """The employer list of a country the profile also follows (ADR 0040).
+    A clone reads (and `jsa verify --country` writes) the pack's shipped
+    list; an installed copy gets its own copy beside companies.yaml, seeded
+    once and never overwritten. The home list is never this file."""
+    seed = countries.get(code).SEED_COMPANIES
+    if COMPANIES_PATH == SEED_COMPANIES:
+        return seed
+    path = COMPANIES_PATH.parent / f"companies_{code.lower()}.yaml"
+    if not path.exists() and seed.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(seed.read_bytes())
+    return path
+
+
+# The fields that name a feed, by kind (companies.yaml's own list). Read
+# here rather than asking jsa.sources, which holds the network client: the
+# config is imported by modules that must never reach it (test_outreach_cmd).
+_BOARD_FIELDS = ("board", "tenant", "wd", "site", "handler", "url")
+
+
+def _board_of(entry: dict[str, Any]) -> tuple[str, ...]:
+    """What makes two entries the same board: its kind and the fields that
+    name its feed, compared without case."""
+    named = tuple(str(entry.get(f) or "").strip().lower() for f in _BOARD_FIELDS)
+    if not any(named):
+        named = (str(entry.get("company") or "").strip().lower(),)
+    return (str(entry.get("kind") or "").lower(), *named)
+
+
+def load_followed_sources(also: list[str],
+                          present: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The employer lists of the countries in `also`, without any board the
+    list already in use (`present`) has. Empty `also`: nothing."""
+    seen = {_board_of(e) for e in present}
+    out: list[dict[str, Any]] = []
+    for code in also:
+        path = followed_companies_path(code)
+        if not path.exists():
+            continue
+        with path.open(encoding="utf-8") as fh:
+            data = yaml.safe_load(fh) or {}
+        for entry in data.get("sources") or []:
+            board = _board_of(entry)
+            if board not in seen:
+                seen.add(board)
+                out.append(entry)
+    return out
 
 
 def load_sources(path: Path | None = None) -> list[dict[str, Any]]:

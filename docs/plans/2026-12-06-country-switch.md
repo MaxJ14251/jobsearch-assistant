@@ -1,5 +1,5 @@
 # Plan: Country switch (US / Canada) on the dashboard
-Status: approved
+Status: built on plan/country-switch (dccc260), review fixes included
 Refinement passes: 1
 Proposed: 2026-12-06
 Approved: 2026-12-06 (all three phases; the owner took every recommendation in "Owner decisions")
@@ -388,3 +388,156 @@ part of this plan.)
   above exists; found that discovery drops Canadian postings for a US
   profile and that `using()` is process-wide, and planned both; moved
   eight choices to Owner decisions. Set to proposed.
+
+## Build notes (2026-12-06, builder)
+Branch `plan/country-switch`, from main at aaa4f51. Full suite: 2,391 tests,
+OK (29 skipped), no ResourceWarning; 2,323 before the build. The extension
+is untouched, so its tests were not needed. `tools/scan_secrets.py` clean.
+
+**Phase 1 (steps 1-11).** `using()` is a per-thread `ContextVar`
+(`tests/test_countries_thread.py`). `jsa/where.py` decides a posting's
+country (`tests/test_where.py`: every measured shape and the board traps).
+`jobs.country` is added by `migrate()` and filled on upgrade, upsert and
+rescore; `v_new_matches` carries it (`tests/test_country_column.py`).
+`also_countries` is read by `Preferences` (`tests/test_also_countries.py`).
+Discovery and rescore read a Canada-only posting in Canada's pack
+(`tests/test_country_discover.py`, pinned against what main stored for a
+fictional mixed board, `tests/fixtures/country_switch_before.json`). The
+filter, the switch, the Canada view, Turbo and the home-view counts:
+`tests/test_country_switch_web.py`. Work authorization:
+`tests/test_answers.py`, `tests/test_ext.py`. ADR 0040, a note on ADR 0036,
+CHANGELOG and README.
+- Measured on three copies of the owner's tracker (never the tracker
+  itself; the copies are now in the Recycle Bin): main's rescore against
+  this branch's, with the profile as it is: 0 of 2,919 scores, reasons or
+  pay readings changed, and 0 `dedup_key`s. Postings decided US 2,646,
+  both 4, Canada 1, unknown 268. With the opt-in given in code: 1 changed,
+  the one Canada-only posting (0.386 to 0.433, its pay unchanged).
+- The 25 golden pages rendered from main's code and from this branch are
+  byte-identical (compared after each web step and at the end).
+
+**Phase 2 (steps 12-13).** `config.load_followed_sources()` adds a followed
+country's list (the pack's file in a clone; `config/companies_ca.yaml`,
+seeded once, in an installed copy). No board is read twice and the US list
+is never written. `jsa verify --country CA` (`tests/test_followed_boards.py`).
+Live, on a scratch home: `jsa verify --country CA` printed 22 lines, 22/22
+answered, about 40 s while the suite was running, and created no tracker.
+`jsa discover` with one US board took 2 s without the opt-in (1 feed) and
+30 s with it (23 feeds, none failed; 88 Canada-only postings kept for the
+example profile's titles, 64 of them with pay read in CAD).
+
+**Phase 3 (steps 15, 16, 18).** The Canada view draws Canada's national
+map and outline, with labels and scale in its own unit (read under
+`using()`). Today shows "Canada: N strong matches", linking to
+`/?country=CA`. Pipeline cards of Canada-only jobs carry a "Canada" tag.
+All of it only with the opt-in; golden pages still identical. Step 17 (a
+cookie) is not built: owner decision 5 chose the query string only, with
+a cookie only if the owner asks after using it.
+
+**Deviations, with reasons.**
+- `LARGE_CITIES` holds the 42 map town names plus seven large cities inside
+  a metro the map names once (Mississauga, Brampton, Markham, Vaughan,
+  Burnaby, Gatineau, Longueuil) and "Quebec City", "Sudbury". Bare
+  "Mississauga" was one of the measured board shapes, and the 42 alone left
+  it unknown. A test pins that all 42 are in.
+- A bare "CA" is a weak US sign: "Toronto, CA" (Canada's code on some
+  boards) is Canada; "<town>, CA" and "Remote - CA" stay US.
+- Copies decided Canada-only fold into their own card (` @CA` on
+  `dedup_key`). Without it, a Canadian copy could become the best copy of a
+  US card and change the US list. The upgrade's re-key keeps the mark; a
+  rescore without the opt-in removes it.
+- A Canada-only posting's pay reason reads "pays 95,000-115,000 CAD/yr
+  (another currency: scored neutral, not compared with your floor)" rather
+  than "pay not stated". Home postings' reasons are unchanged.
+- Work authorization (step 10) applies to any posting decided in another
+  country alone, with or without the opt-in, so a home answer is never
+  given for a job somewhere else. 1 posting in the owner's tracker is
+  affected.
+- `daily.summarize()` takes the profile as an argument; the daily run
+  passes the live one.
+- The tests are in new files (`test_country_switch_web.py` and others)
+  rather than spread over `test_web.py`, `test_today.py` and
+  `test_matches_cmd.py`.
+- Steps 6-10, 12-13, 15-16 and 18 went in one commit (637aaec), because they
+  share the same route and template files.
+
+**Review fixes (2026-12-06, after the reviewer's BLOCK and the preview
+check).** Each with a failing test first, one commit each (e8add78 to
+2bcbf02), and 34a736a: the full run showed the US baseline's pay pin
+(`tests/test_country_baseline.py`) picking up the new "stated" flag, so it
+is an attribute rather than a dataclass field and every stored or compared
+reading is as before; and the README's test count (now about 2,400).
+Full suite after the fixes and both re-reviews: 2,406 tests, OK (29 skipped), no
+ResourceWarning; `tools/scan_secrets.py` clean.
+- Canada's sign: "CAN" and a province code count only in capitals and only
+  at the end of their part (the end, ",", ")", ";", "|", "/" or a postal
+  code's first three characters). "Hybrid, on site", "Remote, on call",
+  "Remote - can travel", "Remote (can be anywhere)" and "Remote (can
+  relocate)" were Canada and lost the US work-authorization answer; they
+  are now US or unknown (`tests/test_where.py`). A lower-case code after a
+  small town ("Guelph, on") is no longer read as Canada.
+  Re-review (83c5b6a): that rule had dropped "Toronto, ON (Remote)",
+  "Toronto, ON - Hybrid", "Toronto, ON or Remote" and nine more common
+  shapes to unknown. A paren, a dash or "or" after the code now ends it as
+  well; all twelve are Canada again, "Toronto, ON or New York, NY" is both
+  countries, and "Hybrid, ON site" and "Remote, ON call" stay not-Canada.
+  Left as they are: "Remote, ON - call" is read as Canada (a capital code
+  then a dash; not seen in the measured shapes), and "Toronto ON" (no
+  comma) and "toronto, on" are unknown.
+  Second re-review (dccc260): a hyphen straight after the code made
+  hyphenated words Canada ("Hybrid, ON-SITE", "Remote, ON-SITE", "Remote,
+  ON-site", "Hybrid, ON-site / Remote", "Field, ON-call", "Remote, CAN-do",
+  "Remote - CAN-AM region"). A "-" now ends a code only after a space (a
+  long dash, a paren and "or" as before); all seven are not Canada, and
+  every shape from the round before still is. Accepted leftovers, spaced
+  words after a capital code, still read as Canada: "Remote, ON - Call",
+  "Hybrid, ON (site)", "Remote, ON or off-site", "Remote, PE - Teacher",
+  "Remote, AB - testing", "Remote, NS (night shift)".
+- A capital "US" beside a Canadian sign puts a posting in both countries:
+  "US, Canada", "Canada, US", "US & Canada", "Remote: US, Canada", "North
+  America (US, Canada)", "US or Canada". Alone it decides nothing new.
+- Pay from a board's own field (Greenhouse, Ashby, Lever, Recruitee) with
+  no currency, on a posting in one country, is in that country's currency,
+  opt-in or not: a bare "$" on a Canada-only posting is CAD, never compared
+  with the floor nor ranked on; a stated currency stays as stated
+  (`tests/test_country_board_pay.py`). The text says so: "(no currency
+  given: read as CAD, the posting is in Canada)". A rescore cannot correct
+  rows stored before this (it does not keep whether the board stated the
+  currency, and it never re-reads a field figure); the next discovery that
+  keeps the posting rewrites its pay. Without the opt-in a Canada-only
+  posting is still rejected as abroad, so it is not rewritten until the
+  opt-in is on.
+- Matches: the script returns before wiring the radius slider and the
+  "anywhere" box when the view has neither (the Canada view threw a
+  TypeError). Checked by running the rendered Canada script in Node with
+  the elements absent. The four US Matches golden pages differ from main by
+  exactly these three script lines; the other 21 are identical.
+- `jsa verify --country US` (the home code) is the same as no flag, and
+  never makes a `companies_us.yaml`.
+- README: the degree line is back in the Canada paragraph.
+- Kept as a recorded deviation, for the owner to hear: the work-authorization
+  change applies without the opt-in (see above).
+- Also for the owner to hear (reviewer's note): board pay with no currency on
+  a Canada-only posting reads as CAD even without the opt-in. Without it
+  such a posting is rejected as abroad anyway, so nothing in the US list
+  changes.
+- The preview server already running in the session serves templates from
+  before these fixes, so the Canada page there still shows the old console
+  error until it is restarted.
+
+**Not verified here; left for the owner's machine.**
+- The browser-pane check (Matches at 375 px and desktop, light and dark, on
+  US and on Canada, console errors): `preview_start` was refused by the
+  session's permission check. Instead the pages were rendered with the test
+  client on the scratch home: `/`, `/?country=US`, `/?country=CA`,
+  `/turbo?country=CA`, `/today` and `/pipeline` all returned 200, the switch
+  showed both counts, and Canada's map was drawn.
+- The preview check on a tracker copy: `JSA_DB=<copy> jsa rescore`, with the
+  profile as it is, should report 0 score changes. This was measured above
+  with a script; the command itself was not run.
+- The owner's checklist (step 14), unchanged: add `also_countries: [CA]`
+  under `job_search_preferences` in the profile; run `jsa verify --country
+  CA` (expect 22 lines, about 30 s); `jsa backup`; `jsa discover` (or wait
+  for the 7:00 run); open `/?country=CA`. Report back the Canada count, the
+  run's duration from Today's banner, and any failed feed. To stop, remove
+  the line; a `jsa rescore` then also unmarks Canada's card groups.

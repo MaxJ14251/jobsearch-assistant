@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -11,8 +12,9 @@ import json
 
 from . import db, salary, sources
 from . import countries
-from .config import Preferences, load_profile, load_sources
+from .config import Preferences, load_followed_sources, load_profile, load_sources
 from .scoring import dedup_key, job_track
+from .where import codes_of, codes_text, followed_elsewhere, group_key, posting_countries
 
 
 @dataclass
@@ -205,6 +207,10 @@ def discover(
     profile = load_profile()
     prefs = Preferences.from_profile(profile)
     entries = load_sources()
+    # The employer lists of countries the profile also follows (ADR 0040),
+    # without a board the home list already has. None: exactly today's list.
+    if prefs.also_countries:
+        entries = entries + load_followed_sources(prefs.also_countries, entries)
     # An older tracker may predate a source kind or a column this run needs.
     upgraded = db.upgrade(db_path) if db_path else db.upgrade()
 
@@ -324,18 +330,32 @@ def discover(
                 # Pay is read before scoring, because scoring ranks on it.
                 # The board's own pay field when it has one (n22), which is
                 # the employer's declared range; the description otherwise.
-                pay = job.pop("pay", None) or salary.extract(job.get("description"))
-                job.update(salary.columns(pay))
-                score, reasons = _score(job, prefs)
+                # A posting in another country the profile follows is read
+                # in that country's pack: a bare "$" there is its currency
+                # (ADR 0040). A board's pay field with no currency, on a
+                # posting in one country, is in that country's currency,
+                # opt-in or not. Otherwise, exactly as before.
+                country = codes_text(posting_countries(job.get("location"), kind))
+                elsewhere = followed_elsewhere(country, prefs)
+                with _reading_in(elsewhere):
+                    pay = (salary.in_country(job.pop("pay", None), _alone(country))
+                           or salary.extract(job.get("description")))
+                    job.update(salary.columns(pay))
+                score, reasons = _score(job, prefs, elsewhere)
                 if score < min_score:
                     report.rejected += 1
                     continue
+                with _reading_in(elsewhere):
+                    track = job_track(job["title"], prefs)
                 payload = {
                     **job,
                     "company_id": job_company_id,
                     "source_id": source_id,
-                    "dedup_key": dedup_key(job_company_id, job["title"], job.get("location")),
-                    "track": job_track(job["title"], prefs),
+                    "country": country,
+                    "dedup_key": group_key(
+                        dedup_key(job_company_id, job["title"], job.get("location")),
+                        elsewhere),
+                    "track": track,
                     "match_score": score,
                     "match_reasons": reasons,
                 }
@@ -373,17 +393,26 @@ def rescore(con, prefs: Preferences) -> RescoreReport:
     below the discovery minimum stays, with its new score and reasons.
     """
     report = RescoreReport()
+    # Which country each posting is in, decided again with today's rules
+    # (ADR 0040), before scoring reads it. No network.
+    db.backfill_country(con)
     rows = con.execute(
         "SELECT id, title, description, location, remote, match_score, "
         "salary_min, salary_max, salary_period, salary_text, salary_currency, "
-        "salary_source FROM jobs WHERE archived_at IS NULL").fetchall()
+        "salary_source, country, dedup_key FROM jobs WHERE archived_at IS NULL").fetchall()
     for row in rows:
         job = dict(row)
+        elsewhere = followed_elsewhere(job.pop("country"), prefs)
+        # Its own group while read in another followed country (ADR 0040).
+        key = group_key(job.pop("dedup_key"), elsewhere)
+        if key != row["dedup_key"]:
+            con.execute("UPDATE jobs SET dedup_key = ? WHERE id = ?", (key, row["id"]))
         # A figure from the board's own pay data is not re-read from the
         # text: the text never had it (n22), and a re-read would erase it.
         if job.get("salary_source") != "field":
-            job.update(salary.columns(salary.extract(job.get("description"))))
-        score, reasons = _score(job, prefs)
+            with _reading_in(elsewhere):
+                job.update(salary.columns(salary.extract(job.get("description"))))
+        score, reasons = _score(job, prefs, elsewhere)
         report.jobs += 1
         report.with_pay += int(job["salary_min"] is not None)
         report.rejected_by_floor += int(score == 0 and "floor" in reasons[0])
@@ -403,7 +432,21 @@ def rescore(con, prefs: Preferences) -> RescoreReport:
     return report
 
 
-def _score(job: dict[str, Any], prefs: Preferences) -> tuple[float, list[str]]:
+def _score(job: dict[str, Any], prefs: Preferences,
+           elsewhere: str | None = None) -> tuple[float, list[str]]:
     from .scoring import score_job
 
-    return score_job(job, prefs)
+    if elsewhere is None:
+        return score_job(job, prefs)
+    return score_job(job, prefs, country=elsewhere)
+
+
+def _alone(country: str | None) -> str | None:
+    """The one country a posting is in, or None (both, or unknown)."""
+    codes = codes_of(country)
+    return next(iter(codes)) if len(codes) == 1 else None
+
+
+def _reading_in(elsewhere: str | None):
+    """Another followed country's pack for a block; nothing for home."""
+    return countries.using(elsewhere) if elsewhere else nullcontext()

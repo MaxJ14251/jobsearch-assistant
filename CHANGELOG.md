@@ -49,6 +49,18 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **A US / Canada switch on Matches**, behind one opt-in:
+  `also_countries: [CA]` under `job_search_preferences` in your profile.
+  With it, discovery keeps postings located in Canada alone (read in
+  Canadian dollars, never compared with your floor, located by no
+  distance), and Matches shows two links, each with its count. Canada lists
+  only those postings (and ones in both countries); the US view, Today,
+  Pipeline, the morning summary and `jsa matches` leave the Canada-only
+  ones out. Turbo follows `?country=CA`. A job in Canada asks Canada's
+  work-authorization question and answers it only from
+  `authorized_to_work_ca` in your profile; the extension is never given
+  your US answer for it. Without the line, nothing changes
+  ([ADR 0040](docs/decisions/0040-more-than-one-country-in-one-tracker.md)).
 - Today has a "This week" panel: applications sent this week (Monday
   start), days since your last one, and the next ready job. You can set a
   weekly target there; none is set for you, and 0 hides it.

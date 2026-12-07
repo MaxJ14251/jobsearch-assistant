@@ -144,12 +144,18 @@ def rekey(con: sqlite3.Connection) -> int:
     one, which had folded eighteen different SpaceX jobs into one card.
     """
     from .scoring import dedup_key
+    from .where import codes_of, group_key, group_mark
 
     changed = 0
     rows = con.execute(
-        "SELECT id, company_id, title, location, dedup_key FROM jobs").fetchall()
+        "SELECT id, company_id, title, location, dedup_key, country FROM jobs").fetchall()
     for row in rows:
         key = dedup_key(row["company_id"], row["title"], row["location"])
+        # A copy read in another followed country keeps its mark while it is
+        # still in that country alone (ADR 0040); only rescore changes it.
+        mark = group_mark(row["dedup_key"])
+        if mark and codes_of(row["country"]) == {mark}:
+            key = group_key(key, mark)
         if key != row["dedup_key"]:
             con.execute("UPDATE jobs SET dedup_key = ? WHERE id = ?",
                         (key, row["id"]))
@@ -206,6 +212,9 @@ def migrate(con: sqlite3.Connection, schema: Path = SCHEMA_PATH) -> list[str]:
     if "jobs.degree_level" in applied:
         filled = backfill_degree(con)
         applied.append(f"jobs.degree_level read for {plural(filled, 'posting')}")
+    if "jobs.country" in applied:
+        filled = backfill_country(con)
+        applied.append(f"jobs.country read for {plural(filled, 'posting')}")
     if "sources.fail_streak" in applied or "sources.last_ok_at" in applied:
         _seed_feed_health(con)
 
@@ -506,6 +515,19 @@ def backfill_degree(con: sqlite3.Connection, only_missing: bool = True) -> int:
     return len(rows)
 
 
+def backfill_country(con: sqlite3.Connection) -> int:
+    """Decide every stored posting's country again from its location and its
+    source (jsa/where.py, ADR 0040). No network. Returns the rows read."""
+    from .where import codes_text, posting_countries
+    rows = con.execute("SELECT j.id, j.location, j.country, s.kind FROM jobs j "
+                       "LEFT JOIN sources s ON s.id = j.source_id").fetchall()
+    for row in rows:
+        country = codes_text(posting_countries(row["location"], row["kind"]))
+        if country != row["country"]:
+            con.execute("UPDATE jobs SET country = ? WHERE id = ?", (country, row["id"]))
+    return len(rows)
+
+
 def _seed_feed_health(con: sqlite3.Connection) -> None:
     """Fill the feed-health columns from what an older tracker already holds
     (2026-12-03), and no more: a feed whose last poll worked was ok then, one
@@ -615,6 +637,13 @@ _MONTHS = {m: i for i, m in enumerate(
     ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
 
 
+def _country_of(job: dict[str, Any]) -> str | None:
+    """A posting's country from its location alone, for a caller (an added or
+    pasted posting) that did not decide it with the source in hand."""
+    from .where import codes_text, posting_countries
+    return codes_text(posting_countries(job.get("location")))
+
+
 def upsert_job(con: sqlite3.Connection, job: dict[str, Any]) -> tuple[int, bool]:
     """Insert or update a listing. Returns (job_id, is_new)."""
     existing = con.execute(
@@ -652,6 +681,7 @@ def upsert_job(con: sqlite3.Connection, job: dict[str, Any]) -> tuple[int, bool]
         "dedup_key": job.get("dedup_key"),
         "track": job.get("track") or "engineering",
         "description_origin": job.get("description_origin"),
+        "country": job["country"] if "country" in job else _country_of(job),
     }
     # What it asks for in education, read again only when the text changed
     # (plan 32): the classifier needs no network, but it isn't free either.

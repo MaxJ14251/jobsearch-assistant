@@ -53,13 +53,22 @@ def register(app, ctx) -> None:
             rows = [dict(r) for r in con.execute(
                 "SELECT a.id AS application_id, a.job_id, a.status, a.next_action, "
                 "       a.next_action_due, a.last_activity_at, j.title, j.closed_at, "
-                "       j.years_required, j.posted_at, a.referral_contact_id, "
+                "       j.years_required, j.posted_at, a.referral_contact_id, j.country, "
                 "       c.name AS company, s.kind AS source_kind, "
                 "       s.last_polled_at AS source_polled "
                 "  FROM applications a JOIN jobs j ON j.id = a.job_id "
                 "  LEFT JOIN companies c ON c.id = j.company_id "
                 "  LEFT JOIN sources s ON s.id = j.source_id "
                 " WHERE a.archived_at IS NULL").fetchall()]
+            # A small tag on a job in another followed country alone (ADR
+            # 0040); none without the opt-in. No filter here.
+            from .. import countries as packs
+            from .. import where as country_of
+            _, also = country_of.followed(profile())
+            for r in rows:
+                codes = country_of.codes_of(r.get("country"))
+                r["elsewhere"] = (packs.get(next(iter(codes))).NAME
+                                  if len(codes) == 1 and codes <= set(also) else "")
             # Outreach per job, by status, for a line on each card. A
             # discarded draft is history, not news.
             sent_out: dict[int, dict[str, int]] = {}
@@ -81,8 +90,12 @@ def register(app, ctx) -> None:
                                        "approved": d["approved"] or 0}
             from .. import applyqueue, outcomes, pairing
             happened = outcomes.all_outcomes(con)
-            strong = con.execute("SELECT COUNT(*) FROM v_new_matches WHERE match_score >= ?",
-                                 (STRONG_MATCH,)).fetchone()[0]
+            # The home view only (ADR 0040); "1=1" with no other country.
+            from .. import where as country_of
+            home_view, home_params = country_of.home_clause(profile())
+            strong = con.execute("SELECT COUNT(*) FROM v_new_matches m WHERE "
+                                 f"m.match_score >= :strong AND {home_view}",
+                                 {**home_params, "strong": STRONG_MATCH}).fetchone()[0]
             # The next batch of saved jobs to draft, within today's limit.
             from .. import turbo
             ready, thin = turbo.batch_candidates(con)

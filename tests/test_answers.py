@@ -107,6 +107,40 @@ class TestFactAnswers(unittest.TestCase):
         self.assertNotIn("95", everything)          # the floor never appears
 
 
+class TestAJobInAnotherCountry(unittest.TestCase):
+    """Country switch, step 10 (ADR 0040): a job decided to be in Canada
+    alone asks Canada's question and answers it only from the profile's own
+    Canada key; the home authorization and sponsorship never answer it."""
+
+    def by_key(self, profile, country):
+        return {a.key: a for a in answers.fact_answers(profile, {"country": country})}
+
+    def test_canada_asks_its_own_question_and_leaves_it_undecided(self):
+        got = self.by_key(ready(), "CA")
+        auth, sponsor = got["work_authorization"], got["sponsorship"]
+        self.assertEqual(auth.question, "Are you legally entitled to work in Canada?")
+        self.assertEqual(auth.source, "undecided")
+        self.assertIn("job_search_preferences.authorized_to_work_ca", auth.body)
+        self.assertEqual(sponsor.source, "undecided")
+        everything = " ".join(a.body for a in got.values())
+        self.assertNotIn("US citizen", everything)
+        self.assertNotIn("No sponsorship", everything)
+
+    def test_only_the_profiles_canada_key_answers_it(self):
+        profile = ready()
+        profile["job_search_preferences"]["authorized_to_work_ca"] = False
+        profile["job_search_preferences"]["authorized_to_work_us"] = True
+        auth = self.by_key(profile, "CA")["work_authorization"]
+        self.assertEqual((auth.body, auth.source), ("No", "profile"))
+
+    def test_home_both_or_unknown_are_answered_as_before(self):
+        for country in ("US", "CA US", None):
+            got = self.by_key(ready(), country)
+            self.assertEqual(got["work_authorization"].body,
+                             "US citizen - no sponsorship required", country)
+            self.assertEqual(got["sponsorship"].body, "No", country)
+
+
 GOOD = ("I want this support engineer role because my work has been "
         "about helping customers with systems. I installed and commissioned "
         "rooftop units and building-control panels, then sold replacements to "

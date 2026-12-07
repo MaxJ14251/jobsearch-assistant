@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from contextlib import nullcontext
 from functools import lru_cache
 from typing import Any
 
@@ -396,6 +397,24 @@ def location_score(
     return 0.0, f"location {location!r} is outside your list"
 
 
+# A posting in another followed country with a place to go to: there is no
+# home there to measure from, so its location counts neutral and title,
+# keywords and pay decide (owner's decision 3, 2026-12-06). A place not
+# stated scores 0.4 at home; this is a stated place, so a little more.
+ELSEWHERE_ONSITE = 0.5
+
+
+def elsewhere_location_score(country: str, remote: str,
+                             prefs: Preferences) -> tuple[float, str]:
+    """The location part for a posting in another followed country."""
+    where = countries.get(country).IN_TEXT
+    if remote == "remote":
+        if any("remote" in p.lower() for p in prefs.locations):
+            return 1.0, f"remote role in {where} and remote is acceptable"
+        return 0.7, f"remote role in {where}"
+    return ELSEWHERE_ONSITE, f"in {where}, where you have no home: location scored neutral"
+
+
 def keyword_score(description: str, have: list[str]) -> tuple[float, list[str]]:
     if not have:
         return 0.0, []
@@ -493,18 +512,34 @@ def title_rejection(title: str, prefs: Preferences) -> str | None:
     return None
 
 
-def score_job(job: dict[str, Any], prefs: Preferences) -> tuple[float, list[str]]:
+def _in_other_country(country: str | None):
+    """The block a posting in another followed country is read in: its pack
+    for the title (a French title in Canada); a no-op for the home country."""
+    if country and country != _pack().CODE:
+        return countries.using(country)
+    return nullcontext()
+
+
+def score_job(job: dict[str, Any], prefs: Preferences,
+              country: str | None = None) -> tuple[float, list[str]]:
     """Return (score in 0..1, reasons). Score 0 means rejected.
 
     Reads pay from job["salary_min"/"salary_max"/"salary_period"], which the
     caller fills from jsa.salary.extract. Absent means unknown, never zero.
+
+    `country`: the one other country the posting is in, when the profile
+    follows it as well (also_countries, ADR 0040). Then it is not rejected as
+    abroad, its location scores without a distance (there is no home there),
+    and its title is read in that country's pack. Unset: exactly as before.
     """
-    title = scoring_title(job.get("title"))
+    elsewhere = country if country and country != _pack().CODE else None
+    with _in_other_country(elsewhere):
+        title = scoring_title(job.get("title"))
+        rejected = title_rejection(job.get("title") or "", prefs)
     description = job.get("description") or ""
     reasons: list[str] = []
 
     # --- hard rejects --------------------------------------------------
-    rejected = title_rejection(job.get("title") or "", prefs)
     if rejected is not None:
         return 0.0, [rejected]
 
@@ -514,7 +549,7 @@ def score_job(job: dict[str, Any], prefs: Preferences) -> tuple[float, list[str]
     if years is not None and years > ceiling and years_filter == "reject":
         return 0.0, [f"rejected: requires {years}+ years of experience"]
 
-    if is_non_us(job.get("location") or ""):
+    if elsewhere is None and is_non_us(job.get("location") or ""):
         return 0.0, [f"rejected: {job.get('location')!r} is outside {_pack().IN_TEXT}"]
 
     # The floor is a threshold the operator opted into (ADR 0001 decision 7).
@@ -552,9 +587,13 @@ def score_job(job: dict[str, Any], prefs: Preferences) -> tuple[float, list[str]
     else:
         reasons.append("title does not match any target role")
 
-    l_score, l_reason = location_score(
-        job.get("location") or "", job.get("remote") or "unknown", prefs
-    )
+    if elsewhere is None:
+        l_score, l_reason = location_score(
+            job.get("location") or "", job.get("remote") or "unknown", prefs
+        )
+    else:
+        l_score, l_reason = elsewhere_location_score(
+            elsewhere, job.get("remote") or "unknown", prefs)
     reasons.append(l_reason)
 
     k_score, matched = keyword_score(description, prefs.have_keywords)
@@ -582,6 +621,15 @@ def score_job(job: dict[str, Any], prefs: Preferences) -> tuple[float, list[str]
         reasons.append("seniority unstated")
 
     p_score, p_reason = pay_score(pay)
+    if elsewhere is not None and pay is None and job.get("salary_min") is not None:
+        # Stated in the other country's currency: shown as stated, never
+        # compared with the floor or ranked (ADR 0040).
+        from .salary import _money
+        low = job["salary_min"]
+        stated = _money(low, job.get("salary_max") or low,
+                        job.get("salary_period") or "year", job.get("salary_currency") or "")
+        p_reason = (f"pays {stated} (another currency: scored neutral, "
+                    "not compared with your floor)")
     reasons.append(p_reason)
 
     fit = (

@@ -1,6 +1,6 @@
 {% extends "base" %}{% from "card" import match_card %}{% block body %}
 <h1>Turbo</h1>
-<p class="sub">One match at a time, with the same filters as <a class="plain" href="/{{ back_query }}">Matches</a>.
+<p class="sub">One match at a time, with the same filters as <a class="plain" href="/{{ back_query }}">Matches</a>.{% if view_name %} Only postings in {{ view_name }}.{% endif %}
   <b>Pass</b> (← or drag left) takes the posting out of your matches. <b>Interested</b> (→ or drag right) saves it and drafts a resume and cover letter into <a class="plain" href="/review">Review</a>. Nothing is ever submitted: you approve the drafts and apply on the employer's site.</p>
 {% if msg %}<p class="note {{ 'bad' if bad else 'good' }}" role="status">{{ msg }}</p>{% endif %}
 {% if blocker %}<p class="note bad" role="alert">Swiping right will save only: {{ blocker }}.</p>{% endif %}

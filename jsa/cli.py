@@ -365,7 +365,23 @@ def cmd_import_resume(args: argparse.Namespace) -> int:
 
 
 def cmd_verify(args: argparse.Namespace) -> int:
-    reports = discover.verify_sources()
+    # `--country CA`: only that country's employer list (ADR 0040), the one
+    # discovery reads when the profile also follows it. No tracker either way.
+    # The working country's own code is its home list, as with no flag: it
+    # never makes a companies_us.yaml.
+    code = (getattr(args, "country", None) or "").strip().upper()
+    if code == countries.active().CODE:
+        code = ""
+    path = config.companies_path()
+    entries = None
+    if code:
+        if code not in countries.PACKS:
+            print(f"error: --country {code}: use one of {', '.join(countries.codes())}",
+                  file=sys.stderr)
+            return 1
+        path = config.followed_companies_path(code)
+        entries = config.load_sources(path)
+    reports = discover.verify_sources(entries)
     width = max(len(r.company) for r in reports)
     working = []
     for r in reports:
@@ -378,18 +394,18 @@ def cmd_verify(args: argparse.Namespace) -> int:
 
     if args.write:
         try:
-            turned_on, kept = discover.record_verified(config.companies_path(), reports)
+            turned_on, kept = discover.record_verified(path, reports)
         except ValueError as exc:
             print(f"not written: {exc}", file=sys.stderr)
             return 1
-        print(f"{config.companies_path().name}: {len(turned_on)} newly verified"
+        print(f"{path.name}: {len(turned_on)} newly verified"
               + (f" ({', '.join(turned_on)})" if turned_on else "")
               + "; nothing else in the file changed")
         for company in kept:
             print(f"  {company} failed this run and was left verified: run it again, "
                   "or set `verified: false` by hand if it stays broken")
     else:
-        print("re-run with --write to record these results in companies.yaml")
+        print(f"re-run with --write to record these results in {path.name}")
     return 0
 
 
@@ -465,6 +481,12 @@ def cmd_matches(args: argparse.Namespace) -> int:
     if search:
         # The dashboard's search box, same rules (Plan 7).
         clauses.append("title_matches(m.title, :q) = 1")
+    # The home country's view (ADR 0040): with no other country followed,
+    # no condition at all.
+    from .where import home_clause
+    home_view, home_params = home_clause(_profile_or_none())
+    if home_view != "1=1":
+        clauses.append(home_view)
     where = " AND ".join(clauses) or "1=1"
 
     sql = f"""
@@ -487,7 +509,7 @@ def cmd_matches(args: argparse.Namespace) -> int:
         con.create_function("title_matches", 2, title_matches, deterministic=True)
     try:
         rows = [dict(r) for r in con.execute(
-            sql, {"per_company": args.per_company, "q": search}).fetchall()]
+            sql, {**home_params, "per_company": args.per_company, "q": search}).fetchall()]
         # The same nudge as the dashboard (plan 19); a no-op when off or
         # under the threshold. The limit comes after it.
         from . import learning
@@ -1767,6 +1789,10 @@ def main(argv: list[str] | None = None) -> int:
     p_verify.add_argument(
         "--write", action="store_true", help="record results back into companies.yaml"
     )
+    p_verify.add_argument(
+        "--country", help="probe only this country's employer list (e.g. CA), "
+                          "the one read when your profile also follows it; "
+                          "your home country's code is the same as no flag")
     p_verify.set_defaults(func=cmd_verify)
 
     p_disc = sub.add_parser("discover", help="poll feeds and score listings")

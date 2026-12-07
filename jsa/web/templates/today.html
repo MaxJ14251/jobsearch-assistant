@@ -60,7 +60,8 @@
       <a class="stat glass" href="/pipeline"><strong>{{ counts.undrafted }}</strong><span>saved, ready to draft</span></a>
       <a class="stat glass" href="/pipeline"><strong>{{ counts.applied }}</strong><span>applied, waiting</span></a>
     </div>
-
+{% for c in elsewhere %}    <p class="sub" id="elsewhere-{{ c.code }}"><a class="plain" href="/?country={{ c.code }}">{{ c.name }}: {{ c.strong|plural('strong match', 'strong matches') }}</a></p>
+{% endfor %}
     <section aria-labelledby="newest">
       <h2 id="newest" class="group-head">Newest strong matches</h2>
       {% if newest %}<div class="group glass">
