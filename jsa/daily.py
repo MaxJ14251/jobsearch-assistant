@@ -267,7 +267,12 @@ def run(skip: tuple[str, ...] = (), db_path: Path | None = None,
         # the owner's choice 2026-12-04), once.
         today = now.astimezone().date()
         monday = today - timedelta(days=today.weekday())
-        last_run = db.local_date(before["started_at"]) if before else None
+        # Only a finished run counts: a first run that crashed (2026-12-06)
+        # never printed the line, so the next one must.
+        done = con.execute("SELECT started_at FROM daily_runs WHERE "
+                           "finished_at IS NOT NULL ORDER BY id DESC LIMIT 1"
+                           ).fetchone()
+        last_run = db.local_date(done["started_at"]) if done else None
         week_of = monday if last_run is None or last_run < monday else None
         cur = con.execute("INSERT INTO daily_runs (started_at) VALUES (?)", (started,))
         con.commit()
