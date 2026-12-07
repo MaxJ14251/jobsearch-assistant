@@ -1,5 +1,5 @@
 # Plan: Country switch (US / Canada) on the dashboard
-Status: built on plan/country-switch (83c5b6a), review fixes included
+Status: built on plan/country-switch (dccc260), review fixes included
 Refinement passes: 1
 Proposed: 2026-12-06
 Approved: 2026-12-06 (all three phases; the owner took every recommendation in "Owner decisions")
@@ -467,7 +467,7 @@ check).** Each with a failing test first, one commit each (e8add78 to
 (`tests/test_country_baseline.py`) picking up the new "stated" flag, so it
 is an attribute rather than a dataclass field and every stored or compared
 reading is as before; and the README's test count (now about 2,400).
-Full suite after the fixes and the re-review: 2,405 tests, OK (29 skipped), no
+Full suite after the fixes and both re-reviews: 2,406 tests, OK (29 skipped), no
 ResourceWarning; `tools/scan_secrets.py` clean.
 - Canada's sign: "CAN" and a province code count only in capitals and only
   at the end of their part (the end, ",", ")", ";", "|", "/" or a postal
@@ -484,6 +484,15 @@ ResourceWarning; `tools/scan_secrets.py` clean.
   Left as they are: "Remote, ON - call" is read as Canada (a capital code
   then a dash; not seen in the measured shapes), and "Toronto ON" (no
   comma) and "toronto, on" are unknown.
+  Second re-review (dccc260): a hyphen straight after the code made
+  hyphenated words Canada ("Hybrid, ON-SITE", "Remote, ON-SITE", "Remote,
+  ON-site", "Hybrid, ON-site / Remote", "Field, ON-call", "Remote, CAN-do",
+  "Remote - CAN-AM region"). A "-" now ends a code only after a space (a
+  long dash, a paren and "or" as before); all seven are not Canada, and
+  every shape from the round before still is. Accepted leftovers, spaced
+  words after a capital code, still read as Canada: "Remote, ON - Call",
+  "Hybrid, ON (site)", "Remote, ON or off-site", "Remote, PE - Teacher",
+  "Remote, AB - testing", "Remote, NS (night shift)".
 - A capital "US" beside a Canadian sign puts a posting in both countries:
   "US, Canada", "Canada, US", "US & Canada", "Remote: US, Canada", "North
   America (US, Canada)", "US or Canada". Alone it decides nothing new.
