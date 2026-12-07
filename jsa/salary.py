@@ -32,7 +32,7 @@ whole dollars in the posting's own period; salary_text keeps the exact words.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from types import SimpleNamespace
 
@@ -167,6 +167,10 @@ class Salary:
     # The code it is in: the working country's unless a board's field says.
     currency: str = field(default_factory=lambda: countries.active().CURRENCY)
     source: str = "text"   # "text": read from the description; "field": the board's own pay data
+    # False when a board's pay field left the currency out and the working
+    # country's was taken: a posting in another country alone has that
+    # country's (in_country). Not stored; a stored figure is as stated.
+    stated: bool = field(default=True, compare=False)
 
     def annual_minimum(self) -> int:
         hours = _pack().HOURS_PER_YEAR
@@ -474,8 +478,9 @@ def _money(low: int, high: int, period: str, currency: str) -> str:
     return fig + unit
 
 
-def _combine(parts: list[tuple[int, int, str, str]], board: str) -> Salary | None:
-    """(low, high, period, currency) ranges -> one Salary, or None.
+def _combine(parts: list[tuple[int, int, str, str | None]], board: str) -> Salary | None:
+    """(low, high, period, currency) ranges -> one Salary, or None. A currency
+    of None is one the board left out: the working country's is taken.
 
     Ranges in the working currency win over others (the floor and the
     ranking compare it: dollars in the US); annual over hourly, as in the text
@@ -485,6 +490,8 @@ def _combine(parts: list[tuple[int, int, str, str]], board: str) -> Salary | Non
     parts = [p for p in parts if p[2] in ("year", "hour") and _plausible(*p[:3])]
     if not parts:
         return None
+    stated = all(p[3] for p in parts)
+    parts = [(*p[:3], p[3] or _pack().CURRENCY) for p in parts]
     home = [p for p in parts if p[3] == _pack().CURRENCY]
     parts = home or [p for p in parts if p[3] == parts[0][3]]
     parts = [p for p in parts if p[2] == "year"] or parts
@@ -494,7 +501,23 @@ def _combine(parts: list[tuple[int, int, str, str]], board: str) -> Salary | Non
     distinct = {(p[0], p[1]) for p in parts}
     if len(distinct) > 1:
         text += f" ({len(distinct)} ranges combined)"
-    return Salary(low, high, period, text, currency, "field")
+    return Salary(low, high, period, text, currency, "field", stated)
+
+
+def in_country(pay: Salary | None, code: str | None) -> Salary | None:
+    """A board's pay field that left out the currency, on a posting in one
+    country (`code`): that country's currency, whichever country the tool is
+    working in. A bare "$" on a posting in Canada alone is Canada's dollar,
+    never compared with a floor in US dollars (review of the country switch,
+    2026-12-06). A stated currency, or a figure read from text, is left be."""
+    if pay is None or pay.stated or pay.source != "field" or not code:
+        return pay
+    pack = countries.get(code)
+    if pack.CURRENCY == pay.currency:
+        return pay
+    text = (f"{pay.text} (no currency given: read as {pack.CURRENCY}, "
+            f"the posting is in {pack.NAME})")
+    return replace(pay, currency=pack.CURRENCY, text=text, stated=True)
 
 
 def _pair(low, high) -> tuple[int, int] | None:
@@ -525,7 +548,7 @@ def from_ashby(compensation: dict | None) -> Salary | None:
         pair = _pair(c.get("minValue"), c.get("maxValue"))
         if period and pair:
             parts.append((*pair, period,
-                          str(c.get("currencyCode") or _pack().CURRENCY).upper()))
+                          str(c.get("currencyCode") or "").upper() or None))
     return _combine(parts, "Ashby")
 
 
@@ -554,7 +577,7 @@ def from_greenhouse(ranges: list | None) -> Salary | None:
         else:
             continue
         parts.append((*pair, period,
-                      str(r.get("currency_type") or _pack().CURRENCY).upper()))
+                      str(r.get("currency_type") or "").upper() or None))
     return _combine(parts, "Greenhouse")
 
 
@@ -568,7 +591,7 @@ def from_lever(salary_range: dict | None) -> Salary | None:
     if not period or not pair:
         return None
     return _combine([(*pair, period,
-                      str(salary_range.get("currency") or _pack().CURRENCY).upper())],
+                      str(salary_range.get("currency") or "").upper() or None)],
                     "Lever")
 
 
@@ -588,7 +611,7 @@ def from_recruitee(salary: dict | None) -> Salary | None:
     if not period or not pair:
         return None
     return _combine([(*pair, period,
-                      str(salary.get("currency") or _pack().CURRENCY).upper())],
+                      str(salary.get("currency") or "").upper() or None)],
                     "Recruitee")
 
 

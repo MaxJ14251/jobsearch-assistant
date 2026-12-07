@@ -14,7 +14,7 @@ from . import db, salary, sources
 from . import countries
 from .config import Preferences, load_followed_sources, load_profile, load_sources
 from .scoring import dedup_key, job_track
-from .where import codes_text, followed_elsewhere, group_key, posting_countries
+from .where import codes_of, codes_text, followed_elsewhere, group_key, posting_countries
 
 
 @dataclass
@@ -332,11 +332,14 @@ def discover(
                 # the employer's declared range; the description otherwise.
                 # A posting in another country the profile follows is read
                 # in that country's pack: a bare "$" there is its currency
-                # (ADR 0040). Otherwise, exactly as before.
+                # (ADR 0040). A board's pay field with no currency, on a
+                # posting in one country, is in that country's currency,
+                # opt-in or not. Otherwise, exactly as before.
                 country = codes_text(posting_countries(job.get("location"), kind))
                 elsewhere = followed_elsewhere(country, prefs)
                 with _reading_in(elsewhere):
-                    pay = job.pop("pay", None) or salary.extract(job.get("description"))
+                    pay = (salary.in_country(job.pop("pay", None), _alone(country))
+                           or salary.extract(job.get("description")))
                     job.update(salary.columns(pay))
                 score, reasons = _score(job, prefs, elsewhere)
                 if score < min_score:
@@ -436,6 +439,12 @@ def _score(job: dict[str, Any], prefs: Preferences,
     if elsewhere is None:
         return score_job(job, prefs)
     return score_job(job, prefs, country=elsewhere)
+
+
+def _alone(country: str | None) -> str | None:
+    """The one country a posting is in, or None (both, or unknown)."""
+    codes = codes_of(country)
+    return next(iter(codes)) if len(codes) == 1 else None
 
 
 def _reading_in(elsewhere: str | None):
