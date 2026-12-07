@@ -1,0 +1,120 @@
+"""Which country a posting is in (country switch plan, step 2).
+
+Every shape measured on 2026-12-06 in the tracker and on the Canadian
+employer boards, with real place names and no postings: a naive rule put 18
+tracker postings in Canada and only 5 were.
+"""
+
+import unittest
+
+from jsa import countries, where
+
+
+def of(location, kind="greenhouse"):
+    return where.posting_countries(location, kind)
+
+
+class TestTheUS(unittest.TestCase):
+    def test_a_town_the_us_places(self):
+        self.assertEqual(of("Austin, TX"), {"US"})
+        self.assertEqual(of("Remote (US)"), {"US"})
+
+    def test_a_bare_ca_is_california(self):
+        self.assertEqual(of("San Jose, CA"), {"US"})
+        self.assertEqual(of("Remote - CA"), {"US"})
+        # A town neither pack places, then CA: still California.
+        self.assertEqual(of("Nowheresville, CA"), {"US"})
+        self.assertEqual(of("Ontario, CA"), {"US"})
+
+
+class TestCanada(unittest.TestCase):
+    def test_explicit_signs(self):
+        self.assertEqual(of("Ontario, CAN"), {"CA"})
+        self.assertEqual(of("Toronto, ON"), {"CA"})
+        self.assertEqual(of("Canada - Remote"), {"CA"})
+        self.assertEqual(of("Remote (Canada)"), {"CA"})
+        self.assertEqual(of("Vancouver, British Columbia"), {"CA"})
+        self.assertEqual(of("Kitchener Ontario"), {"CA"})
+
+    def test_bare_larger_cities(self):
+        for town in ("Calgary", "Mississauga", "Montréal", "Toronto (Hybrid)",
+                     "Vancouver", "Hybrid - Ottawa"):
+            self.assertEqual(of(town), {"CA"}, town)
+
+    def test_a_canadian_board_writing_ca_for_canada(self):
+        self.assertEqual(of("Toronto, CA"), {"CA"})
+
+    def test_a_province_that_is_also_a_us_town_is_unknown(self):
+        self.assertEqual(of("Ontario - Remote"), set())
+        self.assertEqual(of("Ontario"), set())
+
+    def test_small_towns_shared_with_abroad_are_not_canada(self):
+        # Small Canadian municipalities that share a name with a city abroad.
+        for town in ("Nantes", "Belfast", "London", "Paris"):
+            self.assertNotIn("CA", of(town), town)
+
+
+class TestLargeCities(unittest.TestCase):
+    def test_every_town_on_the_map_is_a_large_city(self):
+        import gzip
+        import json
+
+        from jsa.countries import ca
+        from jsa.places import fold
+        with gzip.open(ca.basemap_file("fine"), "rt", encoding="utf-8") as fh:
+            names = {fold(c[0]) for c in json.load(fh)["cities"]}
+        self.assertEqual(len(names), 42)
+        self.assertLessEqual(names, ca.LARGE_CITIES)
+
+
+class TestBoth(unittest.TestCase):
+    def test_both_named(self):
+        self.assertEqual(of("Remote (United States | Canada)"), {"CA", "US"})
+        self.assertEqual(
+            of("Edmonton-Alberta-Canada; York-Pennsylvania-United States of America"),
+            {"CA", "US"})
+        self.assertEqual(of("Canada; United States; United Kingdom; Germany"),
+                         {"CA", "US"})
+        self.assertEqual(of("Austin, TX; Toronto, ON"), {"CA", "US"})
+
+
+class TestNeither(unittest.TestCase):
+    def test_unknown(self):
+        self.assertEqual(of(""), set())
+        self.assertEqual(of(None), set())
+        self.assertEqual(of("Remote"), set())
+        self.assertEqual(of("Berlin, Germany"), set())
+
+    def test_a_countrys_own_source_decides_only_when_nothing_else_does(self):
+        self.assertEqual(of("Remote", "usajobs"), {"US"})
+        self.assertEqual(of("Remote", "themuse"), {"US"})
+        self.assertEqual(of("Toronto, ON", "themuse"), {"CA"})
+        # An employer board belongs to no country (ADR 0036 decision 5).
+        self.assertEqual(of("Remote", "ashby"), set())
+
+
+class TestStorageForm(unittest.TestCase):
+    def test_codes_text(self):
+        self.assertEqual(where.codes_text({"US", "CA"}), "CA US")
+        self.assertEqual(where.codes_text({"US"}), "US")
+        self.assertIsNone(where.codes_text(set()))
+        self.assertEqual(where.codes_of("CA US"), {"CA", "US"})
+        self.assertEqual(where.codes_of(None), set())
+
+
+class TestTheWorkingCountryDoesNotMatter(unittest.TestCase):
+    def setUp(self):
+        self.addCleanup(countries.activate, countries.DEFAULT)
+
+    def test_same_answer_working_in_canada(self):
+        shapes = ["Austin, TX", "Remote - CA", "Ontario - Remote", "Calgary",
+                  "Remote (United States | Canada)", "Nantes", "Toronto, CA"]
+        before = [of(s) for s in shapes]
+        where.posting_countries.cache_clear()
+        countries.activate("CA")
+        self.assertEqual([of(s) for s in shapes], before)
+        self.assertIs(countries.active(), countries.get("CA"))
+
+
+if __name__ == "__main__":
+    unittest.main()

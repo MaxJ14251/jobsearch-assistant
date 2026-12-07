@@ -102,6 +102,13 @@ HOME_SIGNAL = (
     r"(\bunited states\b|\busa\b|\bu\.s\.a?\.?\b|\bus[- ]remote\b|"
     r"\bremote[ ,–-]*\(?us\b|\bus only\b)"
 )
+# Which country a posting is in, when a profile also follows another
+# (jsa/where.py, country switch 2026-12-06): the home signal, or any town
+# this pack places. A bare "CA" at the end ("Remote - CA", "<town>, CA") is
+# California unless another country claims the location on its own
+# ("Toronto, CA" is Canada's code), so it is a weak sign.
+CLAIM_SIGNAL = HOME_SIGNAL
+CLAIM_WEAK_SIGNAL = r"(?:^|[,(\-–—])\s*ca\s*\)?\s*$"
 ABROAD = (
     r"\b(canada|toronto|vancouver|montreal|ottawa|"
     r"u\.?k\.?|united kingdom|london|manchester|edinburgh|"

@@ -156,6 +156,36 @@ REGION_WORDS = {
 }
 TITLE_REGION_SUFFIX = r"\s*[-–—,]\s*(remote|canada|ca|emea|apac|latam)\b.*$"
 
+# --- which country a posting is in (jsa/where.py, country switch 2026-12-06) ----
+# Read when a profile elsewhere also follows Canada. Canada claims a location
+# only on an explicit sign, because "<town>, CA" is California and many small
+# Canadian towns share a name with somewhere abroad. Unlike HOME_SIGNAL, a
+# "Remote - CA" is no sign: most postings that write it mean California.
+CLAIM_SIGNAL = (
+    r"(\bcanada\b|\bcanadian\b|[,(\-–—]\s*can\b(?![\w'-])|"
+    r",\s*(?:" + _PROVINCE_CODES + r")(?![\w-]))"
+)
+# A province name is a sign too, unless another country has a town of that
+# name ("Ontario", California) and nothing else in the location is Canadian.
+CLAIM_REGION_NAMES = True
+# A bare town is a sign only when it is one of the larger cities: the 42 town
+# names on the map (50,000 people or more, ADR 0037), plus large cities inside
+# a metro the map names once (measured 2026-12-06: bare "Mississauga" on the
+# Canadian boards, which no pack places on its own).
+LARGE_CITIES = frozenset({
+    "toronto", "montreal", "vancouver", "ottawa", "calgary", "edmonton",
+    "hamilton", "winnipeg", "quebec", "oshawa", "kitchener", "halifax", "london",
+    "windsor", "victoria", "saskatoon", "barrie", "regina", "greater sudbury",
+    "abbotsford", "sarnia", "sherbrooke", "st. john's", "kelowna", "trois-rivieres",
+    "kingston", "thunder bay", "moncton", "saint john", "nanaimo", "peterborough",
+    "saint-jerome", "red deer", "lethbridge", "kamloops", "prince george",
+    "medicine hat", "drummondville", "saguenay", "fredericton", "chilliwack",
+    "north bay",
+    # inside a larger metro the map names once
+    "mississauga", "brampton", "markham", "vaughan", "burnaby", "gatineau",
+    "longueuil", "quebec city", "sudbury",
+})
+
 
 # --- French titles ---------------------------------------------------------------
 # Scoring reads a French title in English, so "Spécialiste du soutien à la
