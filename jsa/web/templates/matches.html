@@ -174,7 +174,9 @@
 
   if (!dataEl) {
     /* No home, or "anywhere": the server's map, with its circle resized
-       while the handle moves and the form submitted when it is let go. */
+       while the handle moves and the form submitted when it is let go.
+       Another country's view has no slider and no "anywhere" box. */
+    if (!slider || !anywhere) { return; }
     var ring = document.getElementById('ring');
     var perMile = ring ? parseFloat(ring.getAttribute('data-per-mile')) : 0;
     var paint = function () {

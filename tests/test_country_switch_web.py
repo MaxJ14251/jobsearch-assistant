@@ -155,6 +155,19 @@ class TestPhaseThree(Case):
         self.assertNotIn(" km<", us)
         self.assertIs(countries.active(), countries.get("US"))
 
+    def test_the_canada_view_script_skips_the_absent_slider(self):
+        # Review of 2026-12-06: the script wired the radius slider and the
+        # "anywhere" box, which the Canada view has not, and stopped with a
+        # TypeError. Without a live map it must return before touching them.
+        text, _ = self.cards(opted_in(), "/?country=CA")
+        self.assertNotIn('id="f-radius"', text)
+        self.assertNotIn('id="f-anywhere"', text)
+        self.assertNotIn('id="map-data"', text)
+        script = text[text.index("if (!dataEl) {"):]
+        guard = script.index("if (!slider || !anywhere) { return; }")
+        self.assertLess(guard, script.index("slider.addEventListener"))
+        self.assertLess(guard, script.index("paint();"))
+
     def test_today_has_one_canada_line_only_with_the_opt_in(self):
         text = self.client(opted_in()).get("/today").text
         line = re.search(r'<p class="sub" id="elsewhere-CA"><a class="plain" '
