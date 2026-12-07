@@ -771,9 +771,11 @@ def due_items(con: sqlite3.Connection, *, days: int = 7,
     items: list[DueItem] = []
     for row in rows:
         # "Keep" on Today (2026-12-04) hides a job until its date; `jsa due`
-        # agrees, and lists it again from that day.
-        if (row["snoozed_until"] or "") > today.isoformat():
-            continue
+        # agrees, and lists it again from that day. Only a quiet, undated
+        # saved or ready job is hidden: a follow-up the owner dated is always
+        # listed (2026-12-06).
+        snoozed = ((row["snoozed_until"] or "") > today.isoformat()
+                   and row["status"] in ("saved", "ready"))
         days_out = None
         if row["next_action_due"]:
             try:
@@ -796,7 +798,7 @@ def due_items(con: sqlite3.Connection, *, days: int = 7,
         )
         if days_out is not None and days_out <= days:
             items.append(item)
-        elif days_out is None and (quiet or 0) >= QUIET_DAYS:
+        elif days_out is None and not snoozed and (quiet or 0) >= QUIET_DAYS:
             items.append(item)
     # Overdue first, then soonest; anything without a date goes last, quietest
     # first.

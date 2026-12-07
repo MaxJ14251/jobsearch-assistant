@@ -31,6 +31,11 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Fixed
 
+- **Keep no longer hides a follow-up you dated, and a crashed first run no
+  longer costs the week its line.** `jsa due` hides only quiet, undated saved
+  or ready jobs that you kept; a job with a due date is always listed. The
+  weekly apply line now counts only finished runs when deciding whether the
+  week already had one.
 - **Model calls are capped at 20 a day, for real**: counted by your local
   calendar day (as `jsa usage` shows, which now ends with "Today: N of
   20"), checked before every call including retries and fallbacks, and the
