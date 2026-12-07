@@ -90,6 +90,7 @@ class TestDueBeforeTheUpgrade(unittest.TestCase):
 
     def test_due_items_on_a_tracker_with_no_snoozed_column(self):
         con = sqlite3.connect(":memory:")
+        self.addCleanup(con.close)   # CI's 3.13 job fails on an unclosed connection
         con.row_factory = sqlite3.Row
         con.executescript(
             "CREATE TABLE companies (id INTEGER PRIMARY KEY, name TEXT);"
