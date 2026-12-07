@@ -325,6 +325,30 @@ def parse_country(value: Any) -> str:
     return code
 
 
+def parse_also_countries(value: Any, home: str) -> list[str]:
+    """`also_countries`: other countries whose postings this profile follows
+    as well (the country switch, ADR 0040). Unset is none; the home country
+    in the list is ignored; an unknown code is a plain message, as `country`."""
+    from . import countries
+
+    if value is None or value == "":
+        return []
+    items = value if isinstance(value, (list, tuple)) else [value]
+    out: list[str] = []
+    for item in items:
+        code = str(item or "").strip().upper()
+        if not code:
+            continue
+        if code not in countries.PACKS:
+            raise ConfigError(
+                f"master_profile.yaml: job_search_preferences.also_countries has "
+                f"{item!r}. Use codes from: {', '.join(countries.codes())} "
+                f"(two-letter country codes).")
+        if code != home and code not in out:
+            out.append(code)
+    return out
+
+
 @dataclass
 class Preferences:
     """The subset of the master profile that drives discovery."""
@@ -360,6 +384,9 @@ class Preferences:
     willing_to_relocate: bool | None = None
     # The one home country this profile searches in (a countries pack code).
     country: str = "US"
+    # Other countries whose postings it follows as well, each in a view of
+    # its own (the country switch, ADR 0040). Empty: everything as before.
+    also_countries: list[str] = field(default_factory=list)
 
     def home(self):
         """The operator's origin as a Place, or None if it cannot be placed.
@@ -414,6 +441,8 @@ class Preferences:
                 prefs.get("willing_to_relocate"), "willing_to_relocate"
             ),
             country=parse_country(prefs.get("country")),
+            also_countries=parse_also_countries(prefs.get("also_countries"),
+                                                parse_country(prefs.get("country"))),
         )
 
 
