@@ -109,6 +109,9 @@ HOME_SIGNAL = (
 # ("Toronto, CA" is Canada's code), so it is a weak sign.
 CLAIM_SIGNAL = HOME_SIGNAL
 CLAIM_WEAK_SIGNAL = r"(?:^|[,(\-–—])\s*ca\s*\)?\s*$"
+# A capital "US" ("US, Canada", "US or Canada") is a sign only beside
+# another country's own claim: alone, or in lower case, it is the word "us".
+CLAIM_BESIDE_SIGNAL = r"(?-i:\bUS\b)"
 ABROAD = (
     r"\b(canada|toronto|vancouver|montreal|ottawa|"
     r"u\.?k\.?|united kingdom|london|manchester|edinburgh|"

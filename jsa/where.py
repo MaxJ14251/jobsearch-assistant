@@ -16,6 +16,7 @@ So each pack claims a location on its own terms, read from its pack:
 - with `CLAIM_REGION_NAMES`, a region's name, unless another pack has a town
   of that name and nothing else in the location is the pack's;
 - `CLAIM_WEAK_SIGNAL` ("Remote - CA"), only when no other pack claims it.
+- `CLAIM_BESIDE_SIGNAL` ("US, Canada"), only when another pack claims it.
 When no pack claims it, a source that searches one country (USAJOBS) says
 which; an employer's board belongs to no country, so the answer is unknown.
 
@@ -212,6 +213,11 @@ def _weak(code: str, location: str) -> bool:
     return bool(signal and _compiled(signal).search(_fold(location)))
 
 
+def _beside(code: str, location: str) -> bool:
+    signal = getattr(countries.get(code), "CLAIM_BESIDE_SIGNAL", None)
+    return bool(signal and _compiled(signal).search(_fold(location)))
+
+
 @lru_cache(maxsize=50_000)
 def posting_countries(location: str | None, source_kind: str | None = None) -> frozenset:
     """The country codes a posting's location is in: {"US"}, {"CA"}, both, or
@@ -220,6 +226,9 @@ def posting_countries(location: str | None, source_kind: str | None = None) -> f
     found: set[str] = set()
     if location:
         found = {code for code in countries.PACKS if _claims(code, location)}
+        if found:
+            found |= {code for code in countries.PACKS
+                      if _beside(code, location)}
         if not found:
             found = {code for code in countries.PACKS if _weak(code, location)}
     if not found and source_kind:

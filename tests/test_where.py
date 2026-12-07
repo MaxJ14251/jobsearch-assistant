@@ -93,6 +93,17 @@ class TestBoth(unittest.TestCase):
                          {"CA", "US"})
         self.assertEqual(of("Austin, TX; Toronto, ON"), {"CA", "US"})
 
+    def test_us_beside_canada_in_a_list(self):
+        # Review of 2026-12-06: these were decided Canada only.
+        for location in ("US, Canada", "Canada, US", "US & Canada",
+                         "Remote: US, Canada", "North America (US, Canada)",
+                         "US or Canada", "USA or Canada"):
+            self.assertEqual(of(location), {"CA", "US"}, location)
+
+    def test_the_word_us_is_no_sign(self):
+        self.assertEqual(of("Canada (join us)"), {"CA"})
+        self.assertEqual(of("US"), set())  # alone, decided as before
+
 
 class TestNeither(unittest.TestCase):
     def test_unknown(self):
