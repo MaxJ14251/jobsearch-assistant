@@ -1,5 +1,5 @@
 # Plan: Country switch (US / Canada) on the dashboard
-Status: built on plan/country-switch (34a736a), review fixes included
+Status: built on plan/country-switch (83c5b6a), review fixes included
 Refinement passes: 1
 Proposed: 2026-12-06
 Approved: 2026-12-06 (all three phases; the owner took every recommendation in "Owner decisions")
@@ -467,7 +467,7 @@ check).** Each with a failing test first, one commit each (e8add78 to
 (`tests/test_country_baseline.py`) picking up the new "stated" flag, so it
 is an attribute rather than a dataclass field and every stored or compared
 reading is as before; and the README's test count (now about 2,400).
-Full suite after the fixes: 2,402 tests, OK (29 skipped), no
+Full suite after the fixes and the re-review: 2,405 tests, OK (29 skipped), no
 ResourceWarning; `tools/scan_secrets.py` clean.
 - Canada's sign: "CAN" and a province code count only in capitals and only
   at the end of their part (the end, ",", ")", ";", "|", "/" or a postal
@@ -476,6 +476,14 @@ ResourceWarning; `tools/scan_secrets.py` clean.
   relocate)" were Canada and lost the US work-authorization answer; they
   are now US or unknown (`tests/test_where.py`). A lower-case code after a
   small town ("Guelph, on") is no longer read as Canada.
+  Re-review (83c5b6a): that rule had dropped "Toronto, ON (Remote)",
+  "Toronto, ON - Hybrid", "Toronto, ON or Remote" and nine more common
+  shapes to unknown. A paren, a dash or "or" after the code now ends it as
+  well; all twelve are Canada again, "Toronto, ON or New York, NY" is both
+  countries, and "Hybrid, ON site" and "Remote, ON call" stay not-Canada.
+  Left as they are: "Remote, ON - call" is read as Canada (a capital code
+  then a dash; not seen in the measured shapes), and "Toronto ON" (no
+  comma) and "toronto, on" are unknown.
 - A capital "US" beside a Canadian sign puts a posting in both countries:
   "US, Canada", "Canada, US", "US & Canada", "Remote: US, Canada", "North
   America (US, Canada)", "US or Canada". Alone it decides nothing new.
@@ -500,6 +508,10 @@ ResourceWarning; `tools/scan_secrets.py` clean.
 - README: the degree line is back in the Canada paragraph.
 - Kept as a recorded deviation, for the owner to hear: the work-authorization
   change applies without the opt-in (see above).
+- Also for the owner to hear (reviewer's note): board pay with no currency on
+  a Canada-only posting reads as CAD even without the opt-in. Without it
+  such a posting is rejected as abroad anyway, so nothing in the US list
+  changes.
 - The preview server already running in the session serves templates from
   before these fixes, so the Canada page there still shows the old console
   error until it is restarted.
