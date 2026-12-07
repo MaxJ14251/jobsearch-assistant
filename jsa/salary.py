@@ -169,8 +169,9 @@ class Salary:
     source: str = "text"   # "text": read from the description; "field": the board's own pay data
     # False when a board's pay field left the currency out and the working
     # country's was taken: a posting in another country alone has that
-    # country's (in_country). Not stored; a stored figure is as stated.
-    stated: bool = field(default=True, compare=False)
+    # country's (in_country). Not a field: it is never stored nor compared,
+    # and a figure's fields are what they were before (_combine sets it).
+    stated = True
 
     def annual_minimum(self) -> int:
         hours = _pack().HOURS_PER_YEAR
@@ -490,8 +491,8 @@ def _combine(parts: list[tuple[int, int, str, str | None]], board: str) -> Salar
     parts = [p for p in parts if p[2] in ("year", "hour") and _plausible(*p[:3])]
     if not parts:
         return None
-    stated = all(p[3] for p in parts)
-    parts = [(*p[:3], p[3] or _pack().CURRENCY) for p in parts]
+    # A fifth item: whether the board stated the currency.
+    parts = [(*p[:3], p[3] or _pack().CURRENCY, bool(p[3])) for p in parts]
     home = [p for p in parts if p[3] == _pack().CURRENCY]
     parts = home or [p for p in parts if p[3] == parts[0][3]]
     parts = [p for p in parts if p[2] == "year"] or parts
@@ -501,7 +502,10 @@ def _combine(parts: list[tuple[int, int, str, str | None]], board: str) -> Salar
     distinct = {(p[0], p[1]) for p in parts}
     if len(distinct) > 1:
         text += f" ({len(distinct)} ranges combined)"
-    return Salary(low, high, period, text, currency, "field", stated)
+    pay = Salary(low, high, period, text, currency, "field")
+    if not all(p[4] for p in parts):
+        object.__setattr__(pay, "stated", False)   # not a field
+    return pay
 
 
 def in_country(pay: Salary | None, code: str | None) -> Salary | None:
@@ -517,7 +521,7 @@ def in_country(pay: Salary | None, code: str | None) -> Salary | None:
         return pay
     text = (f"{pay.text} (no currency given: read as {pack.CURRENCY}, "
             f"the posting is in {pack.NAME})")
-    return replace(pay, currency=pack.CURRENCY, text=text, stated=True)
+    return replace(pay, currency=pack.CURRENCY, text=text)
 
 
 def _pair(low, high) -> tuple[int, int] | None:
