@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -13,6 +14,7 @@ from . import db, salary, sources
 from . import countries
 from .config import Preferences, load_profile, load_sources
 from .scoring import dedup_key, job_track
+from .where import codes_text, followed_elsewhere, posting_countries
 
 
 @dataclass
@@ -324,18 +326,27 @@ def discover(
                 # Pay is read before scoring, because scoring ranks on it.
                 # The board's own pay field when it has one (n22), which is
                 # the employer's declared range; the description otherwise.
-                pay = job.pop("pay", None) or salary.extract(job.get("description"))
-                job.update(salary.columns(pay))
-                score, reasons = _score(job, prefs)
+                # A posting in another country the profile follows is read
+                # in that country's pack: a bare "$" there is its currency
+                # (ADR 0040). Otherwise, exactly as before.
+                country = codes_text(posting_countries(job.get("location"), kind))
+                elsewhere = followed_elsewhere(country, prefs)
+                with _reading_in(elsewhere):
+                    pay = job.pop("pay", None) or salary.extract(job.get("description"))
+                    job.update(salary.columns(pay))
+                score, reasons = _score(job, prefs, elsewhere)
                 if score < min_score:
                     report.rejected += 1
                     continue
+                with _reading_in(elsewhere):
+                    track = job_track(job["title"], prefs)
                 payload = {
                     **job,
                     "company_id": job_company_id,
                     "source_id": source_id,
+                    "country": country,
                     "dedup_key": dedup_key(job_company_id, job["title"], job.get("location")),
-                    "track": job_track(job["title"], prefs),
+                    "track": track,
                     "match_score": score,
                     "match_reasons": reasons,
                 }
@@ -379,14 +390,16 @@ def rescore(con, prefs: Preferences) -> RescoreReport:
     rows = con.execute(
         "SELECT id, title, description, location, remote, match_score, "
         "salary_min, salary_max, salary_period, salary_text, salary_currency, "
-        "salary_source FROM jobs WHERE archived_at IS NULL").fetchall()
+        "salary_source, country FROM jobs WHERE archived_at IS NULL").fetchall()
     for row in rows:
         job = dict(row)
+        elsewhere = followed_elsewhere(job.pop("country"), prefs)
         # A figure from the board's own pay data is not re-read from the
         # text: the text never had it (n22), and a re-read would erase it.
         if job.get("salary_source") != "field":
-            job.update(salary.columns(salary.extract(job.get("description"))))
-        score, reasons = _score(job, prefs)
+            with _reading_in(elsewhere):
+                job.update(salary.columns(salary.extract(job.get("description"))))
+        score, reasons = _score(job, prefs, elsewhere)
         report.jobs += 1
         report.with_pay += int(job["salary_min"] is not None)
         report.rejected_by_floor += int(score == 0 and "floor" in reasons[0])
@@ -406,7 +419,15 @@ def rescore(con, prefs: Preferences) -> RescoreReport:
     return report
 
 
-def _score(job: dict[str, Any], prefs: Preferences) -> tuple[float, list[str]]:
+def _score(job: dict[str, Any], prefs: Preferences,
+           elsewhere: str | None = None) -> tuple[float, list[str]]:
     from .scoring import score_job
 
-    return score_job(job, prefs)
+    if elsewhere is None:
+        return score_job(job, prefs)
+    return score_job(job, prefs, country=elsewhere)
+
+
+def _reading_in(elsewhere: str | None):
+    """Another followed country's pack for a block; nothing for home."""
+    return countries.using(elsewhere) if elsewhere else nullcontext()

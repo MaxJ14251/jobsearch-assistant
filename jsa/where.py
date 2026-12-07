@@ -41,6 +41,19 @@ def codes_of(text: str | None) -> set[str]:
     return set((text or "").split())
 
 
+def followed_elsewhere(country: str | None, prefs) -> str | None:
+    """The other country a posting is read in: set only when the profile
+    follows it (`also_countries`) and the posting is in that country alone.
+    A posting in both, or in none we can tell, is read as at home."""
+    codes = codes_of(country)
+    also = getattr(prefs, "also_countries", None) or []
+    if len(codes) == 1:
+        (code,) = codes
+        if code in also and code != getattr(prefs, "country", countries.DEFAULT):
+            return code
+    return None
+
+
 @lru_cache(maxsize=None)
 def _compiled(pattern: str) -> re.Pattern:
     return re.compile(pattern, re.I)
