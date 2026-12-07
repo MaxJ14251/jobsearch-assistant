@@ -144,12 +144,18 @@ def rekey(con: sqlite3.Connection) -> int:
     one, which had folded eighteen different SpaceX jobs into one card.
     """
     from .scoring import dedup_key
+    from .where import codes_of, group_key, group_mark
 
     changed = 0
     rows = con.execute(
-        "SELECT id, company_id, title, location, dedup_key FROM jobs").fetchall()
+        "SELECT id, company_id, title, location, dedup_key, country FROM jobs").fetchall()
     for row in rows:
         key = dedup_key(row["company_id"], row["title"], row["location"])
+        # A copy read in another followed country keeps its mark while it is
+        # still in that country alone (ADR 0040); only rescore changes it.
+        mark = group_mark(row["dedup_key"])
+        if mark and codes_of(row["country"]) == {mark}:
+            key = group_key(key, mark)
         if key != row["dedup_key"]:
             con.execute("UPDATE jobs SET dedup_key = ? WHERE id = ?",
                         (key, row["id"]))

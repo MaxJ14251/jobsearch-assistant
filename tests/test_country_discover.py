@@ -95,8 +95,9 @@ class TestOptedIn(Case):
         score, reasons, currency = self.rows["a2"]
         self.assertEqual(currency, "CAD")           # 115k CAD, under a 125k floor
         self.assertGreater(score, 0)
-        self.assertFalse(any("floor" in r for r in reasons))
-        self.assertIn("pay not stated (scored neutral)", reasons)
+        self.assertFalse(any(r.startswith("rejected") for r in reasons))
+        self.assertIn("pays 95,000-115,000 CAD/yr (another currency: scored neutral, "
+                      "not compared with your floor)", reasons)
 
     def test_a_stated_usd_stays_usd(self):
         self.assertEqual(self.rows["a4"][2], "USD")
@@ -107,6 +108,32 @@ class TestOptedIn(Case):
         self.assertTrue(any(r.startswith("remote role in Canada") for r in self.rows["a7"][1]))
         for _, reasons, _ in self.rows.values():
             self.assertFalse(any("away" in r or "outside" in r for r in reasons))
+
+    def keys(self):
+        con = sqlite3.connect(self.path)
+        try:
+            return dict(con.execute("SELECT external_id, dedup_key FROM jobs"))
+        finally:
+            con.close()
+
+    def test_canadas_copies_fold_apart_from_the_us_card(self):
+        keys = self.keys()
+        self.assertTrue(keys["a2"].endswith(" @CA"))
+        self.assertEqual(keys["a2"], keys["a7"])
+        self.assertFalse(keys["a3"].endswith(" @CA"))
+        self.assertEqual(keys["a3"], keys["a2"].split(" @")[0])
+
+    def test_an_upgrade_keeps_the_mark_and_rescore_without_the_opt_in_drops_it(self):
+        before = self.keys()
+        db.upgrade(self.path)
+        self.assertEqual(self.keys(), before)
+        con = db.connect(self.path)
+        try:
+            discover.rescore(con, Preferences.from_profile(fx.PROFILE))
+            con.commit()
+        finally:
+            con.close()
+        self.assertFalse(any(" @" in k for k in self.keys().values()))
 
     def test_rescore_is_stable(self):
         con = db.connect(self.path)

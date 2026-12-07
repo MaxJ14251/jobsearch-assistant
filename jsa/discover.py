@@ -12,9 +12,9 @@ import json
 
 from . import db, salary, sources
 from . import countries
-from .config import Preferences, load_profile, load_sources
+from .config import Preferences, load_followed_sources, load_profile, load_sources
 from .scoring import dedup_key, job_track
-from .where import codes_text, followed_elsewhere, posting_countries
+from .where import codes_text, followed_elsewhere, group_key, posting_countries
 
 
 @dataclass
@@ -207,6 +207,10 @@ def discover(
     profile = load_profile()
     prefs = Preferences.from_profile(profile)
     entries = load_sources()
+    # The employer lists of countries the profile also follows (ADR 0040),
+    # without a board the home list already has. None: exactly today's list.
+    if prefs.also_countries:
+        entries = entries + load_followed_sources(prefs.also_countries, entries)
     # An older tracker may predate a source kind or a column this run needs.
     upgraded = db.upgrade(db_path) if db_path else db.upgrade()
 
@@ -345,7 +349,9 @@ def discover(
                     "company_id": job_company_id,
                     "source_id": source_id,
                     "country": country,
-                    "dedup_key": dedup_key(job_company_id, job["title"], job.get("location")),
+                    "dedup_key": group_key(
+                        dedup_key(job_company_id, job["title"], job.get("location")),
+                        elsewhere),
                     "track": track,
                     "match_score": score,
                     "match_reasons": reasons,
@@ -390,10 +396,14 @@ def rescore(con, prefs: Preferences) -> RescoreReport:
     rows = con.execute(
         "SELECT id, title, description, location, remote, match_score, "
         "salary_min, salary_max, salary_period, salary_text, salary_currency, "
-        "salary_source, country FROM jobs WHERE archived_at IS NULL").fetchall()
+        "salary_source, country, dedup_key FROM jobs WHERE archived_at IS NULL").fetchall()
     for row in rows:
         job = dict(row)
         elsewhere = followed_elsewhere(job.pop("country"), prefs)
+        # Its own group while read in another followed country (ADR 0040).
+        key = group_key(job.pop("dedup_key"), elsewhere)
+        if key != row["dedup_key"]:
+            con.execute("UPDATE jobs SET dedup_key = ? WHERE id = ?", (key, row["id"]))
         # A figure from the board's own pay data is not re-read from the
         # text: the text never had it (n22), and a re-read would erase it.
         if job.get("salary_source") != "field":

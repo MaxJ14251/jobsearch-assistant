@@ -500,7 +500,9 @@ SELECT r.id            AS job_id,
        r.salary_min,
        r.salary_max,
        r.salary_period,
-       r.salary_currency
+       r.salary_currency,
+       -- which country the posting is in, for the country switch (ADR 0040)
+       r.country
   FROM ranked r
   JOIN companies c ON c.id = r.company_id
  WHERE r.rn = 1

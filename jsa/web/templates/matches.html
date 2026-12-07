@@ -26,8 +26,12 @@
   {% if learn.active %}your choices nudge it ({{ learn.signals }} so far).{% else %}learning starts after {{ learn.minimum }} ({{ learn.signals }} so far).{% endif %}</p></details>{% endif %}
 
 </div>
-<form class="filters" method="get" id="where">
-  <label class="pair-in" for="f-radius">within
+{% if switch %}<nav class="seg" id="country-switch" aria-label="Which country" style="display:flex;width:max-content;max-width:100%;margin:0 0 10px">
+  {%- for c in switch %}<a class="plain" href="{{ c.url }}"{{ ' aria-current="page"'|safe if c.current }} style="font-size:14px;padding:6px 14px;border-radius:8px;text-decoration:none;{{ 'background:var(--surface);color:var(--ink);font-weight:600' if c.current else 'color:var(--ink-2)' }}">{{ c.name }} <span class="meta" style="margin:0">{{ c.count }}</span></a>{% endfor -%}
+</nav>
+{% if view_pack %}<p class="sub" id="country-note">Postings in {{ view_pack.IN_TEXT }} only, best match first. No distances: your home is not there. Pay is shown in the currency the posting states. This list does not say you can work in {{ view_pack.IN_TEXT }}. <a class="plain" href="/turbo?country={{ view_pack.CODE }}">Turbo for these</a></p>
+{% endif %}{% endif %}<form class="filters" method="get" id="where">
+  {% if not view_pack %}<label class="pair-in" for="f-radius">within
     <input type="range" name="radius" id="f-radius" class="miles"
            min="{{ radius_min }}" max="{{ radius_max }}" step="5"
            value="{{ radius or profile_radius }}" aria-label="How far you would go">
@@ -41,7 +45,7 @@
   <label class="pair-in" for="f-anywhere">
     <input type="checkbox" name="anywhere" id="f-anywhere" value="1"
            {{ 'checked' if not radius }}> anywhere in {{ country().IN_TEXT }}
-  </label>
+  </label>{% else %}<input type="hidden" name="country" value="{{ view_pack.CODE }}">{% endif %}
   <input type="search" name="q" id="f-q" value="{{ q }}" size="26"
          placeholder="Search roles, e.g. support, data analyst"
          aria-label="Search roles">
@@ -57,7 +61,8 @@
 {% if q_terms %}<p class="sub" id="q-hint">Matching titles: {% for t in q_terms %}<strong>{{ t }}</strong>{% if not loop.last %} <em>or</em> {% endif %}{% endfor %} · <a class="plain" href="{{ clear_q_url }}">Clear</a></p>{% endif %}
 <div class="split{{ ' live' if live }}">
 <div class="mapcol">
-{% if map.drawn %}
+{% if view_pack and not map.drawn %}<p class="sub" id="map-note">No map of {{ view_pack.NAME }} to draw.</p>
+{% endif %}{% if map.drawn %}
 <figure class="map" id="map-figure">
   <svg viewBox="0 0 {{ map.width }} {{ map.height }}" role="img" aria-label="{{ map_note }}">
     {% if map.ground %}<g aria-hidden="true"><rect class="bm-water" width="100%" height="100%"/><g transform="matrix({{ '%.6f'|format(map.per_mile) }} 0 0 {{ '%.6f'|format(-map.per_mile) }} {{ map.width / 2 }} {{ map.height / 2 }})">{% for name, d in map.ground.items() %}<path class="bm-{{ name }}" vector-effect="non-scaling-stroke" d="{{ d }}"/>{% endfor %}</g></g>{% endif %}

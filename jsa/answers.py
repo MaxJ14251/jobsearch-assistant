@@ -80,20 +80,62 @@ def _yes_no(value: Any, field: str) -> tuple[str, str]:
     return ("Yes" if decided else "No"), "profile"
 
 
+def posting_abroad(profile: dict[str, Any] | None, job: dict[str, Any] | None):
+    """The pack of the one other country a posting is in, or None when it is
+    at home, in both, or nobody can tell (jobs.country, ADR 0040). Whether or
+    not the profile follows that country: a home answer is never given for a
+    job somewhere else."""
+    from . import countries
+    from .where import codes_of, followed
+
+    home, _ = followed(profile)
+    codes = codes_of((job or {}).get("country"))
+    if len(codes) == 1 and home not in codes:
+        (code,) = codes
+        if code in countries.PACKS:
+            return countries.get(code)
+    return None
+
+
+def _abroad_answers(prefs: dict[str, Any], pack) -> list[Answer]:
+    """Authorization and sponsorship for a job in another country: that
+    country's question, answered only from the profile's own key for it.
+    The profile's work_authorization and needs_visa_sponsorship are about
+    its home country, so they never answer here."""
+    key = pack.AUTHORIZED_KEY
+    value = prefs.get(key)
+    if isinstance(value, bool):
+        auth = Answer("work_authorization", pack.AUTH_QUESTION, "Yes" if value else "No",
+                      "profile")
+    else:
+        auth = Answer("work_authorization", pack.AUTH_QUESTION,
+                      f"Not decided in your profile for {pack.NAME}: set "
+                      f"job_search_preferences.{key} if you choose to",
+                      "undecided")
+    sponsor = Answer("sponsorship", "Will you now or in the future require sponsorship?",
+                     f"Not decided in your profile for {pack.NAME}: your sponsorship "
+                     "answer is about your home country", "undecided")
+    return [auth, sponsor]
+
+
 def fact_answers(profile: dict[str, Any], job: dict[str, Any]) -> list[Answer]:
     from .facts import education_line, years_of_experience
 
     prefs = profile.get("job_search_preferences") or {}
     out = []
-    auth = " ".join(str(prefs.get("work_authorization") or "").split())
-    from . import countries
-    out.append(Answer("work_authorization", countries.active().AUTH_QUESTION,
-                      auth or "Not decided in your profile: set "
-                              "job_search_preferences.work_authorization",
-                      "profile" if auth else "undecided"))
-    body, source = _yes_no(prefs.get("needs_visa_sponsorship"), "needs_visa_sponsorship")
-    out.append(Answer("sponsorship", "Will you now or in the future require sponsorship?",
-                      body, source))
+    abroad = posting_abroad(profile, job)
+    if abroad is not None:
+        out += _abroad_answers(prefs, abroad)
+    else:
+        auth = " ".join(str(prefs.get("work_authorization") or "").split())
+        from . import countries
+        out.append(Answer("work_authorization", countries.active().AUTH_QUESTION,
+                          auth or "Not decided in your profile: set "
+                                  "job_search_preferences.work_authorization",
+                          "profile" if auth else "undecided"))
+        body, source = _yes_no(prefs.get("needs_visa_sponsorship"), "needs_visa_sponsorship")
+        out.append(Answer("sponsorship", "Will you now or in the future require sponsorship?",
+                          body, source))
     body, source = _yes_no(prefs.get("willing_to_relocate"), "willing_to_relocate")
     out.append(Answer("relocation", "Are you willing to relocate?", body, source))
     arrangement = [str(a) for a in prefs.get("work_arrangement") or []]

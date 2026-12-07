@@ -45,13 +45,16 @@ def jobs():
 
 
 def run_discover(db_path: Path, profile: dict, min_score: float = 0.35):
-    """One discovery over the fixture board into `db_path`; no network."""
+    """One discovery over the fixture board into `db_path`; no network. The
+    followed countries' own employer lists are left out here (their tests
+    read them on purpose)."""
     from jsa import db, discover, sources
 
     db.init_db(db_path)
     real = db.connect
     with mock.patch("jsa.discover.load_profile", return_value=profile), \
          mock.patch("jsa.discover.load_sources", return_value=[dict(ENTRY)]), \
+         mock.patch("jsa.discover.load_followed_sources", return_value=[]), \
          mock.patch("jsa.db.upgrade", return_value=[]), \
          mock.patch("jsa.db.connect", side_effect=lambda *a, **k: real(db_path)), \
          mock.patch("jsa.sources.fetch",

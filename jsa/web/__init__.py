@@ -688,11 +688,20 @@ def create_app(db_path: Path | None = None, output_dir: Path | None = None,
         return info
 
     def match_filters(near: str, track: str, q: str, degree: str,
-                      remote: str, since: str = "") -> tuple[list[str], dict[str, Any]]:
+                      remote: str, since: str = "",
+                      country: str = "") -> tuple[list[str], dict[str, Any]]:
         """The SQL conditions behind the filter form. Matches and Turbo use
         the same ones, so the deck and the list agree."""
         from ..cli import load_regions, region_clause
+        from .. import where as country_of
         where, params = ["1=1"], {}
+        # The country switch (ADR 0040): only when the profile follows
+        # another country; otherwise no condition at all.
+        _, also = country_of.followed(profile())
+        clause, extra = country_of.view_clause(country_of.view_of(country, also), also)
+        if clause:
+            where.append(clause)
+            params.update(extra)
         if near and near in load_regions():
             where.append(f"({region_clause(load_regions(), near)})")
         if track in ("engineering", "sales"):

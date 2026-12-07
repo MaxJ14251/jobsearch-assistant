@@ -496,6 +496,56 @@ def companies_path() -> Path:
     return COMPANIES_PATH
 
 
+def followed_companies_path(code: str) -> Path:
+    """The employer list of a country the profile also follows (ADR 0040).
+    A clone reads (and `jsa verify --country` writes) the pack's shipped
+    list; an installed copy gets its own copy beside companies.yaml, seeded
+    once and never overwritten. The home list is never this file."""
+    seed = countries.get(code).SEED_COMPANIES
+    if COMPANIES_PATH == SEED_COMPANIES:
+        return seed
+    path = COMPANIES_PATH.parent / f"companies_{code.lower()}.yaml"
+    if not path.exists() and seed.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(seed.read_bytes())
+    return path
+
+
+# The fields that name a feed, by kind (companies.yaml's own list). Read
+# here rather than asking jsa.sources, which holds the network client: the
+# config is imported by modules that must never reach it (test_outreach_cmd).
+_BOARD_FIELDS = ("board", "tenant", "wd", "site", "handler", "url")
+
+
+def _board_of(entry: dict[str, Any]) -> tuple[str, ...]:
+    """What makes two entries the same board: its kind and the fields that
+    name its feed, compared without case."""
+    named = tuple(str(entry.get(f) or "").strip().lower() for f in _BOARD_FIELDS)
+    if not any(named):
+        named = (str(entry.get("company") or "").strip().lower(),)
+    return (str(entry.get("kind") or "").lower(), *named)
+
+
+def load_followed_sources(also: list[str],
+                          present: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The employer lists of the countries in `also`, without any board the
+    list already in use (`present`) has. Empty `also`: nothing."""
+    seen = {_board_of(e) for e in present}
+    out: list[dict[str, Any]] = []
+    for code in also:
+        path = followed_companies_path(code)
+        if not path.exists():
+            continue
+        with path.open(encoding="utf-8") as fh:
+            data = yaml.safe_load(fh) or {}
+        for entry in data.get("sources") or []:
+            board = _board_of(entry)
+            if board not in seen:
+                seen.add(board)
+                out.append(entry)
+    return out
+
+
 def load_sources(path: Path | None = None) -> list[dict[str, Any]]:
     path = Path(path) if path else companies_path()
     if path == COMPANIES_PATH:

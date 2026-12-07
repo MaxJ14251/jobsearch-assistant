@@ -621,6 +621,15 @@ def score_job(job: dict[str, Any], prefs: Preferences,
         reasons.append("seniority unstated")
 
     p_score, p_reason = pay_score(pay)
+    if elsewhere is not None and pay is None and job.get("salary_min") is not None:
+        # Stated in the other country's currency: shown as stated, never
+        # compared with the floor or ranked (ADR 0040).
+        from .salary import _money
+        low = job["salary_min"]
+        stated = _money(low, job.get("salary_max") or low,
+                        job.get("salary_period") or "year", job.get("salary_currency") or "")
+        p_reason = (f"pays {stated} (another currency: scored neutral, "
+                    "not compared with your floor)")
     reasons.append(p_reason)
 
     fit = (

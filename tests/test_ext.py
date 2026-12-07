@@ -185,6 +185,25 @@ class TestFill(Ext):
         self.assertEqual(self.get("/ext/fill", url=GREENHOUSE).json()
                          ["facts"]["authorized_to_work_us"], "Yes")
 
+    def test_a_job_in_canada_is_never_handed_the_us_answer(self):
+        # Country switch, step 10 (ADR 0040).
+        self.con.execute("UPDATE jobs SET location = 'Toronto, ON', country = 'CA' "
+                         "WHERE id = 1")
+        self.con.commit()
+        self.profile["job_search_preferences"]["authorized_to_work_us"] = True
+        body = self.get("/ext/fill", url=GREENHOUSE).json()
+        self.assertNotIn("authorized_to_work_us", body["facts"])
+        self.assertNotIn("work_authorization", body["facts"])
+        self.assertNotIn("sponsorship", body["facts"])
+        self.assertTrue({"work_authorization", "sponsorship"}
+                        <= {x["key"] for x in body["left_out"]})
+        self.assertNotIn("Authorized to work in the US", json.dumps(body))
+        # The profile's own Canada key, only when set, under its own name.
+        self.profile["job_search_preferences"]["authorized_to_work_ca"] = False
+        facts = self.get("/ext/fill", url=GREENHOUSE).json()["facts"]
+        self.assertEqual(facts.get("authorized_to_work_ca"), "No")
+        self.assertNotIn("authorized_to_work_us", facts)
+
     def test_warnings_for_an_unapproved_or_superseded_resume(self):
         self.doc(approve=False)
         body = self.get("/ext/fill", url=GREENHOUSE).json()

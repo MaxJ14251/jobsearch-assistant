@@ -50,12 +50,15 @@ class TestTheColumn(TrackerCase):
 
     def test_an_old_tracker_is_upgraded_and_filled(self):
         con = self.con()
+        con.execute("DROP VIEW v_new_matches")      # an old one never named it
         con.execute("ALTER TABLE jobs DROP COLUMN country")
         self.add_rows(con)
         con.close()
         applied = db.upgrade(self.path)
         self.assertIn("jobs.country", applied)
         self.assertEqual(self.countries(self.con()), [c for *_, c in ROWS])
+        cols = {r["name"] for r in self.con().execute("PRAGMA table_info(v_new_matches)")}
+        self.assertIn("country", cols)
 
     def test_backfill_reads_the_location_and_the_source(self):
         con = self.con()

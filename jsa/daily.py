@@ -155,15 +155,29 @@ def _run_step(name: str, db_path: Path) -> Step:
 # --- the summary ------------------------------------------------------------------
 
 
-def summarize(con: sqlite3.Connection, since: str,
-              week_of: date | None = None) -> dict[str, Any]:
-    """What's new since `since` (a stored UTC stamp). With `week_of` (a
-    Monday), also the week before it: see last_week()."""
-    from . import approvals
+def _profile() -> dict | None:
+    """The live profile, for which country's matches the summary counts; a
+    missing or broken one counts them all, as before."""
+    from .config import load_profile
+    try:
+        return load_profile()
+    except Exception:  # noqa: BLE001 - a summary never fails on the profile
+        return None
 
+
+def summarize(con: sqlite3.Connection, since: str,
+              week_of: date | None = None, profile: dict | None = None) -> dict[str, Any]:
+    """What's new since `since` (a stored UTC stamp). With `week_of` (a
+    Monday), also the week before it: see last_week(). New matches count the
+    profile's home view (ADR 0040): with no other country followed, all."""
+    from . import approvals
+    from .where import home_clause
+
+    home_view, home_params = home_clause(profile)
     new = con.execute(
-        "SELECT job_id, title, company, match_score FROM v_new_matches "
-        "WHERE discovered_at > ? ORDER BY match_score DESC", (since,)).fetchall()
+        "SELECT m.job_id, m.title, m.company, m.match_score FROM v_new_matches m "
+        f"WHERE m.discovered_at > :since AND {home_view} ORDER BY m.match_score DESC",
+        {**home_params, "since": since}).fetchall()
     # "Due" is due today or overdue, and "drafts" are documents, as on Today
     # and Pipeline's anchor (arena M1, 2026-10-27).
     due = approvals.due_items(con, days=0)
@@ -288,7 +302,7 @@ def run(skip: tuple[str, ...] = (), db_path: Path | None = None,
 
     con = db.connect(db_path)
     try:
-        result.summary = summarize(con, since, week_of)
+        result.summary = summarize(con, since, week_of, _profile())
         result.summary["failed"] = [s.name for s in result.steps if s.state == "failed"]
         # Was the failed step's text; now each failing or skipped feed with
         # the days since it last worked (feed health, 2026-12-03).

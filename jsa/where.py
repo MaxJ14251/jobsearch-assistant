@@ -54,6 +54,89 @@ def followed_elsewhere(country: str | None, prefs) -> str | None:
     return None
 
 
+def followed(profile) -> tuple[str, list[str]]:
+    """(home country, the other countries followed) from a profile dict. A
+    profile that cannot be read follows nothing else: every page as before."""
+    from .config import ConfigError, parse_also_countries, parse_country
+
+    try:
+        prefs = (profile or {}).get("job_search_preferences") or {}
+        if not isinstance(prefs, dict):
+            return countries.DEFAULT, []
+        home = parse_country(prefs.get("country"))
+        return home, parse_also_countries(prefs.get("also_countries"), home)
+    except ConfigError:
+        return countries.DEFAULT, []
+
+
+def view_of(country: str | None, also: list[str]) -> str | None:
+    """Which followed country a `?country=` asks for; None is the home view."""
+    code = (country or "").strip().upper()
+    return code if code in also else None
+
+
+def view_clause(view: str | None, also: list[str], alias: str = "m",
+                prefix: str = "ctry") -> tuple[str | None, dict[str, str]]:
+    """The SQL condition for one view of the cards, or None when the profile
+    follows no other country (then nothing is filtered: every page as before).
+
+    `alias` is a row of `jobs` or of `v_new_matches`: both have `country` and
+    `dedup_key`. A folded card counts if any open copy does, as the radius
+    reads copies. The home view keeps every card but those whose copies are
+    all in a followed country alone; a followed country's view keeps cards
+    with any copy in it.
+    """
+    if not also:
+        return None, {}
+
+    def any_copy(test: str) -> str:
+        return (f"({test.format(c=alias)} OR ({alias}.dedup_key IS NOT NULL AND EXISTS ("
+                f"SELECT 1 FROM jobs cc WHERE cc.dedup_key = {alias}.dedup_key "
+                f"AND cc.archived_at IS NULL AND cc.closed_at IS NULL "
+                f"AND {test.format(c='cc')})))")
+
+    if view:
+        return (any_copy("(' ' || COALESCE({c}.country, '') || ' ') LIKE :" + prefix),
+                {prefix: f"% {view} %"})
+    names = [f"{prefix}{n}" for n in range(len(also))]
+    listed = ", ".join(":" + n for n in names)
+    return (any_copy("COALESCE({c}.country, '') NOT IN (" + listed + ")"),
+            dict(zip(names, also)))
+
+
+def home_clause(profile, alias: str = "m", view: str | None = None
+                ) -> tuple[str, dict[str, str]]:
+    """The condition every count of matches uses (Today, Pipeline, the
+    morning summary, `jsa matches`): the home view, or `view`'s. "1=1" when
+    the profile follows no other country, so those numbers never move."""
+    _, also = followed(profile)
+    clause, params = view_clause(view_of(view, also), also, alias)
+    return clause or "1=1", params
+
+
+# Copies of one req fold into one card by dedup_key, whatever their city. A
+# copy read in another followed country gets its own group, marked with the
+# country, so the US card stays the US card it was (its best copy is never a
+# Canadian one) and Canada's copies fold among themselves. Only discovery
+# and rescore with the opt-in mark a key; rescore without it unmarks it.
+GROUP_MARK = " @"
+
+
+def group_key(key: str | None, elsewhere: str | None) -> str | None:
+    """A dedup_key with the other country's mark, or without any."""
+    if key is None:
+        return None
+    base = key.split(GROUP_MARK, 1)[0]
+    return f"{base}{GROUP_MARK}{elsewhere}" if elsewhere else base
+
+
+def group_mark(key: str | None) -> str | None:
+    """The country a dedup_key is marked with, or None."""
+    if not key or GROUP_MARK not in key:
+        return None
+    return key.split(GROUP_MARK, 1)[1] or None
+
+
 @lru_cache(maxsize=None)
 def _compiled(pattern: str) -> re.Pattern:
     return re.compile(pattern, re.I)

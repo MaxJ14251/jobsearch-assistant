@@ -11,7 +11,7 @@ from urllib.parse import urlencode
 
 from fastapi.responses import HTMLResponse, RedirectResponse
 
-from .. import approvals, db
+from .. import approvals, countries, db
 from ..inbox import BEFORE_APPLIED
 
 # Matches at or above this are "strong", as on Pipeline's empty-state note.
@@ -145,11 +145,16 @@ def plural_n(n: int, one: str, many: str | None = None) -> str:
 
 def register(app, ctx) -> None:
     connect = ctx.connect
+    profile = ctx.profile
     render = ctx.render
 
     @app.get("/today", response_class=HTMLResponse)
     def today_page(msg: str = "", bad: int = 0):
         from .. import applyqueue, turbo
+        from .. import where as country_of
+        # Strong matches count the home view only (ADR 0040): with no other
+        # country followed, "1=1" and the numbers are as they always were.
+        home_view, home_params = country_of.home_clause(profile())
         con = connect()
         try:
             one = lambda sql, *a: con.execute(sql, a).fetchone()[0]  # noqa: E731
@@ -177,8 +182,9 @@ def register(app, ctx) -> None:
                 "quiet": sum(1 for d in attention
                              if d.days_out is None and d.status not in BEFORE_APPLIED),
                 "undrafted": len(turbo.batch_candidates(con)[0]),
-                "strong": one("SELECT COUNT(*) FROM v_new_matches WHERE match_score >= ?",
-                              STRONG_MATCH),
+                "strong": con.execute(
+                    "SELECT COUNT(*) FROM v_new_matches m WHERE m.match_score >= :strong "
+                    f"AND {home_view}", {**home_params, "strong": STRONG_MATCH}).fetchone()[0],
                 "outreach": one("SELECT COUNT(*) FROM approvals WHERE decision = 'pending' "
                                 "AND subject_type = 'outreach'"),
                 "applied": one("SELECT COUNT(*) FROM applications WHERE status = 'applied' "
@@ -187,16 +193,28 @@ def register(app, ctx) -> None:
                 # warm-paths, 2026-12-04); no line when 0.
                 "known": known_in_queue(con),
             }
+            # Each other followed country's strong matches, as one line
+            # linking to its view (ADR 0040); none without the opt-in.
+            _, also = country_of.followed(profile())
+            elsewhere = []
+            for code in also:
+                clause, extra = country_of.view_clause(code, also)
+                elsewhere.append({"code": code, "name": countries.get(code).NAME,
+                                  "strong": con.execute(
+                                      "SELECT COUNT(*) FROM v_new_matches m WHERE "
+                                      f"m.match_score >= :strong AND {clause}",
+                                      {**extra, "strong": STRONG_MATCH}).fetchone()[0]})
             newest = [dict(r) for r in con.execute(
-                "SELECT job_id, title, company, location, match_score FROM v_new_matches "
-                "WHERE match_score >= ? ORDER BY discovered_at DESC, match_score DESC LIMIT 5",
-                (STRONG_MATCH,))]
+                "SELECT m.job_id, m.title, m.company, m.location, m.match_score "
+                "FROM v_new_matches m WHERE m.match_score >= :strong "
+                f"AND {home_view} ORDER BY m.discovered_at DESC, m.match_score DESC LIMIT 5",
+                {**home_params, "strong": STRONG_MATCH})]
         finally:
             con.close()
         return render("today", "today", title="Today", counts=counts,
                       step=next_step(counts), newest=newest, week=week,
                       next_ready=session[0] if session else None, msg=msg, bad=bad,
-                      stale=stale, quiet_days=approvals.QUIET_DAYS,
+                      stale=stale, quiet_days=approvals.QUIET_DAYS, elsewhere=elsewhere,
                       target_max=WEEKLY_TARGET_MAX, strong_at=STRONG_MATCH,
                       day=date.today().strftime("%A, %B %d").replace(" 0", " "))
 
