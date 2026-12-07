@@ -1,8 +1,8 @@
 # Plan: Country switch (US / Canada) on the dashboard
-Status: proposed
+Status: approved
 Refinement passes: 1
 Proposed: 2026-12-06
-Approved:
+Approved: 2026-12-06 (all three phases; the owner took every recommendation in "Owner decisions")
 
 Written at the owner's direct request in chat on 2026-12-06, while
 `2026-12-04-years-on-every-card.md` is also `proposed`; that plan is left
