@@ -1141,8 +1141,9 @@ Worth knowing before you rely on this.
   part. `NULL` means "unknown", never "no".
 - **Nothing is submitted for you.** By design. The tool drafts and tracks; you apply
   and you send. There is no code path that transmits an application or a message.
-- **One country per profile, and it excludes rather than deprioritises.** The US
-  or Canada. A job in Berlin scores 0, not "low". The pages and documents are in
+- **One home country per profile, and it excludes rather than deprioritises.** The US
+  or Canada (a US profile may also follow Canada, in a view of its own). A job in
+  Berlin scores 0, not "low". The pages and documents are in
   English; in Canada, French postings are read for pay, titles and years asked,
   not translated.
 - **Pay is read with patterns, not understood.** Measured on 514 postings: 1 of
@@ -1270,6 +1271,17 @@ counts as five years. Prepared answers ask whether you are legally entitled
 to work in Canada, and the extension fills the province and "City &
 Country" questions. Job pages show the education of people in the role from
 the 2021 Census. The pages themselves are in English.
+
+**Following a second country** (`also_countries: [CA]`,
+[ADR 0040](docs/decisions/0040-more-than-one-country-in-one-tracker.md)).
+A US profile can also keep postings located in Canada, without moving home:
+add the line, and Matches shows a US / Canada switch. The Canada view lists
+postings in Canada only (no radius: your home is not there), pay in the
+currency the posting states, never compared with your floor. Your US list
+and every count on Today and Pipeline stay US. A Canadian job's prepared
+answers ask Canada's work-authorization question and leave it for you unless
+you set `authorized_to_work_ca`; nothing assumes you can work there. Remove
+the line to stop; Canadian cards stay in the tracker, out of the US view.
 A degree requirement is never a filter: it is shown on the job as "asks for a
 degree" and changes neither whether a job appears nor its score.
 
