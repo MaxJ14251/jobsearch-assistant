@@ -12,6 +12,7 @@ exactly as before. docs/decisions (the country-pack ADR) records the split.
 from __future__ import annotations
 
 from contextlib import contextmanager
+from contextvars import ContextVar
 from types import ModuleType
 from typing import Iterator
 
@@ -51,9 +52,15 @@ def source_is_elsewhere(kind: str) -> bool:
 # at call time by everything country-specific.
 _active = DEFAULT
 
+# A block's own country (`using`), per thread and per task: the web app runs
+# sync routes on a thread pool and setup runs discovery in a thread, so one
+# request working in Canada must not flip another's units or labels
+# (country switch plan, 2026-12-06). It wins over `_active` while set.
+_override: ContextVar[str | None] = ContextVar("jsa_country_override", default=None)
+
 
 def active() -> ModuleType:
-    return PACKS[_active]
+    return PACKS[_override.get() or _active]
 
 
 def activate(code: str | None) -> ModuleType:
@@ -84,9 +91,12 @@ def unit(n: float = 2) -> str:
 
 @contextmanager
 def using(code: str) -> Iterator[ModuleType]:
-    """Work in another country for a block, then put the previous one back."""
-    before = _active
+    """Work in another country for a block, then put the previous one back.
+    Only this thread (or task) sees it; `activate()` inside the block changes
+    the process-wide country, which shows again once the block ends."""
+    pack = get(code)
+    token = _override.set(pack.CODE)
     try:
-        yield activate(code)
+        yield pack
     finally:
-        activate(before)
+        _override.reset(token)
