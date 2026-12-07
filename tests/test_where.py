@@ -52,6 +52,25 @@ class TestCanada(unittest.TestCase):
         self.assertEqual(of("Guelph, ON; Austin, TX"), {"CA", "US"})
         self.assertEqual(of("Guelph, ON N1H"), {"CA"})
 
+    def test_a_code_then_a_note_or_an_alternative(self):
+        # Re-review of 2026-12-06: these were Canada before the fix above
+        # and unknown after it.
+        for location in ("Toronto, ON (Remote)", "Ottawa, ON (Hybrid)",
+                         "Kitchener, ON (Hybrid)", "Mississauga, ON (Hybrid)",
+                         "Montreal, QC (Remote)", "Vancouver, BC (Hybrid)",
+                         "Calgary, AB (On-site)", "Toronto, ON - Hybrid",
+                         "Toronto, ON – Remote", "Waterloo, ON - Remote",
+                         "Halifax, NS - Remote", "Toronto, ON or Remote",
+                         "Remote (CAN) - Hybrid"):
+            self.assertEqual(of(location), {"CA"}, location)
+
+    def test_a_code_or_a_us_city(self):
+        self.assertEqual(of("Toronto, ON or New York, NY"), {"CA", "US"})
+
+    def test_capital_words_are_still_no_sign(self):
+        for location in ("Hybrid, ON site", "Remote, ON call"):
+            self.assertNotIn("CA", of(location), location)
+
     def test_bare_larger_cities(self):
         for town in ("Calgary", "Mississauga", "Montréal", "Toronto (Hybrid)",
                      "Vancouver", "Hybrid - Ottawa"):
