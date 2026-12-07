@@ -123,6 +123,29 @@ class TestVerifyCountry(unittest.TestCase):
         self.assertIn("22/22 feeds returned listings.", text)
         self.assertIn("companies_ca.yaml", text)
 
+    def test_the_home_country_is_the_same_as_no_flag(self):
+        # Review of 2026-12-06: `--country US` on an installed copy made a
+        # companies_us.yaml. The home code is the home list, as with no flag.
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder, True)
+        home = folder / "companies.yaml"
+        home.write_text(yaml.safe_dump({"sources": [dict(fx.ENTRY)]}), encoding="utf-8")
+        out, asked = io.StringIO(), []
+
+        def fetch(entry):
+            asked.append(entry["company"])
+            return sources.FetchResult(True, [{"external_id": "1"}], "ok")
+
+        with mock.patch("jsa.sources.fetch", side_effect=fetch), \
+             mock.patch.object(config, "COMPANIES_PATH", home), \
+             mock.patch("jsa.db.connect", side_effect=AssertionError("no tracker")), \
+             redirect_stdout(out):
+            code = cli.cmd_verify(Namespace(write=False, country="us"))
+        self.assertEqual(code, 0)
+        self.assertEqual(asked, [fx.ENTRY["company"]])
+        self.assertIn("companies.yaml", out.getvalue())
+        self.assertEqual(sorted(p.name for p in folder.iterdir()), ["companies.yaml"])
+
     def test_an_unknown_country_is_refused(self):
         err = io.StringIO()
         with mock.patch("sys.stderr", err):

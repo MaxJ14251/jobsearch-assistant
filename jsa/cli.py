@@ -367,7 +367,11 @@ def cmd_import_resume(args: argparse.Namespace) -> int:
 def cmd_verify(args: argparse.Namespace) -> int:
     # `--country CA`: only that country's employer list (ADR 0040), the one
     # discovery reads when the profile also follows it. No tracker either way.
+    # The working country's own code is its home list, as with no flag: it
+    # never makes a companies_us.yaml.
     code = (getattr(args, "country", None) or "").strip().upper()
+    if code == countries.active().CODE:
+        code = ""
     path = config.companies_path()
     entries = None
     if code:
@@ -1787,7 +1791,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_verify.add_argument(
         "--country", help="probe only this country's employer list (e.g. CA), "
-                          "the one read when your profile also follows it")
+                          "the one read when your profile also follows it; "
+                          "your home country's code is the same as no flag")
     p_verify.set_defaults(func=cmd_verify)
 
     p_disc = sub.add_parser("discover", help="poll feeds and score listings")
