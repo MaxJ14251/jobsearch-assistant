@@ -1,5 +1,5 @@
 # Plan: Country switch (US / Canada) on the dashboard
-Status: built on plan/country-switch (70d02b2)
+Status: built on plan/country-switch (34a736a), review fixes included
 Refinement passes: 1
 Proposed: 2026-12-06
 Approved: 2026-12-06 (all three phases; the owner took every recommendation in "Owner decisions")
@@ -460,6 +460,49 @@ a cookie only if the owner asks after using it.
   `test_matches_cmd.py`.
 - Steps 6-10, 12-13, 15-16 and 18 went in one commit (637aaec), because they
   share the same route and template files.
+
+**Review fixes (2026-12-06, after the reviewer's BLOCK and the preview
+check).** Each with a failing test first, one commit each (e8add78 to
+2bcbf02), and 34a736a: the full run showed the US baseline's pay pin
+(`tests/test_country_baseline.py`) picking up the new "stated" flag, so it
+is an attribute rather than a dataclass field and every stored or compared
+reading is as before; and the README's test count (now about 2,400).
+Full suite after the fixes: 2,402 tests, OK (29 skipped), no
+ResourceWarning; `tools/scan_secrets.py` clean.
+- Canada's sign: "CAN" and a province code count only in capitals and only
+  at the end of their part (the end, ",", ")", ";", "|", "/" or a postal
+  code's first three characters). "Hybrid, on site", "Remote, on call",
+  "Remote - can travel", "Remote (can be anywhere)" and "Remote (can
+  relocate)" were Canada and lost the US work-authorization answer; they
+  are now US or unknown (`tests/test_where.py`). A lower-case code after a
+  small town ("Guelph, on") is no longer read as Canada.
+- A capital "US" beside a Canadian sign puts a posting in both countries:
+  "US, Canada", "Canada, US", "US & Canada", "Remote: US, Canada", "North
+  America (US, Canada)", "US or Canada". Alone it decides nothing new.
+- Pay from a board's own field (Greenhouse, Ashby, Lever, Recruitee) with
+  no currency, on a posting in one country, is in that country's currency,
+  opt-in or not: a bare "$" on a Canada-only posting is CAD, never compared
+  with the floor nor ranked on; a stated currency stays as stated
+  (`tests/test_country_board_pay.py`). The text says so: "(no currency
+  given: read as CAD, the posting is in Canada)". A rescore cannot correct
+  rows stored before this (it does not keep whether the board stated the
+  currency, and it never re-reads a field figure); the next discovery that
+  keeps the posting rewrites its pay. Without the opt-in a Canada-only
+  posting is still rejected as abroad, so it is not rewritten until the
+  opt-in is on.
+- Matches: the script returns before wiring the radius slider and the
+  "anywhere" box when the view has neither (the Canada view threw a
+  TypeError). Checked by running the rendered Canada script in Node with
+  the elements absent. The four US Matches golden pages differ from main by
+  exactly these three script lines; the other 21 are identical.
+- `jsa verify --country US` (the home code) is the same as no flag, and
+  never makes a `companies_us.yaml`.
+- README: the degree line is back in the Canada paragraph.
+- Kept as a recorded deviation, for the owner to hear: the work-authorization
+  change applies without the opt-in (see above).
+- The preview server already running in the session serves templates from
+  before these fixes, so the Canada page there still shows the old console
+  error until it is restarted.
 
 **Not verified here; left for the owner's machine.**
 - The browser-pane check (Matches at 375 px and desktop, light and dark, on
