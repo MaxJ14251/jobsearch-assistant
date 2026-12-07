@@ -71,6 +71,14 @@ class TestCanada(unittest.TestCase):
         for location in ("Hybrid, ON site", "Remote, ON call"):
             self.assertNotIn("CA", of(location), location)
 
+    def test_a_hyphenated_word_is_no_code(self):
+        # Re-review of 2026-12-06: a dash right after the letters makes a
+        # word, not a code then a note.
+        for location in ("Hybrid, ON-SITE", "Remote, ON-SITE", "Remote, ON-site",
+                         "Hybrid, ON-site / Remote", "Field, ON-call",
+                         "Remote, CAN-do", "Remote - CAN-AM region"):
+            self.assertNotIn("CA", of(location), location)
+
     def test_bare_larger_cities(self):
         for town in ("Calgary", "Mississauga", "Montréal", "Toronto (Hybrid)",
                      "Vancouver", "Hybrid - Ottawa"):

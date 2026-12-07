@@ -166,8 +166,9 @@ TITLE_REGION_SUFFIX = r"\s*[-–—,]\s*(remote|canada|ca|emea|apac|latam)\b.*$"
 # or an alternative after them ("Toronto, ON (Remote)", "Toronto, ON -
 # Hybrid", "Toronto, ON or Remote"). "can" and "on" are English words
 # ("Remote - can travel", "Hybrid, on site"), and so is a capital "ON"
-# followed by a word ("Remote, ON call").
-_CODE_END = (r"(?=\s*(?:$|[,);|/(\-–—])|\s+or\b|"
+# followed by a word ("Remote, ON call") or joined to one by a hyphen
+# ("Remote, ON-site", "Remote, CAN-do"): a "-" counts only after a space.
+_CODE_END = (r"(?=\s*(?:$|[,);|/(–—])|\s+-|\s+or\b|"
              r"\s+(?-i:[A-Z]\d[A-Z])\b)")
 CLAIM_SIGNAL = (
     r"(\bcanada\b|\bcanadian\b|[,(\-–—]\s*(?-i:CAN)" + _CODE_END + r"|"
