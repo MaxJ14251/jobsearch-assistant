@@ -434,6 +434,112 @@ def required_years(description: str) -> int | None:
     return max(values) if values else None
 
 
+# --- the years a card shows (plan: years on every card, 2026-12-07) ------------
+# required_years() above is the loose reading: the largest figure anywhere,
+# good for scoring and the years filter. A card shows one figure as a fact, so
+# it needs the stricter reading below. They may differ on one posting; that is
+# accepted, and each docstring says which it is.
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?;])\s+")
+_IN_LIEU_RE = re.compile(r"\b(?:in\s+lieu\s+of|instead\s+of|in\s+place\s+of)\b", re.I)
+_DEGREE_WORD_RE = re.compile(r"\b(?:degree|diploma|bachelor)", re.I)
+_NOT_EXPERIENCE_AFTER_RE = re.compile(r"\s*(?:in\s+business|ago|of\s+history|old)\b", re.I)
+_FOUNDED_RE = re.compile(r"\bfounded\b", re.I)
+_OPTIONAL_LINE_RE = re.compile(r"(?:preferred|nice\s+to\s+haves?|bonus)\b", re.I)
+_BULLET_RE = re.compile(r"^[\s\-*•·▪●◦–—]+")
+STATED_YEARS_MAX = 30
+# Like _YEARS_RE, but a range reads from its low end whatever the dash
+# ("7-10+ years", "7–10+ years", "7 to 10 years") and "1 year" counts.
+_STATED_RE = re.compile(
+    r"(\d+)\+?\s*(?:(?:-|–|—|to)\s*\d+\+?\s*)?years?\b"
+    r"(?!\s+(?:of\s+age|old\b|or\s+(?:older|over)))", re.I)
+# "in 2-3 years", "within 3 years", "over the next 5 years": a time frame.
+_TIME_FRAME_BEFORE_RE = re.compile(
+    r"\b(?:in|within|after|every|next|past|last)\s+(?:the\s+)?$", re.I)
+_OF_AFTER_RE = re.compile(r"\s+of\b", re.I)
+_COMMA_AFTER_RE = re.compile(r"\s*,")
+_FOR_BEFORE_RE = re.compile(r"\bfor\s+$", re.I)
+
+
+def _is_heading(line: str) -> bool:
+    """A short line that names a section: no bullet, no closing period, and
+    either ends in a colon, is all capitals or is in title case."""
+    text = line.strip()
+    if not text or len(text) > 60 or text.endswith("."):
+        return False
+    if _BULLET_RE.match(line.lstrip(" \t")) and line.lstrip(" \t")[0] in "-*•·▪●◦–—":
+        return False
+    return text.endswith(":") or text.isupper() or text.istitle()
+
+
+def stated_years(description: str | None, country: str | None = None) -> int | None:
+    """The years of experience the text asks for, as a card shows them.
+
+    The first figure (1 to 30) that is plausibly the requirement, in text
+    order; a range reads from its low end. Skipped: an "or N years in lieu of
+    a degree" alternative (the sentence pairs in lieu of / instead of / in
+    place of with a degree), a company's age ("N years in business", "ago",
+    "of history", "old", "founded", or "For N years, we ..."), a time frame
+    ("in 2-3 years", "within 3 years"), a decimal's tail ("1.5 years"), any
+    line that starts with "preferred", "nice to have" or "bonus", and, when
+    such a line is a heading, the section under it up to the next heading.
+    A level ladder therefore shows its first, lowest level. `country` is the
+    posting's own code text ("CA", "CA US"): a single known pack reads its
+    own language ("5 ans d'expérience"), anything else the working pack.
+    Display only: scoring and the years filter keep using required_years().
+    """
+    if not description:
+        return None
+    pack = _pack()
+    codes = (country or "").split()
+    if len(codes) == 1 and codes[0].upper() in countries.PACKS:
+        pack = countries.get(codes[0])
+    patterns = [_STATED_RE]
+    extra = getattr(pack, "YEARS_ASKED", None)
+    if extra:
+        patterns.append(_pattern(extra))
+    in_optional_section = False
+    for line in description.splitlines():
+        optional_line = bool(_OPTIONAL_LINE_RE.match(_BULLET_RE.sub("", line).lower()))
+        if _is_heading(line):
+            in_optional_section = optional_line
+        if optional_line or in_optional_section:
+            continue
+        for sentence in _SENTENCE_SPLIT_RE.split(line):
+            if _IN_LIEU_RE.search(sentence) and _DEGREE_WORD_RE.search(sentence):
+                continue
+            found = sorted((m for pat in patterns for m in pat.finditer(sentence)),
+                           key=lambda m: m.start())
+            for m in found:
+                value = int(m.group(1))
+                before = sentence[:m.start()]
+                after = sentence[m.end():]
+                if not 1 <= value <= STATED_YEARS_MAX:
+                    continue
+                if re.search(r"\d\.$", before):         # the "5 years" of "1.5 years"
+                    continue
+                if _FOUNDED_RE.search(before):
+                    continue
+                if _NOT_EXPERIENCE_AFTER_RE.match(after):
+                    continue
+                if _TIME_FRAME_BEFORE_RE.search(before) and not _OF_AFTER_RE.match(after):
+                    continue
+                if _FOR_BEFORE_RE.search(before) and _COMMA_AFTER_RE.match(after):
+                    continue
+                return value
+    return None
+
+
+def years_label(years_required: int | None, text_years: int | None) -> str | None:
+    """The one place the years flag's words are made. The enrichment's figure
+    is shown plain; the text's figure says where it came from. A plain str,
+    never markup. None when neither figure exists."""
+    if years_required is not None:
+        return f"{int(years_required)}+ yrs"
+    if text_years is not None:
+        return f"{int(text_years)}+ yrs (from the text)"
+    return None
+
+
 def pay_score(pay: Salary | None) -> tuple[float, str]:
     """The pay component in 0..1, and why."""
     if pay is None:

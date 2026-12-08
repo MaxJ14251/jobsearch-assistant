@@ -1,5 +1,5 @@
 # Plan: Years on every card
-Status: approved
+Status: stopped: step 1 precision count missed the owner's bar (3 wrong of 26 shown on the untouched sample; bar is at most 1)
 Refinement passes: 1
 Proposed: 2026-12-04
 Approved: 2026-12-07
@@ -236,3 +236,59 @@ recommendation:
   no change to `v_new_matches`, `jsa/db.py` or the schema).
 - Label: "3+ yrs (from the text)" for the rule's figure, "3+ yrs" for
   enrichment's.
+
+## Build notes (2026-12-07, branch plan/years-on-every-card)
+Built only step 1 and stopped, as the owner's decision requires.
+
+Sample record. The original 30's seed and query were not recorded and could
+not be reproduced, so new seeded samples were drawn, counts only:
+- Selection query (read only, `mode=ro`): open postings (`closed_at IS NULL`),
+  `years_required IS NULL`, description not empty, and `required_years()`
+  reads a number: 969 postings. Ids sorted ascending, then
+  `random.Random(seed).sample(ids, 30)`.
+- Sample A, seed 20261207 (used for tuning). Sample B, seed 20261208, drawn
+  from the same pool without A's ids (judged, never tuned on). Each read by
+  hand; no text, title or company is kept anywhere.
+
+Sample A, first reading exactly as the Final Design described it:
+- Old rule `required_years()`: 22 correct, 8 wrong.
+- New `stated_years()`: figure shown on 29, 24 correct, 5 wrong, 1 correctly
+  hidden. Causes of the 5: 1 "preferred section" (a "Nice to haves" heading;
+  counted separately as asked), 2 ranges written with an en dash or "5 - 10+"
+  that read the high end, 2 time or company-age phrases ("in 2-3 years",
+  "For 10 years, ..."). Missed the bar, so the Design's heading-section rule
+  was added plus three small fixes for the others (own range pattern in
+  `stated_years`, a time-frame rule, "nice to haves"). `_YEARS_RE` and
+  `required_years()` are untouched. Deviation: `stated_years` uses its own
+  range-aware pattern rather than `_YEARS_RE`.
+
+Sample B, judged on the tuned reading:
+- Old rule: 19 correct, 11 wrong.
+- New `stated_years()`: figure shown on 26, 23 correct, 3 wrong; 4 hidden (3
+  correctly: an "OR N years in lieu of a degree" alternative; 1 a posting
+  whose only figure sits under an unclear heading). Counting a correct hide
+  as handled right: 26 of 30. Preferred-section misses on B: 0.
+- The 3 wrong: 2 are "Bachelor's degree, OR N years of experience" or
+  "... OR a diploma and N years" with no "in lieu" wording (the figure is the
+  no-degree path's), 1 a posting whose list under "In this role, you will:"
+  lists a higher years figure than its own requirements list.
+- Bar: at most 1 wrong. 3 wrong. Missed, so the build stops after step 1.
+
+Likely fix for the owner to weigh (not built, would need a fresh untouched
+sample to judge): treat a clause that begins "OR" (or "or equivalent
+experience") next to a degree word like the "in lieu" case, and read the
+first figure from a "requirements/qualifications/you bring" list ahead of a
+"In this role, you will" list. Steps 2 to 6 were not started: no template,
+query, sort, CLI or intake change, no CHANGELOG line, no ADR note.
+
+Measured, read only, counts only (open postings with a description: 1,851):
+- `stated_years()` over all of them: 0.36 s (`required_years()`: 0.12 s).
+- Of 1,501 open postings with no enrichment figure: the old rule reads a
+  number on 969, `stated_years()` on 865.
+- Of 350 open enriched postings: `stated_years()` reads 310 and agrees with
+  the enrichment on 291; the old rule reads 345 and agrees on 250.
+- Matches page timing before and after: not measured (no page changed).
+
+Committed: `stated_years()` and `years_label()` in `jsa/scoring.py`, 19 new
+tests in `tests/test_scoring.py` (fictional text). Nothing calls them yet,
+so nothing user-visible changed.

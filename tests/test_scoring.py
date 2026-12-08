@@ -12,6 +12,8 @@ from jsa.scoring import (
     is_non_us,
     required_years,
     score_job,
+    stated_years,
+    years_label,
     title_score,
 )
 
@@ -502,6 +504,146 @@ class TestConfigurability(unittest.TestCase):
     def test_unknown_region_does_not_filter_everything_out(self):
         from jsa.cli import region_clause
         self.assertEqual(region_clause({}, "nope"), "1=1")
+
+
+class TestStatedYears(unittest.TestCase):
+    """The figure shown on a card: the first requirement the text states,
+    not the loosest figure anywhere (required_years, which scoring and the
+    years filter keep using). All postings here are fictional."""
+
+    def read(self, html, country=None):
+        from jsa.sources import strip_html
+        return stated_years(strip_html(html), country)
+
+    def test_plain_requirement(self):
+        self.assertEqual(self.read("<p>We need 3+ years of experience in support.</p>"), 3)
+
+    def test_nothing_stated(self):
+        self.assertIsNone(self.read("<p>We want someone great.</p>"))
+        self.assertIsNone(stated_years(None))
+        self.assertIsNone(stated_years(""))
+
+    def test_first_figure_not_the_largest(self):
+        self.assertEqual(self.read("2+ years required. 5 years of cloud work helps."), 2)
+
+    def test_in_lieu_alternative_is_not_shown(self):
+        text = "Bachelor's degree, or 5+ years of experience in lieu of a degree."
+        self.assertIsNone(self.read(text))
+        for phrase in ("instead of", "in place of"):
+            self.assertIsNone(self.read(f"Or 6 years of work {phrase} a bachelor's degree."))
+
+    def test_in_lieu_alternative_keeps_the_degree_path_figure(self):
+        text = ("<li>Bachelor's degree and 3+ years of experience.</li>"
+                "<li>Or 7 years of experience in lieu of a degree.</li>")
+        self.assertEqual(self.read(text), 3)
+        # The alternative may come first in the list.
+        text = ("<p>7 years of experience in lieu of a bachelor's degree.</p>"
+                "<p>Degree holders: 3 years of experience.</p>")
+        self.assertEqual(self.read(text), 3)
+
+    def test_preferred_line_is_ignored(self):
+        text = "<p>Preferred qualifications: 8+ years of experience.</p>"
+        self.assertIsNone(self.read(text))
+        text = "<ul><li>Nice to have: 5 years of Python</li><li>Bonus - 6 years of Go</li></ul>"
+        self.assertIsNone(self.read(text))
+        text = "<p>Preferred: 6 years in sales.</p><p>Required: 2 years in sales.</p>"
+        self.assertEqual(self.read(text), 2)
+
+    def test_the_word_plus_does_not_hide_a_requirement(self):
+        self.assertEqual(self.read("Plus, you bring 4 years of experience."), 4)
+        self.assertEqual(self.read("3+ years of support experience, a plus."), 3)
+
+    def test_level_ladder_shows_the_lowest_level(self):
+        text = ("<li>Engineer I: 1+ years of experience</li>"
+                "<li>Engineer II: 3+ years of experience</li>"
+                "<li>Engineer III: 6+ years of experience</li>")
+        self.assertEqual(self.read(text), 1)
+
+    def test_company_age_and_ages_are_not_requirements(self):
+        for text in ("Founded in 2010, we have 15 years of history.",
+                     "We have been in business for 20 years in business.",
+                     "Our first office opened 12 years ago.",
+                     "Founded 9 years in the making by two friends.",
+                     "Our 30 year old firm. Must be 21 years of age.",
+                     "A company with 8 years old roots"):
+            self.assertIsNone(self.read(text), text)
+        self.assertEqual(self.read("Founded 12 years ago. You have 2 years of experience."), 2)
+
+    def test_out_of_range_figures_are_ignored(self):
+        self.assertIsNone(self.read("0 years of experience needed"))
+        self.assertIsNone(self.read("Since 1995 we have 100 years of combined service."))
+        self.assertEqual(self.read("100 years of service. 4 years of experience."), 4)
+
+    def test_decimal_is_not_cut_into_a_whole_figure(self):
+        self.assertIsNone(self.read("Over 1.5 years of growth."))
+
+    def test_range_reads_the_low_end(self):
+        self.assertEqual(self.read("3-5 years of experience"), 3)
+
+    def test_french_years_use_the_postings_country(self):
+        text = "Vous avez 5 ans d'expérience en soutien technique."
+        self.assertEqual(self.read(text, "CA"), 5)
+        self.assertEqual(self.read(text, "CA US"), None)   # both: the active pack (US)
+        self.assertIsNone(self.read(text, "US"))
+        self.assertIsNone(self.read(text, "XX"))           # unknown code: active pack
+
+    # Found on the first 30-posting count (2026-12-07), then fixed.
+    def test_preferred_heading_section_is_ignored(self):
+        text = ("<p>NICE TO HAVES:</p><ul><li>10+ years of experience</li>"
+                "<li>Love of spreadsheets</li></ul>")
+        self.assertIsNone(self.read(text))
+        text = ("<p>Preferred Qualifications</p><ul><li>8 years of Go</li></ul>"
+                "<p>Requirements</p><ul><li>3 years of support</li></ul>")
+        self.assertEqual(self.read(text), 3)
+        text = ("<p>Bonus points:</p><p>6 years of sales experience</p>"
+                "<p>BASIC QUALIFICATIONS:</p><p>2 years of sales experience</p>")
+        self.assertEqual(self.read(text), 2)
+
+    def test_a_long_line_starting_with_the_keyword_is_a_line_not_a_heading(self):
+        text = ("<p>Preferred candidates have a degree and plenty of drive for this role, "
+                "so please apply.</p><p>You have 4 years of experience.</p>")
+        self.assertEqual(self.read(text), 4)
+
+    def test_required_heading_after_preferred_section_is_read(self):
+        text = ("<p>Preferred skills and experience:</p><p>9 years of Rust</p>"
+                "<p>Minimum qualifications:</p><p>1 year of Rust</p>")
+        self.assertEqual(self.read(text), 1)
+
+    def test_range_reads_its_low_end_whatever_the_dash(self):
+        for text in ("7–10+ years of enterprise sales experience",
+                     "7 - 10+ years of enterprise sales experience",
+                     "7 to 10 years of enterprise sales experience",
+                     "7-10 years of enterprise sales experience"):
+            self.assertEqual(self.read(text), 7, text)
+        self.assertEqual(self.read("5 - 10+ years of cloud software sales"), 5)
+
+    def test_a_time_frame_is_not_a_requirement(self):
+        for text in ("Grow to the next level in 2-3 years.",
+                     "Expect a promotion within 3 years.",
+                     "For 10 years, we have built tools that help.",
+                     "Our goal over the next 5 years is growth."):
+            self.assertIsNone(self.read(text), text)
+        self.assertEqual(self.read("Grow in 2-3 years. 4 years of experience required."), 4)
+
+    def test_stated_years_leaves_required_years_alone(self):
+        text = "2+ years required, 5 years preferred"
+        self.assertEqual(required_years(text), 5)
+        self.assertEqual(stated_years(text), 2)
+
+
+class TestYearsLabel(unittest.TestCase):
+    def test_enrichment_figure_is_unmarked(self):
+        self.assertEqual(years_label(3, 7), "3+ yrs")
+        self.assertEqual(years_label(0, 7), "0+ yrs")
+
+    def test_text_figure_is_marked(self):
+        self.assertEqual(years_label(None, 3), "3+ yrs (from the text)")
+
+    def test_neither_figure_is_none(self):
+        self.assertIsNone(years_label(None, None))
+
+    def test_label_is_a_plain_string(self):
+        self.assertIs(type(years_label(None, 3)), str)
 
 
 if __name__ == "__main__":
