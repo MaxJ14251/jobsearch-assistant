@@ -1,5 +1,5 @@
 # Plan: Years on every card
-Status: stopped: second precision count (sample C, untouched) missed the bar: 4 wrong of 25 shown, 26 of 30 handled right
+Status: built on plan/years-on-every-card (COMMIT)
 Refinement passes: 1
 Proposed: 2026-12-04
 Approved: 2026-12-07
@@ -332,3 +332,49 @@ kind); a rule that skips a figure not followed by an experience-like phrase,
 or reads only figures under a requirements-style heading when one exists,
 would likely fix both kinds, but it would need yet another fresh sample.
 Steps 2 to 6 were not started; nothing user-visible changed.
+
+## Build notes, third round (2026-12-07)
+Fixes in `stated_years()` (tests first, fictional text, 3 new tests in
+`tests/test_scoring.py`; `required_years()` and the filter untouched):
+- A figure followed by "at <Capitalised name>" ("12 years at Northwind
+  Traders") is a history, not a requirement. Case-sensitive on purpose, so
+  "3 years at a software company" still shows.
+- A figure whose sentence ends by calling it preferred ("... is preferred",
+  "(preferred)", "nice to have") is skipped, unless another figure follows in
+  the same sentence. Only at the end of the sentence, so "preferred
+  locations" and "eligible for a bonus" later in a line do not hide a figure.
+  "a plus" is not in the list (an earlier test keeps it showing).
+
+Sample D, untouched (seed 20261210, `random.Random(seed).sample(ids, 30)`
+from the same pool of 969 after removing the 90 ids of A, B and C; read by
+hand, no tuning on it):
+- Old rule `required_years()`: 22 correct, 8 wrong.
+- `stated_years()`: figure shown on 25, 25 correct, 0 wrong; 5 hidden, 4
+  rightly (no stated requirement, or an "OR N years" path or a preferred-only
+  figure) and 1 wrongly (a real "N+ years" after "Bachelor's degree or
+  equivalent experience in ..., and 8+ years": the new "or" rule read the
+  clause as an alternative). Handled right: 29 of 30; wrong shown: 0.
+- Bar (at most 1 wrong, at least 27 of 30 handled right): met.
+- The one miss is a hidden figure, not a wrong one; left as is (no tuning).
+
+Steps 2 to 6 built as the Final Design says: `text_years(con, ids)` and
+`years_label()` in `jsa/scoring.py` (placeholders, chunked, empty-safe,
+read-only); a Jinja global `years_label` (plain string, never `|safe`);
+`card.html`, `job.html`, `pipeline.html`; Matches, `_pipeline_rows`, the
+Pipeline query, Turbo (its loaded texts), the job page and `jsa matches`;
+the Pipeline sort uses `years_shown`; `intake.py` labels a text figure. No
+change to `v_new_matches`, `jsa/db.py` or the schema. 12 new tests in
+`tests/test_years_on_cards.py`; `tests/test_empty_pipeline.py` passes.
+Deviation: the Matches page opens one short extra read-only connection for
+the shown cards' texts, after the list is capped.
+
+After, read only on the owner's tracker (counts):
+- Strong unreviewed matches (0.8+): 73 of 110 had no years on the card; now
+  45 (28 gain a text figure).
+- Open saved and ready jobs: 22 of 29 said "years not stated"; now 11.
+- All open postings: 1,523 of 1,873 had none; now 726. `text_years` over the
+  unenriched ones: 0.28 s.
+- Matches page timing before and after: not measured.
+- Turbo and the CLI were checked by tests only (Turbo) and not at all (CLI
+  print path); not looked at in a browser.
+

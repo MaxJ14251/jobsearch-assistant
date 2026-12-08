@@ -6,6 +6,16 @@ version number lives in one place, `jsa/__init__.py`.
 
 ## [Unreleased]
 
+### Added
+
+- **Years on every card.** When the model enrichment never ran on a posting
+  but its text states a requirement ("3+ years of experience"), Matches,
+  Turbo, the job page, the Pipeline saved card and `jsa matches` now show
+  "3+ yrs (from the text)"; an enrichment figure still shows plain, and
+  "years not stated" appears only when neither exists. The Pipeline years
+  sort uses the figure shown. Display only: the years filter and scoring
+  are unchanged.
+
 ### Changed
 
 - **The pre-commit hook works from a git worktree.** It now finds the main

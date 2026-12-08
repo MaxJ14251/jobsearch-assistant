@@ -658,6 +658,29 @@ class TestStatedYears(unittest.TestCase):
                 "<p>Qualifications:</p><p>3 years of onboarding experience</p>")
         self.assertEqual(self.read(text), 3)
 
+    # Found on the third 30-posting count (sample C, 2026-12-07), then fixed.
+    def test_a_history_figure_at_an_employer_is_not_a_requirement(self):
+        text = ("<p>Our founder spent 12 years at Northwind Traders before starting "
+                "this company.</p><p>You have 4 years of experience.</p>")
+        self.assertEqual(self.read(text), 4)
+        self.assertIsNone(self.read("<p>Ada Example brings 15 years at Contoso Labs.</p>"))
+        # A requirement can still mention a kind of employer.
+        self.assertEqual(self.read("<p>3 years at a software company</p>"), 3)
+
+    def test_figure_the_line_calls_preferred_is_not_shown(self):
+        for text in ("<p>5+ years of experience in sales is preferred</p>",
+                     "<p>8 years of cloud experience (preferred)</p>",
+                     "<p>6+ years of leading teams, preferred.</p>"):
+            self.assertIsNone(self.read(text), text)
+        self.assertEqual(self.read("<p>5+ years of sales experience preferred</p>"
+                                   "<p>2 years of support experience</p>"), 2)
+
+    def test_preferred_or_bonus_elsewhere_in_the_line_still_shows_the_figure(self):
+        for text in ("<p>3+ years of experience; preferred locations include Austin</p>",
+                     "<p>3+ years of experience, and you are eligible for a bonus</p>",
+                     "<p>3+ years of experience. Preferred start date is June</p>"):
+            self.assertEqual(self.read(text), 3, text)
+
     def test_stated_years_leaves_required_years_alone(self):
         text = "2+ years required, 5 years preferred"
         self.assertEqual(required_years(text), 5)

@@ -458,6 +458,15 @@ _TIME_FRAME_BEFORE_RE = re.compile(
 _OF_AFTER_RE = re.compile(r"\s+of\b", re.I)
 _COMMA_AFTER_RE = re.compile(r"\s*,")
 _FOR_BEFORE_RE = re.compile(r"\bfor\s+$", re.I)
+# "12 years at Northwind Traders": a history, not a requirement (found on
+# sample C, 2026-12-07). Case-sensitive on purpose: "3 years at a software
+# company" is still a requirement.
+_AT_EMPLOYER_AFTER_RE = re.compile(r"\s+at\s+(?:the\s+)?[A-Z]")
+# The sentence ends by calling the figure optional ("... is preferred",
+# "(preferred)"). Only at the end, so "preferred locations" and
+# "eligible for a bonus" later in a sentence do not hide a figure.
+_OPTIONAL_END_RE = re.compile(
+    r"\b(?:preferred|nice\s+to\s+have)\b[\s)\].,!]*$", re.I)
 # "Bachelor's degree; OR 2+ years ...": the years are the way round the
 # degree, not the requirement (the clause begins with "or", or "or" sits
 # right before the figure after a degree word).
@@ -537,6 +546,10 @@ def stated_years(description: str | None, country: str | None = None) -> int | N
                     continue
                 if _NOT_EXPERIENCE_AFTER_RE.match(after):
                     continue
+                if _AT_EMPLOYER_AFTER_RE.match(after):   # a person's or firm's history
+                    continue
+                if _OPTIONAL_END_RE.search(after) and not re.search(r"\d", after):
+                    continue
                 if _TIME_FRAME_BEFORE_RE.search(before) and not _OF_AFTER_RE.match(after):
                     continue
                 if _FOR_BEFORE_RE.search(before) and _COMMA_AFTER_RE.match(after):
@@ -559,6 +572,27 @@ def years_label(years_required: int | None, text_years: int | None) -> str | Non
     if text_years is not None:
         return f"{int(text_years)}+ yrs (from the text)"
     return None
+
+
+TEXT_YEARS_CHUNK = 500        # ids per query, well under SQLite's variable limit
+
+
+def text_years(con, ids) -> dict[int, int]:
+    """stated_years() for these jobs, read-only: {job id: years} for the ones
+    whose enrichment figure is empty and whose text states one. Placeholders,
+    chunked, and an empty list is an empty answer (no query)."""
+    wanted = sorted({int(i) for i in ids or [] if i is not None})
+    found: dict[int, int] = {}
+    for start in range(0, len(wanted), TEXT_YEARS_CHUNK):
+        chunk = wanted[start:start + TEXT_YEARS_CHUNK]
+        marks = ",".join("?" * len(chunk))
+        for row in con.execute(
+                f"SELECT id, description, country FROM jobs WHERE id IN ({marks}) "
+                "AND years_required IS NULL AND description IS NOT NULL", chunk):
+            value = stated_years(row[1], row[2])
+            if value is not None:
+                found[row[0]] = value
+    return found
 
 
 def pay_score(pay: Salary | None) -> tuple[float, str]:

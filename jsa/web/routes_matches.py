@@ -21,6 +21,7 @@ from . import (
     _copies,
     _map_note,
     _pipeline_rows,
+    attach_text_years,
 )
 
 
@@ -150,6 +151,12 @@ def register(app, ctx) -> None:
             mine, _, _ = _by_distance(mine, origin, wanted)
         rows = sorted(mine + rows,
                       key=lambda r: -(r.get("adjusted", r.get("match_score")) or 0))
+        # The text's years on the cards shown, where enrichment has none.
+        shown_con = match_connect("")
+        try:
+            attach_text_years(shown_con, rows)
+        finally:
+            shown_con.close()
         # Remote postings pass any radius, so without this the page can say
         # "within 25 miles" over a list that is mostly remote work.
         near_count = sum(1 for r in rows

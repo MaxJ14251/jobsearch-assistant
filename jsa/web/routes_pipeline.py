@@ -10,7 +10,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from .. import approvals
 from ..inbox import BEFORE_APPLIED
-from . import plural, db
+from . import plural, db, attach_text_years
 
 
 # "A strong match" for the empty-pipeline note: on 2026-10-27, 140 of 1,559
@@ -60,6 +60,8 @@ def register(app, ctx) -> None:
                 "  LEFT JOIN companies c ON c.id = j.company_id "
                 "  LEFT JOIN sources s ON s.id = j.source_id "
                 " WHERE a.archived_at IS NULL").fetchall()]
+            # The text's years where enrichment has none (display only).
+            attach_text_years(con, rows)
             # A small tag on a job in another followed country alone (ADR
             # 0040); none without the opt-in. No filter here.
             from .. import countries as packs
@@ -147,8 +149,11 @@ def register(app, ctx) -> None:
         # is not "0 years" or "posted long ago").
         for row in rows:
             row["posted_on"] = db.posted_date(row["posted_at"])
+            # The figure the card shows: the enrichment's, else the text's.
+            row["years_shown"] = (row["years_required"] if row["years_required"] is not None
+                                  else row.get("text_years"))
         if saved_sort in SAVED_SORTS:
-            field = "years_required" if saved_sort.startswith("years") else "posted_on"
+            field = "years_shown" if saved_sort.startswith("years") else "posted_on"
             for stage, items in groups:
                 if stage == "saved":
                     known = sorted((r for r in items if r[field] is not None),

@@ -14,7 +14,7 @@
     {% if r.track == 'sales' %}<span class="flag">sales track</span>{% endif %}
     {% set dflag = degree_flag(r.degree_level) %}{% if dflag %}<span class="flag {{ dflag[1] }}" title="Read from the posting's text. Shown so you know, never used to hide or rank a job">{{ dflag[0] }}</span>{% endif %}
     {% if r.clearance_required == 1 %}<span class="flag warn">clearance</span>{% endif %}
-    {% if r.years_required is not none %}<span class="flag">{{ r.years_required }}+ yrs</span>{% endif %}
+    {% set ylabel = years_label(r.years_required, r.text_years|default(none)) %}{% if ylabel %}<span class="flag">{{ ylabel }}</span>{% endif %}
     {% for t in r.stack %}<span class="flag">{{ t }}</span>{% endfor %}
   </div>
   {% if r.reasons %}<ul class="reasons">{% for x in r.reasons %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}

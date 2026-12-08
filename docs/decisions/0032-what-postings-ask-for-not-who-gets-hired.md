@@ -179,3 +179,14 @@ the alternative sits in its own clause, the evidence is now the degree line
 `degree_required` is still stored and enrichment still asks for it; nothing
 shows it. Dropping it from the enrichment prompt (fewer tokens, one less
 wrong field) is a possible follow-up, not done here.
+
+Note 2026-12-07 (years on every card): the same principle for years. A card
+shows the posting's own stated figure where enrichment has none, marked
+"(from the text)", read by a stricter display-only rule (`stated_years`),
+never by the loose scoring rule. Measured on the owner's tracker, read only:
+of 73 strong unreviewed matches with no years on the card, 28 gain one; of 22
+open saved and ready jobs, 11 do. On an untouched hand-read sample of 30 (sample D) the shown figure was
+right on 25 of 25 shown, 4 were rightly hidden and 1 wrongly hidden; the
+loose rule was right on 22 of 30. The sample before it (C, before the last
+fixes) was 21 of 25 shown against 17 of 30.
+
