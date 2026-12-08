@@ -1,5 +1,5 @@
 # Plan: Years on every card
-Status: built on plan/years-on-every-card (COMMIT)
+Status: built on plan/years-on-every-card (d04d413)
 Refinement passes: 1
 Proposed: 2026-12-04
 Approved: 2026-12-07
