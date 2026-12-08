@@ -165,3 +165,63 @@ None.
   queries and `v_new_matches` lack the description. Re-checked every
   named file and line. Set to proposed: steps name real code, baseline
   measured, three owner decisions listed.
+
+## Council 2026-12-07
+Votes (5/5 YES; `Council approves plans` is off, so the plan stays
+`proposed` for the owner):
+- tech-lead: VOTE: YES - the revised Design meets every "Done when" item
+  through display-only changes, touches no protected schema or db code, and
+  the build stops after step 1 if the re-count misses the owner's bar.
+- explorer: VOTE: YES - large blast radius but display-only, no missed
+  caller or breaking test; fix the `text_years` location and the test list
+  before build (both taken into the Design).
+- red-team: VOTE: YES - no open blockers; the amendments close every major
+  and minor; the precision stop gate guards the one real risk.
+- qa-security: VOTE: YES - display-only, read-only, no paid calls; on
+  condition of placeholder-bound, chunked, empty-safe id queries, a plain
+  string label (never `|safe`), read-only measurements and counts only in
+  anything committed.
+- builder: VOTE: YES - clear and buildable, about 6-9 hours, about 13
+  files and 15-20 tests; the real risk is the step-1 count missing the bar.
+
+Final Design (render-time option; deviates from step 2 on purpose):
+1. `stated_years(description, country=None)` in `jsa/scoring.py` beside
+   `required_years()` (unchanged). First match of `_YEARS_RE` / the pack's
+   `YEARS_ASKED` that is 1-30; not in a sentence pairing "in lieu of",
+   "instead of" or "in place of" with degree, diploma or bachelor; not
+   followed by "in business", "ago", "of history" or "old", nor preceded by
+   "founded" in its sentence; not on a line that starts with "preferred",
+   "nice to have" or "bonus". A heading-section rule (a line starting with
+   the keyword, no bullet, no ending period, at most 60 characters) is added
+   only if the re-count misses the bar. Country: the row's own code if it
+   is exactly one known pack, else the active pack. Tests first, fictional,
+   run through `strip_html`.
+2. Before step 1 the builder records the sample's seed and selection query
+   here. If the original 30 can't be reproduced, it draws a new seeded 30
+   and counts both readings on it; the bar is judged on that sample.
+   Build stops after step 1 if the count misses the owner's bar.
+3. `years_label()` in `scoring.py` is the only home of the label text.
+   `text_years(con, ids)` in `scoring.py` (placeholders, chunked, empty-safe,
+   read-only) loads descriptions only for shown cards whose
+   `years_required` is null: Matches, `_pipeline_rows`, the Pipeline query,
+   Turbo (its loaded texts), the job page (`j.*`), the CLI.
+4. `card.html`, `job.html`, `pipeline.html` call a Jinja global
+   `years_label`, styled like `degree_flag`; "years not stated" only when
+   neither figure exists. Pipeline sort uses `years_shown`, set on every
+   row first. `intake.py` uses `is not None` and labels a text figure.
+5. No change to `v_new_matches`, `jsa/db.py` or the schema. A dated note
+   on ADR 0032 (counts only), CHANGELOG line, stale line refs corrected
+   (cli 543, `required_years` 427, sort 150-157); `tests/test_empty_pipeline.py`
+   must still pass.
+If the owner picks a stored column instead, the work adds schema, `db.py`
+backfill and a tracker write on upgrade.
+
+Size: major (about 13 files; `tools/council_gate.py` decides at build).
+
+Open majors: none. All five red-team majors were accepted into the Design.
+Minors on the record: count "preferred section" misses separately so a
+failed bar shows its cause; judge the bar on a sample not used for tuning;
+measure `stated_years` cost on all open descriptions.
+
+Dissent: none. Owner decisions still open: the precision bar, render-time
+vs stored column (council recommends render time), and the label.
