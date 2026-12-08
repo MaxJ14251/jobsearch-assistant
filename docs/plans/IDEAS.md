@@ -6,25 +6,34 @@ here is approved; the top idea not yet planned becomes the next plan when
 none is in hand. Competitor claims are only leads until a refinement pass
 sources them from a public page.
 
-Refreshed 2026-12-04, third time (after the owner rejected the reason-codes plan; night-shift notes read,
-unchanged: 2026-12-04-simplify-autofill.md, 2026-12-04-application-trackers.md).
+Refreshed 2026-12-07 (years-on-every-card approved, nothing drafting or
+proposed; night-shift notes read: 2026-12-05-interview-prep.md,
+2026-12-06-resume-tailoring.md, 2026-12-07-ghost-jobs-stale-postings.md, and
+the two 2026-12-04 notes unchanged). Tracker counts below dated 2026-12-07.
 
 1. **Feed health across runs**: built on plan/feed-health, merged. Plan: `2026-12-03-feed-health.md`.
 2. **Follow-ups you answer in one press**: built on plan/follow-up-answers, merged. Plan: `2026-12-03-follow-up-answers.md`.
 3. **Warm paths to a referral**: built on plan/warm-paths, merged. Plan: `2026-12-04-warm-paths.md`.
 4. **Hook and scanner in worktrees**: built on plan/hook-python-in-worktrees, merged. Plan: `2026-12-04-hook-python-in-worktrees.md`.
-5. **A weekly apply plan**: built on plan/weekly-apply (phases 1, 2, 4), not merged. Phase 3 (the "New this week" lane) waited for feed-health, which is now merged: approving it is the owner's call. Plan: `2026-12-04-weekly-apply-plan.md`.
-6. **Years on every card** (now drafting): the card's years flag comes only from model enrichment; the free scoring rule reads a number on 41 of the 82 strong unreviewed matches that show none, and on 14 of the 23 saved/ready jobs Pipeline calls "years not stated". Small, no paid calls. Plan: `2026-12-04-years-on-every-card.md`.
-6a. **Country switch, US / Canada** (proposed 2026-12-06, at the owner's request in chat): discovery drops Canadian postings for a US profile; 341 Canada-only postings on the 22 Canadian boards (69 matching target titles), up to 80 on boards already followed. Medium, 3 phases, no paid calls. Plan: `2026-12-06-country-switch.md`.
-7. **Fresh first**: 23 of 28 applications went out more than 30 days after the posting date; of 127 open strong unreviewed matches, 6 were posted in the last 7 days and 102 more than 30 days ago. Mostly covered by the weekly plan's phases 3 and 4; anything more waits for phase 4's `--by age` numbers.
+5. **A weekly apply plan**: built on plan/weekly-apply (phases 1, 2, 4), merged. Phase 3 (the "New this week" lane) not approved; approving it is the owner's call. Plan: `2026-12-04-weekly-apply-plan.md`.
+6. **Years on every card**: approved 2026-12-04; being built on plan/years-on-every-card (not merged; the builder's last commit says the precision bar is not yet met). Plan: `2026-12-04-years-on-every-card.md`.
+6a. **Country switch, US / Canada**: built on plan/country-switch, merged. Plan: `2026-12-06-country-switch.md`.
+7. **Posting age on every match card** (now drafting; from night-shift note 2026-12-07-ghost-jobs-stale-postings.md): 123 of 125 open strong unreviewed matches carry a posting date, but match cards (Matches, Turbo) show none; only Pipeline's saved stage does. Of those 123: 5 posted in the last 7 days, 13 in 7 to 30, 50 in 30 to 90, 54 more than 90 days ago. Small, no paid calls. Plan: `2026-12-07-age-on-match-cards.md`. This is the display half of the old "Fresh first"; ranking by age still waits for `jsa outcomes --by age` to show age matters.
+7a. **Requirement coverage beside Approve** (from night-shift note 2026-12-06-resume-tailoring.md): on the review page, each stated requirement marked "in your profile" or "not in your profile", no score, no wording. `jsa/listing.py` already finds a "wants" section by heading; whether requirements can be split into items without a model is not yet checked. Small to medium. Competitor complaints in the note are search summaries only.
 8. **Screen-out check before saving**: re-measured: of 6 closed outcomes, 4 had no years stated and 2 asked within the profile's years; none asked for more. The years and degree flags already exist on cards. What is left became item 6; the rest waits for about 20 closed outcomes.
-9. **Interview to offer kit**: 1 interview in 28. Low leverage until interviews come. Medium.
+9. **Interview to offer kit**: 1 interview in 28. Low leverage until interviews come. Medium. Includes the "interview day sheet" and "self-check on my own answer" (from night-shift note 2026-12-05-interview-prep.md); a live in-interview copilot is dropped (the person's words must be their own).
+9a. **Employer reply record** (from night-shift note 2026-12-07-ghost-jobs-stale-postings.md): per employer, applied N, heard back M. 6 closed outcomes today; waits for about 20, like item 8.
 10. **Workday share before any Workday fill** (from night-shift note 2026-12-04-simplify-autofill.md): 4 of 53 open-queue applications on Workday. Too few today. Large if ever built.
 
 Rejected by the owner:
 - **Reason codes on every Deny** (`2026-12-04-reason-codes-everywhere.md`): "not worth it at today's rate (1 rejection since 2026-10-02)". Not re-proposed unless the rejection rate rises.
 
-Considered and dropped this refresh:
+Considered and dropped, 2026-12-07:
+- Re-check ready jobs before the apply session (from night-shift note 2026-12-07-ghost-jobs-stale-postings.md): discovery is running again (173 postings found and 104 closed since 2026-12-01), and closed postings already carry "posting taken down" on Pipeline (`posting_flag`). 3 of 13 ready jobs are on closed postings and already say so. Parity.
+- "Say what no score means" (from night-shift note 2026-12-06-resume-tailoring.md): copy only; folded into item 7a if that is planned.
+- For the owner, outside docs/plans (not edited here): the 2026-12-05 night-shift note reports that `jsa/prep.py`'s module docstring states personal facts in a public repo. Checked 2026-12-07: it does. The scan does not flag prose.
+
+Considered and dropped, 2026-12-04:
 - French pay text for Canada (was item 10): already read. `FRENCH_PAY = True` in `jsa/countries/ca/__init__.py` (measured 2026-11-11: 1 of 727 Canadian postings states pay that way). The CHANGELOG line saying French pay text is not read yet is stale; the owner may want it fixed (outside docs/plans, so not edited here).
 - Row view with the next action visible (from night-shift note 2026-12-04-application-trackers.md): Pipeline cards already show "due <date>" and offer "set a follow-up" (`jsa/web/templates/pipeline.html`). Parity already. The note's source (one Teal Trustpilot review) was a search summary only.
 - Suggested follow-up date on mark-applied (same note): built by the follow-up-answers plan.
