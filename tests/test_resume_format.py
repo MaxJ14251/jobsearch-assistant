@@ -155,6 +155,16 @@ class TestWhatTheProfileAlreadySays(unittest.TestCase):
                       "Working with APIs; Introduction to Data Analysis", text)
         self.assertNotIn("assessed by project", text)  # description stays off
 
+    def test_show_on_resume_false_keeps_a_certification_off_the_page(self):
+        profile = example()
+        profile["certifications"][1]["show_on_resume"] = False
+        text = rendered(profile)
+        self.assertNotIn("Example Provider", text)
+        self.assertIn("Example Online Institute (2025)", text)  # the other stays
+        self.assertIn("certifications", text.lower())
+        profile["certifications"][0]["show_on_resume"] = False
+        self.assertNotIn("certifications", rendered(profile).lower())  # no empty heading
+
     def test_education_is_one_line_with_the_credential_verbatim(self):
         from jsa.prep import assert_no_degree_claim
         text = rendered(example())

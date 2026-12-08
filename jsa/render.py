@@ -285,7 +285,10 @@ def render_resume(
             _body(doc, f"{skill_label(key, labels, acronyms)}: "
                        f"{', '.join(str(v) for v in vals)}")
 
-    certs = profile.get("certifications") or []
+    # `show_on_resume: false` keeps an entry in the profile (the facts check
+    # still counts it) but off the page, e.g. a bundle another entry covers.
+    certs = [c for c in profile.get("certifications") or []
+             if c.get("show_on_resume", True) is not False]
     if certs:
         _heading(doc, "Certifications")
         for c in certs:

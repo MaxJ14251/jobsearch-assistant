@@ -377,6 +377,8 @@ projects:
 certifications:
   # Optional on any entry: display_name (how the name is printed) and, for a
   # bundle with `components`, show_components: false to print only the name.
+  # show_on_resume: false keeps an entry on file (the facts check still counts
+  # it) but leaves it off the resume.
   - id: cert_example_program
     name: Applied Machine Learning, Professional Certificate
     issuer: Example Online Institute
