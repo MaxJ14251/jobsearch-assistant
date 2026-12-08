@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 from . import approvals, config, countries, db, discover
+from .scoring import text_years, years_label
 from .config import DB_PATH, ConfigError, Preferences, load_profile
 from .words import plural
 
@@ -517,6 +518,10 @@ def cmd_matches(args: argparse.Namespace) -> int:
             rows = learning.rank(con, rows, _profile_or_none())[:args.limit]
         except sqlite3.OperationalError:
             rows = rows[:args.limit]
+        # The text's years where enrichment has none (display only).
+        found = text_years(con, [r["job_id"] for r in rows if r["years_required"] is None])
+        for r in rows:
+            r["text_years"] = found.get(r["job_id"])
     finally:
         con.close()
 
@@ -540,8 +545,9 @@ def cmd_matches(args: argparse.Namespace) -> int:
             flags.append(dflag[0])
         if row["clearance_required"] == 1:
             flags.append("CLEARANCE REQUIRED")
-        if row["years_required"] is not None:
-            flags.append(f"{row['years_required']}+ yrs")
+        ylabel = years_label(row["years_required"], row.get("text_years"))
+        if ylabel:
+            flags.append(ylabel)
         if flags:
             print(f"       ⚑ {'  |  '.join(flags)}")
         stack = json.loads(row["tech_stack"] or "[]")

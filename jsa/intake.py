@@ -402,7 +402,7 @@ def enrich(con: sqlite3.Connection, job_id: int) -> str:
         llm.api_key()
     except llm.LLMError:
         return "not checked for degree or clearance requirements: no API key set"
-    row = con.execute("SELECT title, description, description_hash, degree_level FROM jobs "
+    row = con.execute("SELECT title, description, description_hash, degree_level, country FROM jobs "
                       "WHERE id = ?", (job_id,)).fetchone()
     try:
         result = enrich_mod.enrich_one(row["title"], row["description"])
@@ -419,6 +419,9 @@ def enrich(con: sqlite3.Connection, job_id: int) -> str:
         facts.append(dflag[0])
     if result.clearance_required:
         facts.append("CLEARANCE REQUIRED")
-    if result.years_required:
-        facts.append(f"{result.years_required}+ yrs")
+    from .scoring import stated_years, years_label
+    ylabel = years_label(result.years_required, None if result.years_required is not None
+                         else stated_years(row["description"], row["country"]))
+    if ylabel:
+        facts.append(ylabel)
     return "checked: " + (", ".join(facts) if facts else "no degree, clearance or years requirement found")

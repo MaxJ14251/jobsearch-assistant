@@ -166,9 +166,12 @@ def register(app, ctx) -> None:
                                  + timedelta(days=approvals.FOLLOW_UP_DAYS)).isoformat()}
         education = _education(row)
         from .. import intake, posting
+        from ..scoring import stated_years
         # The sidebar marks where the job lives: Pipeline once it is yours.
         return render("job", "pipeline" if application else "matches",
                       title=row["title"], job=dict(row),
+                      text_years=(None if row["years_required"] is not None
+                                  else stated_years(row["description"], row["country"])),
                       apply_link=applyqueue.form_link(row["source_kind"], row["source_url"],
                                                       row["external_id"], row["url"]),
                       thin=posting.thin(row["description"], job_id),

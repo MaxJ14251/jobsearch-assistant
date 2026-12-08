@@ -10,6 +10,7 @@ from fastapi import Form, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 from .. import approvals
+from ..scoring import stated_years
 from . import plural
 from . import _copies
 
@@ -85,6 +86,8 @@ def register(app, ctx) -> None:
             text = texts.get(r["job_id"]) or ""
             r["excerpt"] = posting.visible(text).text[:1200] if text else ""
             r["thin"] = bool(posting.thin(text, r["job_id"]))
+            r["text_years"] = (None if r.get("years_required") is not None
+                               else stated_years(text, r.get("country")))
             # Who holds this kind of job, nationwide (plan 33), or nothing.
             if view_code:
                 with countries.using(view_code):

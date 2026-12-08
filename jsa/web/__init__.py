@@ -86,6 +86,20 @@ env.filters["localdate"] = lambda stamp: str(db.local_date(stamp) or stamp or ""
 # The degree flag on cards comes from the posting's own text (ADR 0032), never
 # the model's degree_required.
 env.globals["degree_flag"] = lambda level: _degree_flag(level)
+# The years flag: the enrichment's figure plain, else the text's figure marked
+# "(from the text)". A plain string, autoescaped; None says nothing.
+from ..scoring import years_label as _years_label, text_years as _text_years  # noqa: E402
+env.globals["years_label"] = lambda required, from_text=None: _years_label(
+    required if isinstance(required, int) else None,
+    from_text if isinstance(from_text, int) else None)
+
+
+def attach_text_years(con: sqlite3.Connection, rows) -> None:
+    """Set row["text_years"] on card rows with no enrichment figure."""
+    found = _text_years(con, [r.get("job_id", r.get("id")) for r in rows
+                              if r.get("years_required") is None])
+    for r in rows:
+        r["text_years"] = found.get(r.get("job_id", r.get("id")))
 # The working country's pack (jsa/countries), for pages that show its
 # currency, units or wording.
 env.globals["country"] = countries.active
@@ -360,6 +374,7 @@ def _pipeline_rows(con: sqlite3.Connection, where: list[str],
         card["status"] = STATUS_GROUP.get(card["stage"], "saved")
         card["key"] = f"app:{card['job_id']}"
         out.append(card)
+    attach_text_years(con, out)
     return out
 
 

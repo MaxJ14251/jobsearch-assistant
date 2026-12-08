@@ -1,5 +1,5 @@
 # Plan: Years on every card
-Status: approved
+Status: built on plan/years-on-every-card (d04d413)
 Refinement passes: 1
 Proposed: 2026-12-04
 Approved: 2026-12-07
@@ -236,3 +236,157 @@ recommendation:
   no change to `v_new_matches`, `jsa/db.py` or the schema).
 - Label: "3+ yrs (from the text)" for the rule's figure, "3+ yrs" for
   enrichment's.
+
+## Build notes (2026-12-07, branch plan/years-on-every-card)
+Built only step 1 and stopped, as the owner's decision requires.
+
+Sample record. The original 30's seed and query were not recorded and could
+not be reproduced, so new seeded samples were drawn, counts only:
+- Selection query (read only, `mode=ro`): open postings (`closed_at IS NULL`),
+  `years_required IS NULL`, description not empty, and `required_years()`
+  reads a number: 969 postings. Ids sorted ascending, then
+  `random.Random(seed).sample(ids, 30)`.
+- Sample A, seed 20261207 (used for tuning). Sample B, seed 20261208, drawn
+  from the same pool without A's ids (judged, never tuned on). Each read by
+  hand; no text, title or company is kept anywhere.
+
+Sample A, first reading exactly as the Final Design described it:
+- Old rule `required_years()`: 22 correct, 8 wrong.
+- New `stated_years()`: figure shown on 29, 24 correct, 5 wrong, 1 correctly
+  hidden. Causes of the 5: 1 "preferred section" (a "Nice to haves" heading;
+  counted separately as asked), 2 ranges written with an en dash or "5 - 10+"
+  that read the high end, 2 time or company-age phrases ("in 2-3 years",
+  "For 10 years, ..."). Missed the bar, so the Design's heading-section rule
+  was added plus three small fixes for the others (own range pattern in
+  `stated_years`, a time-frame rule, "nice to haves"). `_YEARS_RE` and
+  `required_years()` are untouched. Deviation: `stated_years` uses its own
+  range-aware pattern rather than `_YEARS_RE`.
+
+Sample B, judged on the tuned reading:
+- Old rule: 19 correct, 11 wrong.
+- New `stated_years()`: figure shown on 26, 23 correct, 3 wrong; 4 hidden (3
+  correctly: an "OR N years in lieu of a degree" alternative; 1 a posting
+  whose only figure sits under an unclear heading). Counting a correct hide
+  as handled right: 26 of 30. Preferred-section misses on B: 0.
+- The 3 wrong: 2 are "Bachelor's degree, OR N years of experience" or
+  "... OR a diploma and N years" with no "in lieu" wording (the figure is the
+  no-degree path's), 1 a posting whose list under "In this role, you will:"
+  lists a higher years figure than its own requirements list.
+- Bar: at most 1 wrong. 3 wrong. Missed, so the build stops after step 1.
+
+Likely fix for the owner to weigh (not built, would need a fresh untouched
+sample to judge): treat a clause that begins "OR" (or "or equivalent
+experience") next to a degree word like the "in lieu" case, and read the
+first figure from a "requirements/qualifications/you bring" list ahead of a
+"In this role, you will" list. Steps 2 to 6 were not started: no template,
+query, sort, CLI or intake change, no CHANGELOG line, no ADR note.
+
+Measured, read only, counts only (open postings with a description: 1,851):
+- `stated_years()` over all of them: 0.36 s (`required_years()`: 0.12 s).
+- Of 1,501 open postings with no enrichment figure: the old rule reads a
+  number on 969, `stated_years()` on 865.
+- Of 350 open enriched postings: `stated_years()` reads 310 and agrees with
+  the enrichment on 291; the old rule reads 345 and agrees on 250.
+- Matches page timing before and after: not measured (no page changed).
+
+Committed: `stated_years()` and `years_label()` in `jsa/scoring.py`, 23 new
+tests in `tests/test_scoring.py` (19 for `stated_years`, 4 for
+`years_label`; fictional text). Nothing calls them yet,
+so nothing user-visible changed.
+
+## Build notes, second round (2026-12-07)
+The owner asked for the two miss patterns from sample B to be fixed and the
+count repeated on a new sample, judged with no tuning on it.
+
+Fixes (tests first, fictional text, 4 new tests in `tests/test_scoring.py`):
+- A degree followed by "OR N years" with no "in lieu" wording (the clause
+  begins with "or", or "or" sits right before the figure after a degree
+  word) is no longer shown.
+- Figures under a duties heading ("In this role, you will", "Responsibilities",
+  "What you will do" and similar) are skipped, so a later requirements list
+  is read instead.
+
+Sample B again with the fixes (for information only, it was tuned on):
+25 figures shown, 25 correct, 0 wrong, 5 hidden. Sample A the same way: 0
+wrong.
+
+Sample C, the new untouched sample: seed 20261209, drawn by
+`random.Random(seed).sample(ids, 30)` from the same pool as before (open,
+`years_required IS NULL`, description not empty, `required_years()` reads a
+number; 969 postings; ids sorted ascending) after removing the 60 ids of
+samples A and B. Read by hand, counts only.
+- Old rule `required_years()`: 17 correct, 13 wrong.
+- `stated_years()`: figure shown on 25, 21 correct, 4 wrong, 5 hidden (all 5
+  correctly: an "or N years in lieu of a degree" alternative). Handled right:
+  26 of 30.
+- The 4 wrong: 3 are the same kind, a company-history paragraph naming a
+  person's "N years at <employer>" that appears in three postings of one
+  employer (the figure is not a requirement; two of the three have a real
+  requirement further down); 1 is a mid-line "N year+ ... preferred" figure
+  (the line says "preferred" but does not start with it).
+- Bar: at most 1 wrong and at least 27 of 30 handled right. 4 wrong and 26 of
+  30. Missed, so the build stops again. No more tuning was done on C.
+
+Two things to weigh before another round: the 3 wrong are one employer's
+repeated paragraph, so that miss is correlated (it counts as 3 here, as 1
+kind); a rule that skips a figure not followed by an experience-like phrase,
+or reads only figures under a requirements-style heading when one exists,
+would likely fix both kinds, but it would need yet another fresh sample.
+Steps 2 to 6 were not started; nothing user-visible changed.
+
+## Build notes, third round (2026-12-07)
+Fixes in `stated_years()` (tests first, fictional text, 3 new tests in
+`tests/test_scoring.py`; `required_years()` and the filter untouched):
+- A figure followed by "at <Capitalised name>" ("12 years at Northwind
+  Traders") is a history, not a requirement. Case-sensitive on purpose, so
+  "3 years at a software company" still shows.
+- A figure whose sentence ends by calling it preferred ("... is preferred",
+  "(preferred)", "nice to have") is skipped, unless another figure follows in
+  the same sentence. Only at the end of the sentence, so "preferred
+  locations" and "eligible for a bonus" later in a line do not hide a figure.
+  "a plus" is not in the list (an earlier test keeps it showing).
+
+Sample D, untouched (seed 20261210, `random.Random(seed).sample(ids, 30)`
+from the same pool of 969 after removing the 90 ids of A, B and C; read by
+hand, no tuning on it):
+- Old rule `required_years()`: 22 correct, 8 wrong.
+- `stated_years()`: figure shown on 25, 25 correct, 0 wrong; 5 hidden, 4
+  rightly (no stated requirement, or an "OR N years" path or a preferred-only
+  figure) and 1 wrongly (a real "N+ years" after "Bachelor's degree or
+  equivalent experience in ..., and 8+ years": the new "or" rule read the
+  clause as an alternative). Handled right: 29 of 30; wrong shown: 0.
+- Bar (at most 1 wrong, at least 27 of 30 handled right): met.
+- The one miss is a hidden figure, not a wrong one; left as is (no tuning).
+
+Steps 2 to 6 built as the Final Design says: `text_years(con, ids)` and
+`years_label()` in `jsa/scoring.py` (placeholders, chunked, empty-safe,
+read-only); a Jinja global `years_label` (plain string, never `|safe`);
+`card.html`, `job.html`, `pipeline.html`; Matches, `_pipeline_rows`, the
+Pipeline query, Turbo (its loaded texts), the job page and `jsa matches`;
+the Pipeline sort uses `years_shown`; `intake.py` labels a text figure. No
+change to `v_new_matches`, `jsa/db.py` or the schema. 12 new tests in
+`tests/test_years_on_cards.py`; `tests/test_empty_pipeline.py` passes.
+Deviation: the Matches page opens one short extra read-only connection for
+the shown cards' texts, after the list is capped.
+
+After, read only on the owner's tracker (counts):
+- Strong unreviewed matches (0.8+): 73 of 110 had no years on the card; now
+  45 (28 gain a text figure).
+- Open saved and ready jobs: 22 of 29 said "years not stated"; now 11.
+- All open postings: 1,523 of 1,873 had none; now 726. `text_years` over the
+  unenriched ones: 0.28 s.
+- Matches page timing before and after: not measured.
+- Turbo and the CLI were checked by tests only (Turbo) and not at all (CLI
+  print path); not looked at in a browser.
+
+
+## Review and merge (2026-12-07)
+Reviewer: PASS. Full suite 2448 OK (29 skipped), scan clean, measured counts
+recomputed read only and matching. The reviewer asked the owner to confirm
+the bar's reading: the builder counted a correct hide as handled right
+(sample D: 25 shown, all correct, 29 of 30 handled right), while a literal
+reading of "27 of the figures shown" would need 27 shown. The owner then
+said "Fix, then merge". Fixed two count labels (the ADR 0032 note's saved and
+ready count, the round-1 test count). Two earlier branch commits carry a
+Sonnet co-author trailer; left as is (no history rewrite). Not measured: the
+Matches page timing, the CLI print path, the dashboard in a browser.
