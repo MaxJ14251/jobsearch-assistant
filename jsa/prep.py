@@ -1,11 +1,11 @@
 """Interview preparation generated from a specific posting.
 
-Two questions arrive in nearly every screen for this candidate, and both are
-answerable well — but only if the answer is prepared rather than improvised:
+Two questions can arrive in nearly every screen, and both are answerable
+well — but only if the answer is prepared rather than improvised:
 
-  * The employment gap since November 2023.
-  * The degree that was never conferred, against the 57% of matched postings
-    that state a degree requirement.
+  * An employment gap, dated from the profile (`jsa.facts.gap_since`).
+  * Education, described exactly as the profile records it, against the
+    matched postings that state a degree requirement.
 
 The second is where a model will quietly do damage. Asked to write a confident
 answer, it reaches for fluent phrasing — "my degree in Computer Science",

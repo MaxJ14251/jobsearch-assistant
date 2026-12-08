@@ -2,8 +2,8 @@
 
 TestDegreeDenyList is the one that matters. A model asked to write a confident
 answer about education reaches for fluent phrasing — "my degree in Computer
-Science", "after I graduated" — which is natural, persuasive, and false. The
-candidate completed coursework; the degree was never conferred.
+Science", "after I graduated" — which is natural, persuasive, and false
+whenever the profile does not record a conferred degree.
 
 Fluent and false is exactly what a model produces unprompted, so every
 generated string is checked before it is stored.
@@ -121,7 +121,7 @@ class TestStandardDrills(unittest.TestCase):
             assert_no_degree_claim(q.question)
 
     def test_the_gap_drill_reads_the_profiles_own_dates(self):
-        """It said "November 2023" whatever the profile held (plan 17)."""
+        """It said one hardcoded date whatever the profile held (plan 17)."""
         from jsa.facts import gap_since
         gap = gap_since(PROFILE)
         drills = standard_drills(PROFILE)
