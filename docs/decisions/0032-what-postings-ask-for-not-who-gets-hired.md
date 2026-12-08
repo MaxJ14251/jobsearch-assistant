@@ -185,7 +185,7 @@ shows the posting's own stated figure where enrichment has none, marked
 "(from the text)", read by a stricter display-only rule (`stated_years`),
 never by the loose scoring rule. Measured on the owner's tracker, read only:
 of 73 strong unreviewed matches with no years on the card, 28 gain one; of 22
-open saved and ready jobs, 11 do. On an untouched hand-read sample of 30 (sample D) the shown figure was
+open saved and ready jobs with "years not stated", 11 gain one. On an untouched hand-read sample of 30 (sample D) the shown figure was
 right on 25 of 25 shown, 4 were rightly hidden and 1 wrongly hidden; the
 loose rule was right on 22 of 30. The sample before it (C, before the last
 fixes) was 21 of 25 shown against 17 of 30.

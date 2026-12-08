@@ -289,8 +289,9 @@ Measured, read only, counts only (open postings with a description: 1,851):
   the enrichment on 291; the old rule reads 345 and agrees on 250.
 - Matches page timing before and after: not measured (no page changed).
 
-Committed: `stated_years()` and `years_label()` in `jsa/scoring.py`, 19 new
-tests in `tests/test_scoring.py` (fictional text). Nothing calls them yet,
+Committed: `stated_years()` and `years_label()` in `jsa/scoring.py`, 23 new
+tests in `tests/test_scoring.py` (19 for `stated_years`, 4 for
+`years_label`; fictional text). Nothing calls them yet,
 so nothing user-visible changed.
 
 ## Build notes, second round (2026-12-07)
@@ -378,3 +379,14 @@ After, read only on the owner's tracker (counts):
 - Turbo and the CLI were checked by tests only (Turbo) and not at all (CLI
   print path); not looked at in a browser.
 
+
+## Review and merge (2026-12-07)
+Reviewer: PASS. Full suite 2448 OK (29 skipped), scan clean, measured counts
+recomputed read only and matching. The reviewer asked the owner to confirm
+the bar's reading: the builder counted a correct hide as handled right
+(sample D: 25 shown, all correct, 29 of 30 handled right), while a literal
+reading of "27 of the figures shown" would need 27 shown. The owner then
+said "Fix, then merge". Fixed two count labels (the ADR 0032 note's saved and
+ready count, the round-1 test count). Two earlier branch commits carry a
+Sonnet co-author trailer; left as is (no history rewrite). Not measured: the
+Matches page timing, the CLI print path, the dashboard in a browser.
