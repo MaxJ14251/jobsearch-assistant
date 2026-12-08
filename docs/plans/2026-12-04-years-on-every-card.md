@@ -1,5 +1,5 @@
 # Plan: Years on every card
-Status: stopped: step 1 precision count missed the owner's bar (3 wrong of 26 shown on the untouched sample; bar is at most 1)
+Status: stopped: second precision count (sample C, untouched) missed the bar: 4 wrong of 25 shown, 26 of 30 handled right
 Refinement passes: 1
 Proposed: 2026-12-04
 Approved: 2026-12-07
@@ -292,3 +292,43 @@ Measured, read only, counts only (open postings with a description: 1,851):
 Committed: `stated_years()` and `years_label()` in `jsa/scoring.py`, 19 new
 tests in `tests/test_scoring.py` (fictional text). Nothing calls them yet,
 so nothing user-visible changed.
+
+## Build notes, second round (2026-12-07)
+The owner asked for the two miss patterns from sample B to be fixed and the
+count repeated on a new sample, judged with no tuning on it.
+
+Fixes (tests first, fictional text, 4 new tests in `tests/test_scoring.py`):
+- A degree followed by "OR N years" with no "in lieu" wording (the clause
+  begins with "or", or "or" sits right before the figure after a degree
+  word) is no longer shown.
+- Figures under a duties heading ("In this role, you will", "Responsibilities",
+  "What you will do" and similar) are skipped, so a later requirements list
+  is read instead.
+
+Sample B again with the fixes (for information only, it was tuned on):
+25 figures shown, 25 correct, 0 wrong, 5 hidden. Sample A the same way: 0
+wrong.
+
+Sample C, the new untouched sample: seed 20261209, drawn by
+`random.Random(seed).sample(ids, 30)` from the same pool as before (open,
+`years_required IS NULL`, description not empty, `required_years()` reads a
+number; 969 postings; ids sorted ascending) after removing the 60 ids of
+samples A and B. Read by hand, counts only.
+- Old rule `required_years()`: 17 correct, 13 wrong.
+- `stated_years()`: figure shown on 25, 21 correct, 4 wrong, 5 hidden (all 5
+  correctly: an "or N years in lieu of a degree" alternative). Handled right:
+  26 of 30.
+- The 4 wrong: 3 are the same kind, a company-history paragraph naming a
+  person's "N years at <employer>" that appears in three postings of one
+  employer (the figure is not a requirement; two of the three have a real
+  requirement further down); 1 is a mid-line "N year+ ... preferred" figure
+  (the line says "preferred" but does not start with it).
+- Bar: at most 1 wrong and at least 27 of 30 handled right. 4 wrong and 26 of
+  30. Missed, so the build stops again. No more tuning was done on C.
+
+Two things to weigh before another round: the 3 wrong are one employer's
+repeated paragraph, so that miss is correlated (it counts as 3 here, as 1
+kind); a rule that skips a figure not followed by an experience-like phrase,
+or reads only figures under a requirements-style heading when one exists,
+would likely fix both kinds, but it would need yet another fresh sample.
+Steps 2 to 6 were not started; nothing user-visible changed.

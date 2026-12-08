@@ -458,6 +458,18 @@ _TIME_FRAME_BEFORE_RE = re.compile(
 _OF_AFTER_RE = re.compile(r"\s+of\b", re.I)
 _COMMA_AFTER_RE = re.compile(r"\s*,")
 _FOR_BEFORE_RE = re.compile(r"\bfor\s+$", re.I)
+# "Bachelor's degree; OR 2+ years ...": the years are the way round the
+# degree, not the requirement (the clause begins with "or", or "or" sits
+# right before the figure after a degree word).
+_CLAUSE_SPLIT_RE = re.compile(r"[;:,(]\s*")
+_OR_START_RE = re.compile(r"or\b", re.I)
+_OR_BEFORE_FIGURE_RE = re.compile(r"\bor\s+(?:an?\s+|at\s+least\s+)?$", re.I)
+# A heading over a list of what the person will do: figures under it are not
+# the requirement ("In this role, you will: - 7+ years of ...").
+_DUTIES_HEADING_RE = re.compile(
+    r"(?:in\s+this\s+role|you\s+will|what\s+you(?:['’]ll|\s+will)\s+do|"
+    r"responsibilities|key\s+responsibilities|the\s+role|your\s+role|"
+    r"day[\s-]to[\s-]day|duties)\b", re.I)
 
 
 def _is_heading(line: str) -> bool:
@@ -498,13 +510,17 @@ def stated_years(description: str | None, country: str | None = None) -> int | N
     if extra:
         patterns.append(_pattern(extra))
     in_optional_section = False
+    in_duties_section = False
+    previous = ""                                    # the sentence before this one
     for line in description.splitlines():
         optional_line = bool(_OPTIONAL_LINE_RE.match(_BULLET_RE.sub("", line).lower()))
         if _is_heading(line):
             in_optional_section = optional_line
-        if optional_line or in_optional_section:
+            in_duties_section = bool(_DUTIES_HEADING_RE.match(_BULLET_RE.sub("", line).strip()))
+        if optional_line or in_optional_section or in_duties_section:
             continue
         for sentence in _SENTENCE_SPLIT_RE.split(line):
+            prior, previous = previous, sentence
             if _IN_LIEU_RE.search(sentence) and _DEGREE_WORD_RE.search(sentence):
                 continue
             found = sorted((m for pat in patterns for m in pat.finditer(sentence)),
@@ -525,6 +541,11 @@ def stated_years(description: str | None, country: str | None = None) -> int | N
                     continue
                 if _FOR_BEFORE_RE.search(before) and _COMMA_AFTER_RE.match(after):
                     continue
+                if _DEGREE_WORD_RE.search(prior + " " + before):
+                    clause = _CLAUSE_SPLIT_RE.split(before)[-1]
+                    if (_OR_START_RE.match(clause.lstrip())
+                            or _OR_BEFORE_FIGURE_RE.search(before)):
+                        continue
                 return value
     return None
 

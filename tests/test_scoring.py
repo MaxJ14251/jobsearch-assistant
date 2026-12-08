@@ -625,6 +625,39 @@ class TestStatedYears(unittest.TestCase):
             self.assertIsNone(self.read(text), text)
         self.assertEqual(self.read("Grow in 2-3 years. 4 years of experience required."), 4)
 
+    # Found on the second 30-posting count (sample B, 2026-12-07), then fixed.
+    def test_or_years_path_next_to_a_degree_is_not_shown(self):
+        for text in ("<p>Bachelor's degree; OR 2+ years of professional experience in support</p>",
+                     "<p>Bachelor's degree or 4 years of experience in support</p>",
+                     "<p>Bachelor's degree in a related field, OR a high school diploma "
+                     "and 6+ years of experience in support</p>",
+                     "<p>Bachelor's degree in business</p><p>OR 5 years of experience in sales</p>"):
+            self.assertIsNone(self.read(text), text)
+
+    def test_or_path_keeps_the_figure_that_is_not_the_alternative(self):
+        text = "<p>Bachelor's degree; OR 6 years of support work.</p><p>2+ years of support experience</p>"
+        self.assertEqual(self.read(text), 2)
+        # "or" inside a degree phrase is not an alternative to the years.
+        text = "<p>Bachelor's degree in CS or a related field, and 3 years of experience.</p>"
+        self.assertEqual(self.read(text), 3)
+        # No degree named: an "or" before a figure is not an alternative to one.
+        self.assertEqual(self.read("<p>Sales or support, 4 years of experience.</p>"), 4)
+
+    def test_duties_list_figure_is_skipped_for_the_requirements_list(self):
+        text = ("<p>In this role, you will:</p><ul><li>7+ years of experience as an engineer</li>"
+                "<li>Build tools</li></ul>"
+                "<p>You might thrive in this role if you have:</p>"
+                "<ul><li>4+ years of experience as an engineer</li></ul>")
+        self.assertEqual(self.read(text), 4)
+        text = ("<p>Responsibilities</p><ul><li>Lead teams with 8 years of history in the field</li>"
+                "<li>Mentor people with 9 years of tenure</li></ul>")
+        self.assertIsNone(self.read(text))
+
+    def test_requirements_heading_after_duties_reads_normally(self):
+        text = ("<p>What you will do:</p><p>Run onboarding.</p>"
+                "<p>Qualifications:</p><p>3 years of onboarding experience</p>")
+        self.assertEqual(self.read(text), 3)
+
     def test_stated_years_leaves_required_years_alone(self):
         text = "2+ years required, 5 years preferred"
         self.assertEqual(required_years(text), 5)
