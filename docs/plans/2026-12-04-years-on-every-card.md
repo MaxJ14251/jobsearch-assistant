@@ -1,8 +1,8 @@
 # Plan: Years on every card
-Status: proposed
+Status: approved
 Refinement passes: 1
 Proposed: 2026-12-04
-Approved:
+Approved: 2026-12-07
 
 ## Goal
 When a posting's text says how many years it asks for, the owner sees it
@@ -225,3 +225,14 @@ measure `stated_years` cost on all open descriptions.
 
 Dissent: none. Owner decisions still open: the precision bar, render-time
 vs stored column (council recommends render time), and the label.
+
+## Owner decisions 2026-12-07
+The owner approved the plan in chat ("Approve as recommended"), with every
+recommendation:
+- Precision bar: at least 27 of the 30 figures shown in the seeded sample
+  correct, and no more than 1 wrong. The build stops after step 1 if the
+  count misses this.
+- Compute at render time, as in the council's Final Design (no new column,
+  no change to `v_new_matches`, `jsa/db.py` or the schema).
+- Label: "3+ yrs (from the text)" for the rule's figure, "3+ yrs" for
+  enrichment's.
