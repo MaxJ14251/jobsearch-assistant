@@ -390,3 +390,8 @@ said "Fix, then merge". Fixed two count labels (the ADR 0032 note's saved and
 ready count, the round-1 test count). Two earlier branch commits carry a
 Sonnet co-author trailer; left as is (no history rewrite). Not measured: the
 Matches page timing, the CLI print path, the dashboard in a browser.
+
+## Owner confirmation (2026-12-08)
+The owner confirmed in chat the reading of the precision bar used for the
+merge: a figure correctly hidden counts as handled right. On sample D that
+gives 29 of 30 handled right and 0 wrong figures shown, which meets the bar.
