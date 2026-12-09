@@ -106,6 +106,10 @@ class FetchResult:
     # limit and paused them all. No request went out, so it did not fail
     # either, and it does not add to the feed's failure streak (2026-12-03).
     not_reached: bool = False
+    # Stopped partway by a rate limit after some searches answered (the UK's
+    # aggregators, ADR 0041): what came back is stored, and the limit counts
+    # toward the feed's streak and back-off, as a Workday limit met partway does.
+    partial: bool = False
 
 
 # A caller that must limit where requests go (jsa find's host allowlist)
@@ -982,12 +986,282 @@ def fetch_usajobs(entry: dict[str, Any]) -> FetchResult:
     return FetchResult(True, list(jobs.values()), "ok")
 
 
+# --- Adzuna and Reed (the UK's job aggregators, ADR 0041) -------------------
+# Two job aggregators with a published developer API, read only with the
+# owner's own key from .env, and only for a profile working in the UK (the
+# UK pack lists both in SOURCE_KINDS). Never their web pages.
+#
+# Asked about the profile's own towns and target titles, as The Muse is
+# asked about its cities: one page per (town, title) pair, at most
+# AGGREGATOR_MAX_REQUESTS a run, a polite pause between requests, and a stop
+# at the first 429. A remote entry ("Remote (UK)") names no town to ask about.
+#
+# Adzuna (developer.adzuna.com, terms read 2026-12-08): permitted for
+# "Personal job search"; the free tier "is intended for evaluating the API",
+# with limits shown only in the account; each displayed advert is labelled
+# "Adzuna", linked to adzuna.co.uk (CREDITS, and the card and job page).
+# app_id and app_key travel in the query string, so a request URL is never
+# put in a status, an exception message or a log line.
+# Salaries Adzuna predicts (salary_is_predicted) are its Jobsworth estimates,
+# not the employer's figure: never read as pay.
+#
+# Reed (reed.co.uk/developers/jobseeker, read 2026-12-08): the key is the
+# basic-auth username with an empty password; search returns at most 100
+# results a request; a salary set hidden is not returned. The developer pages
+# publish no terms beyond that and no rate limit. Only postings by direct
+# employers are asked for (postedByDirectEmployer): an agency's posting names
+# the agency, not the employer, and cannot be matched to an employer's board.
+
+ADZUNA_BASE = "https://api.adzuna.com/v1/api/jobs/gb/search/1"
+REED_BASE = "https://www.reed.co.uk/api/1.0/search"
+AGGREGATOR_MAX_REQUESTS = 8
+ADZUNA_PAGE_SIZE = 50
+REED_PAGE_SIZE = 100
+KM_PER_MILE = 1.609344
+# The country both search, and whose pack reads their places and pay.
+AGGREGATOR_COUNTRY = "GB"
+
+# Who a posting from each aggregator credits, and where the credit links.
+CREDITS = {"adzuna": ("Adzuna", "https://www.adzuna.co.uk"),
+           "reed": ("Reed", "https://www.reed.co.uk")}
+
+
+def adzuna_url(entry: dict[str, Any]) -> str:
+    return ADZUNA_BASE
+
+
+def reed_url(entry: dict[str, Any]) -> str:
+    return REED_BASE
+
+
+def _searches(entry: dict[str, Any]) -> list[tuple[str, str]]:
+    """(town, title) pairs to ask about, towns first, capped per run."""
+    towns = [str(t).strip() for t in entry.get("locations") or []
+             if str(t).strip() and not REMOTE_WORDS.search(str(t))]
+    titles = [str(t).strip() for t in entry.get("titles") or [] if str(t).strip()]
+    return [(town, title) for town in towns for title in titles][:AGGREGATOR_MAX_REQUESTS]
+
+
+REMOTE_WORDS = re.compile(r"\b(remote|anywhere|work from home)\b", re.I)
+
+
+def _aggregator_location(names: list[str]) -> str:
+    """The most specific name a UK posting's place has that the UK pack
+    places, with the country after it so its country is never in doubt:
+    ["UK", "London", "East London", "Shoreditch"] -> "Shoreditch, UK"."""
+    from . import countries, places
+    names = [n.strip() for n in names if n and n.strip()]
+    with countries.using(AGGREGATOR_COUNTRY):
+        for name in reversed(names):
+            if places.resolve(name):
+                return f"{name}, UK"
+    return f"{names[-1]}, UK" if names else "UK"
+
+
+def _period_of(low: float, high: float) -> str | None:
+    """A figure's period by its size, in the UK's pounds: a year's pay or an
+    hour's. A day rate (£450) is neither, and is not read."""
+    from . import countries
+    pack = countries.get(AGGREGATOR_COUNTRY)
+    for period, (lo, hi) in (("year", pack.ANNUAL_BOUNDS), ("hour", pack.HOURLY_BOUNDS)):
+        if lo <= low <= high <= hi:
+            return period
+    return None
+
+
+def _gbp(low: Any, high: Any, board: str, annual_only: bool = False):
+    try:
+        pair = salary._pair(low or None, high or None)
+    except ValueError:
+        return None
+    if not pair:
+        return None
+    period = _period_of(*pair)
+    if period is None or (annual_only and period != "year"):
+        return None
+    from . import countries
+    return salary._combine([(*pair, period, countries.get(AGGREGATOR_COUNTRY).CURRENCY)],
+                           board)
+
+
+def _adzuna_job(item: dict[str, Any]) -> dict[str, Any] | None:
+    url = (item.get("redirect_url") or "").strip()
+    ident = str(item.get("id") or "").strip()
+    if not url or not ident:
+        return None
+    where = item.get("location") or {}
+    location = _aggregator_location(list(where.get("area") or [])
+                                    or [where.get("display_name") or ""])
+    desc = strip_html(item.get("description"))
+    predicted = str(item.get("salary_is_predicted") or "0") == "1"
+    return {
+        "external_id": ident,
+        "employer": ((item.get("company") or {}).get("display_name") or "").strip(),
+        "title": strip_html(item.get("title")),
+        "department": (item.get("category") or {}).get("label"),
+        "location": location,
+        "remote": classify_remote(location, desc),
+        "employment_type": norm_employment(item.get("contract_time")),
+        "url": url,
+        "description": desc,
+        "description_hash": content_hash(desc),
+        "posted_at": item.get("created"),
+        # Adzuna gives a year's figures; a predicted one is never pay.
+        "pay": None if predicted else _gbp(item.get("salary_min"), item.get("salary_max"),
+                                           "Adzuna", annual_only=True),
+        "dedup_in": AGGREGATOR_COUNTRY,
+    }
+
+
+def _reed_date(text: Any) -> str | None:
+    """Reed's "08/12/2026" (day first) as "2026-12-08"."""
+    m = re.fullmatch(r"(\d{2})/(\d{2})/(\d{4})", str(text or "").strip())
+    return f"{m.group(3)}-{m.group(2)}-{m.group(1)}" if m else None
+
+
+def _reed_place(name: str) -> str:
+    """Reed's locationName, which is usually the employer's full postcode
+    ("SW1A1AA"): kept as its district only ("SW1A"), as a home postcode is."""
+    from . import countries
+    pack = countries.get(AGGREGATOR_COUNTRY)
+    name = (name or "").strip()
+    full = re.fullmatch(pack.POSTAL_CODE, name)
+    if full and re.search(r"\d[A-Za-z]{2}$", name.replace(" ", "")):
+        return pack.postal_key(name)
+    return name
+
+
+def _reed_job(item: dict[str, Any]) -> dict[str, Any] | None:
+    url = (item.get("jobUrl") or "").strip()
+    ident = str(item.get("jobId") or "").strip()
+    if not url or not ident:
+        return None
+    location = _aggregator_location([_reed_place(item.get("locationName") or "")])
+    desc = strip_html(item.get("jobDescription"))
+    from . import countries
+    home = countries.get(AGGREGATOR_COUNTRY).CURRENCY
+    currency = str(item.get("currency") or home).upper()
+    return {
+        "external_id": ident,
+        "employer": (item.get("employerName") or "").strip(),
+        "title": strip_html(item.get("jobTitle")),
+        "department": None,
+        "location": location,
+        "remote": classify_remote(location, desc),
+        "employment_type": "unknown",
+        "url": url,
+        "description": desc,
+        "description_hash": content_hash(desc),
+        "posted_at": _reed_date(item.get("date")),
+        "pay": _gbp(item.get("minimumSalary"), item.get("maximumSalary"), "Reed")
+        if currency == home else None,
+        "dedup_in": AGGREGATOR_COUNTRY,
+    }
+
+
+def _aggregate(name: str, entry: dict[str, Any], ask, parse) -> FetchResult:
+    """Every (town, title) search of one aggregator, one row per posting.
+    `ask(client, town, title)` returns the response; `parse` its items."""
+    searches = _searches(entry)
+    if not searches:
+        # Not a failure: a profile with only remote locations, or no titles,
+        # has nothing to ask. Said once, and the run goes on.
+        return FetchResult(True, [], "skipped (no towns or titles to search: "
+                                     "job_search_preferences.locations, target_titles)")
+    jobs: dict[str, dict[str, Any]] = {}
+    try:
+        with _client() as client:
+            for n, (town, title) in enumerate(searches):
+                if n:
+                    time.sleep(POLITE_DELAY_S)
+                resp = ask(client, town, title)
+                if resp.status_code in (401, 403):
+                    return FetchResult(False, list(jobs.values()),
+                                       f"{name} refused the key ({resp.status_code}): "
+                                       "check it in .env")
+                if resp.status_code == 429:
+                    if jobs:
+                        return FetchResult(True, list(jobs.values()),
+                                           f"ok, stopped after {n} of {len(searches)} "
+                                           f"searches (rate limited by {name}, 429)",
+                                           partial=True)
+                    return FetchResult(False, [], f"rate limited by {name} (429)")
+                if resp.status_code >= 400:
+                    return FetchResult(False, list(jobs.values()),
+                                       f"{name} answered {resp.status_code}")
+                for job in parse(resp.json() or {}):
+                    jobs[job["external_id"]] = job    # one row across searches
+    except Exception as exc:  # noqa: BLE001
+        # The exception's type only: its text can hold the request URL, and
+        # Adzuna's key is in it.
+        return FetchResult(False, list(jobs.values()), f"{type(exc).__name__}")
+    return FetchResult(True, list(jobs.values()), "ok")
+
+
+def fetch_adzuna(entry: dict[str, Any]) -> FetchResult:
+    """UK postings near the profile's towns, for its target titles.
+
+    `locations`, `titles`, `radius_miles`, `app_id` and `app_key` are filled
+    in by discovery from the profile and .env. Without the id or the key it
+    is skipped, not failed."""
+    app_id = (entry.get("app_id") or "").strip()
+    app_key = (entry.get("app_key") or "").strip()
+    if not app_id or not app_key:
+        return FetchResult(True, [], "skipped (no ADZUNA_APP_ID / ADZUNA_APP_KEY; "
+                                     "register free at developer.adzuna.com)")
+    km = max(1, round(float(entry.get("radius_miles") or 30) * KM_PER_MILE))
+
+    def ask(client, town, title):
+        return client.get(ADZUNA_BASE, params={
+            "app_id": app_id, "app_key": app_key, "results_per_page": ADZUNA_PAGE_SIZE,
+            "what": title, "where": town, "distance": km, "sort_by": "date",
+            "content-type": "application/json"})
+
+    def parse(data):
+        for job in filter(None, map(_adzuna_job, data.get("results") or [])):
+            job["url"] = _without_value(job["url"], app_id)
+            yield job
+
+    return _aggregate("Adzuna", entry, ask, parse)
+
+
+def _without_value(url: str, secret: str) -> str:
+    """`url` without any query parameter whose value is `secret`: Adzuna's
+    links carry the app id (utm_source), and a link is stored and shown."""
+    from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+    parts = urlsplit(url)
+    if secret not in parts.query:
+        return url
+    kept = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if v != secret]
+    return urlunsplit(parts._replace(query=urlencode(kept)))
+
+
+def fetch_reed(entry: dict[str, Any]) -> FetchResult:
+    """UK postings by direct employers near the profile's towns, for its
+    target titles. `api_key` comes from .env; without it, skipped."""
+    key = (entry.get("api_key") or "").strip()
+    if not key:
+        return FetchResult(True, [], "skipped (no REED_API_KEY; "
+                                     "sign up free at reed.co.uk/developers)")
+    miles = max(1, round(float(entry.get("radius_miles") or 30)))
+
+    def ask(client, town, title):
+        return client.get(REED_BASE, auth=(key, ""), params={
+            "keywords": title, "locationName": town, "distanceFromLocation": miles,
+            "postedByDirectEmployer": "true", "resultsToTake": REED_PAGE_SIZE})
+
+    def parse(data):
+        return filter(None, map(_reed_job, data.get("results") or []))
+
+    return _aggregate("Reed", entry, ask, parse)
+
+
 # --- dispatch ---------------------------------------------------------------
 
 # Sources that show a window of postings, not everything open: a feed's latest
 # items, or a capped number of search pages per city. A posting gone from one may
 # only have scrolled off, where gone from an employer's own board means taken down.
-WINDOWED_KINDS = frozenset({"rss", "themuse", "usajobs"})
+WINDOWED_KINDS = frozenset({"rss", "themuse", "usajobs", "adzuna", "reed"})
 
 FETCHERS: dict[str, Callable[[dict[str, Any]], FetchResult]] = {
     "greenhouse": fetch_greenhouse,
@@ -1000,6 +1274,8 @@ FETCHERS: dict[str, Callable[[dict[str, Any]], FetchResult]] = {
     "rss": fetch_rss,
     "themuse": fetch_themuse,
     "usajobs": fetch_usajobs,
+    "adzuna": fetch_adzuna,
+    "reed": fetch_reed,
 }
 
 URL_BUILDERS: dict[str, Callable[[dict[str, Any]], str]] = {
@@ -1011,6 +1287,8 @@ URL_BUILDERS: dict[str, Callable[[dict[str, Any]], str]] = {
     "recruitee": recruitee_url,
     "themuse": themuse_url,
     "usajobs": usajobs_url,
+    "adzuna": adzuna_url,
+    "reed": reed_url,
 }
 
 REQUIRED_FIELDS: dict[str, tuple[str, ...]] = {
@@ -1024,6 +1302,8 @@ REQUIRED_FIELDS: dict[str, tuple[str, ...]] = {
     "rss": ("url",),
     "themuse": (),
     "usajobs": (),
+    "adzuna": (),
+    "reed": (),
 }
 
 

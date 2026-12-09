@@ -369,7 +369,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
     # discovery reads when the profile also follows it. No tracker either way.
     # The working country's own code is its home list, as with no flag: it
     # never makes a companies_us.yaml.
-    code = (getattr(args, "country", None) or "").strip().upper()
+    code = countries.canonical(getattr(args, "country", None))
     if code == countries.active().CODE:
         code = ""
     path = config.companies_path()
@@ -524,6 +524,12 @@ def cmd_matches(args: argparse.Namespace) -> int:
         print("no unreviewed matches")
         return 0
 
+    con = db.connect()
+    try:
+        from .web import source_credits
+        credits = source_credits(con, [row["job_id"] for row in rows])
+    finally:
+        con.close()
     for row in rows:
         score = row["match_score"] or 0.0
         variants = row["variant_count"] or 1
@@ -533,6 +539,10 @@ def cmd_matches(args: argparse.Namespace) -> int:
         print(f"\n[{score:.2f}] #{row['job_id']} {row['company']} — {row['title']}{extra}{tag}")
         print(f"       {row['location'] or 'location not stated'} ({row['remote']})")
         print(f"       {row['url']}")
+        if credits.get(row["job_id"]):
+            # Adzuna's terms: name it, and its site, wherever a listing shows.
+            name, link = credits[row["job_id"]]
+            print(f"       listing from {name}, {link}")
         flags = []
         # From the posting's text (ADR 0032), not the model's degree_required.
         dflag = degree.flag(row.get("degree_level"))
@@ -1790,7 +1800,8 @@ def main(argv: list[str] | None = None) -> int:
         "--write", action="store_true", help="record results back into companies.yaml"
     )
     p_verify.add_argument(
-        "--country", help="probe only this country's employer list (e.g. CA), "
+        "--country", help="probe only this country's employer list (e.g. CA, "
+                          "GB or UK), "
                           "the one read when your profile also follows it; "
                           "your home country's code is the same as no flag")
     p_verify.set_defaults(func=cmd_verify)

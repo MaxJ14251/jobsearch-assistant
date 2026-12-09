@@ -596,12 +596,39 @@ def find_duplicate(con: sqlite3.Connection, job: dict[str, Any]) -> int | None:
         "SELECT id, title, location, source_id FROM jobs "
         "WHERE company_id = ? AND closed_at IS NULL AND archived_at IS NULL",
         (job["company_id"],)).fetchall()
+    # A UK aggregator's posting (ADR 0041) names its town its own way
+    # ("London, UK" against a board's "London, United Kingdom - Deliveroo"):
+    # the same first town, read in that country's pack, is the same place too.
+    # Every other source compares the words only, as before.
+    from . import places
+    place_in = job.get("dedup_in")
+    mine = _first_place(job.get("location"), place_in) if place_in else None
     for row in rows:
         if row["source_id"] == job.get("source_id"):
             continue                      # same feed: the normal key handles it
-        if _norm(row["title"]) == title and _first_city(row["location"]) == city:
+        if _norm(row["title"]) != title:
+            continue
+        if _first_city(row["location"]) == city:
+            return int(row["id"])
+        theirs = _first_place(row["location"], place_in) if mine is not None else None
+        if theirs is not None and (theirs == mine
+                                   or places.miles(theirs, mine) <= SAME_PLACE_MILES):
             return int(row["id"])
     return None
+
+
+# Two first places this close are one place, for an aggregator's copy: Reed
+# names the employer's postcode district ("EC2A"), the board its town
+# ("London"); central London's districts are within a few miles of its centre.
+SAME_PLACE_MILES = 5.0
+
+
+def _first_place(location: Any, code: str):
+    """The first town a location names, read in country `code`'s pack."""
+    from . import countries, places
+    with countries.using(code):
+        found = places.parse(str(location or "").split(";")[0]).places
+    return found[0] if found else None
 
 
 def posted_date(stamp: str | None) -> date | None:

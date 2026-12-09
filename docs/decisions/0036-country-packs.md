@@ -125,3 +125,10 @@ is per thread since then, so a request or a discovery thread working in
 another country changes nothing for the others. With no `also_countries`,
 measured on a copy of the owner's tracker: 0 of 2,919 scores, reasons or pay
 readings changed, and the golden pages are byte-identical.
+
+## Note, 2026-12-08
+
+The United Kingdom is the third pack (ADR 0041), built without changing
+this design: the pack gained optional settings that only it sets
+(`TOWN_LISTS`, `PAY_WORDS`, `PAY_MARKS`, `POSTCODES_IN_LOCATIONS`), and
+`countries.canonical()` reads "UK" as GB.

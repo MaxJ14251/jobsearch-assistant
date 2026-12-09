@@ -41,12 +41,14 @@ links:
 # ---------------------------------------------------------------------------
 job_search_preferences:
   # Your home country, as a two-letter code. One per profile; left out, it is
-  # the US. Available: US, and CA (Canada: home_location is a postal code's
-  # first three characters, radius is in kilometres).
+  # the US. Available: US; CA (Canada: home_location is a postal code's
+  # first three characters, radius is in kilometres); and GB, or UK (the
+  # United Kingdom: home_location is a postcode district such as SW1A or a
+  # town, radius is in miles).
   # country: US
   # Other countries to follow as well, each shown apart (a switch on Matches);
   # left out, nothing changes. It does not say you may work there.
-  # also_countries: [CA]
+  # also_countries: [CA]          (or [GB], or [CA, GB])
   target_titles:
     - "AI Engineer"
     - "LLM Engineer"

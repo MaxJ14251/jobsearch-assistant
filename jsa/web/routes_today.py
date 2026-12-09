@@ -12,6 +12,7 @@ from urllib.parse import urlencode
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from .. import approvals, countries, db
+from . import source_credits
 from ..inbox import BEFORE_APPLIED
 
 # Matches at or above this are "strong", as on Pipeline's empty-state note.
@@ -165,6 +166,11 @@ def register(app, ctx) -> None:
             session = applyqueue.ready_to_apply(con)["items"]
             week = this_week(con)
             stale = stale_queue(con, session=session)
+            # An aggregator's listing names its source here too (ADR 0041).
+            shown = stale["items"] + session[:1]
+            credits = source_credits(con, [i["job_id"] for i in shown])
+            for item in shown:
+                item["credit"] = credits.get(item["job_id"])
             # Due and gone quiet, shown as two numbers so a date you set
             # stays distinct (2026-12-04). Quiet counts sent applications
             # only: a saved or ready job is not waiting on a reply (review
@@ -209,6 +215,9 @@ def register(app, ctx) -> None:
                 "FROM v_new_matches m WHERE m.match_score >= :strong "
                 f"AND {home_view} ORDER BY m.discovered_at DESC, m.match_score DESC LIMIT 5",
                 {**home_params, "strong": STRONG_MATCH})]
+            credits = source_credits(con, [m["job_id"] for m in newest])
+            for m in newest:
+                m["credit"] = credits.get(m["job_id"])
         finally:
             con.close()
         return render("today", "today", title="Today", counts=counts,

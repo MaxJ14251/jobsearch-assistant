@@ -1,4 +1,4 @@
-{% extends "base" %}{% block body %}
+{% extends "base" %}{% from "card" import credit_link %}{% block body %}
 <p class="eyebrow">{{ day }}</p>
 <h1>Today</h1>
 {% if msg %}<p class="note {{ 'bad' if bad else 'good' }}" role="status">{{ msg }}</p>{% endif %}
@@ -23,7 +23,7 @@
             <p class="meta">0 hides the target.</p>
           </details></div>
         <div class="row"><span>{% if week.days_since is none %}No applications sent yet{% elif week.days_since == 0 %}Last application sent today{% else %}{{ week.days_since }} {{ 'day' if week.days_since == 1 else 'days' }} since your last application{% endif %}</span></div>
-        {% if next_ready %}<a class="row" href="/job/{{ next_ready.job_id }}"><span class="two"><span>Next to apply to</span><span class="meta">{{ next_ready.title }}{% if next_ready.company %} · {{ next_ready.company }}{% endif %}</span></span></a>{% endif %}
+        {% if next_ready %}<a class="row" href="/job/{{ next_ready.job_id }}"><span class="two"><span>Next to apply to</span><span class="meta">{{ next_ready.title }}{% if next_ready.company %} · {{ next_ready.company }}{% endif %}</span></span></a>{% if next_ready.credit %}<div class="row meta">Listing from {{ credit_link(next_ready.credit) }}</div>{% endif %}{% endif %}
       </div>
     </section>
 
@@ -42,7 +42,7 @@
     {% if stale["items"] or stale.closed %}<section aria-labelledby="stale">
       <h2 id="stale" class="group-head">Quiet for {{ quiet_days }} days or more</h2>
       <div class="group glass stale">
-        {% for s in stale["items"] %}<div class="row"><span class="two"><a class="plain" href="/job/{{ s.job_id }}"><strong>{{ s.title }}</strong></a><span class="meta">{{ s.company }}{% if s.company %} · {% endif %}{{ s.status }}, quiet {{ s.quiet_days }} days</span></span>
+        {% for s in stale["items"] %}<div class="row"><span class="two"><a class="plain" href="/job/{{ s.job_id }}"><strong>{{ s.title }}</strong></a><span class="meta">{{ s.company }}{% if s.company %} · {% endif %}{{ s.status }}, quiet {{ s.quiet_days }} days{% if s.credit %} · listing from {{ credit_link(s.credit) }}{% endif %}</span></span>
           <span class="acts">
             {% if s.apply_url %}<a class="btn" data-apply="{{ s.job_id }}" href="{{ s.apply_url|safe_url }}" target="_blank" rel="noopener">Apply now</a>{% endif %}
             <form method="post" action="/job/{{ s.job_id }}/keep"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="ghost" title="Hide for 7 days">Keep</button></form>
@@ -65,7 +65,7 @@
     <section aria-labelledby="newest">
       <h2 id="newest" class="group-head">Newest strong matches</h2>
       {% if newest %}<div class="group glass">
-        {% for m in newest %}<a class="row" href="/job/{{ m.job_id }}"><span class="two"><strong>{{ m.title }}</strong><span class="meta">{{ m.company }}{% if m.location %} · {{ m.location }}{% endif %}</span></span><span class="score">{{ '%.2f'|format(m.match_score or 0) }}</span></a>
+        {% for m in newest %}<a class="row" href="/job/{{ m.job_id }}"><span class="two"><strong>{{ m.title }}</strong><span class="meta">{{ m.company }}{% if m.location %} · {{ m.location }}{% endif %}</span></span><span class="score">{{ '%.2f'|format(m.match_score or 0) }}</span></a>{% if m.credit %}<div class="row meta">Listing from {{ credit_link(m.credit) }}</div>{% endif %}
         {% endfor %}</div>
       {% else %}<p class="empty">No unreviewed match scores {{ strong_at }} or higher. <a class="plain" href="/?anywhere=1">See all matches</a>.</p>{% endif %}
     </section>

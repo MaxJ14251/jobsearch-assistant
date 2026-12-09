@@ -73,7 +73,9 @@ NEVER_SCAN = {
 # coordinate integers; some of them are bound to spell anybody's ZIP.
 # Statistics Canada's towns, postal areas and outline (ADR 0037) are the same
 # kind of public list: Toronto's longitudes alone begin -79.2..., which is
-# a run of digits in somebody's phone number.
+# a run of digits in somebody's phone number. ONS's UK towns, postcode
+# districts and outline (ADR 0041) are the same: 8,000 town names and their
+# coordinates.
 SKIP_PERSONAL_FILES = {
     ".env.example",
     "master_profile.example.yaml",
@@ -88,6 +90,9 @@ SKIP_PERSONAL_FILES = {
     "ca_basemap_coarse.json.gz",
     "ca_basemap_medium.json.gz",
     "ca_basemap_fine.json.gz",
+    "gb_places.csv.gz",
+    "gb_postcode_districts.csv.gz",
+    "gb_outline.json.gz",
 }
 
 # Credential shapes that are never acceptable, regardless of whose they are.
@@ -105,6 +110,9 @@ KEY_PATTERNS = [
     # Plan 29: the USAJOBS key with a value, anywhere but .env.
     ("USAJOBS API key in a settings line",
      re.compile(r"USAJOBS_API_KEY[ \t]*=[ \t]*[^\s#]+")),
+    # ADR 0041: the UK aggregators' keys with a value, anywhere but .env.
+    ("Adzuna or Reed key in a settings line",
+     re.compile(r"(?:ADZUNA_APP_ID|ADZUNA_APP_KEY|REED_API_KEY)[ \t]*=[ \t]*[^\s#]+")),
     # Suggest's own provider key (2026-11-02), with a value, anywhere but .env,
     # and a Google API key's shape.
     ("Suggest provider key in a settings line",

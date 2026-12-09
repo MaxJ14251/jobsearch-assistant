@@ -63,7 +63,7 @@ class TestUsingPerThread(unittest.TestCase):
 
     def test_an_unknown_code_raises_before_anything_changes(self):
         with self.assertRaises(KeyError):
-            with countries.using("GB"):
+            with countries.using("FR"):
                 pass
         self.assertIs(countries.active(), us)
 

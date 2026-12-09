@@ -16,16 +16,25 @@ from contextvars import ContextVar
 from types import ModuleType
 from typing import Iterator
 
-from . import ca, us
+from . import ca, gb, us
 
-PACKS: dict[str, ModuleType] = {us.CODE: us, ca.CODE: ca}
+PACKS: dict[str, ModuleType] = {us.CODE: us, ca.CODE: ca, gb.CODE: gb}
 DEFAULT = us.CODE
+# Codes people type that mean a pack under its ISO code: "UK" is the United
+# Kingdom's everyday code, GB its ISO one (ADR 0041).
+ALIASES = {"UK": gb.CODE}
+
+
+def canonical(code: str | None) -> str:
+    """"uk" -> "GB"; any other code upper-cased as typed."""
+    text = (code or "").strip().upper()
+    return ALIASES.get(text, text)
 
 
 def get(code: str | None = None) -> ModuleType:
     """The pack for a country code ("US"); the default when none is given.
     An unknown code raises KeyError: callers turn it into a plain message."""
-    return PACKS[(code or DEFAULT).strip().upper()]
+    return PACKS[canonical(code) or DEFAULT]
 
 
 def codes() -> list[str]:

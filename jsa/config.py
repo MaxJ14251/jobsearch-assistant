@@ -317,7 +317,7 @@ def parse_country(value: Any) -> str:
 
     if value is None or str(value).strip() == "":
         return countries.DEFAULT
-    code = str(value).strip().upper()
+    code = countries.canonical(str(value))
     if code not in countries.PACKS:
         raise ConfigError(
             f"master_profile.yaml: job_search_preferences.country is {value!r}. "
@@ -336,7 +336,7 @@ def parse_also_countries(value: Any, home: str) -> list[str]:
     items = value if isinstance(value, (list, tuple)) else [value]
     out: list[str] = []
     for item in items:
-        code = str(item or "").strip().upper()
+        code = countries.canonical(str(item or ""))
         if not code:
             continue
         if code not in countries.PACKS:

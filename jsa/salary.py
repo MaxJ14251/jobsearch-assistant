@@ -58,6 +58,14 @@ def _patterns(code: str) -> SimpleNamespace:
     pack = countries.get(code)
     sym = re.escape(pack.CURRENCY_SYMBOL)
     cur, low = pack.CURRENCY.upper(), pack.CURRENCY.lower()
+    # A pack's own words for a year's pay ("per annum", "p.a." in the UK, ADR
+    # 0041). The US and Canada have none, so their patterns are as before.
+    words = getattr(pack, "PAY_WORDS", ())
+    extra = (r"|\b(?:" + "|".join(words) + r")(?!\w)") if words else ""
+    # A pack's marks that head a pay line with no word (the UK's money bag).
+    marks = getattr(pack, "PAY_MARKS", ())
+    extra += ("|" + "|".join(map(re.escape, marks))) if marks else ""
+    unit_extra = ("|" + "|".join(words)) if words else ""
     return SimpleNamespace(
         range=re.compile(
             sym + r"\s?" + _NUMBER + r"\s?([kK])?"
@@ -68,11 +76,14 @@ def _patterns(code: str) -> SimpleNamespace:
         # intervenes.
         cue=re.compile(
             r"\b(pay|salary|salaries|compensation|base|wage|wages|ote|on-target|"
-            rf"earnings|hourly|annual|annually|annualized|per year|{low})\b",
+            rf"earnings|hourly|annual|annually|annualized|per year|{low})\b" + extra,
             re.I),
         total_label=re.compile(_TOTAL_LABEL_WORDS + rf"[^.{sym}]{{0,25}}$", re.I),
         cents=re.compile(sym + r"\s?\d{1,3}\.\d{2}\b"),
-        single=re.compile(sym + r"\s?" + _NUMBER + r"\s?([kKmMbB])?(?![\d,])"),
+        # A b followed by a lowercase letter starts a word: "£27,700 base" is
+        # no billions (Deliveroo's shape, ADR 0041). k and m read as before,
+        # so "$95kUSD" and "$90kpa" still do.
+        single=re.compile(sym + r"\s?" + _NUMBER + r"\s?([kKmM]|[bB](?![a-z]))?(?![\d,])"),
         single_cue=re.compile(
             r"\b(pay|salary|compensation|wage|rate|earnings|ote|starting at|zone \d)\b"
             rf"[^{sym}.]{{0,40}}$",
@@ -85,7 +96,7 @@ def _patterns(code: str) -> SimpleNamespace:
             + r"[^.]{0,80}?\bmaximum\b[^.$]{0,20}?" + sym + r"\s?" + _NUMBER, re.I),
         unit_after=re.compile(
             rf"^\s?(?:{low})?\s?(?:/\s?h(?:ou)?r\b|per\s+hour|an\s+hour|/\s?year|"
-            r"per\s+year|annually|a\s+year)",
+            r"per\s+year|annually|a\s+year" + unit_extra + ")",
             re.I),
     )
 

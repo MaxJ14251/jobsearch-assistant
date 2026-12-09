@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from contextlib import nullcontext
 from dataclasses import dataclass
 from datetime import date
@@ -83,6 +84,12 @@ def verify_sources(entries: list[dict[str, Any]] | None = None) -> list[SourceRe
                 SourceReport(entry["company"], entry.get("kind", "?"), "disabled")
             )
             continue
+        if countries.source_is_elsewhere(entry.get("kind", "")):
+            # Another country's aggregator would be asked about this
+            # profile's towns, which are not in its country: no request.
+            reports.append(SourceReport(entry["company"], entry.get("kind", "?"),
+                                        "skipped (another country)"))
+            continue
         result = sources.fetch(_verify_context(entry))
         reports.append(
             SourceReport(
@@ -151,6 +158,29 @@ def record_verified(path: Path, reports: list[SourceReport]) -> tuple[list[str],
     return turned_on, kept
 
 
+# Words an aggregator adds AT THE END of an employer's name that its own
+# board does not: Reed's "Monzo Bank Ltd" is the "monzo" of companies_gb.yaml
+# (ADR 0041). Only trailing ones, so "UK Power Networks" keeps its "UK".
+_LEGAL_WORDS = re.compile(
+    r"(?:[\s,.]+(?:ltd|limited|plc|llp|llc|inc|uk|group|holdings|bank|payments)\.?)+\s*$",
+    re.I)
+
+
+def _employer_slug(con, employer: str, kind: str) -> str:
+    """The slug an aggregator's employer is filed under. The UK's
+    aggregators (BY_TITLE) also find a company already known by its name
+    without legal words, so a posting lands on the employer's own row and its
+    copy from the employer's board is found; every other kind, as before."""
+    slug = _slug(employer)
+    if kind not in BY_TITLE:
+        return slug
+    short = _slug(_LEGAL_WORDS.sub("", employer))
+    for candidate in (slug, short):
+        if con.execute("SELECT 1 FROM companies WHERE slug = ?", (candidate,)).fetchone():
+            return candidate
+    return slug
+
+
 def _slug(name: str) -> str:
     """A company slug from a name, so an aggregator's "SpaceX" lands on the
     same row as the SpaceX board already in companies.yaml."""
@@ -164,7 +194,13 @@ def _slug(name: str) -> str:
 NATIONWIDE = {
     "themuse": {"api_key": "MUSE_API_KEY"},
     "usajobs": {"api_key": "USAJOBS_API_KEY", "email": "USAJOBS_EMAIL"},
+    # The UK's aggregators (ADR 0041), asked about towns and target titles.
+    "adzuna": {"app_id": "ADZUNA_APP_ID", "app_key": "ADZUNA_APP_KEY"},
+    "reed": {"api_key": "REED_API_KEY"},
 }
+# The nationwide sources that also search by the profile's target titles,
+# within its radius.
+BY_TITLE = frozenset({"adzuna", "reed"})
 
 
 def _verify_context(entry: dict[str, Any]) -> dict[str, Any]:
@@ -194,6 +230,8 @@ def _with_context(entry: dict[str, Any], prefs: Preferences) -> dict[str, Any]:
     import os
     settings = {field: os.environ.get(var, "")
                 for field, var in NATIONWIDE[entry["kind"]].items()}
+    if entry["kind"] in BY_TITLE:
+        settings.update(titles=list(prefs.target_titles), radius_miles=prefs.radius_miles)
     return {**entry, "locations": prefs.locations, **settings}
 
 
@@ -309,6 +347,11 @@ def discover(
                 continue
 
             seen: list[str] = list(result.skipped_ids) + list(result.deferred_ids)
+            if result.partial:
+                report.status = result.status
+                report.limited = True
+                report.known = repeat_limit
+                report.streak = (health["fail_streak"] or 0) + 1
             if result.deferred_ids:
                 report.status = (f"ok, {len(result.deferred_ids)} postings left for "
                                  "the next run (Workday rate limit)")
@@ -325,7 +368,7 @@ def discover(
                 employer = str(job.pop("employer", "") or "").strip()
                 if employer:
                     job_company_id = db.upsert_company(
-                        con, name=employer, slug=_slug(employer))
+                        con, name=employer, slug=_employer_slug(con, employer, kind))
                 seen.append(job["external_id"])
                 # Pay is read before scoring, because scoring ranks on it.
                 # The board's own pay field when it has one (n22), which is
@@ -365,7 +408,11 @@ def discover(
                 report.kept += 1
                 report.new += int(is_new)
 
-            db.close_missing_jobs(con, source_id, seen)
+            # An aggregator's answer is the newest few postings for a search,
+            # so a posting missing from it has aged off the page, not closed
+            # (ADR 0041); and a skipped one (no key) answered nothing at all.
+            if kind not in BY_TITLE:
+                db.close_missing_jobs(con, source_id, seen)
             db.mark_source_polled(con, source_id,
                                   report.status if report.limited else "ok",
                                   limited=report.limited)

@@ -1,4 +1,4 @@
-{% extends "base" %}{% block body %}
+{% extends "base" %}{% from "card" import credit_link %}{% block body %}
 <h1>Pipeline</h1>
 <p class="sub">{{ total|plural('live application') }}{% if overdue %} · <strong>{{ overdue }} overdue</strong>{% endif %} · moving a stage records that YOU said so</p>
 {% if msg %}<p class="note {{ 'bad' if bad else 'good' }}" role="status">{{ msg }}</p>{% endif %}
@@ -53,7 +53,7 @@
     <span class="flag ok" title="You recorded who referred you on the job page">referred</span>{% endif %}
     {% if stage == 'saved' %}<span class="flag">{{ '%d+ yrs'|format(r.years_required) if r.years_required is not none else 'years not stated' }}</span>
     <span class="flag">{{ 'posted %s'|format(r.posted_on) if r.posted_on else 'posting date unknown' }}</span>{% endif %}
-    {% set pf = posting_flag(r.closed_at, r.source_kind, r.source_polled) %}{% if pf %}<span class="flag" title="{{ pf.title }}">{{ pf.text }}</span>{% endif %}{% if r.elsewhere %}<span class="flag" title="Located in {{ r.elsewhere }} only">{{ r.elsewhere }}</span>{% endif %}
+    {% set pf = posting_flag(r.closed_at, r.source_kind, r.source_polled) %}{% if pf %}<span class="flag" title="{{ pf.title }}">{{ pf.text }}</span>{% endif %}{% if r.elsewhere %}<span class="flag" title="Located in {{ r.elsewhere }} only">{{ r.elsewhere }}</span>{% endif %}{{ credit_link(credit_of(r.source_kind)) }}
   </div>
   {% if r.status in ('saved', 'drafting', 'ready') %}<div class="status-line">{% if r.drafts.pending %}<a class="flag warn" href="/review">{{ r.drafts.pending|plural('draft') }} to review</a>
     {% elif r.drafts.approved %}<span class="flag ok">resume approved</span>
@@ -128,7 +128,7 @@
 {% for r in closed %}
 <div class="card" id="app-{{ r.job_id }}"><div class="row1"><span class="flag">{{ r.status }}</span>
   <span class="title"><a class="plain" href="/job/{{ r.job_id }}">{{ r.title }}</a></span>
-  <span class="co">{{ r.company }}</span></div>
+  <span class="co">{{ r.company }}</span>{{ credit_link(credit_of(r.source_kind)) }}</div>
   <div class="meta">history kept{% if r.last_activity_at %} · last activity {{ r.last_activity_at|localdate }}{% endif %}</div>
   <form method="post" action="/job/{{ r.job_id }}/stage" class="inline">
     <input type="hidden" name="csrf" value="{{ csrf }}">
