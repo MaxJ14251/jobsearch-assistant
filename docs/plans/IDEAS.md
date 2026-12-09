@@ -6,11 +6,10 @@ here is approved; the top idea not yet planned becomes the next plan when
 none is in hand. Competitor claims are only leads until a refinement pass
 sources them from a public page.
 
-Refreshed 2026-12-08 (age-on-match-cards built and merged, nothing drafting
-or proposed; night-shift notes read: the new
-2026-12-08-ai-job-matching-explained-scores.md, the five earlier notes
-unchanged). Tracker counts below dated 2026-12-08 unless an item says
-otherwise.
+Refreshed 2026-12-09 (requirement coverage approved and being built on
+plan/requirement-coverage, not merged; nothing drafting or proposed;
+night-shift notes: no new note since 2026-12-08, the six notes unchanged).
+Tracker counts below dated 2026-12-08 unless an item says otherwise.
 
 1. **Feed health across runs**: built on plan/feed-health, merged. Plan: `2026-12-03-feed-health.md`.
 2. **Follow-ups you answer in one press**: built on plan/follow-up-answers, merged. Plan: `2026-12-03-follow-up-answers.md`.
@@ -20,8 +19,9 @@ otherwise.
 6. **Years on every card**: built and merged into main (368c7be). Plan: `2026-12-04-years-on-every-card.md`.
 6a. **Country switch, US / Canada**: built on plan/country-switch, merged. Plan: `2026-12-06-country-switch.md`.
 7. **Posting age on every match card**: built on plan/age-on-match-cards, merged (90f85d8). Plan: `2026-12-07-age-on-match-cards.md`. Ranking by age still waits for `jsa outcomes --by age` to show age matters.
-7a. **Requirement coverage on the job page** (drafting, pass 1 on 2026-12-08; from night-shift note 2026-12-06-resume-tailoring.md): each line of the posting's requirements section marked "named in your profile" or "not found in your profile", no score. Measured 2026-12-08: of 152 open strong (0.8 or above) matches nobody has acted on, `jsa/listing.py` finds a requirements ("wants") section in 115, a median of 15 lines each (1,672 lines). Re-measured in pass 1: 185 of those lines (11%) name a keyword-bank word, and adding the claimed skills and project stacks only makes it 187, so about 9 in 10 lines would read "not found" whatever counts; how to show that is now the owner's decision in the plan. Competitor sourced: Jobscan's home page gives a "match rate" and recommends 75%. Small to medium, no paid calls. Plan: `2026-12-08-requirement-coverage.md`.
-7b. **Points per reason on the card** (from night-shift note 2026-12-08-ai-job-matching-explained-scores.md): beside each reason, what it added to the score (title, place, keywords, seniority, pay), so the score adds up on screen. Weights are fixed in `jsa/scoring.py` (0.45 / 0.25 / 0.20 / 0.10 inside 0.90, pay 0.10). Evidence is thin: the note's sources are search summaries only, and nothing in the tracker shows the owner misreading a score. Small, no paid calls; stored reasons are text, so old rows need a rescore or a second column (the owner's call).
+7a. **Requirement coverage on the job page** (from night-shift note 2026-12-06-resume-tailoring.md): approved 2026-12-09, being built on plan/requirement-coverage, not merged. Each requirement line marked "named in your profile" or "not found in your profile", no score. Plan: `2026-12-08-requirement-coverage.md`.
+7b. **Workday boards take turns** (drafting, pass 0 on 2026-12-09): ask the Workday boards longest-unasked first, so the one rate limit per run stops landing on the same board while the rest are never reached. Measured 2026-12-09: no Workday board has added a posting since 2026-11-15; in the last two daily runs 10 to 11 of 12 Workday boards were "not reached (Workday paused)"; 10 of 12 last asked 2026-12-04. Yield is modest (9 of 206 Workday postings at 0.8 or above; 0 applications), so it is a coverage fix. Small, no paid calls, no extra requests. Plan: `2026-12-09-workday-take-turns.md`.
+7c. **Points per reason on the card** (from night-shift note 2026-12-08-ai-job-matching-explained-scores.md): beside each reason, what it added to the score (title, place, keywords, seniority, pay), so the score adds up on screen. Weights are fixed in `jsa/scoring.py` (0.45 / 0.25 / 0.20 / 0.10 inside 0.90, pay 0.10). Evidence is thin: the note's sources are search summaries only, and nothing in the tracker shows the owner misreading a score. Small, no paid calls; stored reasons are text, so old rows need a rescore or a second column (the owner's call).
 8. **Screen-out check before saving**: re-measured: of 6 closed outcomes, 4 had no years stated and 2 asked within the profile's years; none asked for more. The years and degree flags already exist on cards. What is left became item 6; the rest waits for about 20 closed outcomes.
 9. **Interview to offer kit**: 1 interview in 28. Low leverage until interviews come. Medium. Includes the "interview day sheet" and "self-check on my own answer" (from night-shift note 2026-12-05-interview-prep.md); a live in-interview copilot is dropped (the person's words must be their own).
 9a. **Employer reply record** (from night-shift note 2026-12-07-ghost-jobs-stale-postings.md): per employer, applied N, heard back M. 6 closed outcomes today; waits for about 20, like item 8.
