@@ -1,6 +1,7 @@
 # ADR 0041 — The United Kingdom, the third country pack
 
-Status: built 2026-12-08 on branch `uk-pack`; waiting for the owner's review
+Status: accepted 2026-12-08: the owner reviewed it and chose to keep it;
+built on branch `uk-pack`, merged into main as 4cc4bf9
 Date: 2026-12-08
 Relates to: ADR 0036 (country packs), ADR 0037 (Canada, the pattern this
 follows), ADR 0040 (following a second country), ADR 0020 (postings the tool
@@ -14,6 +15,8 @@ Canadian result.
 
 The decisions were the lead engineer's, made without the owner, as the brief
 asked; each is listed with its reason so the owner can overturn any of them.
+On 2026-12-08, after a review that passed on the code, the owner said in
+chat to keep the pack as merged.
 
 ## Decisions
 
