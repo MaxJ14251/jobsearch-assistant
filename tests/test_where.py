@@ -116,8 +116,9 @@ class TestBoth(unittest.TestCase):
         self.assertEqual(
             of("Edmonton-Alberta-Canada; York-Pennsylvania-United States of America"),
             {"CA", "US"})
+        # The UK is a pack since ADR 0041, so it is named too.
         self.assertEqual(of("Canada; United States; United Kingdom; Germany"),
-                         {"CA", "US"})
+                         {"CA", "US", "GB"})
         self.assertEqual(of("Austin, TX; Toronto, ON"), {"CA", "US"})
 
     def test_us_beside_canada_in_a_list(self):

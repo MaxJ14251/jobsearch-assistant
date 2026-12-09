@@ -288,6 +288,12 @@ def _one(part: str) -> Place | None:
     bits = [b.strip() for b in re.split(r",", head_no_paren) if b.strip()]
     if not bits:
         return None
+    # "SW1A": a postcode district standing for a place, where the working
+    # pack's postings write one (POSTCODES_IN_LOCATIONS, the UK's Reed postings,
+    # ADR 0041). Every other pack reads locations as before.
+    if (len(bits) == 1 and getattr(_pack(), "POSTCODES_IN_LOCATIONS", False)
+            and re.fullmatch(_pack().POSTAL_CODE, bits[0])):
+        return from_zip(bits[0])
     # "San Francisco, New York City, Austin" is a LIST of cities, not one
     # city and a state. Only when nothing in it is a state: otherwise
     # "Los Angeles, CA" would be read as two cities.
@@ -374,7 +380,22 @@ def _many(part: str) -> list[Place]:
         if found:
             return list(dict.fromkeys(found))
     place = _one(part)
+    if place is None and getattr(_pack(), "TOWN_LISTS", False):
+        return _town_list(part)
     return [place] if place else []
+
+
+def _town_list(part: str) -> list[Place]:
+    """"Cardiff, London": towns joined by commas with no region, where the
+    working country's pack reads them (TOWN_LISTS, the UK, ADR 0041). Every
+    name must be a town found on its own, or none is taken."""
+    text = _noise(_pack().COUNTRY_NOISE).sub("", ARRANGEMENT.sub("", part)).strip(" ,-–—")
+    text = re.sub(r"\s*\(.*?\)\s*", " ", text)
+    bits = [b.strip() for b in text.split(",") if b.strip()]
+    if len(bits) < 2 or any(_state_of(b) for b in bits):
+        return []
+    found = [resolve(b) for b in bits]
+    return list(dict.fromkeys(found)) if all(found) else []
 
 
 def nearest(home: Place, placement: Placement | str) -> float | None:

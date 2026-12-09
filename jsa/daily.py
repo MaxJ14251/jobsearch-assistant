@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from . import db
+from .sources import CREDITS
 from .words import plural
 
 STEPS = ("backup", "discover", "inbox")
@@ -175,7 +176,9 @@ def summarize(con: sqlite3.Connection, since: str,
 
     home_view, home_params = home_clause(profile)
     new = con.execute(
-        "SELECT m.job_id, m.title, m.company, m.match_score FROM v_new_matches m "
+        "SELECT m.job_id, m.title, m.company, m.match_score, "
+        "(SELECT s.kind FROM jobs j JOIN sources s ON s.id = j.source_id "
+        "WHERE j.id = m.job_id) AS source_kind FROM v_new_matches m "
         f"WHERE m.discovered_at > :since AND {home_view} ORDER BY m.match_score DESC",
         {**home_params, "since": since}).fetchall()
     # "Due" is due today or overdue, and "drafts" are documents, as on Today
@@ -185,7 +188,10 @@ def summarize(con: sqlite3.Connection, since: str,
         "since": since,
         "new_matches": len(new),
         "top": [{"job_id": r["job_id"], "title": r["title"], "company": r["company"],
-                 "score": round(r["match_score"] or 0, 2)} for r in new[:5]],
+                 "score": round(r["match_score"] or 0, 2),
+                 # An aggregator's listing names its source (ADR 0041).
+                 **({"credit": CREDITS[r["source_kind"]]}
+                    if r["source_kind"] in CREDITS else {})} for r in new[:5]],
         "replies": con.execute("SELECT COUNT(*) FROM inbox_replies "
                                "WHERE state = 'pending'").fetchone()[0],
         "due": sum(1 for d in due if d.days_out is not None and d.days_out <= 0),
@@ -336,7 +342,8 @@ def report(result: Run) -> str:
     lines.append(f"since {db.local_time(result.summary.get('since'))}: "
                  + summary_line(result.summary))
     for t in result.summary.get("top") or []:
-        lines.append(f"  {t['score']:.2f}  #{t['job_id']} {t['company']} — {t['title']}")
+        credit = f" (listing from {t['credit'][0]}, {t['credit'][1]})" if t.get("credit") else ""
+        lines.append(f"  {t['score']:.2f}  #{t['job_id']} {t['company']} — {t['title']}{credit}")
     if result.summary.get("week"):
         lines.append(week_line(result.summary["week"]))
     calls = result.summary.get("model_calls") or {}

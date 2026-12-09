@@ -125,6 +125,14 @@ def posting_flag(closed_at: Any, kind: Any, polled_at: Any) -> dict[str, str] | 
 
 
 env.globals["posting_flag"] = posting_flag
+# Who a posting from an aggregator credits, by source kind (Adzuna's terms
+# ask for it wherever a listing shows, ADR 0041); None for every other kind.
+env.globals["credit_of"] = lambda kind: _credits().get(kind)
+
+
+def _credits():
+    from ..sources import CREDITS
+    return CREDITS
 # Miles (how distances are measured) as a whole number in the country's unit.
 env.filters["shown"] = lambda miles: round(countries.shown(miles))
 
@@ -369,10 +377,12 @@ def _pipeline_rows(con: sqlite3.Connection, where: list[str],
         f" WHERE a.archived_at IS NULL AND a.status NOT IN ({closed}) "
         f"   AND {' AND '.join(where)}", params).fetchall()
     out = []
+    credits = source_credits(con, [row["job_id"] for row in rows])
     for row in rows:
         card = _decode(row)
         card["status"] = STATUS_GROUP.get(card["stage"], "saved")
         card["key"] = f"app:{card['job_id']}"
+        card["credit"] = credits.get(card["job_id"])
         out.append(card)
     attach_text_years(con, out)
     return out
@@ -395,6 +405,23 @@ def _card_data(rows) -> dict[str, dict[str, Any]]:
             "found": row.get("discovered_at") or "",
             "score": row.get("match_score") or 0,
         }
+    return out
+
+
+def source_credits(con: sqlite3.Connection, job_ids: list[int]) -> dict[int, tuple[str, str]]:
+    """job id -> (name, link) for postings an aggregator's terms ask us to
+    credit wherever they are shown (Adzuna, ADR 0041). Empty for the rest."""
+    from ..sources import CREDITS
+    if not job_ids:
+        return {}
+    out = {}
+    for start in range(0, len(job_ids), 500):
+        chunk = job_ids[start:start + 500]
+        for row in con.execute(
+                "SELECT j.id, s.kind FROM jobs j JOIN sources s ON s.id = j.source_id "
+                f"WHERE j.id IN ({','.join('?' * len(chunk))})", chunk):
+            if row[1] in CREDITS:
+                out[row[0]] = CREDITS[row[1]]
     return out
 
 
@@ -777,9 +804,11 @@ def create_app(db_path: Path | None = None, output_dir: Path | None = None,
         listed = ("SELECT m.* FROM v_new_matches m WHERE "
                   f"{' AND '.join(where)} ORDER BY m.match_score DESC")
         rows = [_decode(r) for r in con.execute(listed, params).fetchall()]
+        credits = source_credits(con, [row["job_id"] for row in rows])
         for row in rows:
             row["status"] = "new"
             row["key"] = row.get("dedup_key") or f"job:{row['job_id']}"
+            row["credit"] = credits.get(row["job_id"])
         return rows
 
     def learn_state(con, prof) -> dict[str, Any] | None:

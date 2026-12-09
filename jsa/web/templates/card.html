@@ -1,10 +1,13 @@
+{# Adzuna's terms: each listing shown names Adzuna, linked to its site, at
+   least 116 by 23 pixels (ADR 0041). Every page credits through this. #}
+{% macro credit_link(c) %}{% if c %}<a class="plain credit" href="{{ c[1] }}" rel="noopener" title="Listing from {{ c[0] }}" style="display:inline-block;min-width:116px;min-height:23px;line-height:23px;margin-left:.5em">{{ c[0] }}</a>{% endif %}{% endmacro %}
 {% macro match_card(r, triage=none) %}
 <div class="card" data-key="{{ r.key }}" data-status="{{ r.status }}" id="job-{{ r.job_id }}">
   <div class="row1">
     <span class="score">{{ '%.2f'|format(r.match_score or 0) }}</span>
     {% if r.status != 'new' %}<span class="pill" title="Your application">{{ r.stage|replace('_',' ') }}</span>{% endif %}
     <span class="title"><a class="plain" href="/job/{{ r.job_id }}">{{ r.title }}</a></span>
-    <span class="co">{{ r.company }}</span>
+    <span class="co">{{ r.company }}</span>{{ credit_link(r.credit) }}
   </div>
   <div class="meta">{{ r.location or 'location not stated' }} · {{ r.remote }}
     {%- if r.miles is not none and r.remote != 'remote' %} · {{ r.miles|shown }} {{ country().DISTANCE_SHORT }} away

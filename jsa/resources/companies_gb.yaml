@@ -1,0 +1,392 @@
+# Employers for a United Kingdom profile (country: GB; ADR 0041).
+#
+# The US list (companies.yaml) is the US pack's starter list and Canada's is
+# companies_ca.yaml; this is the UK pack's. A clone working in the UK reads
+# and `jsa verify --write`s this file; an installed copy is seeded from it.
+# A profile elsewhere that also follows the UK reads it too (ADR 0040).
+#
+# How these 43 were chosen (2026-12-08): about 100 UK-headquartered or
+# UK-office employers were tried on Greenhouse, Lever and Ashby; these
+# answered with postings located in the UK (931 of them that day). Each
+# board was confirmed to be that employer's own -- a guessed token can be
+# someone else's board: Greenhouse's board name matched the company, and for
+# Lever and Ashby the postings name the company or its product. Four guessed
+# tokens were someone else's and are not here. The count after each is the
+# listings that day, in every country.
+#
+# Two job aggregators, Adzuna and Reed, are listed LAST, so the employers'
+# own boards are read first in a run and a job both carry is kept as the
+# employer's (ADR 0041). They are read through their own developer APIs with
+# your keys from .env, asked about your titles in your towns; without a key
+# each is skipped.
+#
+# Fields by kind:
+#   greenhouse/lever/ashby   board
+#   adzuna, reed             none: asked about your titles and towns, keys in .env
+
+sources:
+
+  - company: Deliveroo
+    slug: deliveroo
+    kind: greenhouse
+    board: deliveroo
+    hq: London
+    priority: 2
+    verified: true          # 192 listings
+
+  - company: Faculty
+    slug: faculty
+    kind: ashby
+    board: faculty
+    hq: London
+    priority: 2
+    verified: true          # 97 listings
+
+  - company: Graphcore
+    slug: graphcore
+    kind: greenhouse
+    board: graphcore
+    hq: Bristol
+    priority: 2
+    verified: true          # 142 listings
+
+  - company: Monzo
+    slug: monzo
+    kind: greenhouse
+    board: monzo
+    hq: London
+    priority: 2
+    verified: true          # 65 listings
+
+  - company: Lendable
+    slug: lendable
+    kind: ashby
+    board: lendable
+    hq: London
+    priority: 2
+    verified: true          # 58 listings
+
+  - company: Wayve
+    slug: wayve
+    kind: ashby
+    board: wayve
+    hq: London
+    priority: 2
+    verified: true          # 144 listings
+
+  - company: Trainline
+    slug: trainline
+    kind: ashby
+    board: trainline
+    hq: London
+    priority: 2
+    verified: true          # 40 listings
+
+  - company: Zopa
+    slug: zopa
+    kind: lever
+    board: zopa
+    hq: London
+    priority: 2
+    verified: true          # 34 listings
+
+  - company: ElevenLabs
+    slug: elevenlabs
+    kind: ashby
+    board: elevenlabs
+    hq: London
+    priority: 2
+    verified: true          # 86 listings
+
+  - company: Isomorphic Labs
+    slug: isomorphic-labs
+    kind: greenhouse
+    board: isomorphiclabs
+    hq: London
+    priority: 2
+    verified: true          # 41 listings
+
+  - company: Quantexa
+    slug: quantexa
+    kind: ashby
+    board: quantexa
+    hq: London
+    priority: 2
+    verified: true          # 58 listings
+
+  - company: Motorway
+    slug: motorway
+    kind: ashby
+    board: motorway
+    hq: London
+    priority: 2
+    verified: true          # 21 listings
+
+  - company: Tide
+    slug: tide
+    kind: greenhouse
+    board: tide
+    hq: London
+    priority: 2
+    verified: true          # 86 listings
+
+  - company: Ebury
+    slug: ebury
+    kind: greenhouse
+    board: ebury
+    hq: London
+    priority: 2
+    verified: true          # 178 listings
+
+  - company: Multiverse
+    slug: multiverse
+    kind: ashby
+    board: multiverse
+    hq: London
+    priority: 2
+    verified: true          # 18 listings
+
+  - company: Funding Circle
+    slug: funding-circle
+    kind: ashby
+    board: fundingcircle
+    hq: London
+    priority: 2
+    verified: true          # 18 listings
+
+  - company: Kraken Technologies
+    slug: kraken-technologies
+    kind: ashby
+    board: krakentech
+    hq: London
+    priority: 2
+    verified: true          # 68 listings
+
+  - company: Zilch
+    slug: zilch
+    kind: ashby
+    board: zilch
+    hq: London
+    priority: 2
+    verified: true          # 17 listings
+
+  - company: Riverlane
+    slug: riverlane
+    kind: greenhouse
+    board: riverlane
+    hq: Cambridge
+    priority: 2
+    verified: true          # 29 listings
+
+  - company: OakNorth
+    slug: oaknorth
+    kind: ashby
+    board: oaknorth
+    hq: London
+    priority: 2
+    verified: true          # 35 listings
+
+  - company: PhysicsX
+    slug: physicsx
+    kind: greenhouse
+    board: physicsx
+    hq: London
+    priority: 2
+    verified: true          # 46 listings
+
+  - company: Moneybox
+    slug: moneybox
+    kind: ashby
+    board: moneybox
+    hq: London
+    priority: 2
+    verified: true          # 14 listings
+
+  - company: Synthesia
+    slug: synthesia
+    kind: ashby
+    board: synthesia
+    hq: London
+    priority: 2
+    verified: true          # 22 listings
+
+  - company: Accurx
+    slug: accurx
+    kind: ashby
+    board: accurx
+    hq: London
+    priority: 2
+    verified: true          # 12 listings
+
+  - company: Paddle
+    slug: paddle
+    kind: ashby
+    board: paddle
+    hq: London
+    priority: 2
+    verified: true          # 12 listings
+
+  - company: Modulr
+    slug: modulr
+    kind: greenhouse
+    board: modulrfinance
+    hq: London
+    priority: 3
+    verified: true          # 23 listings
+
+  - company: Farfetch
+    slug: farfetch
+    kind: lever
+    board: farfetch
+    hq: London
+    priority: 3
+    verified: true          # 40 listings
+
+  - company: Beamery
+    slug: beamery
+    kind: ashby
+    board: beamery
+    hq: London
+    priority: 3
+    verified: true          # 8 listings
+
+  - company: Moonpig
+    slug: moonpig
+    kind: lever
+    board: moonpig
+    hq: London
+    priority: 3
+    verified: true          # 10 listings
+
+  - company: Oxa
+    slug: oxa
+    kind: ashby
+    board: oxa
+    hq: Oxford
+    priority: 3
+    verified: true          # 8 listings
+
+  - company: Butternut Box
+    slug: butternut-box
+    kind: greenhouse
+    board: butternutbox
+    hq: London
+    priority: 3
+    verified: true          # 42 listings
+
+  - company: Snyk
+    slug: snyk
+    kind: ashby
+    board: snyk
+    hq: London
+    priority: 3
+    verified: true          # 34 listings
+
+  - company: Elliptic
+    slug: elliptic
+    kind: ashby
+    board: elliptic
+    hq: London
+    priority: 3
+    verified: true          # 23 listings
+
+  - company: Zego
+    slug: zego
+    kind: ashby
+    board: zego
+    hq: London
+    priority: 3
+    verified: true          # 9 listings
+
+  - company: PolyAI
+    slug: polyai
+    kind: greenhouse
+    board: polyai
+    hq: London
+    priority: 3
+    verified: true          # 9 listings
+
+  - company: GoCardless
+    slug: gocardless
+    kind: greenhouse
+    board: gocardless
+    hq: London
+    priority: 3
+    verified: true          # 23 listings
+
+  - company: Marshmallow
+    slug: marshmallow
+    kind: ashby
+    board: marshmallow
+    hq: London
+    priority: 3
+    verified: true          # 5 listings
+
+  - company: Improbable
+    slug: improbable
+    kind: ashby
+    board: improbable
+    hq: London
+    priority: 3
+    verified: true          # 4 listings
+
+  - company: Form3
+    slug: form3
+    kind: greenhouse
+    board: form3
+    hq: London
+    priority: 3
+    verified: true          # 6 listings
+
+  - company: Birdie
+    slug: birdie
+    kind: ashby
+    board: birdie
+    hq: London
+    priority: 3
+    verified: true          # 3 listings
+
+  - company: Freetrade
+    slug: freetrade
+    kind: ashby
+    board: freetrade
+    hq: London
+    priority: 3
+    verified: true          # 3 listings
+
+  - company: Juro
+    slug: juro
+    kind: ashby
+    board: juro
+    hq: London
+    priority: 3
+    verified: true          # 2 listings
+
+  - company: TrueLayer
+    slug: truelayer
+    kind: ashby
+    board: truelayer
+    hq: London
+    priority: 3
+    verified: true          # 5 listings
+
+
+  # ==========================================================================
+  # Job aggregators -- last, so the employers' own boards come first
+  # ==========================================================================
+
+  - company: Adzuna
+    slug: adzuna
+    kind: adzuna
+    careers_url: https://www.adzuna.co.uk
+    hq: nationwide
+    priority: 3
+    verified: true          # 50 listings for one search, 2026-12-08
+
+  - company: Reed
+    slug: reed
+    kind: reed
+    careers_url: https://www.reed.co.uk
+    hq: nationwide
+    priority: 3
+    verified: true          # 100 listings for one search, 2026-12-08

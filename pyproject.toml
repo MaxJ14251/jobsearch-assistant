@@ -36,7 +36,7 @@ jsa = "jsa.cli:main"
 Homepage = "https://github.com/MaxJ14251/jobsearch-assistant"
 
 [tool.setuptools]
-packages = ["jsa", "jsa.web", "jsa.countries", "jsa.countries.us", "jsa.countries.ca"]
+packages = ["jsa", "jsa.web", "jsa.countries", "jsa.countries.us", "jsa.countries.ca", "jsa.countries.gb"]
 include-package-data = false
 
 [tool.setuptools.package-data]

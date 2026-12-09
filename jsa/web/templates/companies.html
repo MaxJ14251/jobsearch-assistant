@@ -1,4 +1,4 @@
-{% extends "base" %}{% block body %}
+{% extends "base" %}{% from "card" import credit_link %}{% block body %}
 <h1>Companies</h1>
 <p class="sub">What each company's postings in your tracker ask for in education, read from the posting text. Companies with at least {{ minimum }} open postings.</p>
 <p class="note">{{ caveat }} These are the postings that matched your search, not each company's whole board.</p>
@@ -40,7 +40,7 @@
 {% if known %}<ul class="known">{% for co in known %}
   <li><strong>{{ co.name }}</strong>
     <span class="meta">{% for c in co.contacts %}{{ c.name }}{% if c.title %}, {{ c.title }}{% endif %} ({{ c.relationship or 'cold' }}){{ '; ' if not loop.last }}{% endfor %}</span>
-    {% if co.jobs %}<ul>{% for j in co.jobs %}<li><a class="plain" href="/job/{{ j.id }}">{{ j.title }}</a> <span class="meta">{{ j.status }}</span></li>{% endfor %}</ul>
+    {% if co.jobs %}<ul>{% for j in co.jobs %}<li><a class="plain" href="/job/{{ j.id }}">{{ j.title }}</a> <span class="meta">{{ j.status }}</span>{{ credit_link(j.credit) }}</li>{% endfor %}</ul>
     {% else %}<p class="meta">No saved or ready jobs here.</p>{% endif %}</li>
 {% endfor %}</ul>
 {% else %}<p class="empty">No one added yet.</p>{% endif %}

@@ -15,6 +15,15 @@ version number lives in one place, `jsa/__init__.py`.
   "years not stated" appears only when neither exists. The Pipeline years
   sort uses the figure shown. Display only: the years filter and scoring
   are unchanged.
+- **The United Kingdom** as a home country (`country: GB`, or `UK`) or a
+  followed one (`also_countries: [GB]`): UK towns (in English, Welsh and
+  Gaelic) and postcode districts from the Office for National Statistics,
+  pay in pounds, miles, 43 UK employers' boards, the right-to-work question,
+  and a UK switch on Matches. Optional Adzuna and Reed searches through
+  their own APIs (`ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `REED_API_KEY` in
+  `.env`; skipped without them), never storing a job an employer's board
+  already listed, and every Adzuna listing credited to Adzuna with a link
+  ([ADR 0041](docs/decisions/0041-the-united-kingdom.md)).
 
 ### Changed
 
@@ -41,6 +50,8 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Fixed
 
+- **"£27,700 base" is no longer read as billions**: a k/m/b after a figure
+  counts only when no letter follows it (every country).
 - **Keep no longer hides a follow-up you dated, and a crashed first run no
   longer costs the week its line.** `jsa due` hides only quiet, undated saved
   or ready jobs that you kept; a job with a due date is always listed. The

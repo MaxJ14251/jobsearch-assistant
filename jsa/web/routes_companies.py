@@ -34,6 +34,11 @@ def people_you_know(con) -> tuple[list[dict], list[dict]]:
             f"AND a.status IN ({marks}) ORDER BY a.status DESC, j.title", QUEUE):
         if j["company_id"] in by_company:
             by_company[j["company_id"]]["jobs"].append(dict(j))
+    from . import source_credits
+    listed = [j for entry in by_company.values() for j in entry["jobs"]]
+    credits = source_credits(con, [j["id"] for j in listed])
+    for j in listed:
+        j["credit"] = credits.get(j["id"])
     from ..approvals import CLOSED
     closed = tuple(sorted(CLOSED))
     # Real employers only: an aggregator feed is stored as a company named

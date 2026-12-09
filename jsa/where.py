@@ -72,7 +72,7 @@ def followed(profile) -> tuple[str, list[str]]:
 
 def view_of(country: str | None, also: list[str]) -> str | None:
     """Which followed country a `?country=` asks for; None is the home view."""
-    code = (country or "").strip().upper()
+    code = countries.canonical(country)
     return code if code in also else None
 
 
@@ -208,6 +208,29 @@ def _claims(code: str, location: str) -> bool:
                                or _places_something(pack, rest))
 
 
+def _only_shared_cities(code: str, location: str, found: set[str]) -> bool:
+    """True when `code` claims `location` only through bare large-city names
+    that another claiming country lists as large cities of its own."""
+    pack = countries.get(code)
+    large = getattr(pack, "LARGE_CITIES", None)
+    if not large:
+        return False
+    if _compiled(getattr(pack, "CLAIM_SIGNAL", pack.HOME_SIGNAL)).search(_fold(location)):
+        return False                       # "London, UK": named outright
+    with countries.using(code):
+        parts = [p.strip() for p in places.SPLIT.split(location) if p.strip()]
+        names = {_bare(p) for p in parts
+                 if not outside_home_country(p) and _bare(p) in large}
+        if not names:
+            return False
+        rest = "; ".join(p for p in parts if _bare(p) not in names)
+    if rest and _claims(code, rest):
+        return False
+    others = [getattr(countries.get(o), "LARGE_CITIES", None) or set()
+              for o in found - {code}]
+    return all(any(name in other for other in others) for name in names)
+
+
 def _weak(code: str, location: str) -> bool:
     signal = getattr(countries.get(code), "CLAIM_WEAK_SIGNAL", None)
     return bool(signal and _compiled(signal).search(_fold(location)))
@@ -226,6 +249,11 @@ def posting_countries(location: str | None, source_kind: str | None = None) -> f
     found: set[str] = set()
     if location:
         found = {code for code in countries.PACKS if _claims(code, location)}
+        if len(found) > 1:
+            # "Toronto; London": London is the UK's only as a bare large
+            # city, and Canada has a large London too (red-team, 2026-12-08).
+            kept = {code for code in found if not _only_shared_cities(code, location, found)}
+            found = kept or found
         if found:
             found |= {code for code in countries.PACKS
                       if _beside(code, location)}

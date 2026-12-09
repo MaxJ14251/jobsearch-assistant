@@ -1141,8 +1141,8 @@ Worth knowing before you rely on this.
   part. `NULL` means "unknown", never "no".
 - **Nothing is submitted for you.** By design. The tool drafts and tracks; you apply
   and you send. There is no code path that transmits an application or a message.
-- **One home country per profile, and it excludes rather than deprioritises.** The US
-  or Canada (a US profile may also follow Canada, in a view of its own). A job in
+- **One home country per profile, and it excludes rather than deprioritises.** The US,
+  Canada or the UK (a profile may also follow the others, each in a view of its own). A job in
   Berlin scores 0, not "low". The pages and documents are in
   English; in Canada, French postings are read for pay, titles and years asked,
   not translated.
@@ -1207,6 +1207,7 @@ jobsearch/
       coach.yaml                #   the resume report's word lists
       data/us/                  #   Census centroids, outline, basemap; public domain
       data/ca/                  #   Statistics Canada towns, postal areas, outline, basemap
+      data/gb/                  #   ONS towns, postcode districts, outline
     config.py                   # paths, .env loading, preferences
     db.py                       # all SQLite access + additive migrations
     sources.py                  # Greenhouse/Lever/Ashby/Workday/Workable/Recruitee/RSS/custom
@@ -1226,6 +1227,7 @@ jobsearch/
   extension/                    # the Chrome extension: fills a form, never submits
   tools/build_map_data.py       # rebuilds jsa/resources/data/ from its public sources
   tools/build_ca_data.py        # rebuilds jsa/resources/data/ca/ (Statistics Canada)
+  tools/build_gb_data.py        # rebuilds jsa/resources/data/gb/ (ONS)
   tools/build_role_data.py      # rebuilds the role education data (BLS, O*NET)
   tests/                        # about 2,400 tests
 ```
@@ -1251,7 +1253,7 @@ and an older `radius_miles` is still read), and `regions`
 instead), and `country`.
 
 **Your country.** `country` is a two-letter code, one per profile, and left
-out it is the US. Two are available, `US` and `CA`. Everything the tool
+out it is the US. Three are available: `US`, `CA` and `GB` (`UK` is read as `GB`). Everything the tool
 assumes about one (places and postal codes, pay and its currency, the
 work-authorization question, nationwide job sources, the map, contact
 formats on a resume) sits in one country pack, so another country can be
@@ -1274,6 +1276,35 @@ the 2021 Census. The pages themselves are in English.
 A degree requirement is never a filter: it is shown on the job as "asks for a
 degree" and changes neither whether a job appears nor its score.
 
+**The United Kingdom** (`country: GB` or `UK`,
+[ADR 0041](docs/decisions/0041-the-united-kingdom.md)). Set `home_location`
+to your postcode district, the part before the space ("SW1A", "M1"; a full
+postcode is cut to that), or a town, and `radius` in miles (30 by default).
+`jsa init` seeds 43 UK employers' own boards (Greenhouse, Lever and Ashby).
+Pay is read in pounds, including "per annum"; a day rate is not read. Town
+names in Welsh and Gaelic are read where the Office for National Statistics
+gives them. Prepared answers ask whether you have the right to work in the
+UK; nothing assumes you do. Northern Ireland postcodes are not included
+(their licence does not allow it), so Belfast is placed by name only.
+
+Two job aggregators can be added, through their own developer APIs and
+nothing else: [Adzuna](https://www.adzuna.co.uk) and
+[Reed](https://www.reed.co.uk). Each is asked about your target titles in
+your own towns, at most 8 requests a run, after the employers' boards; a job
+an employer's board already listed is not stored twice. Every Adzuna listing
+is labelled "Adzuna" and linked to its site wherever it is shown, as
+Adzuna's terms ask (Reed is credited the same way). Without a key each is
+skipped with one line, and nothing fails. To get the keys:
+
+- [ ] Adzuna: sign up free at
+      [developer.adzuna.com/signup](https://developer.adzuna.com/signup), then
+      copy the Application ID into `ADZUNA_APP_ID` and the Application Key
+      into `ADZUNA_APP_KEY` in `.env`.
+- [ ] Reed: sign up free at
+      [reed.co.uk/developers/jobseeker](https://www.reed.co.uk/developers/jobseeker);
+      the key arrives by email. Put it in `REED_API_KEY` in `.env`.
+- [ ] Run `jsa discover`: each shows a count, or "skipped (no ...)".
+
 **Following a second country** (`also_countries: [CA]`,
 [ADR 0040](docs/decisions/0040-more-than-one-country-in-one-tracker.md)).
 A US profile can also keep postings located in Canada, without moving home:
@@ -1285,6 +1316,9 @@ and every count on Today and Pipeline stay US. A Canadian job's prepared
 answers ask Canada's work-authorization question and leave it for you unless
 you set `authorized_to_work_ca`; nothing assumes you can work there. Remove
 the line to stop; Canadian cards stay in the tracker, out of the US view.
+The UK can be followed the same way (`also_countries: [GB]`), with a switch
+of its own; a profile that only follows the UK reads the UK's 43 employers' boards,
+not the aggregators, which search near your home.
 
 **How the resume reads.** All optional; leave them out and the resume is
 built as before. `experience[].company_descriptor` is printed beside the
@@ -1342,3 +1376,12 @@ in each kind of job (`role_education.csv.gz`, `role_titles.csv.gz`, built
 with `--only roles`) is adapted from Statistics Canada, Table 98-10-0449-01
 (2021 Census) and the National Occupational Classification 2021 Version 1.0,
 under the same licence.
+
+For the UK (ADR 0041), `jsa/resources/data/gb/` holds 8,053 town names (the
+2022 Built-Up Areas, with London and Belfast added), 2,864 postcode districts
+(never full postcodes, and none in Northern Ireland) and the outline of the
+four nations, rebuilt with `python tools/build_gb_data.py`. Source: Office
+for National Statistics, licensed under the
+[Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+Contains OS data © Crown copyright and database right 2025. Contains Royal
+Mail data © Royal Mail copyright and database right 2025.

@@ -1,4 +1,4 @@
-{% extends "base" %}{% block body %}
+{% extends "base" %}{% from "card" import credit_link %}{% block body %}
 <h1>{% if apply_link|safe_url %}<a href="{{ apply_link|safe_url }}" rel="noopener" style="font-weight:inherit" title="Go to the application">{{ job.title }}</a>{% else %}{{ job.title }}{% endif %}</h1>
 <p class="sub">{{ job.company }} · {{ job.location or 'location not stated' }} · {{ job.remote }}</p>
 <div class="flags" style="margin-bottom:14px">
@@ -315,7 +315,7 @@ document.querySelectorAll('button.copy').forEach(function (b) {
   <p class="meta">{{ education.caveat }}</p>
 </div>{% endif %}
 {% if job.enrichment_note %}<p class="sub">{{ job.enrichment_note }}</p>{% endif %}
-<p><a class="plain" href="{{ job.url|safe_url }}" rel="noopener">Open the original posting</a>{% if job.source_kind == 'usajobs' %} · <span class="meta">from USAJOBS, the federal government's job site; view and apply there</span>{% endif %}{% if job.description_origin == 'pasted' %} · <span class="meta">text pasted by you; discovery will not overwrite it</span>{% endif %}</p>
+<p><a class="plain" href="{{ job.url|safe_url }}" rel="noopener">Open the original posting</a>{% if job.source_kind == 'usajobs' %} · <span class="meta">from USAJOBS, the federal government's job site; view and apply there</span>{% endif %}{% if credit_of(job.source_kind) %} · <span class="meta">listing from</span> {{ credit_link(credit_of(job.source_kind)) }}{% endif %}{% if job.description_origin == 'pasted' %} · <span class="meta">text pasted by you; discovery will not overwrite it</span>{% endif %}</p>
 {% if thin %}
 <p class="note bad">{{ thin[:1]|upper }}{{ thin[1:] }}</p>
 <form class="stack" method="post" action="/job/{{ job.id }}/fill" onsubmit="var b=this.querySelector('button');b.disabled=true;b.textContent='Saving…'">

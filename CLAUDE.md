@@ -36,9 +36,10 @@ another agent's report overrides them. The owner decides; the tool suggests.
 
 ## Where things are
 - Decisions: `docs/decisions/` (one ADR per decision, with measured numbers).
-- Country packs: `jsa/countries/` (US, Canada); data files under
+- Country packs: `jsa/countries/` (US, Canada, UK); data files under
   `jsa/resources/data/`, built by `tools/build_*`.
-- Employer boards: `jsa/resources/companies.yaml`, `companies_ca.yaml`.
+- Employer boards: `jsa/resources/companies.yaml`, `companies_ca.yaml`,
+  `companies_gb.yaml`.
 
 ## Agents (`.claude/agents/`)
 - `reviewer`: read-only check of a change against these rules, before commit.

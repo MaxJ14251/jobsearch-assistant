@@ -79,3 +79,11 @@ stored for a fictional board mixing US and Canadian postings.
   names on Canada's map, `LARGE_CITIES` holds seven large cities inside a
   metro the map names once (Mississauga, Brampton and five more, plus "Quebec City" and "Sudbury"), because bare
   "Mississauga" was one of the measured board shapes.
+
+## Note, 2026-12-08
+
+The United Kingdom is the third pack (ADR 0041), built without changing
+this design: a profile may follow GB as it follows CA. Its
+aggregator sources (Adzuna, Reed) search near the profile's home, so a
+profile that only follows the UK skips them and reads the UK's employer
+boards.
