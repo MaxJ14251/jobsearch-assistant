@@ -1,7 +1,7 @@
 # Plan: Requirement coverage on the job page
-Status: drafting
+Status: proposed
 Refinement passes: 1
-Proposed: (the date it becomes proposed)
+Proposed: 2026-12-09
 Approved: (left empty; only the owner's session fills it in)
 
 From night-shift note 2026-12-06-resume-tailoring.md (backlog item 7a).
@@ -140,3 +140,6 @@ None.
   decision with options. Left drafting: one more pass to settle the
   matcher's edge cases (plurals, "C++", acronyms) on fictional fixtures
   and to re-check the counts.
+- 2026-12-09: the owner asked for a council review after pass 1, so the
+  owner's session marked it proposed. The planned pass on the matcher's
+  edge cases (plurals, "C++", acronyms) is left to the council's review.
