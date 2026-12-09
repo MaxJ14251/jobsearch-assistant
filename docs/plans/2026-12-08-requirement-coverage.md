@@ -143,3 +143,90 @@ None.
 - 2026-12-09: the owner asked for a council review after pass 1, so the
   owner's session marked it proposed. The planned pass on the matcher's
   edge cases (plurals, "C++", acronyms) is left to the council's review.
+
+## Council 2026-12-09
+Plan review, run at the owner's request (ADR 0039, `docs/council-rules.md`).
+Switches off, so this records the result only: Status stays `proposed`,
+no builder started, nothing merged or pushed. Two revision rounds (the
+maximum). Paid model calls: none.
+
+Vote: 5 of 5 YES (unanimous), on the round-2 spec below.
+- explorer: YES. Blast radius medium (shared job page, no schema or
+  scoring change, no protected path). Major under the small-fix gate.
+- tech-lead: YES. Pure, display-only, about 8 files.
+- red-team: YES. No blockers; four round-0 majors and two round-1 majors
+  answered; only minors left.
+- qa-security: YES, veto unused, on the test conditions below.
+- builder: YES on clarity after round 2 (NO after round 1: matcher rules
+  and counting unit were underspecified). Estimate 8 to 10 hours. Waits on
+  the owner's three decisions.
+
+### The matcher's edge cases (the pass the brainstormer did not run)
+Settled by the council; every rule gets a fictional test.
+- Unit: one entry per sentence of a `wants` line. `coverage()` splits;
+  `lines()` is not changed (Suggest uses it). No split after a period
+  when the word before it has 2 or fewer letters ("e.g.", "U.S.") or is
+  etc, vs, inc, ltd, co, jr, sr, no, approx. Long sentences are capped.
+- Terms (`tailor.profile_terms`): claimed = `ats_keywords.have`, every
+  `skills.*` list not in `UNPRINTED_SKILLS`, every `projects[].stack`;
+  parentheses stripped, split on " / " only ("CI/CD" stays whole),
+  deduped case-insensitively; empty or non-string items dropped. Blocking
+  = `_not_printable(profile)` (`skills.unverified_candidates`,
+  `ats_keywords.aspirational_do_not_claim`). A term on both sides is
+  blocking only.
+- Case, first rule that fits: blocking terms case-insensitive; claimed
+  terms of 2 or fewer letters (Go, R, C#) and a short fixed list of
+  ambiguous words (Excel, Swift, Spark, Ruby and similar) match the
+  profile's case; everything else case-insensitive ("python" matches).
+- Plurals: s/es on an all-letter last word of 3 or more letters only;
+  "-ies", "analyses" and "A.I." are recorded misses.
+- Boundaries: escaped terms with lookarounds, not `\b`. "C++", "C#",
+  ".NET", "Node.js" match; "SQL" not in "NoSQL" or "PostgreSQL"; "Java"
+  not in "JavaScript"; "R" not in "R&D"; "CI/CD" only as written. Unicode
+  dashes map 1:1 to "-" for matching only; the page shows the posting's
+  own characters.
+- Overlap: blocking spans first, then claimed, longest first; an
+  overlapping span is dropped. A sentence is named only if a claimed span
+  survives. Over-blocking is intended.
+- Page: under "From the posting's qualifications section", the line
+  "N requirements below name a term from your profile" (no ratio, omitted
+  at 0), named sentences in full with only the matched words highlighted
+  in a new neutral `.named` style (`review.html`'s `<mark>` means the
+  opposite), labelled "names from your profile: X", then the rest
+  collapsed. Autoescape only, no `|safe`. `tailor.term_pattern` and
+  `check_skills` unchanged. Golden pages: no job page gains the block.
+
+### QA-security's conditions for the build
+Escaped posting text, tested with script and onerror inputs; unclaimed
+terms never counted or highlighted, with tests for a term on both lists
+and a longer unclaimed phrase; `re.escape` on every term and a timed test
+of about 500 terms against a 200 KB posting; bad YAML types, empty or
+None inputs and terms empty after stripping never raise or give an empty
+pattern; "overlap" means overlapping, not adjacent; fictional fixtures
+only; tracker read only for the after-count; the golden fixtures asserted
+to have no headings.
+
+### Fixes to this plan's wording (for the builder, on approval)
+- Done when: the baseline is 11% (185 of 1,672), bank alone, not 12%.
+- Step 5: re-measure with the shipped terms and matcher and record both
+  sentences named and lines named (lines comparable with 185); the count
+  will differ from the Why figures. The 187 figure is superseded until
+  then (it may include a stack term that is also unclaimed).
+- Done when: under (b), each entry comes back with its named terms; the
+  page shows named entries and a collapsed count of the rest.
+- A claimed everyday word in the bank (for example a "sales" term) will
+  match everyday uses; that is by design, since the profile names it.
+
+### Recommendation on the three owner decisions
+1. Show: (b), only the sentences a profile term names, with the rest
+   collapsed under "N other requirements not matched to your profile".
+   With about 9 in 10 lines unnamed, (a) reads as a verdict; (c) loses a
+   free, honest view. Under (a) the build drops the collapse and labels
+   each other line "not found in your profile"; nothing else changes.
+2. Terms: the keyword bank plus the claimed skills lists and project
+   stacks, minus the unclaimed lists (which also block). Bank only would
+   change `profile_terms` and its tests only.
+3. Where: the job page only. On the review page `<mark>` already means
+   "not in your profile"; the spec has no review-page design, so adding
+   it later is new scope.
+These are the council's recommendations; the owner decides.
