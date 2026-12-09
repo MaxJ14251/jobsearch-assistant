@@ -1,8 +1,8 @@
 # Plan: Requirement coverage on the job page
-Status: proposed
+Status: approved
 Refinement passes: 1
 Proposed: 2026-12-09
-Approved: (left empty; only the owner's session fills it in)
+Approved: 2026-12-09
 
 From night-shift note 2026-12-06-resume-tailoring.md (backlog item 7a).
 
@@ -230,3 +230,15 @@ to have no headings.
    "not in your profile"; the spec has no review-page design, so adding
    it later is new scope.
 These are the council's recommendations; the owner decides.
+
+## Owner decisions (2026-12-09)
+The owner approved this plan in chat on 2026-12-09 "with the recommended
+options", which settles the three decisions as the council recommended:
+1. Show: (b), only the sentences a profile term names, with the rest
+   collapsed under "N other requirements not matched to your profile".
+2. Terms: the keyword bank plus the claimed skills lists and project
+   stacks, minus the unclaimed lists (which also block).
+3. Where: the job page only.
+The build follows the Council 2026-12-09 section (the matcher spec,
+QA-security's conditions and the wording fixes), which overrides the
+Steps above where they differ.
