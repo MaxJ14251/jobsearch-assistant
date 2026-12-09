@@ -116,3 +116,72 @@ the hover text says the date is "as the board gives it".
   wording from `jsa/sources.py` (board-stated dates everywhere), so no owner
   decision is left. Re-took the baseline (110 / 108). Dropped the unsourced
   survey figures. Made "Done when" checkable page by page. Set proposed.
+
+## Council 2026-12-08
+Votes (5/5 YES; `Council approves plans` is off, so the plan stays
+`proposed` for the owner):
+- tech-lead: VOTE: YES - display only, about 30 lines plus tests, no schema
+  or protected path; meets every "Done when" item once the build follows
+  the Final Design below.
+- explorer: VOTE: YES - medium blast radius (two owner pages, one shared
+  macro), no missed caller or breaking test; small debt.
+- red-team: VOTE: YES - no open blockers; its one major (the plan body
+  sends a builder to `schema.sql`) is closed by the override below.
+- qa-security: VOTE: YES - on condition that `posted_age` catches
+  `OverflowError`/`OSError`/`ValueError` from `db.posted_date` (with a test),
+  the loader keys rows on `job_id` falling back to `id`, and the build
+  follows the Final Design rather than Steps 2-3.
+- builder: VOTE: YES - clear and buildable, about 1.5-2.5 hours, 6 files,
+  about 8 tests.
+
+**The Final Design overrides Steps 2 and 3 and the `test_view_sync` "Done
+when" bullet.** No change to `v_new_matches`, `jsa/resources/schema.sql`
+(protected) or the `_pipeline_rows` SELECT. If the builder or reviewer
+finds any `schema.sql` change in the branch, stop and flag it. That bullet
+reads instead: no view or schema change; the full suite passes.
+
+Final Design:
+1. Tests first in `tests/test_matches_triage.py` (the `Tracker` fixture),
+   fictional rows, bare ISO dates computed from `date.today()`: Matches
+   (`/?anywhere=1`) shows "posted 12 days ago" on a dated card and
+   "posting date unknown" on an undated one; the same on `/turbo`; a saved
+   card shows its age after save and reload; helper unit tests with an
+   injected `today=` (today, 1 day, a future date, an unreadable stamp, an
+   overflowing all-digit stamp); a row with no `posted_at` key shows the
+   unknown text; a folded card shows its best copy's date. Assert on the
+   date, not the full hover text.
+2. `posted_age(stamp, today=None)` in `jsa/web/__init__.py` beside
+   `posting_flag`, registered in `env.globals`. It reads the stamp with
+   `db.posted_date` inside `try/except (OverflowError, OSError, ValueError)`.
+   The age in days is never below 0. Text: "posted today", "posted 1 day
+   ago", "posted N days ago". Title: "Posted <ISO date>, as the board gives
+   it for this copy", built from `date.isoformat()`, never the raw stamp.
+   Otherwise: "posting date unknown" / "The board gives no posting date".
+3. Matches: `attach_posted_at(con, rows)` beside `attach_text_years`
+   (`?` placeholders, chunks of 500, key `r.get("job_id", r.get("id"))`),
+   called in `routes_matches.matches` right after
+   `attach_text_years(shown_con, rows)`, which covers new cards and the
+   owner's own saved and applied cards.
+4. Turbo: no new helper; its existing by-id SELECT also reads `posted_at`
+   and sets `r["posted_at"]` in the existing loop.
+5. `card.html` flags row, after the years flag:
+   `{% set pa = posted_age(r.posted_at) %}<span class="flag" title="{{ pa.title }}">{{ pa.text }}</span>`
+   (autoescaped).
+6. CHANGELOG line, naming the folded-card limit. After-measure read-only
+   (`mode=ro`), counting cards whose helper output is a date, recorded here.
+Files: `jsa/web/__init__.py`, `jsa/web/routes_matches.py`,
+`jsa/web/routes_turbo.py`, `jsa/web/templates/card.html`,
+`tests/test_matches_triage.py`, `CHANGELOG.md`.
+
+Size: major (6 files, over the gate's 3; no protected path).
+
+Open majors: none.
+Accepted limits:
+- A folded card shows the best-scoring copy's date, so a repost can read
+  younger. The hover says "for this copy".
+- Near midnight an age can be a day off.
+- A future date reads "posted today", and the hover shows the raw date.
+Follow-up noted, not in this plan: Pipeline's "posted <date>" wording
+differs from the card's.
+
+Dissent: none. Paid model calls: none. Owner decisions: none.
