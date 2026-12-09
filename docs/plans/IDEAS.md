@@ -6,20 +6,22 @@ here is approved; the top idea not yet planned becomes the next plan when
 none is in hand. Competitor claims are only leads until a refinement pass
 sources them from a public page.
 
-Refreshed 2026-12-07 (years-on-every-card approved, nothing drafting or
-proposed; night-shift notes read: 2026-12-05-interview-prep.md,
-2026-12-06-resume-tailoring.md, 2026-12-07-ghost-jobs-stale-postings.md, and
-the two 2026-12-04 notes unchanged). Tracker counts below dated 2026-12-07.
+Refreshed 2026-12-08 (age-on-match-cards built and merged, nothing drafting
+or proposed; night-shift notes read: the new
+2026-12-08-ai-job-matching-explained-scores.md, the five earlier notes
+unchanged). Tracker counts below dated 2026-12-08 unless an item says
+otherwise.
 
 1. **Feed health across runs**: built on plan/feed-health, merged. Plan: `2026-12-03-feed-health.md`.
 2. **Follow-ups you answer in one press**: built on plan/follow-up-answers, merged. Plan: `2026-12-03-follow-up-answers.md`.
 3. **Warm paths to a referral**: built on plan/warm-paths, merged. Plan: `2026-12-04-warm-paths.md`.
 4. **Hook and scanner in worktrees**: built on plan/hook-python-in-worktrees, merged. Plan: `2026-12-04-hook-python-in-worktrees.md`.
 5. **A weekly apply plan**: built on plan/weekly-apply (phases 1, 2, 4), merged. Phase 3 (the "New this week" lane) not approved; approving it is the owner's call. Plan: `2026-12-04-weekly-apply-plan.md`.
-6. **Years on every card**: approved 2026-12-04; being built on plan/years-on-every-card (not merged; the builder's last commit says the precision bar is not yet met). Plan: `2026-12-04-years-on-every-card.md`.
+6. **Years on every card**: built and merged into main (368c7be). Plan: `2026-12-04-years-on-every-card.md`.
 6a. **Country switch, US / Canada**: built on plan/country-switch, merged. Plan: `2026-12-06-country-switch.md`.
-7. **Posting age on every match card** (proposed 2026-12-07, waiting for the owner; from night-shift note 2026-12-07-ghost-jobs-stale-postings.md): 123 of 125 open strong unreviewed matches carry a posting date, but match cards (Matches, Turbo) show none; only Pipeline's saved stage does. Of those 123: 5 posted in the last 7 days, 13 in 7 to 30, 50 in 30 to 90, 54 more than 90 days ago. Small, no paid calls. Plan: `2026-12-07-age-on-match-cards.md`. This is the display half of the old "Fresh first"; ranking by age still waits for `jsa outcomes --by age` to show age matters.
-7a. **Requirement coverage beside Approve** (from night-shift note 2026-12-06-resume-tailoring.md): on the review page, each stated requirement marked "in your profile" or "not in your profile", no score, no wording. `jsa/listing.py` already finds a "wants" section by heading; whether requirements can be split into items without a model is not yet checked. Small to medium. Competitor complaints in the note are search summaries only.
+7. **Posting age on every match card**: built on plan/age-on-match-cards, merged (90f85d8). Plan: `2026-12-07-age-on-match-cards.md`. Ranking by age still waits for `jsa outcomes --by age` to show age matters.
+7a. **Requirement coverage on the job page** (drafting 2026-12-08; from night-shift note 2026-12-06-resume-tailoring.md): each line of the posting's requirements section marked "named in your profile" or "not found in your profile", no score. Measured 2026-12-08: of 152 open strong (0.8 or above) matches nobody has acted on, `jsa/listing.py` finds a requirements ("wants") section in 115, a median of 15 lines each (1,672 lines). Only 196 of those lines (12%) name a word from the profile's 16-word keyword bank, so the bank alone is too narrow a test; what counts as "in your profile" is the open design question. Small to medium, no paid calls. Plan: `2026-12-08-requirement-coverage.md`.
+7b. **Points per reason on the card** (from night-shift note 2026-12-08-ai-job-matching-explained-scores.md): beside each reason, what it added to the score (title, place, keywords, seniority, pay), so the score adds up on screen. Weights are fixed in `jsa/scoring.py` (0.45 / 0.25 / 0.20 / 0.10 inside 0.90, pay 0.10). Evidence is thin: the note's sources are search summaries only, and nothing in the tracker shows the owner misreading a score. Small, no paid calls; stored reasons are text, so old rows need a rescore or a second column (the owner's call).
 8. **Screen-out check before saving**: re-measured: of 6 closed outcomes, 4 had no years stated and 2 asked within the profile's years; none asked for more. The years and degree flags already exist on cards. What is left became item 6; the rest waits for about 20 closed outcomes.
 9. **Interview to offer kit**: 1 interview in 28. Low leverage until interviews come. Medium. Includes the "interview day sheet" and "self-check on my own answer" (from night-shift note 2026-12-05-interview-prep.md); a live in-interview copilot is dropped (the person's words must be their own).
 9a. **Employer reply record** (from night-shift note 2026-12-07-ghost-jobs-stale-postings.md): per employer, applied N, heard back M. 6 closed outcomes today; waits for about 20, like item 8.
@@ -27,6 +29,11 @@ the two 2026-12-04 notes unchanged). Tracker counts below dated 2026-12-07.
 
 Rejected by the owner:
 - **Reason codes on every Deny** (`2026-12-04-reason-codes-everywhere.md`): "not worth it at today's rate (1 rejection since 2026-10-02)". Not re-proposed unless the rejection rate rises.
+
+Considered and dropped, 2026-12-08:
+- "Thin posting" flag (from night-shift note 2026-12-08-ai-job-matching-explained-scores.md): measured, of 152 open strong matches nobody has acted on, none has a description under 1,000 characters (2 under 1,500), and none says "no overlap with your keyword bank". Across all 2,330 open scored matches nobody has acted on, 67 are under 1,000. No problem to fix in the strong matches.
+- "Why ranked above" compare (same note): waits on item 7b.
+- The note's recruiter-side "override the score" item: not a copy target; no score moves anything here.
 
 Considered and dropped, 2026-12-07:
 - Re-check ready jobs before the apply session (from night-shift note 2026-12-07-ghost-jobs-stale-postings.md): discovery is running again (173 postings found and 104 closed since 2026-12-01), and closed postings already carry "posting taken down" on Pipeline (`posting_flag`). 3 of 13 ready jobs are on closed postings and already say so. Parity.
