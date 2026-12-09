@@ -246,5 +246,104 @@ class TestPublicBindIsOptIn(unittest.TestCase):
         self.assertNotIn('"8765:8765"', compose)
 
 
+class TestRequirementCoverage(unittest.TestCase):
+    """The job page's list of requirements that name a profile term (plan
+    requirement-coverage, 2026-12-09). Fictional tracker and profile."""
+
+    PROFILE = {"ats_keywords": {"have": ["Python", "SQL"],
+                                "aspirational_do_not_claim": ["Rust"]},
+               "skills": {"unverified_candidates": ["Terraform"]}}
+
+    def setUp(self):
+        import shutil
+        from fastapi.testclient import TestClient
+        from jsa import web
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, True)
+        path = root / "t.db"
+        db.init_db(path)
+        self.con = db.connect(path)
+        self.con.execute("INSERT INTO companies (id,name,slug) VALUES (1,'Riverton Grid','riverton')")
+        self.path, self.root = path, root
+        self.profile = self.PROFILE
+        self.client = TestClient(
+            web.create_app(db_path=path, output_dir=root, profile_loader=lambda: self.profile),
+            base_url="http://127.0.0.1:8765")
+
+    def job(self, jid, description):
+        self.con.execute(
+            "INSERT INTO jobs (id,company_id,title,location,remote,match_score,match_reasons,"
+            "track,url,description,discovered_at,dedup_key) VALUES (?,1,'Support Engineer',"
+            "'Austin, TX','onsite',0.8,'[]','engineering',?,?,'2026-10-01T15:00:00Z',?)",
+            (jid, f"https://boards.greenhouse.io/riverton/jobs/{jid}", description, f"1:{jid}"))
+        self.con.commit()
+
+    WANTS = ("About Riverton Grid\nWe build microgrid software.\n\nWhat you'll bring\n"
+             "Python and SQL for reports. Clear writing.\nRust is a plus. Patience.\n")
+
+    def test_a_posting_with_requirements_shows_the_block(self):
+        self.job(1, self.WANTS)
+        page = self.client.get("/job/1").text
+        self.assertIn("From the posting's qualifications section", page)
+        self.assertIn("1 requirement below names a term from your profile.", page)
+        self.assertIn('<mark class="named">Python</mark>', page)
+        self.assertIn("names from your profile: Python, SQL", page)
+        self.assertIn("3 other requirements not matched to your profile", page)
+        self.assertEqual(page.count("<details>"), 1)
+        self.assertEqual(page.count('<p class="req">'), 1 + 3)    # named, then the rest
+        # Unclaimed words are never highlighted.
+        self.assertNotIn('<mark class="named">Rust', page)
+
+    def test_wording_has_no_score_or_verdict(self):
+        self.job(1, self.WANTS)
+        page = self.client.get("/job/1").text
+        block = page[page.index('<section class="coverage">'):page.index("</section>")]
+        for word in ("%", "missing", "lack", "qualified", "score", "not found"):
+            self.assertNotIn(word, block)
+
+    def test_no_requirements_section_shows_nothing(self):
+        self.job(2, "About Riverton Grid\nWe build things.\n\nThe role\nYou will write Python.\n")
+        page = self.client.get("/job/2").text
+        self.assertNotIn("qualifications section", page)
+        self.assertNotIn('<section class="coverage">', page)
+
+    def test_nothing_named_shows_the_heading_and_the_collapse_only(self):
+        self.job(3, self.WANTS.replace("Python and SQL for reports.", "Reports."))
+        page = self.client.get("/job/3").text
+        self.assertIn("From the posting's qualifications section", page)
+        self.assertNotIn("below name", page)
+        self.assertEqual(page.count("<details>"), 1)
+        self.assertIn("4 other requirements not matched to your profile", page)
+
+    def test_no_profile_no_block(self):
+        self.job(1, self.WANTS)
+        self.profile = None
+        self.assertNotIn("qualifications section", self.client.get("/job/1").text)
+        self.profile = {}
+        self.assertNotIn("qualifications section", self.client.get("/job/1").text)
+
+    def test_posting_text_is_escaped(self):
+        evil = ('<script>alert(1)</script> Python. "><img src=x onerror=alert(2)> and SQL<b>. '
+                'Plain <script>alert(3)</script> sentence.')
+        self.job(4, "About Riverton Grid\nWe build things.\n\nWhat you'll bring\n" + evil + "\n")
+        page = self.client.get("/job/4").text
+        block = page[page.index('<section class="coverage">'):page.index("</section>")]
+        self.assertNotIn("<script>", block)
+        self.assertNotIn("<img", block)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", block)
+        self.assertIn("&lt;script&gt;alert(3)&lt;/script&gt;", block)
+        self.assertIn("&gt;&lt;img", block)
+
+    def test_two_renders_agree(self):
+        self.job(1, self.WANTS)
+        first = self.client.get("/job/1").text
+        self.assertEqual(first, self.client.get("/job/1").text)
+
+    def test_the_page_writes_nothing(self):
+        self.job(1, self.WANTS)
+        self.client.get("/job/1")
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM applications").fetchone()[0], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

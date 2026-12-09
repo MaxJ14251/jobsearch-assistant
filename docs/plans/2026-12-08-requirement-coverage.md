@@ -1,5 +1,5 @@
 # Plan: Requirement coverage on the job page
-Status: approved
+Status: built on plan/requirement-coverage (see git log)
 Refinement passes: 1
 Proposed: 2026-12-09
 Approved: 2026-12-09
@@ -56,8 +56,11 @@ pressing Save or drafting, and decides alone what a gap means.
 - The job page shows the list for a posting with a wants section, and shows
   nothing (no empty heading) for one without.
 - Measured after, on the real tracker read only: of the 115 strong postings
-  with a wants section, the share of lines marked "named" (before: 12% with
-  the bank alone); recorded as a count in the plan, not judged against a
+  with a wants section, the share of lines marked "named" (before: 11%,
+  185 of 1,672, with the bank alone; council fix 2026-12-09, was 12%);
+  under the owner's choice (b) each entry comes back with its named terms
+  and the page shows the named entries and a collapsed count of the rest;
+  recorded as a count in the plan, not judged against a
   target until the owner sees it.
 - Full suite passes; `tools/scan_secrets.py` clean.
 
@@ -242,3 +245,46 @@ options", which settles the three decisions as the council recommended:
 The build follows the Council 2026-12-09 section (the matcher spec,
 QA-security's conditions and the wording fixes), which overrides the
 Steps above where they differ.
+
+## Build notes (2026-12-09, branch plan/requirement-coverage)
+Built from the Council 2026-12-09 section and the owner's decisions
+(b), bank plus claimed skills and stacks minus the unclaimed lists, job
+page only. No paid model calls.
+
+Steps done:
+- `jsa/listing.py`: `coverage(description, claimed, blocking)`, `Requirement`
+  (text, parts, terms), `AMBIGUOUS`, the sentence splitter and the term
+  regex. `lines()` is untouched.
+- `jsa/tailor.py`: `profile_terms(profile)` returning (claimed, blocking);
+  reuses `_not_printable` on a sanitized copy. `term_pattern` and
+  `check_skills` are untouched.
+- `jsa/web/routes_job.py`, `job.html` (block above the posting text),
+  `base.html` (one `mark.named` rule). Autoescape only; the template walks
+  (text, is_match) pairs, no `|safe`, no HTML built in Python.
+- Tests: `tests/test_coverage.py` (41: matcher, terms, safety, a timed
+  500-term run against a 200 KB posting), `tests/test_web.py`
+  `TestRequirementCoverage` (8: route, escaping, no heading without a
+  section), `tests/test_golden_pages.py` (golden job descriptions have no
+  headings). CHANGELOG line added.
+
+After-count (real tracker, read only via `mode=ro`; the same population as
+the Why figures: 152 strong open matches, 115 with a wants section, 1,672
+lines; the profile gives 28 claimed and 16 blocking terms):
+- Lines named: 204 of 1,672 (12.2%), against 185 (11%) with the bank alone
+  before. More than the bank-only figure because of the skills lists and
+  stacks, plurals, and case-insensitive matching.
+- Entries (sentences) named: 206 of 1,873.
+- Postings with a wants section and no named entry: 6 of 115 (before: 8).
+- The "187" figure in Why is superseded by the above, as the council said.
+
+Deviations: the matcher tests live in `tests/test_coverage.py`, not
+`tests/test_listing.py` (step 1 named the latter; its imports are heavy);
+a sentence of more than 600 characters is cut at a space into several
+entries rather than dropped (the spec said "capped").
+
+Known misses, as specified and tested: "-ies" and "analyses" plurals,
+"A.I.", sentence-initial "Excel", "e.g.Python" with no space, and a merge
+after an abbreviation such as "U.S." Over-blocking is intended.
+
+Golden pages: no golden job has a headed description, so no job page gains
+the block; the only diff on any golden page is the one `mark.named` CSS line.

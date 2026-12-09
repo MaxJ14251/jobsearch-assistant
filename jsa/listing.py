@@ -321,3 +321,148 @@ def assign(angles: tuple[str, ...], bullets: list[Any], question: str,
         out.append(Material(angle, tuple(notes[:NOTES_TO_EXPLAIN if explain
                                                else NOTES_PER_OPTION])))
     return out
+
+
+# --- what the posting's requirements name from the profile -----------------------
+# Display only (plan requirement-coverage, 2026-12-09): which sentences of the
+# qualifications section name a term the profile claims. No score and nothing
+# stored; `lines()` is not changed, Suggest relies on it.
+
+# Words that are also everyday words or other products: matched in the case the
+# profile spells them, so "Excel" is not "excel at teamwork".
+AMBIGUOUS = frozenset("excel word access swift spark chef ruby rust dart julia salt "
+                      "puppet hive flask express".split())
+_DASHES = str.maketrans({c: "-" for c in "‐‑‒–—−"})
+_NOT_ENDS = frozenset("etc vs inc ltd co jr sr no approx".split())
+_MAX_SENTENCE = 600      # a posting with no full stops is cut here, not scanned whole
+_BOUNDARY = re.compile(r"[.!?](?=\s+[A-Z(\"'“‘])")
+
+
+@dataclass(frozen=True)
+class Requirement:
+    text: str
+    parts: tuple[tuple[str, bool], ...]   # the text cut into (piece, is a claimed match)
+    terms: tuple[str, ...]                # claimed terms named, profile spelling, in order
+
+    @property
+    def named(self) -> bool:
+        return bool(self.terms)
+
+
+def _sentences(text: str) -> list[str]:
+    out, start = [], 0
+    for m in _BOUNDARY.finditer(text):
+        if m.group() == ".":
+            before = text[start:m.start()].split()
+            word = re.sub(r"[^A-Za-z]", "", before[-1]) if before else ""
+            if len(word) <= 2 or word.lower() in _NOT_ENDS:
+                continue
+        out.append(text[start:m.end()])
+        start = m.end()
+    out.append(text[start:])
+    capped = []
+    for piece in (p.strip() for p in out):
+        while len(piece) > _MAX_SENTENCE:
+            cut = piece.rfind(" ", 0, _MAX_SENTENCE)
+            cut = cut if cut > 0 else _MAX_SENTENCE
+            capped.append(piece[:cut].strip())
+            piece = piece[cut:].strip()
+        if piece:
+            capped.append(piece)
+    return capped
+
+
+def _term_regex(term: str, blocking: bool) -> re.Pattern[str] | None:
+    """One escaped pattern for a term, or None if nothing is left of it."""
+    term = " ".join(term.translate(_DASHES).split())
+    words = [w for w in re.split(r"[ \-]+", term) if w]
+    if not words:
+        return None
+    short = len(re.sub(r"[^A-Za-z0-9]", "", term)) <= 2
+    exact = not blocking and (short or term.lower() in AMBIGUOUS)
+    last = words[-1]
+    parts = [re.escape(w) for w in words]
+    # "APIs" for "API" and the reverse, only on a plain word of three letters or more.
+    if not exact and last.isascii() and last.isalpha() and len(last) >= 3:
+        # Case as written: "APIs" is a plural, "analysis" is not.
+        if last.endswith("s") and not last.endswith(("ss", "us", "is")):
+            parts[-1] = re.escape(last[:-1]) + "s?"
+        else:
+            parts[-1] = re.escape(last) + "(?:s|es)?"
+    body = "[-\\s]?".join(parts)
+    tail = r"(?![A-Za-z0-9_+#&])" if short and not blocking else r"(?![A-Za-z0-9_+#])"
+    pattern = r"(?<![A-Za-z0-9_+#.])" + body + tail
+    return re.compile(pattern if exact else "(?i:" + pattern + ")")
+
+
+def _spans(sentence: str, patterns: list[tuple[str, re.Pattern[str]]]):
+    for order, (term, pat) in enumerate(patterns):
+        for m in pat.finditer(sentence):
+            yield m.start(), m.end(), order, term
+
+
+def _overlaps(a: tuple[int, int], taken: list[tuple[int, int]]) -> bool:
+    return any(a[0] < e and s < a[1] for s, e in taken)
+
+
+def coverage(description: str | None, claimed: Any, blocking: Any = ()) -> list[Requirement]:
+    """One Requirement per sentence of the posting's qualifications section, each
+    with the claimed terms it names. [] when there is no such section or nothing
+    is claimed. Blocking terms are found first and take their words out of play,
+    so a sentence naming only something the profile doesn't claim stays unnamed
+    (over-blocking is intended)."""
+    def usable(terms: Any) -> list[str]:
+        return [t for t in terms if isinstance(t, str)] \
+            if isinstance(terms, (list, tuple)) else []
+
+    claimed, blocking = usable(claimed), usable(blocking)
+    if not claimed:
+        return []
+    wants = [l.text for l in lines(description) if l.section == "wants"]
+    if not wants:
+        return []
+    entries = [s for line in wants for s in _sentences(line)]
+    blob = "\n".join(entries).translate(_DASHES).lower()
+
+    def compile_all(terms: list[str], is_blocking: bool):
+        out = []
+        for term in terms:
+            pat = _term_regex(term, is_blocking)
+            if pat is None:
+                continue
+            first = re.split(r"[ \-]+", " ".join(term.translate(_DASHES).split()))[0].lower()
+            # A term whose first word is nowhere in the section can't match.
+            if first in blob:
+                out.append((term, pat))
+        return out
+
+    block_pats, claim_pats = compile_all(blocking, True), compile_all(claimed, False)
+    result = []
+    for entry in entries:
+        text = entry.translate(_DASHES)       # same length: spans cut the original
+        taken: list[tuple[int, int]] = []
+        for s, e, _o, _t in sorted(_spans(text, block_pats),
+                                   key=lambda x: (-(x[1] - x[0]), x[0])):
+            if not _overlaps((s, e), taken):
+                taken.append((s, e))
+        kept: list[tuple[int, int, str]] = []
+        for s, e, _o, term in sorted(_spans(text, claim_pats),
+                                     key=lambda x: (-(x[1] - x[0]), x[0], x[2])):
+            if not _overlaps((s, e), taken):
+                taken.append((s, e))
+                kept.append((s, e, term))
+        kept.sort()
+        parts, at = [], 0
+        for s, e, _term in kept:
+            if s > at:
+                parts.append((entry[at:s], False))
+            parts.append((entry[s:e], True))
+            at = e
+        if at < len(entry):
+            parts.append((entry[at:], False))
+        names: list[str] = []
+        for _s, _e, term in kept:
+            if term not in names:
+                names.append(term)
+        result.append(Requirement(entry, tuple(parts), tuple(names)))
+    return result

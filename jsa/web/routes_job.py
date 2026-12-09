@@ -165,6 +165,7 @@ def register(app, ctx) -> None:
                          "due": (applied_on
                                  + timedelta(days=approvals.FOLLOW_UP_DAYS)).isoformat()}
         education = _education(row)
+        requirements = _requirements(row["description"], prof)
         from .. import intake, posting
         from ..scoring import stated_years
         # The sidebar marks where the job lives: Pipeline once it is yours.
@@ -189,7 +190,20 @@ def register(app, ctx) -> None:
                       interview_rounds=INTERVIEW_ROUNDS,
                       answer_facts=facts, answer_written=written,
                       checklist=checklist, education=education, role=_role(row),
-                      follow_up=follow_up)
+                      follow_up=follow_up, requirements=requirements)
+
+    def _requirements(description, prof) -> dict | None:
+        """The posting's qualifications sentences that name a term the profile
+        claims, and the rest (plan requirement-coverage, 2026-12-09). None when
+        there is nothing to show: no section, or no profile terms."""
+        from ..listing import coverage
+        from ..tailor import profile_terms
+        claimed, blocking = profile_terms(prof)
+        found = coverage(description, claimed, blocking)
+        if not found:
+            return None
+        return {"named": [r for r in found if r.named],
+                "rest": [r for r in found if not r.named]}
 
     def _education(row) -> dict | None:
         """What this posting asks for, and its company's postings (plan 32)."""
