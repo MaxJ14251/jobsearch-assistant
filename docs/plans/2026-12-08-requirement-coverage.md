@@ -1,5 +1,5 @@
 # Plan: Requirement coverage on the job page
-Status: approved
+Status: stopped: built and tested (44fb27e); the after-count needs the owner's tracker, left for the owner's machine
 Refinement passes: 1
 Proposed: 2026-12-09
 Approved: 2026-12-09
@@ -242,3 +242,22 @@ options", which settles the three decisions as the council recommended:
 The build follows the Council 2026-12-09 section (the matcher spec,
 QA-security's conditions and the wording fixes), which overrides the
 Steps above where they differ.
+
+## Build notes (night shift 2026-12-09, branch plan/requirement-coverage)
+- Done: steps 1 to 4 and the CHANGELOG line (step 5, first half), following
+  the council's matcher spec: `tailor.profile_terms` (claimed and blocking
+  terms), `listing.coverage` (sentence split, case, plural, boundary and
+  overlap rules), the job-page block (named sentences with `.named`
+  highlights, the rest collapsed under a count, autoescaped, nothing when
+  no wants section or no profile), and `tests/test_coverage.py` (25 tests,
+  fictional fixtures only, incl. escaping, unclaimed terms, bad profile
+  types, a 500-term by 200 KB timing test, golden pages gain no block).
+- Checks: full suite 2548 tests OK (29 skipped); `scan_secrets` and
+  `scan_history` clean. Extension untouched. No model calls.
+- Deviations: none from the council spec. A sentence-initial "Go" or
+  "Excel" matches (case can't tell it from the name); noted in the CHANGELOG
+  as a known miss, with "-ies" plurals and "A.I.".
+- Left for the owner's machine: the after-count (step 5, second half). This
+  cloud run has no tracker. Run `coverage` read only over the 115 strong
+  postings with a wants section and record sentences named and lines named
+  (the baseline for lines is 185 of 1,672, 11%).
