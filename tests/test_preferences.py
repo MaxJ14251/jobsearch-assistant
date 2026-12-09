@@ -125,6 +125,9 @@ class TestProfileDrift(unittest.TestCase):
             return {"compensation_floor" if k == "compensation_floor_usd" else k
                     for k in _prefs(path)}
         real, example = keys(REAL_PATH), keys(EXAMPLE_PATH)
+        # Opt-in keys the example shows only as a comment, on purpose
+        # (ADR 0040; test_also_countries pins it): a profile may set them.
+        real -= {"country", "also_countries"} - example
         self.assertEqual(
             real, example,
             "job_search_preferences drifted:\n"
