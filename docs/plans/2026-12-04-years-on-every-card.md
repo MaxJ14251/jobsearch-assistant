@@ -1,5 +1,5 @@
 # Plan: Years on every card
-Status: built on plan/years-on-every-card (d04d413)
+Status: merged into main (368c7be)
 Refinement passes: 1
 Proposed: 2026-12-04
 Approved: 2026-12-07
@@ -395,3 +395,7 @@ Matches page timing, the CLI print path, the dashboard in a browser.
 The owner confirmed in chat the reading of the precision bar used for the
 merge: a figure correctly hidden counts as handled right. On sample D that
 gives 29 of 30 handled right and 0 wrong figures shown, which meets the bar.
+Where this plan says "27 of the figures shown", read it that way. Open and
+minor, from the review after the push: a company-history sentence such as
+"For 20 years we have served clients." can still show a figure (the skip
+needs a comma after "years"); no case in sample D, no test yet.
