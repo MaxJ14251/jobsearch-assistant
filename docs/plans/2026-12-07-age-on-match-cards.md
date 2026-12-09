@@ -1,5 +1,5 @@
 # Plan: Posting age on every match card
-Status: approved
+Status: built on plan/age-on-match-cards (see git log)
 Refinement passes: 1
 Proposed: 2026-12-07
 Approved: 2026-12-08
@@ -190,3 +190,23 @@ Dissent: none. Paid model calls: none. Owner decisions: none.
 The owner approved the plan in chat ("Approve it"), as the council's
 Final Design describes it: the Final Design overrides Steps 2 and 3, and any
 `schema.sql` change found in the branch stops the build.
+
+## Build notes
+Built 2026-12-08 on `plan/age-on-match-cards` from 1edec51, following the
+Council's Final Design (steps 1 to 6). No change to `v_new_matches`,
+`schema.sql` or the `_pipeline_rows` SELECT.
+- Files: `jsa/web/__init__.py` (`posted_age`, `attach_posted_at`),
+  `jsa/web/routes_matches.py`, `jsa/web/routes_turbo.py`,
+  `jsa/web/templates/card.html`, `tests/test_matches_triage.py`, `CHANGELOG.md`.
+- Tests: 14 new (helper incl. future date and overflow, the three caught
+  errors, loader keys and 500-chunks, Matches, Turbo, saved card, folded
+  card). Full suite 2523 tests OK (29 skipped); `tools/scan_secrets.py` clean.
+- Deviation: the overflow test uses an 18-digit stamp; a 13-digit one is a
+  valid year-2286 date and correctly reads "posted today".
+- After-measure, tracker read only (`mode=ro`), counts only, 2026-12-08:
+  open strong (0.8 or above) unreviewed cards 120, of which 117 show an age
+  (before: 0 shown); all open unreviewed 1767, 1731 with an age. The three
+  strong cards without one have no readable date, so they say "posting date
+  unknown". (The plan's 110 / 108 baseline has drifted since discovery ran.)
+- Left open: reviewer pass on the branch; Pipeline's "posted <date>" wording
+  differs from the card's (noted in the plan, not changed).

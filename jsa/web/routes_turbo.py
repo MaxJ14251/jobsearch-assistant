@@ -73,8 +73,8 @@ def register(app, ctx) -> None:
             rows, _, _ = match_deck(rows, _copies(con, rows), origin, wanted)
             more = len(rows) > TURBO_DECK
             rows = rows[:TURBO_DECK]
-            texts = {r["id"]: r["description"] for r in con.execute(
-                "SELECT id, description FROM jobs WHERE id IN (%s)"
+            fetched = {r["id"]: (r["description"], r["posted_at"]) for r in con.execute(
+                "SELECT id, description, posted_at FROM jobs WHERE id IN (%s)"
                 % ",".join("?" * len(rows)), [r["job_id"] for r in rows])} if rows else {}
             limit = turbo.daily_limit(prof)
             left = max(0, limit - turbo.queued_today(con))
@@ -83,7 +83,8 @@ def register(app, ctx) -> None:
         finally:
             con.close()
         for r in rows:
-            text = texts.get(r["job_id"]) or ""
+            text, r["posted_at"] = fetched.get(r["job_id"], (None, None))
+            text = text or ""
             r["excerpt"] = posting.visible(text).text[:1200] if text else ""
             r["thin"] = bool(posting.thin(text, r["job_id"]))
             r["text_years"] = (None if r.get("years_required") is not None

@@ -8,6 +8,13 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **Posting age on every match card.** Matches (new, saved and applied
+  cards) and Turbo show "posted 12 days ago", "posted today" or "posting
+  date unknown" in the flags row; hovering shows the date. Display only:
+  nothing is sorted, hidden or re-ranked by age. A folded card shows its
+  best-scoring copy's date, so a repost can read younger than the first
+  posting; near midnight an age can be a day off; a future date reads
+  "posted today".
 - **Years on every card.** When the model enrichment never ran on a posting
   but its text states a requirement ("3+ years of experience"), Matches,
   Turbo, the job page, the Pipeline saved card and `jsa matches` now show

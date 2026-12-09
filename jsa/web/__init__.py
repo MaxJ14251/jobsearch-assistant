@@ -25,6 +25,7 @@ import json
 import re
 import secrets
 import sqlite3
+from datetime import date
 from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import parse_qs, urlencode
@@ -125,6 +126,45 @@ def posting_flag(closed_at: Any, kind: Any, polled_at: Any) -> dict[str, str] | 
 
 
 env.globals["posting_flag"] = posting_flag
+
+
+def posted_age(stamp: Any, today: date | None = None) -> dict[str, str]:
+    """How old a posting is, for a flag on its card (plan 2026-12-07). Display
+    only: nothing is sorted or hidden by it. The hover is built from the date,
+    never the raw stamp; an unreadable stamp (db.posted_date can overflow on a
+    long all-digit one) says "posting date unknown", never a guess."""
+    try:
+        posted = db.posted_date(stamp)
+    except (OverflowError, OSError, ValueError):
+        posted = None
+    if posted is None:
+        return {"text": "posting date unknown",
+                "title": "The board gives no posting date"}
+    days = max(0, ((today or date.today()) - posted).days)
+    text = ("posted today" if days == 0 else "posted 1 day ago" if days == 1
+            else f"posted {days} days ago")
+    return {"text": text,
+            "title": f"Posted {posted.isoformat()}, as the board gives it for this copy"}
+
+
+env.globals["posted_age"] = posted_age
+
+
+def attach_posted_at(con: sqlite3.Connection, rows) -> None:
+    """Set row["posted_at"] on card rows, read from jobs by job id (the card's
+    view and the saved-card query don't select it). Chunks of 500 keep it under
+    SQLite's variable limit."""
+    ids = [r.get("job_id", r.get("id")) for r in rows]
+    found: dict[Any, Any] = {}
+    ids = [i for i in ids if i is not None]
+    for start in range(0, len(ids), 500):
+        chunk = ids[start:start + 500]
+        for jid, stamp in con.execute(
+                "SELECT id, posted_at FROM jobs WHERE id IN (%s)" % ",".join("?" * len(chunk)),
+                chunk):
+            found[jid] = stamp
+    for r in rows:
+        r["posted_at"] = found.get(r.get("job_id", r.get("id")))
 # Who a posting from an aggregator credits, by source kind (Adzuna's terms
 # ask for it wherever a listing shows, ADR 0041); None for every other kind.
 env.globals["credit_of"] = lambda kind: _credits().get(kind)
