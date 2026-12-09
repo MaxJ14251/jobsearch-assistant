@@ -1,8 +1,8 @@
 # Plan: Posting age on every match card
-Status: proposed
+Status: approved
 Refinement passes: 1
 Proposed: 2026-12-07
-Approved:
+Approved: 2026-12-08
 
 From night-shift note 2026-12-07-ghost-jobs-stale-postings.md (candidate 1).
 
@@ -185,3 +185,8 @@ Follow-up noted, not in this plan: Pipeline's "posted <date>" wording
 differs from the card's.
 
 Dissent: none. Paid model calls: none. Owner decisions: none.
+
+## Owner decision 2026-12-08
+The owner approved the plan in chat ("Approve it"), as the council's
+Final Design describes it: the Final Design overrides Steps 2 and 3, and any
+`schema.sql` change found in the branch stops the build.
