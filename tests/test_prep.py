@@ -211,8 +211,8 @@ class TestConjugationCoverage(unittest.TestCase):
             "The posting is for a new grad role.")
 
     def test_coursework_framing_still_passes(self):
-        text = ("I completed two years of Computer Science coursework at West "
-                "Virginia University; the degree was not conferred.")
+        text = ("I completed two years of Computer Science coursework at State "
+                "University; the degree was not conferred.")
         self.assertEqual(assert_no_degree_claim(text), text)
 
 

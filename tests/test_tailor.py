@@ -77,7 +77,7 @@ def credential_says_not_conferred(profile) -> bool:
 
 # The posting under test. Every headline requirement is something the profile
 # does NOT support: Kubernetes and PyTorch are both on the do-not-claim list,
-# and the degree was never conferred.
+# and the profile records no conferred degree.
 ADVERSARIAL_JD = """
 Senior Machine Learning Platform Engineer
 

@@ -4,7 +4,8 @@ The model is mocked so the suite runs offline. The guard being exercised is
 real: the same assert_no_degree_claim, the same scrub_prompt.
 
 283 of the 514 enriched jobs in the tracker state a degree requirement, and the
-degree was not conferred. That answer has to be right every single time, so the
+example profile records coursework without a conferred degree. That answer has
+to be right every single time, so the
 tests here check the text it produces, not merely that nothing raised.
 """
 

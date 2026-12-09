@@ -18,8 +18,8 @@ The same rule also keeps flattery about the employer out, because "industry-
 leading" is not in the profile either.
 
 Three checks sit on top of the vocabulary rule, because word overlap cannot
-see them: the degree (never conferred), work still in development (never
-described as finished), and the operator's banned-term list.
+see them: a degree the profile does not record as conferred, work still in
+development (never described as finished), and the operator's banned-term list.
 
 A letter that fails is not refused. It falls back to a deterministic letter
 built from verified sentences with proper scaffolding, and the document
