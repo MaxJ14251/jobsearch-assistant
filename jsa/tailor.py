@@ -219,6 +219,58 @@ def _not_printable(profile: dict[str, Any]) -> list[str]:
     return out
 
 
+def _clean_terms(items: Any) -> list[str]:
+    """Terms from a profile list: strings only, parentheses stripped, split on
+    " / " (a bare "/" stays: "CI/CD"), empty ones dropped, deduped by case."""
+    out: list[str] = []
+    seen: set[str] = set()
+    if not isinstance(items, (list, tuple)):
+        return out
+    for item in items:
+        if not isinstance(item, str):
+            continue
+        for part in re.sub(r"\(.*?\)", "", item).split(" / "):
+            part = " ".join(part.split())
+            if part and part.casefold() not in seen:
+                seen.add(part.casefold())
+                out.append(part)
+    return out
+
+
+def profile_terms(profile: Any) -> tuple[list[str], list[str]]:
+    """(claimed, blocking) terms for the job page's requirement coverage.
+
+    Claimed: `ats_keywords.have`, every printable `skills.*` list and every
+    project `stack`. Blocking: what the profile does not claim
+    (`_not_printable`). A term on both sides is blocking only. Display only;
+    nothing here is ever printed on a resume or put in a prompt."""
+    if not isinstance(profile, dict):
+        return [], []
+    skills = profile.get("skills") if isinstance(profile.get("skills"), dict) else {}
+    ats = profile.get("ats_keywords") if isinstance(profile.get("ats_keywords"), dict) else {}
+    claimed_raw: list[Any] = [ats.get("have")]
+    claimed_raw += [v for k, v in skills.items() if k not in UNPRINTED_SKILLS]
+    for proj in profile.get("projects") if isinstance(profile.get("projects"), list) else []:
+        if isinstance(proj, dict):
+            claimed_raw.append(proj.get("stack"))
+    claimed: list[str] = []
+    for raw in claimed_raw:
+        claimed += _clean_terms(raw)
+    only_strings = lambda v: [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
+    blocking = _clean_terms(_not_printable({
+        "skills": {"unverified_candidates": only_strings(skills.get("unverified_candidates"))},
+        "ats_keywords": {"aspirational_do_not_claim":
+                         only_strings(ats.get("aspirational_do_not_claim"))}}))
+    blocked = {b.casefold() for b in blocking}
+    seen: set[str] = set()
+    kept = []
+    for term in claimed:
+        if term.casefold() not in blocked and term.casefold() not in seen:
+            seen.add(term.casefold())
+            kept.append(term)
+    return kept, blocking
+
+
 def check_skills(draft: "TailoredDraft", profile: dict[str, Any]) -> None:
     """Every skill on the resume is a profile skill or a project stack item,
     and none is unverified or on the do-not-claim list."""

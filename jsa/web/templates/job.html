@@ -328,5 +328,18 @@ document.querySelectorAll('button.copy').forEach(function (b) {
   <p class="meta" style="margin:0">It replaces the stub in this job; its number, application and drafts stay. Pay and score are re-read from it. Nothing is fetched.</p>
 </form>
 {% endif %}
+{% if covered %}
+<section class="coverage" aria-label="Requirements that name a term from your profile">
+  <h3>From the posting's qualifications section</h3>
+  {% if covered.named %}<p class="meta">{{ covered.named|length }} requirement{{ '' if covered.named|length == 1 else 's' }} below name{{ 's' if covered.named|length == 1 }} a term from your profile</p>
+  <ul>{% for c in covered.named %}
+    <li>{% for text, hit in c.parts %}{% if hit %}<span class="named">{{ text }}</span>{% else %}{{ text }}{% endif %}{% endfor %}
+      <span class="meta">names from your profile: {{ c.terms }}</span></li>{% endfor %}
+  </ul>{% endif %}
+  {% if covered.rest %}<details><summary>{{ covered.rest|length }} other requirement{{ '' if covered.rest|length == 1 else 's' }} not matched to your profile</summary>
+    <ul>{% for t in covered.rest %}<li>{{ t }}</li>{% endfor %}</ul></details>{% endif %}
+  <p class="meta">Display only: a term the profile doesn't list may still be something you can do. Nothing is scored.</p>
+</section>
+{% endif %}
 <div class="jd">{{ job.description or 'No description captured.' }}</div>
 {% endblock %}

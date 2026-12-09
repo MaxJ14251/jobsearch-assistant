@@ -160,6 +160,96 @@ def lines(description: str | None) -> list[Line]:
     return out
 
 
+# --- which requirement sentences name a term the profile claims ------------------
+# Display only (plan requirement-coverage): no score, no model call, nothing stored.
+
+COVERAGE_SENTENCE_CHARS = 500
+_NOT_A_STOP = {"etc", "vs", "inc", "ltd", "co", "jr", "sr", "no", "approx"}
+# Words that are also everyday words or other things: matched in the profile's case.
+_CASE_SENSITIVE = {"excel", "swift", "spark", "ruby", "rust", "julia", "dart", "chef",
+                   "puppet", "unity", "word", "go", "flow", "mercury"}
+_DASHES = dict.fromkeys(map(ord, "\u2010\u2011\u2012\u2013\u2014\u2212"), "-")
+
+
+@dataclass(frozen=True)
+class Covered:
+    text: str                      # one sentence of a requirements line, as written
+    terms: tuple[str, ...]         # profile terms it names, as the profile has them
+    spans: tuple[tuple[int, int], ...] = ()   # where, in `text`
+
+
+def _sentences(line: str) -> list[str]:
+    """Split after . ! ? but not after "e.g.", "U.S." or "etc." and the like."""
+    out: list[str] = []
+    for part in re.split(r"(?<=[.!?])\s+", line):
+        if out:
+            last = re.search(r"([A-Za-z]+)\.$", out[-1])
+            if last and (len(last.group(1)) <= 2 or last.group(1).lower() in _NOT_A_STOP):
+                out[-1] += " " + part
+                continue
+        out.append(part)
+    return out
+
+
+def _cap(sentence: str) -> str:
+    if len(sentence) <= COVERAGE_SENTENCE_CHARS:
+        return sentence
+    cut = sentence[:COVERAGE_SENTENCE_CHARS].rsplit(" ", 1)[0]
+    return cut.rstrip(" ,;:") + "\u2026"
+
+
+def _term_regex(term: str, exact_case: bool) -> re.Pattern[str]:
+    body = re.escape(term.translate(_DASHES))
+    last = re.search(r"[A-Za-z]+$", term)
+    if last and last.group(0) == re.split(r"[^A-Za-z]", term)[-1] and len(last.group(0)) >= 3:
+        body += "(?:e?s)?"
+    return re.compile(rf"(?<![\w+#.]){body}(?![\w+#&])", 0 if exact_case else re.I)
+
+
+def _spans(text: str, terms: list[str], *, always_loose: bool) -> list[tuple[int, int, str]]:
+    found = []
+    probe = text.translate(_DASHES)
+    for term in terms:
+        letters = re.sub(r"[^A-Za-z]", "", term)
+        exact = not always_loose and (len(letters) <= 2 or term.lower() in _CASE_SENSITIVE)
+        for m in _term_regex(term, exact).finditer(probe):
+            found.append((m.start(), m.end(), term))
+    return found
+
+
+def coverage(description: str | None, claimed: list[str] | None,
+             blocking: list[str] | None = None) -> list[Covered]:
+    """One entry per sentence of the posting's requirements ("wants") lines,
+    with the claimed terms it names. Blocking terms (unclaimed ones) are matched
+    first and win any overlap, so a claimed word inside a longer unclaimed phrase
+    never counts. No sections found, or no terms: an empty list."""
+    def clean(items):
+        return sorted({t.strip() for t in (items or []) if isinstance(t, str) and t.strip()},
+                      key=lambda t: (-len(t), t.lower()))
+    claimed_terms, blocked_terms = clean(claimed), clean(blocking)
+    out: list[Covered] = []
+    for line in lines(description):
+        if line.section != "wants":
+            continue
+        for sentence in _sentences(re.sub(r"^[-\u2022*]\s+", "", line.text)):
+            sentence = _cap(sentence)
+            taken = [(a, b) for a, b, _ in _spans(sentence, blocked_terms, always_loose=True)]
+            mine: list[tuple[int, int, str]] = []
+            for a, b, term in sorted(_spans(sentence, claimed_terms, always_loose=False),
+                                     key=lambda s: (-(s[1] - s[0]), s[0])):
+                if any(a < y and x < b for x, y in taken):
+                    continue
+                taken.append((a, b))
+                mine.append((a, b, term))
+            mine.sort()
+            terms: list[str] = []
+            for _, _, term in mine:
+                if term not in terms:
+                    terms.append(term)
+            out.append(Covered(sentence, tuple(terms), tuple((a, b) for a, b, _ in mine)))
+    return out
+
+
 COMPANY_SHARE = 400      # of the excerpt, when the question isn't about the employer
 
 

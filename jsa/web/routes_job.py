@@ -165,6 +165,7 @@ def register(app, ctx) -> None:
                          "due": (applied_on
                                  + timedelta(days=approvals.FOLLOW_UP_DAYS)).isoformat()}
         education = _education(row)
+        covered = _coverage(row, prof)
         from .. import intake, posting
         from ..scoring import stated_years
         # The sidebar marks where the job lives: Pipeline once it is yours.
@@ -189,7 +190,29 @@ def register(app, ctx) -> None:
                       interview_rounds=INTERVIEW_ROUNDS,
                       answer_facts=facts, answer_written=written,
                       checklist=checklist, education=education, role=_role(row),
-                      follow_up=follow_up)
+                      follow_up=follow_up, covered=covered)
+
+    def _coverage(row, prof) -> dict | None:
+        """Which requirement sentences name a term the profile claims (plan
+        requirement-coverage). Display only; None when there is nothing to show."""
+        if prof is None:
+            return None
+        from .. import listing
+        from ..tailor import profile_terms
+        claimed, blocking = profile_terms(prof)
+        found = listing.coverage(row["description"], claimed, blocking)
+        if not found:
+            return None
+
+        def parts(c):
+            out, at = [], 0
+            for a, b in c.spans:
+                out += [(c.text[at:a], False), (c.text[a:b], True)]
+                at = b
+            return out + [(c.text[at:], False)]
+        named = [{"parts": parts(c), "terms": ", ".join(c.terms)} for c in found if c.terms]
+        rest = [c.text for c in found if not c.terms]
+        return {"named": named, "rest": rest}
 
     def _education(row) -> dict | None:
         """What this posting asks for, and its company's postings (plan 32)."""

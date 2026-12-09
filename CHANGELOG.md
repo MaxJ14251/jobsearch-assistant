@@ -8,6 +8,14 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **Requirement coverage on the job page.** Above the posting, a block
+  under "From the posting's qualifications section" lists the requirement
+  sentences that name a term your profile claims (keyword bank, skills lists,
+  project stacks), with those words highlighted and the other requirements
+  collapsed under a count. Terms the profile does not claim (unverified, do
+  not claim) never count. Display only: no score, no model call, nothing
+  stored, and nothing at all when the posting has no requirements section.
+  Known misses: "-ies" plurals, "A.I.", and a sentence-initial "Go" or "Excel".
 - **Posting age on every match card.** Matches (new, saved and applied
   cards) and Turbo show "posted 12 days ago", "posted today" or "posting
   date unknown" in the flags row; hovering shows the date. Display only:
