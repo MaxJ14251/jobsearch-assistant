@@ -1,7 +1,7 @@
 # Plan: Workday boards take turns
-Status: drafting
-Refinement passes: 1
-Proposed:
+Status: proposed
+Refinement passes: 2
+Proposed: 2026-12-09
 Approved:
 
 Backlog item 7b. Not from a night-shift note: found in the tracker's own
@@ -26,13 +26,15 @@ Measured 2026-12-09 from the tracker, read only, counts only:
 - No Workday board has added a posting since 2026-11-15 (24 days). Before
   that they added 96 postings in September, 75 in October and 35 in
   November.
-- Daily runs since feed health (2026-12-03): 5 recorded in `daily_runs`.
-  4 of them carry per-feed records with kinds (runs 16 to 19, 2026-12-04 to
-  2026-12-08); in every one, exactly 1 Workday board was asked, it met the
+- Daily runs since feed health (2026-12-03): 6 recorded in `daily_runs`.
+  5 of them carry per-feed records with kinds (runs 16 to 20, 2026-12-04 to
+  2026-12-09 local); in every one, exactly 1 Workday board was asked, it met the
   limit (429 after the 20 s + 60 s waits, `WORKDAY_BACKOFF_S` in
   `jsa/sources.py`), `_workday_send` paused the rest, and 10 or 11 boards
-  were "not reached (Workday paused)". Distinct Workday boards asked across
-  those 4 runs: 2. (The earliest run stores its feeds as plain text and is
+  were "not reached (Workday paused)". In run 20 one more board was
+  skipped by back-off ("rate limited 3 runs") and the next board in file
+  order was asked instead: it was one of the same two. Distinct Workday
+  boards asked across those 5 runs: 2. (The earliest run stores its feeds as plain text and is
   not counted.)
 - `sources` today (2026-12-09): all 12 Workday boards show a rate-limit
   failure as their last status. 10 were last asked 2026-12-04 (streak 1);
@@ -72,8 +74,9 @@ Measured 2026-12-09 from the tracker, read only, counts only:
 - The full suite passes.
 - After the owner's next two daily runs (not run by the builder), each run
   asked a Workday board not asked in the run before (from
-  `daily_runs.summary_json` feeds of kind `workday`, read only). Before: 2
-  distinct boards over 4 runs.
+  `daily_runs.summary_json` feeds of kind `workday`, fields `name`, `state`
+  and `detail`, read only; a board was asked when its state is not "not
+  reached" or "skipped"). Before: 2 distinct boards over 5 runs (16 to 20).
 - Not a "done when": postings from Workday. They depend on the limit
   lifting, which this plan does not change.
 
@@ -147,3 +150,15 @@ ordering by priority would put the same board first every run again.)
   question; raised the real one as owner decision 1. Steps 1 and 2 now
   name the test class, helper and source name to use. Night-shift notes:
   6 listed, none new since 2026-12-08; none bears on this plan.
+- 2026-12-09 (pass 2): re-checked `discover()` (loop at line 264, source
+  name `f"{entry['slug']}-{kind}"`), `BACKOFF_AFTER`/`BACKOFF_DAYS`/
+  `next_try` (in `jsa/discover.py`, not `jsa/sources.py`), `_workday_send`,
+  `WORKDAY_BACKOFF_S` and `_workday_paused_until` (`jsa/sources.py`), both
+  test classes and ADR 0009: all exist as named. New daily run 20 measured
+  read-only: same pattern (1 limit, 10 not reached, 1 skipped by
+  back-off), so 5 of 5 per-feed runs, still 2 distinct boards; "Done when"
+  now names the summary fields to read. Followed Canada/UK boards hold no
+  Workday entries, so reordering after `load_followed_sources` is safe.
+  Not checked: which command made the 07:00 UTC poll (part of owner
+  decision 1b). Nothing left to refine without that decision: set to
+  proposed. Night-shift notes: 6 listed, none new since 2026-12-08.
