@@ -263,6 +263,7 @@ class TestRequirementCoverage(unittest.TestCase):
         path = root / "t.db"
         db.init_db(path)
         self.con = db.connect(path)
+        self.addCleanup(self.con.close)
         self.con.execute("INSERT INTO companies (id,name,slug) VALUES (1,'Riverton Grid','riverton')")
         self.path, self.root = path, root
         self.profile = self.PROFILE
