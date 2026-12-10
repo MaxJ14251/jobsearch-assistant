@@ -328,5 +328,21 @@ document.querySelectorAll('button.copy').forEach(function (b) {
   <p class="meta" style="margin:0">It replaces the stub in this job; its number, application and drafts stay. Pay and score are re-read from it. Nothing is fetched.</p>
 </form>
 {% endif %}
+{% if requirements %}
+<section class="coverage">
+  <h3>From the posting's qualifications section</h3>
+  {% set n = requirements.named|length %}
+  {% if n %}<p class="meta">{{ n }} requirement{{ 's' if n != 1 }} below {{ 'name' if n != 1 else 'names' }} a term from your profile.</p>{% endif %}
+  {% for r in requirements.named %}
+  <p class="req">{% for piece, hit in r.parts %}{% if hit %}<mark class="named">{{ piece }}</mark>{% else %}{{ piece }}{% endif %}{% endfor %}<br><span class="meta">names from your profile: {{ r.terms|join(', ') }}</span></p>
+  {% endfor %}
+  {% if requirements.rest %}
+  <details><summary>{{ requirements.rest|length }} other requirement{{ 's' if requirements.rest|length != 1 }} not matched to your profile</summary>
+    {% for r in requirements.rest %}<p class="req">{{ r.text }}</p>
+    {% endfor %}
+  </details>
+  {% endif %}
+</section>
+{% endif %}
 <div class="jd">{{ job.description or 'No description captured.' }}</div>
 {% endblock %}

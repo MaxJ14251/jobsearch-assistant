@@ -1042,7 +1042,7 @@ drafts stay, and discovery will not overwrite the text. See
 
 ## Test coverage
 
-About 2,400 Python tests and 41 extension tests (`node --test extension/test/*.test.mjs`).
+About 2,500 Python tests and 41 extension tests (`node --test extension/test/*.test.mjs`).
 Line coverage **89%**, measured 2026-10-24 with `coverage run --source=jsa -m
 unittest discover -s tests -t .` (80% at the 888-test run before it), reported as
 measured rather than tuned.
@@ -1229,7 +1229,7 @@ jobsearch/
   tools/build_ca_data.py        # rebuilds jsa/resources/data/ca/ (Statistics Canada)
   tools/build_gb_data.py        # rebuilds jsa/resources/data/gb/ (ONS)
   tools/build_role_data.py      # rebuilds the role education data (BLS, O*NET)
-  tests/                        # about 2,400 tests
+  tests/                        # about 2,500 tests
 ```
 
 ## Configure it for yourself

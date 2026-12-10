@@ -29,6 +29,23 @@ class TestGoldenPages(unittest.TestCase):
             self.assertNotIn("Traceback", text, a.name)
             self.assertEqual(text, b.read_text(encoding="utf-8"), a.name)
 
+    def test_no_golden_job_has_a_requirements_section(self):
+        """The requirements block (plan requirement-coverage) needs a heading, so
+        no golden job page gains it: the only diff is its one CSS line."""
+        from jsa import db, listing
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, True)
+        path, _ = golden_pages.build(root)
+        con = db.connect(path)
+        try:
+            rows = con.execute("SELECT id, description FROM jobs").fetchall()
+        finally:
+            con.close()
+        self.assertTrue(rows)
+        for row in rows:
+            self.assertEqual(listing.lines(row["description"]), [], row["id"])
+            self.assertEqual(listing.coverage(row["description"], ["Python", "SQL"]), [])
+
 
 if __name__ == "__main__":
     unittest.main()

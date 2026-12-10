@@ -8,6 +8,16 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **Requirements that name your profile, on the job page.** Above the
+  posting text, under "From the posting's qualifications section", the
+  sentences that name a term your profile claims (the keyword bank, your
+  skills lists and project stacks) are shown with the matched words
+  highlighted and the term named; the other requirements are collapsed
+  under "N other requirements not matched to your profile". Terms in
+  `skills.unverified_candidates` or `aspirational_do_not_claim` never
+  count. No score, no ranking change, no model call, nothing stored; a
+  posting with no qualifications section shows nothing. A wording
+  difference is not a match ("libraries" for "library" is missed).
 - **Posting age on every match card.** Matches (new, saved and applied
   cards) and Turbo show "posted 12 days ago", "posted today" or "posting
   date unknown" in the flags row; hovering shows the date. Display only:

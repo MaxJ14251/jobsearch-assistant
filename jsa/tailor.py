@@ -219,6 +219,67 @@ def _not_printable(profile: dict[str, Any]) -> list[str]:
     return out
 
 
+def _clean_term(entry: Any) -> list[str]:
+    """One profile entry as the terms it names: "(...)" removed, split on " / "
+    only ("CI/CD" stays whole), whitespace collapsed. A non-string or an entry
+    with nothing left gives []."""
+    if not isinstance(entry, str):
+        return []
+    text = entry
+    while True:                       # innermost first, so nested "(a (b))" goes too
+        stripped = re.sub(r"\([^()]*\)", " ", text)
+        if stripped == text:
+            break
+        text = stripped
+    out = []
+    for part in re.split(r"\s+/\s+", text):
+        part = " ".join(part.split())
+        if part:
+            out.append(part)
+    return out
+
+
+def profile_terms(profile: Any) -> tuple[list[str], list[str]]:
+    """(claimed, blocking): what the profile claims, and what it keeps but does
+    not claim (plan requirement-coverage, 2026-12-09). Claimed is the keyword
+    bank, every skills list the resume prints, and each project's stack; blocking
+    is `_not_printable`, which also wins when a word is on both sides. Bad
+    shapes (a string where a list belongs, None items) give less, never an error."""
+    if not isinstance(profile, dict):
+        return [], []
+
+    def listed(value: Any) -> list[str]:
+        return [v for v in value if isinstance(v, str)] if isinstance(value, list) else []
+
+    skills = profile.get("skills") if isinstance(profile.get("skills"), dict) else {}
+    keywords = profile.get("ats_keywords") if isinstance(profile.get("ats_keywords"), dict) else {}
+    # Only list-of-strings reach _not_printable, which str()s whatever it gets.
+    safe = {"skills": {"unverified_candidates": listed(skills.get("unverified_candidates"))},
+            "ats_keywords": {"aspirational_do_not_claim":
+                             listed(keywords.get("aspirational_do_not_claim"))}}
+
+    def unique(entries: list[str]) -> list[str]:
+        seen: set[str] = set()
+        out = []
+        for entry in entries:
+            for term in _clean_term(entry):
+                if term.lower() not in seen:
+                    seen.add(term.lower())
+                    out.append(term)
+        return out
+
+    blocking = unique(_not_printable(safe))
+    held = {t.lower() for t in blocking}
+    raw = listed(keywords.get("have"))
+    for key, vals in skills.items():
+        if key not in UNPRINTED_SKILLS:
+            raw += listed(vals)
+    for proj in profile.get("projects") if isinstance(profile.get("projects"), list) else []:
+        if isinstance(proj, dict):
+            raw += listed(proj.get("stack"))
+    return [t for t in unique(raw) if t.lower() not in held], blocking
+
+
 def check_skills(draft: "TailoredDraft", profile: dict[str, Any]) -> None:
     """Every skill on the resume is a profile skill or a project stack item,
     and none is unverified or on the do-not-claim list."""
