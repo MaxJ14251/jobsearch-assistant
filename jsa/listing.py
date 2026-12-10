@@ -431,7 +431,11 @@ def coverage(description: str | None, claimed: Any, blocking: Any = ()) -> list[
             if pat is None:
                 continue
             first = re.split(r"[ \-]+", " ".join(term.translate(_DASHES).split()))[0].lower()
-            # A term whose first word is nowhere in the section can't match.
+            # A term whose first word is nowhere in the section can't match. A
+            # one-word plural ("APIs") also matches its singular, so look for
+            # the stem: the check only has to be looser than the pattern.
+            if first.endswith("s") and len(first) > 1:
+                first = first[:-1]
             if first in blob:
                 out.append((term, pat))
         return out

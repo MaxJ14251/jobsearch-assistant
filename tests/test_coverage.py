@@ -259,13 +259,22 @@ class TestSafety(unittest.TestCase):
         self.assertEqual(names("Uses C++ here.", ["C+"]), [])
 
     def test_five_hundred_terms_against_a_big_posting(self):
-        terms = [f"Tool{i}-name x{i}" for i in range(500)] + ["Python"]
+        # Every term's first word is in the posting, so none is skipped before
+        # its pattern runs over the whole section.
+        terms = [f"word tool{i}" for i in range(500)] + ["Python"]
         wants = "word " * 40000      # 200 KB, no sentence breaks
         text = posting(wants + "Python") + "\n"
         started = time.perf_counter()
         found = listing.coverage(text, terms, terms[:50])
         self.assertLess(time.perf_counter() - started, 10)
         self.assertTrue(any(r.named for r in found))
+
+    def test_a_plural_term_still_matches_its_singular(self):
+        self.assertEqual(names("Built an API.", ["APIs"]), ["APIs"])
+
+    def test_a_plural_blocking_term_still_blocks_its_singular(self):
+        self.assertEqual(names("Dashboard design.", ["Dashboard design"],
+                               ["Dashboards"]), [])
 
     def test_same_input_same_output(self):
         a = run("Python and SQL. Go.", ["Python", "SQL", "Go"])
