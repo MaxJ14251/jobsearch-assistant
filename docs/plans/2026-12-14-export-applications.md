@@ -1,8 +1,8 @@
 # Plan: your applications as a spreadsheet file (`jsa export`)
-Status: proposed
+Status: approved
 Refinement passes: 1
 Proposed: 2026-12-14
-Approved: (left empty; only the owner's session fills it in)
+Approved: 2026-12-14 (owner, by voice in the session: "yes")
 
 From night-shift note 2026-12-14-data-export-ownership.md.
 
@@ -135,3 +135,7 @@ None.
   archived, 10 with an empty job country (new check: empty stays empty).
   Left `next_action` free text out of the columns. Meets the readiness
   bar: set to proposed.
+
+## Owner's answers (2026-12-14)
+- Approved, with the recommendations: the posting URL and location are in;
+  `applications.notes` is out (no `--with-notes` flag now).
