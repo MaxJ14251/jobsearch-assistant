@@ -1,5 +1,5 @@
 # Plan: your applications as a spreadsheet file (`jsa export`)
-Status: approved
+Status: built on plan/export-applications (fe71c96)
 Refinement passes: 1
 Proposed: 2026-12-14
 Approved: 2026-12-14 (owner, by voice in the session: "yes")
@@ -139,3 +139,36 @@ None.
 ## Owner's answers (2026-12-14)
 - Approved, with the recommendations: the posting URL and location are in;
   `applications.notes` is out (no `--with-notes` flag now).
+
+## Build notes (2026-12-14)
+- Steps 1-5 done: `tests/test_export.py` (17 tests, fictional tracker),
+  `jsa/export.py`, `jsa export [--to PATH]` in `jsa/cli.py`,
+  `GET /pipeline/export.csv` plus one link on Pipeline, CHANGELOG line and a
+  dated README note. Owner's answers applied: posting URL and location in;
+  no notes and no `--with-notes`.
+- Deviations, small and inside the goal: a cell starting with `=`, `+`,
+  `-`, `@`, tab or CR gets a leading `'` so a spreadsheet keeps it as text
+  (titles and company names come from job boards); 0 cells on the real
+  tracker needed it. The route's connection runs `PRAGMA query_only = ON`
+  (the app's own connect is read-write). `reached`, `closed` and `quiet`
+  are empty for an application that never went out, as `outcomes` reports
+  nothing for it. A missing tracker prints a message and exits 1 (mode=ro
+  never creates the file).
+- Measured on the real tracker, read only and in memory (no file written):
+  86 rows for 86 applications, 10 empty countries (as in the plan), 28
+  with an applied day; reached: 19 applied, 9 heard back, 58 empty; file
+  hash unchanged.
+- Browser pane, on a fictional scratch home (tests/golden_pages.build, a
+  scratch JSA_HOME and JSA_DB, never the real tracker): the link shows at
+  375 px (light) and 1280 px (dark), no horizontal overflow; it serves 200,
+  text/csv, `attachment; filename="applications-<date>.csv"`, a BOM, a
+  header and 5 rows for 5 applications.
+- Full suite: 2921 tests OK (29 skipped); `tools/scan_secrets.py` clean.
+- Left: nothing in the plan. Not checked: opening the file in Excel itself
+  (the BOM, header and ISO dates are tested; the program was not run).
+- Review fix (fe71c96): `--to` the tracker emptied it (the file was
+  opened before reading). `jsa export` now refuses, touching nothing, a
+  target that is the tracker or its -wal/-shm/-journal file, or ends in
+  .db, .sqlite or .sqlite3; the CSV text is built before the file opens.
+  3 new tests (20 in test_export); full suite 2924 OK (29 skipped); scan
+  clean.

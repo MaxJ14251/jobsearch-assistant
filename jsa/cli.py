@@ -1628,6 +1628,33 @@ def cmd_outcomes(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_export(args: argparse.Namespace) -> int:
+    """Your applications as a CSV a spreadsheet opens. It changes nothing:
+    the tracker is opened read only (plan 2026-12-14-export-applications)."""
+    from . import export
+
+    target = Path(args.to) if args.to else config.OUTPUT_DIR / export.filename()
+    # Checked before anything is opened: a database target is never written.
+    why = export.refused_target(target, config.DB_PATH)
+    if why:
+        print(f"Not written: {why}. Choose a .csv path; nothing was changed.")
+        return 1
+    try:
+        con = export.connect_read_only(config.DB_PATH)
+    except sqlite3.OperationalError:
+        print(f"No tracker at {config.DB_PATH}; run `jsa init` first.")
+        return 1
+    try:
+        n = export.write(con, target)
+    finally:
+        con.close()
+    print(f"Wrote {plural(n, 'application')} to {target}")
+    print("One row each, archived ones included. No notes, contacts, drafts, "
+          "inbox text or profile details.")
+    print("Nothing here changed anything.")
+    return 0
+
+
 # One value for the CLI and the dashboard; it lives with the lifecycle.
 FOLLOW_UP_DAYS = approvals.FOLLOW_UP_DAYS
 
@@ -2061,6 +2088,11 @@ def main(argv: list[str] | None = None) -> int:
                                         "redrafted", "speed", "via", "age", "referral"],
                        help="plain counts per group instead of the list")
     p_out.set_defaults(func=cmd_outcomes)
+
+    p_exp = sub.add_parser("export", help="your applications as a spreadsheet file (CSV)")
+    p_exp.add_argument("--to", metavar="PATH",
+                       help="where to write it (default: output/applications-<date>.csv)")
+    p_exp.set_defaults(func=cmd_export)
 
     p_done = sub.add_parser("applied", help="record that YOU submitted it")
     p_done.add_argument("job_id", type=int)

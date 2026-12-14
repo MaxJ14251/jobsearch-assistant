@@ -8,6 +8,12 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **Your applications as a spreadsheet.** `jsa export` writes
+  `output/applications-<date>.csv`, one row per application (archived ones
+  included), and Pipeline's "Download as a spreadsheet" link serves the
+  same file. Company, role, country, location, stage, dates, follow-up,
+  how you sent it and what happened; no notes, contacts, drafts, inbox
+  text or profile details. It only reads the tracker.
 - **Replies reads wrapped lines and spots assessments.** `jsa inbox` reads
   a rejection, offer, interview or receipt phrase even when the mail breaks
   the line in the middle of it, and the Replies page shows an invitation to

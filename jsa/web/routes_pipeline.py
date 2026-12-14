@@ -6,7 +6,7 @@ their own page on 2026-10-23, with "Got it" for receipts that move nothing."""
 from __future__ import annotations
 
 from fastapi import Form
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from .. import approvals
 from ..inbox import BEFORE_APPLIED
@@ -43,6 +43,21 @@ def register(app, ctx) -> None:
 
     def said(exc: Exception) -> str:
         return str(exc)[:1].upper() + str(exc)[1:]
+
+    @app.get("/pipeline/export.csv")
+    def pipeline_export():
+        """The same CSV as `jsa export`, built in memory: no file on disk."""
+        from .. import export
+        con = connect()
+        try:
+            # Reading only: this connection refuses any write.
+            con.execute("PRAGMA query_only = ON")
+            text = export.csv_text(con)
+        finally:
+            con.close()
+        return Response(text.encode("utf-8-sig"), media_type="text/csv; charset=utf-8",
+                        headers={"Content-Disposition":
+                                 f'attachment; filename="{export.filename()}"'})
 
     @app.get("/pipeline", response_class=HTMLResponse)
     def pipeline(msg: str = "", bad: int = 0, saved_sort: str = ""):

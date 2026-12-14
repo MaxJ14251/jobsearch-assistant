@@ -612,6 +612,20 @@ few to compare": a rate on four applications is luck. The same list is under
 changes nothing.
 
 ```bash
+.venv/Scripts/python -m jsa export                # output/applications-<date>.csv
+.venv/Scripts/python -m jsa export --to my.csv
+```
+(Added 2026-12-14.) Your applications as a CSV file any spreadsheet opens:
+one row each, archived ones included, with the company, title, country,
+location, stage, the days saved, applied and last active, the follow-up
+date, how you sent it, the furthest point it reached, closed, quiet,
+archived and the posting link. UTF-8 with a BOM so Excel reads accented
+names; dates as YYYY-MM-DD; an empty value stays empty. No notes, contacts,
+drafts, inbox text or profile details. It opens the tracker read only and
+changes nothing; Pipeline's "Download as a spreadsheet" link gives the same
+file without saving it anywhere. `output/` is git-ignored.
+
+```bash
 .venv/Scripts/python -m jsa usage                 # the last 7 days, by purpose
 .venv/Scripts/python -m jsa usage --days 1 --by model
 ```
