@@ -1,5 +1,5 @@
 # Plan: The inbox reads a wrapped line, and says when an assessment is due
-Status: built on fix/inbox-wrapped-assessment (b4226d1)
+Status: built on fix/inbox-wrapped-assessment (7236508)
 Refinement passes: 1
 Proposed: 2026-12-14
 Approved: 2026-12-14 (owner, by voice in the session: "yes to both", the plan and decision 4)
@@ -307,3 +307,16 @@ None.
   unchanged.
 - ADR 0021's sentence on the guard rewritten to match.
 - Full suite after the fourth fix: 2904 tests OK (29 skipped); scan_secrets clean.
+
+### After the fifth review (reviewer's minimal fix applied, 2026-12-14)
+- The cue could sit anywhere in the sentence ("Please note our process
+  may include a take-home assignment" read as an assessment). Applied the
+  reviewer's fix as given: `_ASKS_NOW` replaced by `_ASKED_BEFORE` (a
+  request word right before the assessment phrase, or the sentence start)
+  and `_ASKED_AFTER` ("is/are below/attached" right after it), checked per
+  match by `_asks_now()`. The only change from the given text: the curly
+  apostrophe is written `\u2019` so the source stays ASCII.
+- Five more must-stay-receipt sentences and three more
+  must-stay-assessment sentences; earlier ones all pass unchanged.
+- ADR 0021's sentence on the guard rewritten to match.
+- Full suite after the fifth fix: 2904 tests OK (29 skipped); scan_secrets clean.
