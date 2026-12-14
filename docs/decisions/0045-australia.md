@@ -1,6 +1,6 @@
 # ADR 0045 — Australia, the seventh country pack
 
-Status: built on branch `country-packs`, waiting for the owner's review
+Status: built on branch `country-packs` (eb89ca5), waiting for the owner's review
 Date: 2026-12-14
 Relates to: ADR 0036 (country packs), ADR 0037 (Canada, whose "NT" and
 "Victoria" are Canada's too), ADR 0040 (following a second country), ADR

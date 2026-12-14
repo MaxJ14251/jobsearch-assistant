@@ -1,5 +1,5 @@
 # Plan: Australia, the seventh country pack
-Status: approved
+Status: built on country-packs (eb89ca5)
 Refinement passes: 1
 Proposed: 2026-12-13
 Approved: 2026-12-13 (the owner, in chat: build all four countries autonomously)
