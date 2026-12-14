@@ -6,7 +6,14 @@ here is approved; the top idea not yet planned becomes the next plan when
 none is in hand. Competitor claims are only leads until a refinement pass
 sources them from a public page.
 
-Refreshed 2026-12-14, second time (nothing drafting or proposed; approved
+Refreshed 2026-12-14, third time (nothing drafting or proposed). Merged
+since the second refresh: `jsa export` (plan/export-applications), workday
+take-turns, inbox wrapped-line and assessment. Night-shift notes read: all
+eleven, none new. Item 1 below is now built and merged; item 2 is the new
+plan in hand, `2026-12-14-pay-missing-where-required.md` (drafting).
+Item 4 can be measured once take-turns has run for about a week.
+
+Second refresh, 2026-12-14 (nothing drafting or proposed; approved
 and not built: inbox wrapped-line and assessment, workday take-turns (built
 on plan/workday-take-turns, not merged). Merged since the first refresh:
 card honesty fixes, and the four country packs (Australia, Germany,
@@ -20,8 +27,8 @@ country switch, posting age on match cards, requirement coverage, the
 competitor gaps (D6 not built, ADR 0042), card honesty fixes, country
 packs. Weekly plan phase 3 ("New this week" lane) still not approved.
 
-1. **`jsa export`: your applications as a spreadsheet file** (from night-shift note 2026-12-14-data-export-ownership.md): proposed 2026-12-14 after pass 1, waiting for the owner. Checked in the code: no command or page writes the applications to a file readable without SQLite (backup and restore copy the database). 86 applications, 265 events. Competitor evidence is one search summary (unverified). Small, no paid calls. Plan: `2026-12-14-export-applications.md`.
-2. **Pay missing where usually required** (from night-shift note 2026-12-10-pay-transparency.md): measured 2026-12-14 with a provisional, unsourced list of pay-law places: 20 of 157 open strong matches nobody has acted on state no pay, and 5 of those name a pay-law place (127 of 2,448 across all open postings). Small reach; needs a dated, sourced data file first.
+1. **`jsa export`: your applications as a spreadsheet file** (from night-shift note 2026-12-14-data-export-ownership.md): built and merged 2026-12-14 (c4e6c2d). Checked in the code: no command or page writes the applications to a file readable without SQLite (backup and restore copy the database). 86 applications, 265 events. Competitor evidence is one search summary (unverified). Small, no paid calls. Plan: `2026-12-14-export-applications.md`.
+2. **Pay missing where usually required** (from night-shift note 2026-12-10-pay-transparency.md): now the plan in hand, drafting (`2026-12-14-pay-missing-where-required.md`). Measured 2026-12-14 with a provisional, unsourced list of pay-law places: 20 of 157 open strong matches nobody has acted on state no pay, and 5 of those name a pay-law place (127 of 2,448 across all open postings). Small reach; needs a dated, sourced data file first.
 3. **Say where your data lives** (from night-shift note 2026-12-14-data-export-ownership.md): a short "Your data" line on the dashboard (where the file is, the last verified backup, nothing uploaded). Copy plus the last backup date; small. Fold into item 1 if the owner wants it.
 4. **Ask the Workday boards less often while the limit lasts**: follows the take-turns build (not merged); waits for its results.
 5. **Screen-out check before saving**: 5 rejections, 1 ghosted; waits for about 20 closed outcomes.
