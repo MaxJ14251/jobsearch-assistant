@@ -44,6 +44,10 @@ from .words import plural
 HOURS_PER_YEAR = 2080
 
 _NUMBER = r"(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)"
+# The European way too, for a pack with MIXED_DECIMALS (Germany, ADR 0044): a
+# dot or a comma before exactly three digits splits thousands ("60.000",
+# "60,000"), and one before one or two digits marks cents ("18,50").
+_MIXED_NUMBER = r"(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)"
 
 
 # The currency is the working country's (jsa/countries): its symbol starts a
@@ -66,37 +70,77 @@ def _patterns(code: str) -> SimpleNamespace:
     marks = getattr(pack, "PAY_MARKS", ())
     extra += ("|" + "|".join(map(re.escape, marks))) if marks else ""
     unit_extra = ("|" + "|".join(words)) if words else ""
+    # A pack's own words for an hour's pay after a figure ("€40 - €50 ph" in
+    # Ireland, ADR 0043). None elsewhere: the pattern then matches nothing.
+    hours = getattr(pack, "HOUR_WORDS", ())
+    hour_after = (r"^\s?(?:" + "|".join(hours) + r")(?!\w)") if hours else r"(?!)"
+    # Germany's (ADR 0044): its number format, its own pay words ("Gehalt"),
+    # and a month's pay ("pro Monat"). Unset elsewhere: patterns as before.
+    mixed = getattr(pack, "MIXED_DECIMALS", False)
+    number = _MIXED_NUMBER if mixed else _NUMBER
+    end = r"(?!\d|[.,]\d)" if mixed else r"(?![\d,])"
+    cues = getattr(pack, "PAY_CUES", ())
+    cue_extra = ("|" + "|".join(cues)) if cues else ""
+    months = getattr(pack, "MONTH_WORDS", ())
+    # The month word in the figure's own clause: "4.500 € brutto pro Monat",
+    # not "28.000 € jährlich, monatlich ausgezahlt" (red-team, ADR 0044).
+    month_after = (r"^[^\d\n.;,]{0,20}?(?<!\w)(?:" + "|".join(months) + r")(?!\w)"
+                   if months else r"(?!)")
+    vetoes = getattr(pack, "PAY_VETO", ())
+    # For a pack with MIXED_DECIMALS only: the Dutch whole amount "4.000,-",
+    # its words for "to" between two figures ("tot", "bis"), and its hour and
+    # month words as units after a single figure ("€ 18,50 per uur",
+    # "€4.000,- per maand"; ADR 0045).
+    whole = r"(?:,[-–])?" if mixed else ""
+    joins = "".join(rf"(?i:\b{w}\b)|" for w in getattr(pack, "RANGE_WORDS", ())) if mixed else ""
+    mixed_units = ("|" + "|".join(hours + months)) if mixed and (hours or months) else ""
+    # "monatliches Fix-Gehalt von 3.500,00 €", "Verdiene monatlich rund
+    # 4.300 € brutto": the month said before the figure, in its own sentence.
+    month_before = (r"(?<!\w)(?:" + "|".join(months) + r")\w*[^\d\n.;,"
+                    + re.escape(pack.CURRENCY_SYMBOL) + r"]{0,40}$" if months else r"(?!)")
+    # A year's word beside the figure: then it is never a month's pay.
+    year_words = getattr(pack, "PAY_WORDS", ()) + (r"jahres\w*", r"annual\w*", r"yearly",
+                                                   r"per year", r"a year")
     return SimpleNamespace(
+        hour_after=re.compile(hour_after, re.I),
+        month_after=re.compile(month_after, re.I),
+        month_before=re.compile(month_before, re.I),
+        year_near=re.compile(r"(?<!\w)(?:" + "|".join(year_words) + r")", re.I),
+        # A pack's own words for what is not base pay, read around a single
+        # figure too ("€20,000 per year to spend on tools"). None elsewhere.
+        pack_veto=re.compile(r"(?<!\w)(?:" + "|".join(vetoes) + ")" if vetoes else r"(?!)",
+                             re.I),
         range=re.compile(
-            sym + r"\s?" + _NUMBER + r"\s?([kK])?"
-            + rf"(?:\s?(?:{cur}|{low}))?\s*(?:-|–|—|[Tt][Oo])\s*(?:{cur}\s*)?{sym}?\s?"
-            + _NUMBER + r"\s?([kK])?"),
+            sym + r"\s?" + number + whole + r"\s?([kK])?"
+            + rf"(?:\s?(?:{cur}|{low}))?\s*(?:-|–|—|{joins}[Tt][Oo])\s*(?:{cur}\s*)?{sym}?\s?"
+            + number + whole + r"\s?([kK])?"),
         # Wording that says the number is pay. Checked in the text just before
         # the range, which is where "Pay Range:" sits even when a level name
         # intervenes.
         cue=re.compile(
             r"\b(pay|salary|salaries|compensation|base|wage|wages|ote|on-target|"
-            rf"earnings|hourly|annual|annually|annualized|per year|{low})\b" + extra,
-            re.I),
+            rf"earnings|hourly|annual|annually|annualized|per year|{low}{cue_extra})\b"
+            + extra, re.I),
         total_label=re.compile(_TOTAL_LABEL_WORDS + rf"[^.{sym}]{{0,25}}$", re.I),
-        cents=re.compile(sym + r"\s?\d{1,3}\.\d{2}\b"),
+        cents=re.compile(sym + r"\s?\d{1,3}" + (r"[.,]" if mixed else r"\.")
+                         + r"\d{2}\b"),
         # A b followed by a lowercase letter starts a word: "£27,700 base" is
         # no billions (Deliveroo's shape, ADR 0041). k and m read as before,
         # so "$95kUSD" and "$90kpa" still do.
-        single=re.compile(sym + r"\s?" + _NUMBER + r"\s?([kKmM]|[bB](?![a-z]))?(?![\d,])"),
+        single=re.compile(sym + r"\s?" + number + whole + r"\s?([kKmM]|[bB](?![a-z]))?" + end),
         single_cue=re.compile(
-            r"\b(pay|salary|compensation|wage|rate|earnings|ote|starting at|zone \d)\b"
-            rf"[^{sym}.]{{0,40}}$",
+            r"\b(pay|salary|compensation|wage|rate|earnings|ote|starting at|zone \d"
+            + cue_extra + r")\b" + rf"[^{sym}.]{{0,40}}$",
             re.I),
         # "a minimum annual salary of $98,300, a midpoint of $115,700, and a
         # maximum of $133,100": a range written out in words. One Canadian
         # employer posts every role this way (14 of 578 measured, ADR 0037).
         min_max=re.compile(
-            r"\bminimum\b[^.$]{0,40}?" + sym + r"\s?" + _NUMBER
-            + r"[^.]{0,80}?\bmaximum\b[^.$]{0,20}?" + sym + r"\s?" + _NUMBER, re.I),
+            r"\bminimum\b[^.$]{0,40}?" + sym + r"\s?" + number
+            + r"[^.]{0,80}?\bmaximum\b[^.$]{0,20}?" + sym + r"\s?" + number, re.I),
         unit_after=re.compile(
             rf"^\s?(?:{low})?\s?(?:/\s?h(?:ou)?r\b|per\s+hour|an\s+hour|/\s?year|"
-            r"per\s+year|annually|a\s+year" + unit_extra + ")",
+            r"per\s+year|annually|a\s+year" + unit_extra + mixed_units + ")",
             re.I),
     )
 
@@ -204,8 +248,36 @@ class Salary:
 def _amount(digits: str, k: str | None) -> int:
     # Whole dollars. Hourly cents are rounded; salary_text keeps the exact
     # figures for anyone who needs them.
-    value = float(digits.replace(",", ""))
+    if getattr(_pack(), "MIXED_DECIMALS", False):
+        value = _mixed_value(digits)
+    else:
+        value = float(digits.replace(",", ""))
     return round(value * 1000 if k else value)
+
+
+def _mixed_value(digits: str) -> float:
+    """"60.000" and "60,000" -> 60000; "18,50" and "18.50" -> 18.5;
+    "1.500,00" -> 1500 (_MIXED_NUMBER's reading)."""
+    m = re.fullmatch(r"(.*?)(?:[.,](\d{1,2}))?", digits)
+    whole = re.sub(r"[.,]", "", m.group(1))
+    return float(whole + ("." + m.group(2) if m.group(2) else ""))
+
+
+# A month's pay, for a pack that sets MONTHLY_PAY (Germany, ADR 0044): a
+# figure with a month word after it, plausible for a month, is stored as a
+# year's (times 12) and says so. Nothing is added for a 13th month or holiday
+# pay: only what the posting states.
+MONTH_NOTE = " (a month's pay × 12)"
+
+
+def _as_month(rx, after: str, low: int, high: int, before: str = "") -> bool:
+    bounds = getattr(_pack(), "MONTHLY_BOUNDS", None)
+    if not (bounds and bounds[0] <= low <= high <= bounds[1]):
+        return False
+    if not (rx.month_after.search(after) or rx.month_before.search(before)):
+        return False
+    # "Jahresgehalt 25.000 €, zahlbar monatlich": a year's word beside it wins.
+    return not rx.year_near.search(before[-40:] + " " + re.split(r"[\n;]", after)[0][:20])
 
 
 # A currency code right after a figure ("$120,000 - $150,000 USD"): a
@@ -247,7 +319,7 @@ def _candidates(text: str):
         near = text[max(0, m.start() - VETO_WINDOW):min(len(text), m.end() + VETO_WINDOW)]
         after = text[m.end():m.end() + 40]
         if not (continued or rx.cue.search(before) or rx.cue.search(after)
-                or _EQUITY_AFTER.search(after)):
+                or _EQUITY_AFTER.search(after) or rx.hour_after.match(after)):
             continue
         if _VETO.search(near):
             continue
@@ -260,12 +332,16 @@ def _candidates(text: str):
         # must also say "hour" nearby: "$30 - $40" alone could be anything.
         # The look-back is wide because "the good faith hourly rate estimate
         # for this role is Zone 1: $21.01" puts the word 70 characters away.
-        if annual_bounds[0] <= low and high <= annual_bounds[1]:
+        note = ""
+        if _as_month(rx, after, low, high, before):
+            low, high, period, note = low * 12, high * 12, "year", MONTH_NOTE
+        elif annual_bounds[0] <= low and high <= annual_bounds[1]:
             period = "year"
         elif hourly_bounds[0] <= low and high <= hourly_bounds[1]:
             if not (_HOURLY.search(after) or _HOURLY.search(
                     text[max(0, m.start() - HOURLY_WINDOW):m.start()])
-                    or rx.cents.search(m.group(0)) or hourly_work):
+                    or rx.cents.search(m.group(0)) or hourly_work
+                    or rx.hour_after.match(after)):
                 continue
             period = "hour"
         else:
@@ -274,7 +350,7 @@ def _candidates(text: str):
         if high > low * 4:
             continue
         last_accepted_end = m.end()
-        yield (low, high, period, _snippet(text, m.start(), m.end()),
+        yield (low, high, period, _snippet(text, m.start(), m.end()) + note,
                _currency_after(text, m.end()))
     for m in rx.min_max.finditer(text):
         low, high = _amount(m.group(1), None), _amount(m.group(2), None)
@@ -300,6 +376,8 @@ _SINGLE_VETO = re.compile(
 )
 SINGLE_CUE_WINDOW = 70
 SINGLE_VETO_AFTER = 12
+# How far after a single figure a pack's PAY_VETO is read (ADR 0044).
+PACK_VETO_AFTER = 30
 
 
 def _singles(text: str, taken: list[tuple[int, int]]):
@@ -324,9 +402,14 @@ def _singles(text: str, taken: list[tuple[int, int]]):
         continued = m.start() - last_end <= LIST_GAP
         if not (continued or rx.single_cue.search(before) or rx.unit_after.search(after)):
             continue
-        if _SINGLE_VETO.search(near):
+        clause = re.split(r"[,.;\n]", text[m.end():m.end() + PACK_VETO_AFTER])[0]
+        if _SINGLE_VETO.search(near) or rx.pack_veto.search(
+                text[max(0, m.start() - VETO_WINDOW):m.end()] + clause):
             continue
-        if annual_bounds[0] <= value <= annual_bounds[1]:
+        note = ""
+        if _as_month(rx, after, value, value, before):
+            value, period, note = value * 12, "year", MONTH_NOTE
+        elif annual_bounds[0] <= value <= annual_bounds[1]:
             period = "year"
         elif hourly_bounds[0] <= value <= hourly_bounds[1]:
             hourly_nearby = (_HOURLY.search(after) or _HOURLY.search(
@@ -338,7 +421,7 @@ def _singles(text: str, taken: list[tuple[int, int]]):
         else:
             continue
         last_end, last_period = m.end(), period
-        yield (value, value, period, _snippet(text, m.start(), m.end()),
+        yield (value, value, period, _snippet(text, m.start(), m.end()) + note,
                _currency_after(text, m.end()))
 
 
@@ -409,6 +492,96 @@ def _french(text: str):
         yield (low, high, period, _snippet(text, m.start(), m.end()), _pack().CURRENCY)
 
 
+# --- Pay written the European way (a pack with MIXED_DECIMALS) ---------------
+# The symbol or code after the figure, dots for thousands and a comma for
+# cents: "60.000 € - 75.000 € brutto pro Jahr", "4.500 € pro Monat",
+# "18,50 € pro Stunde" (Germany, ADR 0044). Read only when the English
+# readers found nothing, so no English reading changes; its cue, unit and
+# veto words are the pack's own.
+@lru_cache(maxsize=None)
+def _eu_patterns(code: str) -> SimpleNamespace:
+    pack = countries.get(code)
+    money = (r"\s?(?:" + re.escape(pack.CURRENCY_SYMBOL) + "|" + re.escape(pack.CURRENCY)
+             + r"\b)")
+    figure = _MIXED_NUMBER + r"\s?([kK])?"
+    code_word = re.escape(pack.CURRENCY)
+    joins = "|".join(getattr(pack, "RANGE_WORDS", ())) or r"(?!)"
+    words = getattr(pack, "PAY_WORDS", ()) + getattr(pack, "HOUR_WORDS", ()) \
+        + getattr(pack, "MONTH_WORDS", ())
+    return SimpleNamespace(
+        range=re.compile(figure + rf"(?:{money})?\s*(?:-|–|—|{joins})\s*"
+                         + figure + money + r"(?!\w)", re.I),
+        single=re.compile(r"(?<![\d.,])" + figure + money + r"(?!\w)", re.I),
+        # The code written before the figure: "EUR 84.000 and 99.000 gross
+        # per year", "EUR 60,000 - EUR 70,000" (ADR 0045). The symbol before
+        # it is the English reader's.
+        pre_range=re.compile(rf"(?<!\w){code_word}\s?" + figure
+                             + rf"\s*(?:-|–|—|\band\b|\bto\b|{joins})\s*(?:{code_word}\s?)?"
+                             + figure + r"(?![\w.,]\d)", re.I),
+        pre_single=re.compile(rf"(?<!\w){code_word}\s?" + figure + r"(?![\w.,]?\d)", re.I),
+        cue=re.compile(r"(?<!\w)(?:" + "|".join(getattr(pack, "PAY_CUES", ()) or ["(?!)"])
+                       + r")(?!\w)", re.I),
+        unit=re.compile(r"^[^\d\n;]{0,20}?(?<!\w)(?:" + "|".join(words or ["(?!)"])
+                        + r")(?!\w)", re.I),
+        veto=re.compile(r"(?<!\w)(?:" + "|".join(getattr(pack, "PAY_VETO", ()) or ["(?!)"])
+                        + r")", re.I),
+        unit_veto=re.compile(r"(?<!\w)(?:mio|millionen|mrd|milliarden|umsatz|finanzierung)",
+                             re.I),
+        hour=re.compile(r"^[^\d\n;]{0,20}?(?<!\w)(?:"
+                        + "|".join(getattr(pack, "HOUR_WORDS", ()) or ["(?!)"])
+                        + r")(?!\w)", re.I),
+    )
+
+
+def _european(text: str):
+    rx, words = _eu_patterns(_pack().CODE), _rx()
+    annual_bounds, hourly_bounds = _bounds("year"), _bounds("hour")
+    found, taken = [], []
+    for pattern in (rx.range, rx.pre_range):
+        for m in pattern.finditer(text):
+            if not any(a <= m.start() < b for a, b in taken):
+                found.append((m, _amount(m.group(1), m.group(2)),
+                              _amount(m.group(3), m.group(4) or m.group(2))))
+                taken.append((m.start(), m.end()))
+    for pattern in (rx.single, rx.pre_single):
+        for m in pattern.finditer(text):
+            if not any(a <= m.start() < b for a, b in taken):
+                value = _amount(m.group(1), m.group(2))
+                found.append((m, value, value))
+                taken.append((m.start(), m.end()))
+    for m, low, high in sorted(found, key=lambda f: f[0].start()):
+        before = text[max(0, m.start() - SINGLE_CUE_WINDOW):m.start()]
+        after = text[m.end():m.end() + 30]
+        if not (rx.cue.search(before) or rx.cue.search(after[:20]) or rx.unit.search(after)):
+            continue
+        # Before: as far as a cue is read ("Zielvergütung (OTE) in Höhe des
+        # Doppelten des Grundgehalts (200.000 bis 300.000 €)"); after: only
+        # the rest of its own clause, so "100.000 bis 150.000 €, Zielvergütung
+        # (OTE) ..." keeps the base before the comma.
+        # After it, only a unit that makes it no wage ("30 Mio. €" is caught
+        # before; "12.000.000 € Umsatz" here): "+ Bonus" does not veto the base.
+        tail = re.split(r"[,.;\n]", text[m.end():m.end() + SINGLE_VETO_AFTER])[0]
+        # The look-back stops at the sentence before ("Wir haben 50 Mio.
+        # Nutzer. Gehalt: 70.000 €" is pay; red team).
+        back = re.split(r"\.\s|\n", text[max(0, m.start() - SINGLE_CUE_WINDOW):m.start()])[-1]
+        if rx.veto.search(back + m.group(0)) or rx.unit_veto.search(tail):
+            continue
+        if not low <= high <= low * 4:
+            continue
+        note = ""
+        if _as_month(words, after, low, high, before):
+            low, high, period, note = low * 12, high * 12, "year", MONTH_NOTE
+        elif annual_bounds[0] <= low and high <= annual_bounds[1]:
+            period = "year"
+        elif hourly_bounds[0] <= low and high <= hourly_bounds[1] and (
+                rx.hour.search(after) or re.search(r",\d{2}\b", m.group(0))):
+            period = "hour"
+        else:
+            continue
+        yield (low, high, period, _snippet(text, m.start(), m.end()) + note,
+               _pack().CURRENCY)
+
+
 def _snippet(text: str, start: int, end: int) -> str:
     """The pay figure with a little of its own line around it. Never across a
     line break: a posting's title or a heading above the pay is not part of
@@ -424,6 +597,30 @@ def _snippet(text: str, start: int, end: int) -> str:
     return " ".join((head + text[start:end] + tail).split())
 
 
+def _includes_more(text: str, minimum: int) -> bool:
+    """A pack's words for a figure that includes something on top of base pay
+    ("$140,000 p.a. incl. super", ADR 0046), within 40 characters after the
+    figure that was read (the first one written with the minimum's value), in
+    the same sentence, and not negated ("not including super"). Such a
+    figure is kept as stated, and said."""
+    includes = getattr(_pack(), "INCLUDES_WORDS", ())
+    if not includes:
+        return False
+    figure = re.escape(_pack().CURRENCY_SYMBOL) + r"\s?(\d[\d,]*(?:\.\d+)?)\s?([kK])?\b"
+    for m in re.finditer(figure, text):
+        try:
+            value = float(m.group(1).replace(",", "")) * (1000 if m.group(2) else 1)
+        except ValueError:
+            continue
+        if round(value) != minimum:
+            continue
+        after = text[m.end():m.end() + 40]
+        after = re.split(r"\n|\.\s+(?=[A-Z])", after, maxsplit=1)[0]
+        return bool(re.search(r"(?<!not )(?<!excluding )(?<!plus )(?:"
+                              + "|".join(includes) + ")", after, re.I))
+    return False
+
+
 def extract(text: str | None) -> Salary | None:
     """The posting's pay, or None when it states none we can trust.
 
@@ -436,6 +633,8 @@ def extract(text: str | None) -> Salary | None:
         found = list(_singles(text, taken))
     if not found and getattr(_pack(), "FRENCH_PAY", False):
         found = list(_french(text))
+    if not found and getattr(_pack(), "MIXED_DECIMALS", False):
+        found = list(_european(text))
     if not found:
         return None
     # Figures in the working currency win over figures in another; a posting
@@ -447,6 +646,8 @@ def extract(text: str | None) -> Salary | None:
     period = chosen[0][2]
     chosen = [c for c in chosen if c[2] == period and c[4] == chosen[0][4]]
     text_out = chosen[0][3]
+    if _includes_more(text, min(c[0] for c in chosen)):
+        text_out += _pack().INCLUDES_NOTE
     distinct = {(c[0], c[1]) for c in chosen}
     if len(distinct) > 1:
         text_out += f" (+{plural(len(distinct) - 1, 'more range')} combined)"

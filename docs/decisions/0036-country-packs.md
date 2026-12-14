@@ -132,3 +132,42 @@ The United Kingdom is the third pack (ADR 0041), built without changing
 this design: the pack gained optional settings that only it sets
 (`TOWN_LISTS`, `PAY_WORDS`, `PAY_MARKS`, `POSTCODES_IN_LOCATIONS`), and
 `countries.canonical()` reads "UK" as GB.
+
+## Note, 2026-12-13
+
+Ireland is the fourth pack (ADR 0043), again without changing this design.
+Its optional settings: `CLAIM_TOWN_CODES` ("Town, IE", read in
+`where._claims`) and `HOUR_WORDS` ("€40 ph", read in `salary._patterns`).
+One generic change: `places.resolve` lets a pack's explicit alias win over
+a region of the same name, because nineteen Irish counties share their
+county town's name; no other pack has such an alias, so nothing else moves.
+
+## Note, 2026-12-13 (Germany)
+
+Germany is the fifth pack (ADR 0044), again without changing this design.
+Its optional settings: `MIXED_DECIMALS`, `PAY_CUES`, `PAY_VETO`,
+`MONTH_WORDS`, `MONTHLY_BOUNDS` and `RANGE_WORDS` (read in `jsa/salary.py`),
+`LANGUAGE_TAG` (`scoring.written_in`), `CLAIM_OVER_BARE_TOWNS` and
+`CLAIM_TOWN_LISTS` (`jsa/where.py`) and `AGGREGATOR_SUFFIX`
+(`jsa/sources.py`, which the UK pack now sets to "UK"). `places._one` tries
+a name with its parentheses first ("Frankfurt (Oder)"), so only an exact
+name in a pack's data changes how it is read.
+
+## Note, 2026-12-13 (the Netherlands)
+
+The Netherlands is the sixth pack (ADR 0045), again without changing this
+design. New optional settings: `CLAIM_TOWN_LIST_PLACES` (`jsa/where.py`).
+Rule B (`where._lost_to_a_town_and_code`) applies to every pack that sets
+`CLAIM_TOWN_CODES`. Packs with `MIXED_DECIMALS` (Germany and the
+Netherlands) also read "€4.000,-", the code before a figure ("EUR 84.000
+and 99.000") and their `RANGE_WORDS`, hour and month words in the English
+reader. The Irish and German phone patterns no longer take a pair of ISO
+dates for a number.
+
+## Note, 2026-12-14 (Australia)
+
+Australia is the seventh pack (ADR 0046), again without changing this
+design. New optional settings: `CLAIM_REGION_OVER_CITIES` (rule D,
+`where._only_their_region`) and `INCLUDES_WORDS`/`INCLUDES_NOTE`
+(`jsa/salary.py`: a figure that includes something on top of base pay is
+kept and labelled). The Dutch pack no longer reads "Zealand" as Zeeland.

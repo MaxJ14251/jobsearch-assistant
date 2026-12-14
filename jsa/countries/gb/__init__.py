@@ -245,6 +245,8 @@ MAP_OFFSHORE_NAMES = "the islands"
 # Job aggregators with a published developer API, read only with the owner's
 # own key (ADR 0041). Employer boards belong to no country and run here too.
 SOURCE_KINDS = frozenset({"adzuna", "reed"})
+# An aggregator's place is written "Town, UK" (jsa/sources.py).
+AGGREGATOR_SUFFIX = "UK"
 # The UK's own employers: 43 confirmed boards with UK postings (ADR 0041).
 SEED_COMPANIES = Path(__file__).resolve().parents[2] / "resources" / "companies_gb.yaml"
 

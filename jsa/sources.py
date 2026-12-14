@@ -1012,22 +1012,32 @@ def fetch_usajobs(entry: dict[str, Any]) -> FetchResult:
 # employers are asked for (postedByDirectEmployer): an agency's posting names
 # the agency, not the employer, and cannot be matched to an employer's board.
 
-ADZUNA_BASE = "https://api.adzuna.com/v1/api/jobs/gb/search/1"
+# One Adzuna adapter for every country it searches, a kind per country so
+# that countries.country_of_source names one (ADR 0044, decision 25). The UK
+# keeps the kind "adzuna", so nothing stored changes.
+ADZUNA_COUNTRY = {"adzuna": "GB", "adzuna_de": "DE", "adzuna_nl": "NL", "adzuna_au": "AU"}
+ADZUNA_URL = "https://api.adzuna.com/v1/api/jobs/{cc}/search/1"
+ADZUNA_BASE = ADZUNA_URL.format(cc="gb")
 REED_BASE = "https://www.reed.co.uk/api/1.0/search"
 AGGREGATOR_MAX_REQUESTS = 8
 ADZUNA_PAGE_SIZE = 50
 REED_PAGE_SIZE = 100
 KM_PER_MILE = 1.609344
-# The country both search, and whose pack reads their places and pay.
+# The country Reed searches, and Adzuna's "adzuna" kind; whose pack reads
+# their places and pay.
 AGGREGATOR_COUNTRY = "GB"
 
 # Who a posting from each aggregator credits, and where the credit links.
 CREDITS = {"adzuna": ("Adzuna", "https://www.adzuna.co.uk"),
+           "adzuna_de": ("Adzuna", "https://www.adzuna.de"),
+           "adzuna_nl": ("Adzuna", "https://www.adzuna.nl"),
+           "adzuna_au": ("Adzuna", "https://www.adzuna.com.au"),
            "reed": ("Reed", "https://www.reed.co.uk")}
 
 
 def adzuna_url(entry: dict[str, Any]) -> str:
-    return ADZUNA_BASE
+    code = ADZUNA_COUNTRY.get(entry.get("kind") or "adzuna", AGGREGATOR_COUNTRY)
+    return ADZUNA_URL.format(cc=code.lower())
 
 
 def reed_url(entry: dict[str, Any]) -> str:
@@ -1045,53 +1055,58 @@ def _searches(entry: dict[str, Any]) -> list[tuple[str, str]]:
 REMOTE_WORDS = re.compile(r"\b(remote|anywhere|work from home)\b", re.I)
 
 
-def _aggregator_location(names: list[str]) -> str:
-    """The most specific name a UK posting's place has that the UK pack
+def _aggregator_location(names: list[str], code: str = AGGREGATOR_COUNTRY) -> str:
+    """The most specific name a posting's place has that its country's pack
     places, with the country after it so its country is never in doubt:
-    ["UK", "London", "East London", "Shoreditch"] -> "Shoreditch, UK"."""
+    ["UK", "London", "East London", "Shoreditch"] -> "Shoreditch, UK";
+    ["Deutschland", "Bayern", "München"] -> "München, Germany"."""
     from . import countries, places
+    suffix = getattr(countries.get(code), "AGGREGATOR_SUFFIX", countries.get(code).NAME)
     names = [n.strip() for n in names if n and n.strip()]
-    with countries.using(AGGREGATOR_COUNTRY):
+    with countries.using(code):
         for name in reversed(names):
             if places.resolve(name):
-                return f"{name}, UK"
-    return f"{names[-1]}, UK" if names else "UK"
+                return f"{name}, {suffix}"
+    return f"{names[-1]}, {suffix}" if names else suffix
 
 
-def _period_of(low: float, high: float) -> str | None:
-    """A figure's period by its size, in the UK's pounds: a year's pay or an
-    hour's. A day rate (£450) is neither, and is not read."""
+def _period_of(low: float, high: float, code: str = AGGREGATOR_COUNTRY) -> str | None:
+    """A figure's period by its size, in the country's money: a year's pay or
+    an hour's. A day rate (£450) is neither, and is not read."""
     from . import countries
-    pack = countries.get(AGGREGATOR_COUNTRY)
+    pack = countries.get(code)
     for period, (lo, hi) in (("year", pack.ANNUAL_BOUNDS), ("hour", pack.HOURLY_BOUNDS)):
         if lo <= low <= high <= hi:
             return period
     return None
 
 
-def _gbp(low: Any, high: Any, board: str, annual_only: bool = False):
+def _gbp(low: Any, high: Any, board: str, annual_only: bool = False,
+         code: str = AGGREGATOR_COUNTRY):
+    """An aggregator's pay fields, in its country's money (pounds for the
+    UK, whence the name)."""
     try:
         pair = salary._pair(low or None, high or None)
     except ValueError:
         return None
     if not pair:
         return None
-    period = _period_of(*pair)
+    period = _period_of(*pair, code=code)
     if period is None or (annual_only and period != "year"):
         return None
     from . import countries
-    return salary._combine([(*pair, period, countries.get(AGGREGATOR_COUNTRY).CURRENCY)],
-                           board)
+    return salary._combine([(*pair, period, countries.get(code).CURRENCY)], board)
 
 
-def _adzuna_job(item: dict[str, Any]) -> dict[str, Any] | None:
+def _adzuna_job(item: dict[str, Any], kind: str = "adzuna") -> dict[str, Any] | None:
     url = (item.get("redirect_url") or "").strip()
     ident = str(item.get("id") or "").strip()
     if not url or not ident:
         return None
     where = item.get("location") or {}
+    code = ADZUNA_COUNTRY.get(kind, AGGREGATOR_COUNTRY)
     location = _aggregator_location(list(where.get("area") or [])
-                                    or [where.get("display_name") or ""])
+                                    or [where.get("display_name") or ""], code)
     desc = strip_html(item.get("description"))
     predicted = str(item.get("salary_is_predicted") or "0") == "1"
     return {
@@ -1108,8 +1123,8 @@ def _adzuna_job(item: dict[str, Any]) -> dict[str, Any] | None:
         "posted_at": item.get("created"),
         # Adzuna gives a year's figures; a predicted one is never pay.
         "pay": None if predicted else _gbp(item.get("salary_min"), item.get("salary_max"),
-                                           "Adzuna", annual_only=True),
-        "dedup_in": AGGREGATOR_COUNTRY,
+                                           "Adzuna", annual_only=True, code=code),
+        "dedup_in": code,
     }
 
 
@@ -1199,7 +1214,9 @@ def _aggregate(name: str, entry: dict[str, Any], ask, parse) -> FetchResult:
 
 
 def fetch_adzuna(entry: dict[str, Any]) -> FetchResult:
-    """UK postings near the profile's towns, for its target titles.
+    """Postings near the profile's towns, for its target titles, in the
+    country of the entry's kind (ADZUNA_COUNTRY: "adzuna" the UK,
+    "adzuna_de" Germany, "adzuna_nl" the Netherlands, "adzuna_au" Australia).
 
     `locations`, `titles`, `radius_miles`, `app_id` and `app_key` are filled
     in by discovery from the profile and .env. Without the id or the key it
@@ -1210,15 +1227,17 @@ def fetch_adzuna(entry: dict[str, Any]) -> FetchResult:
         return FetchResult(True, [], "skipped (no ADZUNA_APP_ID / ADZUNA_APP_KEY; "
                                      "register free at developer.adzuna.com)")
     km = max(1, round(float(entry.get("radius_miles") or 30) * KM_PER_MILE))
+    kind = entry.get("kind") or "adzuna"
+    base = adzuna_url(entry)
 
     def ask(client, town, title):
-        return client.get(ADZUNA_BASE, params={
+        return client.get(base, params={
             "app_id": app_id, "app_key": app_key, "results_per_page": ADZUNA_PAGE_SIZE,
             "what": title, "where": town, "distance": km, "sort_by": "date",
             "content-type": "application/json"})
 
     def parse(data):
-        for job in filter(None, map(_adzuna_job, data.get("results") or [])):
+        for job in filter(None, (_adzuna_job(i, kind) for i in data.get("results") or [])):
             job["url"] = _without_value(job["url"], app_id)
             yield job
 
@@ -1261,7 +1280,8 @@ def fetch_reed(entry: dict[str, Any]) -> FetchResult:
 # Sources that show a window of postings, not everything open: a feed's latest
 # items, or a capped number of search pages per city. A posting gone from one may
 # only have scrolled off, where gone from an employer's own board means taken down.
-WINDOWED_KINDS = frozenset({"rss", "themuse", "usajobs", "adzuna", "reed"})
+WINDOWED_KINDS = frozenset({"rss", "themuse", "usajobs", "adzuna", "adzuna_de", "adzuna_nl",
+                            "adzuna_au", "reed"})
 
 FETCHERS: dict[str, Callable[[dict[str, Any]], FetchResult]] = {
     "greenhouse": fetch_greenhouse,
@@ -1275,6 +1295,9 @@ FETCHERS: dict[str, Callable[[dict[str, Any]], FetchResult]] = {
     "themuse": fetch_themuse,
     "usajobs": fetch_usajobs,
     "adzuna": fetch_adzuna,
+    "adzuna_de": fetch_adzuna,
+    "adzuna_nl": fetch_adzuna,
+    "adzuna_au": fetch_adzuna,
     "reed": fetch_reed,
 }
 
@@ -1288,6 +1311,9 @@ URL_BUILDERS: dict[str, Callable[[dict[str, Any]], str]] = {
     "themuse": themuse_url,
     "usajobs": usajobs_url,
     "adzuna": adzuna_url,
+    "adzuna_de": adzuna_url,
+    "adzuna_nl": adzuna_url,
+    "adzuna_au": adzuna_url,
     "reed": reed_url,
 }
 
@@ -1303,6 +1329,9 @@ REQUIRED_FIELDS: dict[str, tuple[str, ...]] = {
     "themuse": (),
     "usajobs": (),
     "adzuna": (),
+    "adzuna_de": (),
+    "adzuna_nl": (),
+    "adzuna_au": (),
     "reed": (),
 }
 

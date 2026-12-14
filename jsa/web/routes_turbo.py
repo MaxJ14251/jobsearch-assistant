@@ -11,7 +11,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 from .. import approvals
 from ..scoring import stated_years
-from . import plural
+from . import attach_posting_state, plural
 from . import _copies
 
 
@@ -79,6 +79,7 @@ def register(app, ctx) -> None:
             limit = turbo.daily_limit(prof)
             left = max(0, limit - turbo.queued_today(con))
             strip = turbo_strip(con)
+            attach_posting_state(con, rows)
             learn = learn_state(con, prof)
         finally:
             con.close()
@@ -86,7 +87,6 @@ def register(app, ctx) -> None:
             text, r["posted_at"] = fetched.get(r["job_id"], (None, None))
             text = text or ""
             r["excerpt"] = posting.visible(text).text[:1200] if text else ""
-            r["thin"] = bool(posting.thin(text, r["job_id"]))
             r["text_years"] = (None if r.get("years_required") is not None
                                else stated_years(text, r.get("country")))
             # Who holds this kind of job, nationwide (plan 33), or nothing.

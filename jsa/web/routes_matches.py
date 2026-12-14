@@ -22,6 +22,7 @@ from . import (
     _map_note,
     _pipeline_rows,
     attach_posted_at,
+    attach_posting_state,
     attach_text_years,
 )
 
@@ -39,7 +40,8 @@ def switch_links(con, request: Request, home_code: str, also: list[str],
     out = []
     for code in [home_code, *also]:
         is_home = code == home_code
-        clause, params = country_of.view_clause(None if is_home else code, also)
+        clause, params = country_of.view_clause(None if is_home else code, also,
+                                                home=home_code)
         count = con.execute(f"SELECT COUNT(*) FROM v_new_matches m WHERE {clause}",
                             params).fetchone()[0]
         if is_home:
@@ -157,6 +159,7 @@ def register(app, ctx) -> None:
         try:
             attach_text_years(shown_con, rows)
             attach_posted_at(shown_con, rows)
+            attach_posting_state(shown_con, rows)
         finally:
             shown_con.close()
         # Remote postings pass any radius, so without this the page can say

@@ -126,3 +126,49 @@ one as a rejection, which the owner had acted on as one (2026-10-13).
 The sample is small and holds no real interview or offer yet, so it says
 nothing about those rules beyond the receipt case. Re-run the tool after
 the first of each.
+
+## Wrapped lines and assessments, 2026-12-14
+
+Plan `docs/plans/2026-12-14-inbox-wrapped-and-assessment.md`.
+
+- `classify()` now collapses runs of whitespace (line breaks, CRLF, extra
+  spaces) in the subject and text before the rules run, so a phrase the
+  mail wraps mid-way reads the same as unwrapped. `text_of()` and
+  `match()` are unchanged.
+- A new rule, `assessment`, reads an invitation to complete an assessment,
+  coding challenge or take-home. It needs a hiring qualifier (online,
+  coding, technical, programming) or a known assessment platform's name,
+  or "take-home" with assignment, exercise, project, challenge or test:
+  wider wording caught an employer's newsletter phrasing in review. In a
+  receipt ("thank you for applying"), the assessment wins only if it is
+  itself asked for: right after "please", "kindly", "we'd like you to",
+  "you're invited to" or "invite you to" (or at the start of its
+  sentence), or followed by "is below" / "is attached". A request word
+  elsewhere in the sentence does not count, so "please note our process
+  may include a take-home" stays a receipt. It is stored as kind `other` with rule
+  `assessment` (no schema change), suggests no stage, and the Replies page
+  shows it as "assessment". It runs after the rejection, offer, interview
+  and receipt-subject rules, so those still win. Like any other `other`,
+  `fetch()` keeps it only if the mail says it is about an application
+  (application, candidate, recruiter...) or comes from a hiring system
+  (`HIRING_SENDERS`): an employer's own newsletter can run a coding
+  challenge too. No deadline words are kept: the store still has no body
+  text.
+- An assessment counts as hearing back in `jsa outcomes` with no change:
+  `outcomes.py` counts every reply that is not a receipt and not dismissed.
+
+Measured with `tools/measure_inbox.py` (owner's say-so; read-only,
+BODY.PEEK, counts only), before the change and after it on the build
+branch's code:
+
+| | before | after |
+|---|---|---|
+| stored replies | 54 | 54 |
+| found again in the mailbox by Message-ID | 5 | 5 |
+| read differently by today's rules | 0 | 0 |
+
+So no stored reply's reading changes; only 5 of 54 could be re-read, which
+limits what this says. Why 49 were not found again was not investigated
+(the tool reports only counts). The change is held by fictional fixture
+tests in `tests/test_inbox.py`. Stored replies keep their kind; the change
+applies to mail read by the next `jsa inbox` run.

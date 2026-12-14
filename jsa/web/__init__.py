@@ -91,6 +91,7 @@ env.globals["degree_flag"] = lambda level: _degree_flag(level)
 # "(from the text)". A plain string, autoescaped; None says nothing.
 from ..scoring import years_label as _years_label, text_years as _text_years  # noqa: E402
 from ..scoring import shown_parts as _shown_parts  # noqa: E402
+from ..enrich import stack_tags as _stack_tags  # noqa: E402
 env.globals["years_label"] = lambda required, from_text=None: _years_label(
     required if isinstance(required, int) else None,
     from_text if isinstance(from_text, int) else None)
@@ -166,6 +167,27 @@ def attach_posted_at(con: sqlite3.Connection, rows) -> None:
             found[jid] = stamp
     for r in rows:
         r["posted_at"] = found.get(r.get("job_id", r.get("id")))
+
+
+def attach_posting_state(con: sqlite3.Connection, rows) -> None:
+    """Set what the Matches and Turbo cards say about the posting itself
+    (plan 2026-12-14): row["thin"], by posting.thin, the rule drafting and
+    prep already warn by; and row["closed_at"], ["source_kind"] and
+    ["source_polled"] for posting_flag, as Pipeline reads them. Display
+    only: nothing is sorted or hidden by either."""
+    from .. import posting
+    ids = [i for i in (r.get("job_id", r.get("id")) for r in rows) if i is not None]
+    found: dict[Any, tuple] = {}
+    for start in range(0, len(ids), 500):
+        chunk = ids[start:start + 500]
+        for jid, text, closed, kind, polled in con.execute(
+                "SELECT j.id, j.description, j.closed_at, s.kind, s.last_polled_at "
+                "  FROM jobs j LEFT JOIN sources s ON s.id = j.source_id "
+                " WHERE j.id IN (%s)" % ",".join("?" * len(chunk)), chunk):
+            found[jid] = (bool(posting.thin(text, jid)), closed, kind, polled)
+    for r in rows:
+        (r["thin"], r["closed_at"], r["source_kind"],
+         r["source_polled"]) = found.get(r.get("job_id", r.get("id")), (False, None, None, None))
 # Who a posting from an aggregator credits, by source kind (Adzuna's terms
 # ask for it wherever a listing shows, ADR 0041); None for every other kind.
 env.globals["credit_of"] = lambda kind: _credits().get(kind)
@@ -486,7 +508,7 @@ def _decode(row: sqlite3.Row) -> dict[str, Any]:
     # bad data: the card then shows its reasons as text, as before.
     d["parts"] = _shown_parts(d.get("match_score"), _json_list(d.get("match_parts")),
                               d["reasons"])
-    d["stack"] = json.loads(d.get("tech_stack") or "[]")
+    d["stack"] = _stack_tags(_json_list(d.get("tech_stack")))
     return d
 
 
@@ -784,8 +806,9 @@ def create_app(db_path: Path | None = None, output_dir: Path | None = None,
         where, params = ["1=1"], {}
         # The country switch (ADR 0040): only when the profile follows
         # another country; otherwise no condition at all.
-        _, also = country_of.followed(profile())
-        clause, extra = country_of.view_clause(country_of.view_of(country, also), also)
+        home, also = country_of.followed(profile())
+        clause, extra = country_of.view_clause(country_of.view_of(country, also), also,
+                                               home=home)
         if clause:
             where.append(clause)
             params.update(extra)

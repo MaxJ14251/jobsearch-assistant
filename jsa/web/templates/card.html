@@ -18,6 +18,8 @@
     {% set dflag = degree_flag(r.degree_level) %}{% if dflag %}<span class="flag {{ dflag[1] }}" title="Read from the posting's text. Shown so you know, never used to hide or rank a job">{{ dflag[0] }}</span>{% endif %}
     {% if r.clearance_required == 1 %}<span class="flag warn">clearance</span>{% endif %}
     {% set ylabel = years_label(r.years_required, r.text_years|default(none)) %}{% if ylabel %}<span class="flag">{{ ylabel }}</span>{% endif %}
+    {% if r.closed_at %}{% set pf = posting_flag(r.closed_at, r.source_kind, r.source_polled) %}<span class="flag warn" title="{{ pf.title }}">{{ pf.text }}</span>{% endif %}
+    {% if r.thin %}<span class="flag warn" title="Almost no description was found, so the score rests mostly on the title. Paste the full posting on the job page to fix it.">short posting: the score has little to go on</span>{% endif %}
     {% set pa = posted_age(r.posted_at) %}<span class="flag" title="{{ pa.title }}">{{ pa.text }}</span>
     {% for t in r.stack %}<span class="flag">{{ t }}</span>{% endfor %}
   </div>

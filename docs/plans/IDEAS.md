@@ -6,26 +6,41 @@ here is approved; the top idea not yet planned becomes the next plan when
 none is in hand. Competitor claims are only leads until a refinement pass
 sources them from a public page.
 
-Refreshed 2026-12-09 (requirement coverage approved and being built on
-plan/requirement-coverage, not merged; nothing drafting or proposed;
-night-shift notes: no new note since 2026-12-08, the six notes unchanged).
-Tracker counts below dated 2026-12-08 unless an item says otherwise.
+Refreshed 2026-12-14, second time (nothing drafting or proposed; approved
+and not built: inbox wrapped-line and assessment, workday take-turns (built
+on plan/workday-take-turns, not merged). Merged since the first refresh:
+card honesty fixes, and the four country packs (Australia, Germany,
+Ireland, Netherlands). Night-shift notes read: all eleven, one new:
+2026-12-14-data-export-ownership.md). Tracker counts dated 2026-12-14,
+read only.
 
-1. **Feed health across runs**: built on plan/feed-health, merged. Plan: `2026-12-03-feed-health.md`.
-2. **Follow-ups you answer in one press**: built on plan/follow-up-answers, merged. Plan: `2026-12-03-follow-up-answers.md`.
-3. **Warm paths to a referral**: built on plan/warm-paths, merged. Plan: `2026-12-04-warm-paths.md`.
-4. **Hook and scanner in worktrees**: built on plan/hook-python-in-worktrees, merged. Plan: `2026-12-04-hook-python-in-worktrees.md`.
-5. **A weekly apply plan**: built on plan/weekly-apply (phases 1, 2, 4), merged. Phase 3 (the "New this week" lane) not approved; approving it is the owner's call. Plan: `2026-12-04-weekly-apply-plan.md`.
-6. **Years on every card**: built and merged into main (368c7be). Plan: `2026-12-04-years-on-every-card.md`.
-6a. **Country switch, US / Canada**: built on plan/country-switch, merged. Plan: `2026-12-06-country-switch.md`.
-7. **Posting age on every match card**: built on plan/age-on-match-cards, merged (90f85d8). Plan: `2026-12-07-age-on-match-cards.md`. Ranking by age still waits for `jsa outcomes --by age` to show age matters.
-7a. **Requirement coverage on the job page** (from night-shift note 2026-12-06-resume-tailoring.md): approved 2026-12-09, being built on plan/requirement-coverage, not merged. Each requirement line marked "named in your profile" or "not found in your profile", no score. Plan: `2026-12-08-requirement-coverage.md`.
-7b. **Workday boards take turns** (drafting, pass 0 on 2026-12-09): ask the Workday boards longest-unasked first, so the one rate limit per run stops landing on the same board while the rest are never reached. Measured 2026-12-09: no Workday board has added a posting since 2026-11-15; in the last two daily runs 10 to 11 of 12 Workday boards were "not reached (Workday paused)"; 10 of 12 last asked 2026-12-04. Yield is modest (9 of 206 Workday postings at 0.8 or above; 0 applications), so it is a coverage fix. Small, no paid calls, no extra requests. Plan: `2026-12-09-workday-take-turns.md`.
-7c. **Points per reason on the card** (from night-shift note 2026-12-08-ai-job-matching-explained-scores.md): beside each reason, what it added to the score (title, place, keywords, seniority, pay), so the score adds up on screen. Weights are fixed in `jsa/scoring.py` (0.45 / 0.25 / 0.20 / 0.10 inside 0.90, pay 0.10). Evidence is thin: the note's sources are search summaries only, and nothing in the tracker shows the owner misreading a score. Small, no paid calls; stored reasons are text, so old rows need a rescore or a second column (the owner's call).
-8. **Screen-out check before saving**: re-measured: of 6 closed outcomes, 4 had no years stated and 2 asked within the profile's years; none asked for more. The years and degree flags already exist on cards. What is left became item 6; the rest waits for about 20 closed outcomes.
-9. **Interview to offer kit**: 1 interview in 28. Low leverage until interviews come. Medium. Includes the "interview day sheet" and "self-check on my own answer" (from night-shift note 2026-12-05-interview-prep.md); a live in-interview copilot is dropped (the person's words must be their own).
-9a. **Employer reply record** (from night-shift note 2026-12-07-ghost-jobs-stale-postings.md): per employer, applied N, heard back M. 6 closed outcomes today; waits for about 20, like item 8.
-10. **Workday share before any Workday fill** (from night-shift note 2026-12-04-simplify-autofill.md): 4 of 53 open-queue applications on Workday. Too few today. Large if ever built.
+Built and merged: feed health, follow-up answers, warm paths, hook in
+worktrees, weekly apply plan (phases 1, 2, 4), years on every card,
+country switch, posting age on match cards, requirement coverage, the
+competitor gaps (D6 not built, ADR 0042), card honesty fixes, country
+packs. Weekly plan phase 3 ("New this week" lane) still not approved.
+
+1. **`jsa export`: your applications as a spreadsheet file** (from night-shift note 2026-12-14-data-export-ownership.md): proposed 2026-12-14 after pass 1, waiting for the owner. Checked in the code: no command or page writes the applications to a file readable without SQLite (backup and restore copy the database). 86 applications, 265 events. Competitor evidence is one search summary (unverified). Small, no paid calls. Plan: `2026-12-14-export-applications.md`.
+2. **Pay missing where usually required** (from night-shift note 2026-12-10-pay-transparency.md): measured 2026-12-14 with a provisional, unsourced list of pay-law places: 20 of 157 open strong matches nobody has acted on state no pay, and 5 of those name a pay-law place (127 of 2,448 across all open postings). Small reach; needs a dated, sourced data file first.
+3. **Say where your data lives** (from night-shift note 2026-12-14-data-export-ownership.md): a short "Your data" line on the dashboard (where the file is, the last verified backup, nothing uploaded). Copy plus the last backup date; small. Fold into item 1 if the owner wants it.
+4. **Ask the Workday boards less often while the limit lasts**: follows the take-turns build (not merged); waits for its results.
+5. **Screen-out check before saving**: 5 rejections, 1 ghosted; waits for about 20 closed outcomes.
+6. **Employer reply record** (from night-shift note 2026-12-07-ghost-jobs-stale-postings.md): waits for about 20 closed outcomes, like item 5.
+7. **Interview to offer kit, the rest**: waits until interviews come.
+8. **Workday fill**: not built by decision (ADR 0042).
+
+Considered and dropped, 2026-12-14 (second refresh):
+- Sameness check on approved letters (from night-shift note 2026-12-12-ai-cover-letters-generic.md): counted read only. All 21 approved letters (and all 7 pending) open with the same sentence frame, "I am applying for the <title> role at <company>.", whether the model wrote the letter (12) or the fallback built it (9); 9 of 21 end on the same fixed closing line (the fallback's). 0 use a stock phrase ("excited to", "passionate about", "I am writing to"). A per-draft warning would fire on every letter, so it tells the owner nothing. The sameness is the ADR 0007 frame itself; changing the opener is the owner's call, not a check. Not a plan unless the owner asks to revisit the frame.
+- Re-read pay on old "not stated" postings (was item 4): measured 2026-12-14, today's `salary.extract` finds pay in 0 of 593 open postings stored with none. Nothing to recover.
+
+Considered and dropped, 2026-12-14:
+- Pre-Submit field report in the extension (from night-shift note 2026-12-13-auto-apply-complaints.md): the panel already lists "What was filled (N)" with each field's source and the open questions left empty (`extension/content.js`), and says "Nothing filled". Parity already. "Filled from" tags per field: the same list gives the source; parity.
+- Honest comparison table in the README (same note): its claims are search summaries only (no page read); naming competitors is the owner's call. Not a plan.
+- "Plain and true" line on the letter draft (from night-shift note 2026-12-12-ai-cover-letters-generic.md): copy only; fold into item 2 if that is planned.
+- Second fallback letter frame leading with the closest requirement (same note): depends on item 2's count; changes the ADR 0007 frame, so the owner's decision. Waits.
+- More hiring-system sender domains for the inbox (from night-shift note 2026-12-11-email-status-tracking.md): not measured; later, if counts show missed senders.
+- Salary estimates for postings with none (2026-12-10 note's own drop): claims beyond the posting.
+- Any auto-apply (2026-12-13 note's own drop): crosses the line.
 
 Rejected by the owner:
 - **Reason codes on every Deny** (`2026-12-04-reason-codes-everywhere.md`): "not worth it at today's rate (1 rejection since 2026-10-02)". Not re-proposed unless the rejection rate rises.

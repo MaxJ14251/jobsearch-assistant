@@ -8,6 +8,16 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **Replies reads wrapped lines and spots assessments.** `jsa inbox` reads
+  a rejection, offer, interview or receipt phrase even when the mail breaks
+  the line in the middle of it, and the Replies page shows an invitation to
+  an assessment, coding challenge or take-home as "assessment". It
+  suggests no stage; you still confirm or dismiss every reply.
+- **Matches and Turbo cards say more about the posting.** A posting with
+  almost no description (the same rule drafting and prep warn by) carries
+  "short posting: the score has little to go on", and a saved job whose
+  posting was taken down or dropped off its feed carries the same flag
+  Pipeline shows. Display only: nothing is hidden or reordered.
 - **Interview day sheet.** At phone screen, technical or onsite, the job
   page links one printable page: the posting's qualifications lines as
   written (else its start), pay and years, your bullets that name a term
@@ -40,6 +50,53 @@ version number lives in one place, `jsa/__init__.py`.
   (rescoring a copy of the tracker changed 0 scores in the US, Canada and
   UK packs). Postings scored before this show their reasons only, as
   before, until `jsa rescore` (no network, no model) fills them in.
+- **Australia** (`country: AU`, or `also_countries: [AU]`; ADR 0046).
+  Australian postings are placed on the ABS's Urban Centres and Localities
+  ("Sydney NSW 2000", "AU: Melbourne" and "Sydney, Australia HQ" too) and a
+  home postcode on its Postal Area, measured in kilometres, and shown in
+  their own view on Matches. A bare "$" is the Australian dollar; "+ super"
+  figures are base pay and a figure "incl. super" is kept and labelled.
+  "Perth, WA" and "Darwin, NT" are Australia's; "Seattle, WA", "Esperance,
+  WA" and "Victoria" alone are not. The right-to-work question is answered
+  only from `authorized_to_work_au`. `companies_au.yaml` lists 16 employers'
+  boards (13 on), and Adzuna's Australian API is searched for an Australian
+  home. Nothing changes for a profile that does not name AU (0 tracker rows
+  measured). "Zealand" is no longer read as a Dutch province, so "Australia/
+  New Zealand" is Australia's, not the Netherlands'.
+- **The Netherlands** (`country: NL`, or `also_countries: [NL]`; ADR 0045).
+  Dutch postings are placed on the BAG's woonplaatsen ("Den Haag", "The
+  Hague" and "'s-Gravenhage" are one place) and a home postcode on its CBS
+  area, measured in kilometres, and shown in their own view on Matches. Pay
+  is read in euros written either way, including "€4.000,-" and "EUR 84.000"
+  before the figure, and a month's pay is shown as a year's, saying so.
+  Title markers such as "(m/v/x)" are read past, and a card says "Written in
+  Dutch" without changing its score. The right-to-work question is answered
+  only from `authorized_to_work_nl`. `companies_nl.yaml` lists 9 employers'
+  boards (5 on), and Adzuna's Dutch API is searched for a Dutch home.
+  Nothing changes for a profile that does not name NL, except 2 tracker
+  postings: "The Hague", now known to be in the Netherlands, and "Delft, NL",
+  no longer read as Newfoundland and so out of the Canada view.
+- **Germany** (`country: DE`, or `also_countries: [DE]`; ADR 0044). German
+  postings are placed on the BKG's municipalities ("München", "Muenchen" and
+  "Munich" are one place; "Frankfurt" is Frankfurt am Main), measured in
+  kilometres, and shown in their own view on Matches. Pay is read in euros
+  written either way ("€60,000", "60.000 € brutto pro Jahr"), and a month's
+  pay is shown as a year's, saying so. Title markers such as "(m/w/d)" are
+  read past, and a card says "Written in German" without changing its score.
+  The right-to-work question is answered only from `authorized_to_work_de`.
+  `companies_de.yaml` lists 27 employers' boards (21 on), and Adzuna's German
+  API is searched for a German home. Nothing changes for a profile that does
+  not name DE, except 10 tracker postings in Frankfurt, Stuttgart and
+  Düsseldorf, which are now known to be in Germany instead of unknown.
+- **Ireland** (`country: IE`, or `also_countries: [IE]`; ADR 0043). Irish
+  postings are placed on the CSO's 835 towns ("Dublin 2" and "D02" are
+  Dublin; "Galway" is the city, not the county), measured in kilometres,
+  paid in euros ("€55,000 per annum", "€40k", "€40 ph"), shown in their own
+  view on Matches, and asked "Do you have the right to work in Ireland?",
+  answered only from `authorized_to_work_ie`. `companies_ie.yaml` lists 16
+  employers' boards with Irish postings, 4 switched on. Nothing changes for
+  a profile that does not name IE (0 of 3,628 tracker rows moved).
+
 - **Requirements that name your profile, on the job page.** Above the
   posting text, under "From the posting's qualifications section", the
   sentences that name a term your profile claims (the keyword bank, your
@@ -85,6 +142,10 @@ version number lives in one place, `jsa/__init__.py`.
   changes which board meets the limit, and brings no postings back while
   the limit lasts ([ADR 0009](docs/decisions/0009-what-the-shipped-feed-list-is.md),
   note of 2026-12-14).
+- **The UK list switches off Lendable's board**, which answers 404 on
+  Ashby (and the same token on Greenhouse and Lever). It stays listed with
+  `enabled: false`, to turn back on when its new board is found.
+
 - **The pre-commit hook works from a git worktree.** It now finds the main
   checkout's `.venv` Python (never a Windows Store stub, and never a
   Python that can't run), and the scanner reads the main checkout's
@@ -108,6 +169,10 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Fixed
 
+- **No field name as a stack tag.** A card could show an enrichment field
+  name such as "years_required" as a technology. Enrichment no longer
+  stores one, and cards, the job page and `jsa matches` leave out any
+  already stored.
 - **"£27,700 base" is no longer read as billions**: a k/m/b after a figure
   counts only when no letter follows it (every country).
 - **Keep no longer hides a follow-up you dated, and a crashed first run no

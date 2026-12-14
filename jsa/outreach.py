@@ -130,7 +130,8 @@ def build(profile: dict[str, Any], job: Any, contact: Any, *, channel: str,
     )
     if job and job["tech_stack"]:
         import json
-        stack = json.loads(job["tech_stack"])
+        from .enrich import stack_tags
+        stack = stack_tags(json.loads(job["tech_stack"]))
         if stack:
             role += f" The posting centres on {', '.join(stack[:4])}."
 

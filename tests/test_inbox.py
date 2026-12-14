@@ -213,6 +213,157 @@ class TestClassification(unittest.TestCase):
             "Your application", "Unfortunately you were not selected for this role.")[0],
             "rejection")
 
+    # One fictional phrase for each alternative of every rule in RULES that
+    # has a space in it, with the (kind, rule) it reads as unwrapped.
+    WRAPPED = {
+        ("rejection", "not-moving-forward"): (
+            "not moving forward", "not be moving forward",
+            "move forward with other candidates", "moving forward with other candidates",
+            "decided not to proceed", "decided not to move", "regret to inform",
+            "position has been filled", "position has now been filled",
+            "will not be proceeding", "have not been selected", "were not selected",
+            "pursue other candidates", "unable to offer you"),
+        ("offer", "offer"): ("pleased to offer", "offer letter", "extend you an offer",
+                             "extend an offer"),
+        ("interview", "invitation-link"): ("invite you to an interview", "invite you to a call",
+                                           "invite you to chat", "invite you to a conversation",
+                                           "invite you to conversation", "invite you to interview"),
+        ("interview", "invitation"): (
+            "your availability", "phone screen",
+            "next step in the interview process", "next steps in our hiring process",
+            *(f"schedule {det} {what}" for det in ("a", "an", "your", "some")
+              for what in ("time", "call", "chat", "interview", "conversation"))),
+        ("received", "receipt"): ("received your application", "thank you for applying",
+                                  "thanks for applying", "application has been received",
+                                  "application received"),
+    }
+
+    def test_a_phrase_broken_across_lines_reads_the_same(self):
+        """Found 2026-12-14 (plan inbox-wrapped-and-assessment): plain-text
+        mail breaks lines mid-phrase, and the rules use literal spaces, so a
+        wrapped rejection read as 'other'. Every break point, every break."""
+        for expected, phrases in self.WRAPPED.items():
+            for phrase in phrases:
+                words = phrase.split(" ")
+                self.assertEqual(inbox.classify("Update", f"Hello,\nWe {phrase}.\nBest"),
+                                 expected, phrase)
+                for at in range(1, len(words)):
+                    for brk in ("\n", "\r\n", "  ", " \r\n  "):
+                        wrapped = " ".join(words[:at]) + brk + " ".join(words[at:])
+                        with self.subTest(phrase=phrase, at=at, brk=repr(brk)):
+                            self.assertEqual(
+                                inbox.classify("Update", f"Hello,\nWe {wrapped}.\nBest"),
+                                expected)
+
+    def test_a_receipt_subject_with_extra_spaces_reads_the_same(self):
+        for subject in ("Thank you  for applying to Northwind",
+                        "Thanks for\tapplying", "Application  received"):
+            with self.subTest(subject=subject):
+                self.assertEqual(inbox.classify(subject, "We'll schedule a call if it fits."),
+                                 ("received", "receipt-subject"))
+
+    NOT_ASSESSMENTS = ("Complete the challenge to earn your builder badge.",
+                       "See how much of your take-home pay you could save.",
+                       "Complete your exercise to unlock the next lesson.",
+                       "Complete your test drive booking today.")
+
+    RECEIPTS_THAT_DESCRIBE_THE_PROCESS = (
+        "We received your application. Shortlisted candidates may be asked to "
+        "complete an online assessment.",
+        "Thank you for applying. You may be asked to complete a coding assessment.",
+        "We received your application. If selected, you will be invited to "
+        "complete a technical challenge.",
+        # Round four of review, 2026-12-14.
+        "We received your application. You will complete a coding test if selected "
+        "for the next stage.",
+        "Thank you for applying. The next step is to complete an online assessment, "
+        "if you are selected.",
+        "Thank you for applying. Our process includes a take-home project if you are "
+        "shortlisted.",
+        "Thank you for applying. Our process may include a take-home assignment.",
+        "Thank you for applying. Candidates who move forward complete a technical test.",
+        # Round five: a request word elsewhere in the sentence is not a request
+        # for the assessment.
+        "Thank you for applying. Please note our process may include a take-home "
+        "assignment.",
+        "Thank you for applying. Please be aware that shortlisted candidates complete an "
+        "online assessment.",
+        "Thank you for applying. Please allow up to two weeks; if selected, you will "
+        "complete a technical test.",
+        "Thank you for applying. If selected, you will be asked to complete a coding test "
+        "within 5 days.",
+        "Thank you for applying. We aim to respond within 10 days; shortlisted candidates "
+        "then take a technical test.")
+
+    def test_an_assessment_invitation_reads_as_assessment(self):
+        """Plan inbox-wrapped-and-assessment, decision 1(a): kind 'other',
+        rule 'assessment', and no stage suggested."""
+        for subject, body in (
+                ("Next step", "Please complete the coding assessment within 5 days."),
+                ("Next step", "Please complete our technical challenge by Friday."),
+                ("Northwind: your take-home", "Here is the take-home exercise for the role."),
+                ("Online assessment", "You are invited to an online assessment on our platform."),
+                ("Next step", "As a next step, please complete a coding test."),
+                ("Next step", "Please complete the\r\nonline   assessment this week."),
+                ("Next step", "Please complete the HackerRank assessment within 5 days."),
+                ("Your CodeSignal test", "Your CodeSignal test link is below."),
+                ("Next step", "We'd like you to take a technical test."),
+                ("Next step", "The take-home project is attached.")):
+            with self.subTest(body=body):
+                self.assertEqual(inbox.classify(subject, body), ("other", "assessment"))
+        self.assertIsNone(inbox.suggest("other", "applied"))
+
+    def test_what_is_not_an_assessment(self):
+        # A receipt asking to finish applying.
+        self.assertEqual(inbox.classify("Thanks for applying to Northwind",
+                                        "Please complete your application profile.")[0],
+                         "received")
+        self.assertEqual(inbox.classify("Update", "We received your application. Please "
+                                        "complete your application profile.")[0], "received")
+        # A rejection that mentions the assessment already taken.
+        self.assertEqual(inbox.classify("Your application", "After reviewing your assessment, "
+                                        "we have decided not to move forward.")[0], "rejection")
+        # An interview invitation that mentions an assessment later.
+        self.assertEqual(inbox.classify("Next steps", "We'd like to invite you to an interview. "
+                                        "Later you will complete a technical assessment.")[0],
+                         "interview")
+        self.assertEqual(inbox.classify("Next steps", "Please share your availability; then "
+                                        "complete the coding assessment.")[0], "interview")
+        # A receipt that describes the process, or what may come later, stays a
+        # receipt.
+        for body in self.RECEIPTS_THAT_DESCRIBE_THE_PROCESS:
+            with self.subTest(body=body):
+                self.assertEqual(inbox.classify("Acme Careers", body), ("received", "receipt"))
+        # A receipt whose assessment sentence asks for it now ("please", a
+        # deadline, "below") is an assessment.
+        for body in ("Thank you for applying. Congratulations, you have been shortlisted! "
+                     "Please complete the HackerRank assessment within 5 days.",
+                     "Thank you for applying. Please complete the online assessment by "
+                     "Friday. Successful candidates will be invited to an interview.",
+                     # A conditional AFTER the request does not make it a receipt.
+                     "Thank you for applying to Acme. Please complete the HackerRank assessment "
+                     "within 5 days, and if successful you will be invited to a technical "
+                     "interview.",
+                     "Thank you for applying. Please complete the coding assessment by Friday; "
+                     "if you are successful, we will reach out.",
+                     "Thank you for applying. Please complete the coding assessment within 5 "
+                     "days, after which you will be contacted by our team.",
+                     "Thanks for applying! We would like you to complete the online assessment "
+                     "below; you will be asked to share your screen.",
+                     "Thank you for applying. You're invited to complete the HackerRank "
+                     "assessment.",
+                     "Thank you for applying. The link to your CodeSignal test is below.",
+                     "Thank you for applying. Your take-home assignment is attached."):
+            with self.subTest(body=body):
+                self.assertEqual(inbox.classify("Acme Careers", body), ("other", "assessment"))
+        # Newsletter and product wording (review, 2026-12-14).
+        for body in self.NOT_ASSESSMENTS:
+            with self.subTest(body=body):
+                self.assertNotEqual(inbox.classify("News from Acme", body)[1], "assessment")
+        # "Assessment" alone is not enough.
+        self.assertEqual(inbox.classify("Update", "Our annual self-assessment report is out."),
+                         ("other", ""))
+
     def test_suggested_stages(self):
         self.assertEqual(inbox.suggest("rejection", "phone_screen"), "rejected")
         self.assertEqual(inbox.suggest("interview", "applied"), "phone_screen")
@@ -298,12 +449,70 @@ class TestFetch(InboxCase):
                                 body="Try them today in the app.", mid="n2")])
         self.assertEqual(self.replies(), [])
 
+    NEWSLETTERS = (
+        "Join this week's HackerRank challenge and climb the leaderboard!",
+        "Try the CodeSignal assessment builder free for 14 days.",
+        "New: take the online challenge and win a hoodie.",
+        "Complete the online test to earn your certificate.",
+        "Complete the programming exercise in module 3.",
+        "You're invited to the coding challenge livestream on Friday.",
+        "Our 18 karat test kit is back in stock.")
+
+    def test_newsletter_challenges_and_take_home_pay_are_not_stored(self):
+        """Review, 2026-12-14: an employer's own newsletter must say it is
+        about an application to be kept, assessment wording or not."""
+        bodies = TestClassification.NOT_ASSESSMENTS + self.NEWSLETTERS
+        for i, body in enumerate(bodies):
+            with self.subTest(body=body):
+                report = self.run_fetch([message(sender="Acme Robotics <news@acmerobotics.test>",
+                                                 subject="This week at Acme Robotics", body=body,
+                                                 mid=f"nl{i}")])
+                self.assertEqual(self.replies(), [])
+                self.assertEqual(report.skipped, 1)    # matched, then skipped
+
+    def test_a_platform_assessment_is_stored_as_assessment(self):
+        self.run_fetch([message(sender="Acme Robotics <no-reply@acmerobotics.com>",
+                                subject="Acme Robotics: next step",
+                                body="Thank you for your application. Please complete the "
+                                     "HackerRank assessment within 5 days.",
+                                mid="hr1")])
+        (row,) = self.replies()
+        self.assertEqual((row["kind"], row["rule"], row["suggested_stage"]),
+                         ("other", "assessment", None))
+
+    def test_an_assessment_from_a_hiring_system_is_stored(self):
+        self.run_fetch([message(sender="Acme Robotics <no-reply@greenhouse-mail.io>",
+                                subject="Acme Robotics coding challenge",
+                                body="Please complete the coding challenge within a week.",
+                                mid="gh1")])
+        (row,) = self.replies()
+        self.assertEqual((row["kind"], row["rule"]), ("other", "assessment"))
+
+    def test_the_same_assessment_from_the_employers_domain_must_say_why(self):
+        self.run_fetch([message(sender="Acme Robotics <no-reply@acmerobotics.com>",
+                                subject="Acme Robotics coding challenge",
+                                body="Please complete the coding challenge within a week.",
+                                mid="gh2")])
+        self.assertEqual(self.replies(), [])
+
     def test_an_unclassified_reply_about_the_application_is_kept(self):
         self.run_fetch([message(sender="Acme Robotics <no-reply@acmerobotics.com>",
                                 subject="Security code for your application to Acme Robotics",
                                 body="Your code is 123456.", mid="n3")])
         (row,) = self.replies()
         self.assertEqual((row["kind"], row["application_id"]), ("other", self.apps[1]))
+
+    def test_an_assessment_about_the_application_is_stored(self):
+        self.run_fetch([message(sender="Acme Robotics <no-reply@acmerobotics.com>",
+                                subject="Acme Robotics coding challenge",
+                                body="As a candidate for the role, please complete the "
+                                     "coding challenge within a week.",
+                                mid="as1")])
+        (row,) = self.replies()
+        self.assertEqual((row["kind"], row["rule"], row["application_id"],
+                          row["suggested_stage"]), ("other", "assessment", self.apps[1], None))
+        self.assertEqual(self.con.execute("SELECT status FROM applications WHERE id = ?",
+                                          (self.apps[1],)).fetchone()[0], "applied")
 
     def test_two_applications_at_one_employer_choose_by_title(self):
         self.run_fetch([message(sender="Globex Careers <no-reply@globex.com>",
@@ -584,6 +793,24 @@ class TestTheDashboard(unittest.TestCase):
                                (reply_id,)).fetchone()[0]
         finally:
             con.close()
+
+    def test_an_assessment_is_labelled_and_a_plain_other_is_not(self):
+        con = self.box.connect()
+        for rid, subject, rule in ((9, "Acme: coding challenge", "assessment"),
+                                   (10, "Acme: security code", "")):
+            con.execute("INSERT INTO inbox_replies (id, message_id, application_id, "
+                        "received_at, sender_domain, subject, kind, rule) VALUES "
+                        "(?, ?, 1, '2026-10-04T15:00:00Z', 'acme.test', ?, 'other', ?)",
+                        (rid, f"<o{rid}@x>", subject, rule))
+        con.commit()
+        con.close()
+        page = self.client.get("/replies").text
+        cards = {rid: next(c for c in page.split('<div class="card">') if s in c)
+                 for rid, s in ((9, "Acme: coding challenge"), (10, "Acme: security code"))}
+        self.assertRegex(cards[9], r">assessment</span>")
+        self.assertNotRegex(cards[9], r">other</span>")
+        self.assertRegex(cards[10], r">other</span>")
+        self.assertEqual(self.status(), "applied")
 
     def test_a_receipt_offers_got_it_and_moves_nothing(self):
         self.add_receipt(8)

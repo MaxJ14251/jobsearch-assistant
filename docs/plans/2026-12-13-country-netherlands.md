@@ -1,5 +1,5 @@
 # Plan: the Netherlands, the sixth country pack
-Status: approved
+Status: built on country-packs (d6b97bd)
 Refinement passes: 1
 Proposed: 2026-12-13
 Approved: 2026-12-13 (the owner, in chat: build all four countries autonomously)

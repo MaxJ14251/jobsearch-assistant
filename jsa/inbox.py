@@ -62,6 +62,11 @@ NEXT_AFTER_INTERVIEW = {"applied": "phone_screen", "phone_screen": "technical",
 # usually also say "thank you for applying" and often mention interviews.
 _RECEIPT = (r"received your application|thank you for applying|thanks for applying"
             r"|application (?:has been )?received")
+# Coding-assessment platforms, and the words that make a "challenge" or
+# "test" a hiring one.
+_PLATFORMS = (r"hackerrank|codesignal|codility|hackerearth|testgorilla|coderpad"
+              r"|qualified\.io|codingame")
+_QUALIFIER = rf"online|coding|technical|programming|{_PLATFORMS}"
 # (kind, rule name, pattern, where it is looked for: the subject, or all).
 RULES: list[tuple[str, str, re.Pattern[str], str]] = [
     (kind, name, re.compile(pattern, re.I), where) for kind, name, pattern, where in (
@@ -88,6 +93,19 @@ RULES: list[tuple[str, str, re.Pattern[str], str]] = [
         ("interview", "invitation",
          r"your availability|schedule (?:a|an|your|some) (?:time|call|chat|interview|conversation)"
          r"|phone screen|next steps? in (?:the|our) (?:interview|hiring) process", "all"),
+        # An assessment, coding challenge or take-home: stored as 'other' with
+        # this rule name (no schema change) and never a stage suggestion. After
+        # every rule above, so a rejection that mentions "your assessment" or an
+        # invitation that mentions one later still reads as such (plan
+        # inbox-wrapped-and-assessment, 2026-12-14). Narrow on purpose: the
+        # noun needs a hiring qualifier or a known platform, because "complete
+        # the challenge to earn a badge" and "take-home pay" read as one
+        # in fictional newsletter probes at review (2026-12-14).
+        ("other", "assessment",
+         rf"(?:complete|take|invited? (?:you )?to|invitation to) (?:the|our|a|an|your|this) "
+         rf"(?:(?:{_QUALIFIER})[ -]){{1,2}}(?:assessment|challenge|exercise|test)\b"
+         rf"|\b(?:{_PLATFORMS}) (?:assessment|challenge|test)\b"
+         r"|take-home (?:assignment|exercise|project|challenge|test)", "all"),
         ("received", "receipt", _RECEIPT, "all"),
     )
 ]
@@ -103,6 +121,26 @@ RULES: list[tuple[str, str, re.Pattern[str], str]] = [
 ABOUT_AN_APPLICATION = re.compile(
     r"\b(?:application|applied|applying|candidate|candidacy|recruit(?:er|ing))\b", re.I)
 INTERVIEW_IN_SUBJECT = re.compile(r"\binterview", re.I)
+_SPACES = re.compile(r"\s+")
+_RECEIPT_RE = re.compile(_RECEIPT, re.I)
+# A direct request for the assessment itself, right before the phrase or
+# "is below/attached" right after it, is what makes an assessment in a
+# receipt a request now rather than a description of the process ("please
+# note our process may include a take-home"). Small on purpose (reviews,
+# 2026-12-14).
+_ASKED_BEFORE = re.compile(
+    r"(?:^|\bplease|\bkindly|\bwe(?:['\u2019]d| would) like you to"
+    r"|\byou(?:['\u2019]re| are)(?: invited to)?|\b(?:we )?invite you to)\s*$", re.I)
+_ASKED_AFTER = re.compile(r"^\s+(?:link\s+)?(?:is|are)\s+(?:below|attached)\b", re.I)
+_SENTENCE = re.compile(r"(?<=[.!?])\s+|\n")
+
+
+def _asks_now(pattern: re.Pattern[str], sentence: str) -> bool:
+    """The assessment phrase is itself asked for: a request right before it,
+    or 'is below/attached' right after it."""
+    return any(_ASKED_BEFORE.search(sentence[:m.start()])
+               or _ASKED_AFTER.search(sentence[m.end():])
+               for m in pattern.finditer(sentence))
 
 
 def about_an_application(subject: str, text: str) -> bool:
@@ -393,9 +431,21 @@ def match(head: dict[str, Any], text: str,
 
 def classify(subject: str, text: str) -> tuple[str, str]:
     """(kind, rule name). The first rule that matches wins; else 'other'."""
-    blob = f"{subject}\n{text}"
+    # Plain-text mail breaks lines mid-phrase, and the rules use literal
+    # spaces: a wrapped "decided not to\nmove forward" read as 'other'
+    # (2026-12-14). Collapsed here only, so text_of() and match() are unchanged.
+    subject = _SPACES.sub(" ", subject)
+    blob = f"{subject}\n{_SPACES.sub(' ', text)}"
     for kind, name, pattern, where in RULES:
         if pattern.search(subject if where == "subject" else blob):
+            # In a receipt, an assessment counts only when it is itself asked
+            # for ("please complete...", "your test is below");
+            # a receipt that describes the process ("you may be asked to
+            # complete a coding test") is a receipt, read by the receipt rule
+            # further down (reviews, 2026-12-14).
+            if name == "assessment" and _RECEIPT_RE.search(blob) and not any(
+                    _asks_now(pattern, s) for s in _SENTENCE.split(blob)):
+                continue
             return kind, name
     return "other", ""
 
@@ -453,7 +503,11 @@ def fetch(con: sqlite3.Connection, imap: imaplib.IMAP4 | None = None) -> Report:
             if app is None and not ambiguous:
                 continue
             kind, rule = classify(head["subject"], text)
-            if kind == "other" and not about_an_application(head["subject"], text):
+            # An assessment from the employer's own domain must say what it is
+            # about, like any other 'other': its newsletters run coding
+            # challenges too (review, 2026-12-14).
+            if (kind == "other" and not about_an_application(head["subject"], text)
+                    and not (rule == "assessment" and is_hiring_sender(head["domain"]))):
                 report.skipped += 1
                 continue
             report.matched += 1
