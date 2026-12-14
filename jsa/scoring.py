@@ -840,11 +840,16 @@ def score_parts(job: dict[str, Any], prefs: Preferences,
 
 
 def shown_parts(score: Any, parts: Any, reasons: Any) -> list[dict[str, str]] | None:
-    """The parts as a card shows them, one per reason, or None when the row
-    has none that line up (an old row, a rejected one, bad data).
+    """The parts as a card shows them, one per reason in order, or None when
+    the row has none that line up with its stored reasons (an old row, a
+    rejected one, bad data). The card is decoded before the swipe-learned
+    nudge adds its reasons; those show with no part (card.html).
 
-    Each part is shown to two places, rounded by largest remainder so the
-    shown parts sum exactly to the score as the card prints it ("%.2f")."""
+    Each part and its ceiling are shown to two places. The parts are rounded
+    by largest remainder so they sum exactly to the score as the card prints
+    it ("%.2f"), and a part is not rounded past its shown ceiling while
+    another can take the cent: "+0.41 of 0.405" read wrong on a tracker
+    copy (2026-12-13), so a full title reads "+0.41 of 0.41"."""
     if not isinstance(score, (int, float)) or not isinstance(parts, list) \
             or not parts or not isinstance(reasons, list) or len(parts) != len(reasons):
         return None
@@ -853,19 +858,22 @@ def shown_parts(score: Any, parts: Any, reasons: Any) -> list[dict[str, str]] | 
     except (TypeError, ValueError, IndexError):
         return None
     target = round(float("%.2f" % score) * 100)
-    cents = [int(math.floor(r + 1e-9)) for _, r, _ in raw]
+    caps = [round(most * 100) for _, _, most in raw]
+    cents = [min(int(math.floor(r + 1e-9)), cap) for (_, r, _), cap in zip(raw, caps)]
     order = sorted(range(len(raw)), key=lambda i: raw[i][1] - cents[i], reverse=True)
-    left, step = target - sum(cents), 0
-    while left != 0 and step < 100:            # never more than a few rounds
-        i = order[step % len(order)]
-        if left > 0:
-            cents[i] += 1
-            left -= 1
-        elif cents[i] > 0:
-            cents[i] -= 1
-            left += 1
-        step += 1
-    return [{"name": name, "points": f"+{c / 100:.2f}", "most": f"{most:g}"}
+    left = target - sum(cents)
+    for capped in (True, False):               # past a ceiling only if nothing else can
+        step = 0
+        while left != 0 and step < 10 * len(order):
+            i = order[step % len(order)]
+            if left > 0 and not (capped and cents[i] >= caps[i]):
+                cents[i] += 1
+                left -= 1
+            elif left < 0 and cents[i] > 0:
+                cents[i] -= 1
+                left += 1
+            step += 1
+    return [{"name": name, "points": f"+{c / 100:.2f}", "most": f"{most:.2f}"}
             for (name, _, most), c in zip(raw, cents)]
 
 

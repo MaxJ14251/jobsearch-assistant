@@ -21,7 +21,7 @@
     {% set pa = posted_age(r.posted_at) %}<span class="flag" title="{{ pa.title }}">{{ pa.text }}</span>
     {% for t in r.stack %}<span class="flag">{{ t }}</span>{% endfor %}
   </div>
-  {% if r.reasons %}<ul class="reasons">{% for x in r.reasons %}<li>{{ x }}{% if r.parts %} <span class="pts" title="What this added to the {{ '%.2f'|format(r.match_score or 0) }}, of the most it can add">{{ r.parts[loop.index0].name }} {{ r.parts[loop.index0].points }} of {{ r.parts[loop.index0].most }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+  {% if r.reasons %}<ul class="reasons">{% for x in r.reasons %}<li>{{ x }}{% if r.parts and loop.index0 < r.parts|length %} <span class="pts" title="What this added to the {{ '%.2f'|format(r.match_score or 0) }}, of the most it can add">{{ r.parts[loop.index0].name }} {{ r.parts[loop.index0].points }} of {{ r.parts[loop.index0].most }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
   {% if triage and r.status == 'new' %}
   <div class="triage">
     <form method="post" action="/job/{{ r.job_id }}/save" class="inline">

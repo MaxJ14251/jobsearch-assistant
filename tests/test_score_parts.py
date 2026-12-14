@@ -122,8 +122,16 @@ class TestShownParts(unittest.TestCase):
         self.assertIsNone(shown_parts(None, [["title", 0.3, 0.405]], ["a"]))
 
     def test_the_words(self):
-        shown = shown_parts(0.5, [["title", 0.3, 0.405], ["pay", 0.2, 0.1]], ["a", "b"])
-        self.assertEqual(shown[0], {"points": "+0.30", "most": "0.405", "name": "title"})
+        shown = shown_parts(0.5, [["title", 0.3, 0.405], ["pay", 0.2, 0.25]], ["a", "b"])
+        self.assertEqual(shown[0], {"points": "+0.30", "most": "0.41", "name": "title"})
+
+    def test_a_full_part_does_not_read_past_its_ceiling(self):
+        parts = [["title", 0.405, 0.405], ["location", 0.225, 0.225], ["keywords", 0.06, 0.18],
+                 ["seniority", 0.045, 0.09], ["pay", 0.05, 0.1]]
+        shown = shown_parts(0.785, parts, ["r"] * 5)
+        for s in shown:
+            self.assertLessEqual(float(s["points"]), float(s["most"]), s)
+        self.assertEqual(round(sum(float(s["points"]) for s in shown), 2), float("%.2f" % 0.785))
 
 
 class Tracker(unittest.TestCase):
@@ -230,3 +238,23 @@ class TestTheCard(Tracker):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestALongerReasonList(unittest.TestCase):
+    """Found on a tracker copy, 2026-12-13: the swipe-learned nudge (plan 19)
+    adds a reason after the card is decoded, so a card can hold one more
+    reason than parts. The extra reason shows with no points, and the page
+    renders."""
+
+    def test_an_added_reason_has_no_points(self):
+        from jsa import web
+        scored = score_parts(JOBS[0], PREFS)
+        row = {"job_id": 1, "key": "k1", "status": "new", "title": "Support Engineer",
+               "company": "Riverton Grid", "match_score": scored.score, "remote": "onsite",
+               "reasons": scored.reasons + ["learned from your saves"],
+               "parts": shown_parts(scored.score, scored.parts, scored.reasons),
+               "stack": [], "miles": None, "location": "Austin, TX"}
+        macro = web.env.from_string('{% from "card" import match_card %}{{ match_card(r) }}')
+        html = macro.render(r=row)
+        self.assertIn("learned from your saves</li>", html)
+        self.assertEqual(html.count('class="pts"'), 5)
