@@ -1,5 +1,5 @@
 # Plan: The inbox reads a wrapped line, and says when an assessment is due
-Status: built on fix/inbox-wrapped-assessment (8cb7c95)
+Status: built on fix/inbox-wrapped-assessment (93c4b12)
 Refinement passes: 1
 Proposed: 2026-12-14
 Approved: 2026-12-14 (owner, by voice in the session: "yes to both", the plan and decision 4)
@@ -228,3 +228,29 @@ None.
   so the mailbox measure says little; why was not investigated (it would
   mean looking past counts). Not verified in the browser pane; the page
   label is covered by the test only.
+
+### After review (reviewer FAIL, 2026-12-14)
+- Blocker fixed: the assessment rule was too wide, and with the `fetch()`
+  exception it stored an employer's newsletter wording as a pending
+  assessment (which `outcomes` counts as heard back). The rule now needs a
+  verb (complete, take, invited to, invitation to) and a qualifier
+  (online, coding, technical, programming or a platform name) before
+  assessment/challenge/exercise/test; or a platform name right before
+  assessment/challenge/test; or "take-home" followed by
+  assignment/exercise/project/challenge/test. Platforms: HackerRank,
+  CodeSignal, Codility, HackerEarth, TestGorilla, Karat, CoderPad,
+  Qualified.io, CodinGame. The plan's own example ("complete the
+  HackerRank assessment") now reads assessment. The bare "online
+  assessment" phrase was dropped. The `fetch()` exception is kept, since
+  every review probe is now skipped (new fetch tests check each one,
+  beside the product-news test).
+- Medium fixed: a receipt body that says what may come later
+  ("shortlisted candidates", "may be asked", "if selected ... will be
+  invited") now reads `received`, not assessment, via a guard in
+  `classify()`. A receipt that plainly asks for an assessment still reads
+  assessment.
+- Low fixed: the wrapped-phrase test now covers "invite you to (a)
+  conversation" / "to interview" and all twenty "schedule a/an/your/some
+  time/call/chat/interview/conversation" forms.
+- The mailbox measure was not re-run (the coordinator said not to).
+- Full suite after the fixes: 2902 tests OK (29 skipped); scan_secrets clean.
