@@ -900,7 +900,9 @@ undetectable as a banned claim, and so were C#, F# and .NET.
 is slow, expensive, and unauditable. The filter is a transparent weighted score — fit
 (title match 45%, location 25%, keyword overlap 20%, seniority 10%) makes up 90% of it
 and stated pay the other 10% — and every point is
-attributed to a reason string stored in `jobs.match_reasons` and shown in the CLI. The
+attributed to a reason string stored in `jobs.match_reasons` and shown in the CLI;
+`jobs.match_parts` stores what each reason added, and the match card shows it
+beside the reason ("title +0.36 of 0.405"), the parts summing to the shown score. The
 model's job starts at tailoring, where judgment actually earns its cost.
 
 **Hard rejects** (score 0, regardless of everything else): a word from

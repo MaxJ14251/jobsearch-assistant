@@ -705,6 +705,9 @@ def upsert_job(con: sqlite3.Connection, job: dict[str, Any]) -> tuple[int, bool]
         "posted_at": job.get("posted_at"),
         "match_score": job.get("match_score"),
         "match_reasons": json.dumps(job.get("match_reasons") or []),
+        # NULL when the caller stored none: the card then shows the reasons only.
+        "match_parts": (json.dumps(job["match_parts"])
+                        if job.get("match_parts") is not None else None),
         "dedup_key": job.get("dedup_key"),
         "track": job.get("track") or "engineering",
         "description_origin": job.get("description_origin"),

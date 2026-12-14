@@ -104,7 +104,8 @@ class TestScoring(unittest.TestCase):
         text = " ".join(README.split())
         rejects = re.search(r"\*\*Hard rejects\*\*(.*?)\n?\"Manager\"", text + '"Manager"',
                             re.S).group(1)
-        body = inspect.getsource(scoring.score_job) + inspect.getsource(scoring.title_rejection)
+        # score_job wraps score_parts (plan competitor-gaps D1), which holds the rejects.
+        body = inspect.getsource(scoring.score_parts) + inspect.getsource(scoring.title_rejection)
         claims = {"exclude_keywords": "exclude_keywords", "senior": "senior",
                   "people-management": "people-management", "max_years_experience": "years_filter",
                   "outside the US": "is_non_us", "floor": "compensation_floor"}

@@ -90,6 +90,7 @@ env.globals["degree_flag"] = lambda level: _degree_flag(level)
 # The years flag: the enrichment's figure plain, else the text's figure marked
 # "(from the text)". A plain string, autoescaped; None says nothing.
 from ..scoring import years_label as _years_label, text_years as _text_years  # noqa: E402
+from ..scoring import shown_parts as _shown_parts  # noqa: E402
 env.globals["years_label"] = lambda required, from_text=None: _years_label(
     required if isinstance(required, int) else None,
     from_text if isinstance(from_text, int) else None)
@@ -406,7 +407,7 @@ def _pipeline_rows(con: sqlite3.Connection, where: list[str],
     closed = ",".join(f"'{s}'" for s in sorted(approvals.CLOSED))
     rows = con.execute(
         "SELECT m.id AS job_id, c.name AS company, m.title, m.location, "
-        "       m.remote, m.match_score, m.match_reasons, m.url, m.track, "
+        "       m.remote, m.match_score, m.match_reasons, m.match_parts, m.url, m.track, "
         "       m.discovered_at, 1 AS variant_count, NULL AS dedup_key, "
         "       m.degree_required, m.degree_level, m.clearance_required, m.years_required, "
         "       m.tech_stack, m.enrichment_note, m.enriched_at, "
@@ -481,6 +482,10 @@ def _replies_count(con: sqlite3.Connection) -> int:
 def _decode(row: sqlite3.Row) -> dict[str, Any]:
     d = dict(row)
     d["reasons"] = json.loads(d.get("match_reasons") or "[]")
+    # What each reason added (plan competitor-gaps D1). None on an old row or
+    # bad data: the card then shows its reasons as text, as before.
+    d["parts"] = _shown_parts(d.get("match_score"), _json_list(d.get("match_parts")),
+                              d["reasons"])
     d["stack"] = json.loads(d.get("tech_stack") or "[]")
     return d
 

@@ -8,6 +8,14 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **Points per reason on the match card.** Beside each reason, what it
+  added to the score and the most it can add ("title +0.36 of 0.405",
+  "pay +0.05 of 0.1"); the shown parts sum to the shown score. The ceilings
+  are the real weights in the final score (90% of 0.45 for the title, and
+  so on). Stored with the score in a new column, so no score moved
+  (rescoring a copy of the tracker changed 0 scores in the US, Canada and
+  UK packs). Postings scored before this show their reasons only, as
+  before, until `jsa rescore` (no network, no model) fills them in.
 - **Requirements that name your profile, on the job page.** Above the
   posting text, under "From the posting's qualifications section", the
   sentences that name a term your profile claims (the keyword bank, your
