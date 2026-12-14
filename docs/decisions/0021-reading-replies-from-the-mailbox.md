@@ -136,7 +136,11 @@ Plan `docs/plans/2026-12-14-inbox-wrapped-and-assessment.md`.
   mail wraps mid-way reads the same as unwrapped. `text_of()` and
   `match()` are unchanged.
 - A new rule, `assessment`, reads an invitation to complete an assessment,
-  coding challenge or take-home. It is stored as kind `other` with rule
+  coding challenge or take-home. It needs a hiring qualifier (online,
+  coding, technical, programming) or a known assessment platform's name,
+  or "take-home" with assignment, exercise, project, challenge or test:
+  wider wording caught an employer's newsletter phrasing in review. A
+  receipt that says an assessment may come later stays a receipt. It is stored as kind `other` with rule
   `assessment` (no schema change), suggests no stage, and the Replies page
   shows it as "assessment". It runs after the rejection, offer, interview
   and receipt-subject rules, so those still win. `fetch()` keeps it even

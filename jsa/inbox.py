@@ -62,6 +62,11 @@ NEXT_AFTER_INTERVIEW = {"applied": "phone_screen", "phone_screen": "technical",
 # usually also say "thank you for applying" and often mention interviews.
 _RECEIPT = (r"received your application|thank you for applying|thanks for applying"
             r"|application (?:has been )?received")
+# Coding-assessment platforms, and the words that make a "challenge" or
+# "test" a hiring one.
+_PLATFORMS = (r"hackerrank|codesignal|codility|hackerearth|testgorilla|karat|coderpad"
+              r"|qualified\.io|codingame")
+_QUALIFIER = rf"online|coding|technical|programming|{_PLATFORMS}"
 # (kind, rule name, pattern, where it is looked for: the subject, or all).
 RULES: list[tuple[str, str, re.Pattern[str], str]] = [
     (kind, name, re.compile(pattern, re.I), where) for kind, name, pattern, where in (
@@ -91,11 +96,16 @@ RULES: list[tuple[str, str, re.Pattern[str], str]] = [
         # An assessment, coding challenge or take-home: stored as 'other' with
         # this rule name (no schema change) and never a stage suggestion. After
         # every rule above, so a rejection that mentions "your assessment" or an
-        # invitation that mentions one later still reads as such; "assessment"
-        # alone is not enough (plan inbox-wrapped-and-assessment, 2026-12-14).
+        # invitation that mentions one later still reads as such (plan
+        # inbox-wrapped-and-assessment, 2026-12-14). Narrow on purpose: the
+        # noun needs a hiring qualifier or a known platform, because "complete
+        # the challenge to earn a badge" and "take-home pay" read as one
+        # in fictional newsletter probes at review (2026-12-14).
         ("other", "assessment",
-         r"complete (?:the|our|a|an|your) (?:online |coding |technical )?"
-         r"(?:assessment|challenge|exercise|test)\b|take-home|online assessment", "all"),
+         rf"(?:complete|take|invited? (?:you )?to|invitation to) (?:the|our|a|an|your|this) "
+         rf"(?:(?:{_QUALIFIER})[ -]){{1,2}}(?:assessment|challenge|exercise|test)\b"
+         rf"|\b(?:{_PLATFORMS}) (?:assessment|challenge|test)\b"
+         r"|take-home (?:assignment|exercise|project|challenge|test)", "all"),
         ("received", "receipt", _RECEIPT, "all"),
     )
 ]
@@ -112,6 +122,13 @@ ABOUT_AN_APPLICATION = re.compile(
     r"\b(?:application|applied|applying|candidate|candidacy|recruit(?:er|ing))\b", re.I)
 INTERVIEW_IN_SUBJECT = re.compile(r"\binterview", re.I)
 _SPACES = re.compile(r"\s+")
+_RECEIPT_RE = re.compile(_RECEIPT, re.I)
+# Conditional or future wording: what happens to some applicants, later.
+_LATER = re.compile(
+    r"\b(?:may|might|could)(?: also)? be (?:asked|invited|required)|\bshortlisted\b"
+    r"|\bif (?:you are |you're )?(?:selected|shortlisted|successful|invited)"
+    r"|\bwill be (?:invited|asked|contacted)|\b(?:selected|successful) (?:candidates|applicants)",
+    re.I)
 
 
 def about_an_application(subject: str, text: str) -> bool:
@@ -409,6 +426,11 @@ def classify(subject: str, text: str) -> tuple[str, str]:
     blob = f"{subject}\n{_SPACES.sub(' ', text)}"
     for kind, name, pattern, where in RULES:
         if pattern.search(subject if where == "subject" else blob):
+            # A receipt that says what MAY come later ("shortlisted candidates
+            # complete an online assessment") is still a receipt (review,
+            # 2026-12-14); the receipt rule further down then reads it.
+            if name == "assessment" and _RECEIPT_RE.search(blob) and _LATER.search(blob):
+                continue
             return kind, name
     return "other", ""
 

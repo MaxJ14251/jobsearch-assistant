@@ -226,10 +226,13 @@ class TestClassification(unittest.TestCase):
         ("offer", "offer"): ("pleased to offer", "offer letter", "extend you an offer",
                              "extend an offer"),
         ("interview", "invitation-link"): ("invite you to an interview", "invite you to a call",
-                                           "invite you to chat"),
+                                           "invite you to chat", "invite you to a conversation",
+                                           "invite you to conversation", "invite you to interview"),
         ("interview", "invitation"): (
-            "your availability", "schedule a time", "schedule an interview", "phone screen",
-            "next step in the interview process", "next steps in our hiring process"),
+            "your availability", "phone screen",
+            "next step in the interview process", "next steps in our hiring process",
+            *(f"schedule {det} {what}" for det in ("a", "an", "your", "some")
+              for what in ("time", "call", "chat", "interview", "conversation"))),
         ("received", "receipt"): ("received your application", "thank you for applying",
                                   "thanks for applying", "application has been received",
                                   "application received"),
@@ -259,6 +262,11 @@ class TestClassification(unittest.TestCase):
                 self.assertEqual(inbox.classify(subject, "We'll schedule a call if it fits."),
                                  ("received", "receipt-subject"))
 
+    NOT_ASSESSMENTS = ("Complete the challenge to earn your builder badge.",
+                       "See how much of your take-home pay you could save.",
+                       "Complete your exercise to unlock the next lesson.",
+                       "Complete your test drive booking today.")
+
     def test_an_assessment_invitation_reads_as_assessment(self):
         """Plan inbox-wrapped-and-assessment, decision 1(a): kind 'other',
         rule 'assessment', and no stage suggested."""
@@ -268,7 +276,11 @@ class TestClassification(unittest.TestCase):
                 ("Northwind: your take-home", "Here is the take-home exercise for the role."),
                 ("Online assessment", "You are invited to an online assessment on our platform."),
                 ("Next step", "As a next step, please complete a coding test."),
-                ("Next step", "Please complete the\r\nonline   assessment this week.")):
+                ("Next step", "Please complete the\r\nonline   assessment this week."),
+                ("Next step", "Please complete the HackerRank assessment within 5 days."),
+                ("Your CodeSignal test", "Your CodeSignal test link is below."),
+                ("Next step", "We'd like you to take a technical test."),
+                ("Next step", "The take-home project is attached.")):
             with self.subTest(body=body):
                 self.assertEqual(inbox.classify(subject, body), ("other", "assessment"))
         self.assertIsNone(inbox.suggest("other", "applied"))
@@ -289,6 +301,18 @@ class TestClassification(unittest.TestCase):
                          "interview")
         self.assertEqual(inbox.classify("Next steps", "Please share your availability; then "
                                         "complete the coding assessment.")[0], "interview")
+        # A receipt that says what may come later stays a receipt.
+        for body in ("We received your application. Shortlisted candidates complete an "
+                     "online assessment.",
+                     "Thank you for applying. You may be asked to complete a coding assessment.",
+                     "We received your application. If selected, you will be invited to "
+                     "complete a technical challenge."):
+            with self.subTest(body=body):
+                self.assertEqual(inbox.classify("Acme Careers", body), ("received", "receipt"))
+        # Newsletter and product wording (review, 2026-12-14).
+        for body in self.NOT_ASSESSMENTS:
+            with self.subTest(body=body):
+                self.assertNotEqual(inbox.classify("News from Acme", body)[1], "assessment")
         # "Assessment" alone is not enough.
         self.assertEqual(inbox.classify("Update", "Our annual self-assessment report is out."),
                          ("other", ""))
@@ -377,6 +401,24 @@ class TestFetch(InboxCase):
                                 subject="4 new image styles to try",
                                 body="Try them today in the app.", mid="n2")])
         self.assertEqual(self.replies(), [])
+
+    def test_newsletter_challenges_and_take_home_pay_are_not_stored(self):
+        """Review, 2026-12-14: these were stored as pending assessments."""
+        for i, body in enumerate(TestClassification.NOT_ASSESSMENTS):
+            with self.subTest(body=body):
+                self.run_fetch([message(sender="Acme Robotics <no-reply@email.acmerobotics.com>",
+                                        subject="This week at Acme Robotics", body=body,
+                                        mid=f"nl{i}")])
+                self.assertEqual(self.replies(), [])
+
+    def test_a_platform_assessment_is_stored_as_assessment(self):
+        self.run_fetch([message(sender="Acme Robotics <no-reply@acmerobotics.com>",
+                                subject="Acme Robotics: next step",
+                                body="Please complete the HackerRank assessment within 5 days.",
+                                mid="hr1")])
+        (row,) = self.replies()
+        self.assertEqual((row["kind"], row["rule"], row["suggested_stage"]),
+                         ("other", "assessment", None))
 
     def test_an_unclassified_reply_about_the_application_is_kept(self):
         self.run_fetch([message(sender="Acme Robotics <no-reply@acmerobotics.com>",
