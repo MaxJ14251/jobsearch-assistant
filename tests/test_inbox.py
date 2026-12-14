@@ -309,11 +309,22 @@ class TestClassification(unittest.TestCase):
                      "complete a technical challenge."):
             with self.subTest(body=body):
                 self.assertEqual(inbox.classify("Acme Careers", body), ("received", "receipt"))
-        # ...but only when the "later" wording is in the assessment's own sentence.
+        # ...but only when the "later" wording comes first in the assessment's own
+        # sentence.
         for body in ("Thank you for applying. Congratulations, you have been shortlisted! "
                      "Please complete the HackerRank assessment within 5 days.",
                      "Thank you for applying. Please complete the online assessment by "
-                     "Friday. Successful candidates will be invited to an interview."):
+                     "Friday. Successful candidates will be invited to an interview.",
+                     # A conditional AFTER the request does not make it a receipt.
+                     "Thank you for applying to Acme. Please complete the HackerRank assessment "
+                     "within 5 days, and if successful you will be invited to a technical "
+                     "interview.",
+                     "Thank you for applying. Please complete the coding assessment by Friday; "
+                     "if you are successful, we will reach out.",
+                     "Thank you for applying. Please complete the coding assessment within 5 "
+                     "days, after which you will be contacted by our team.",
+                     "Thanks for applying! We would like you to complete the online assessment "
+                     "below; you will be asked to share your screen."):
             with self.subTest(body=body):
                 self.assertEqual(inbox.classify("Acme Careers", body), ("other", "assessment"))
         # Newsletter and product wording (review, 2026-12-14).

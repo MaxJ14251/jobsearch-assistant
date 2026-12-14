@@ -131,6 +131,13 @@ _LATER = re.compile(
 _SENTENCE = re.compile(r"(?<=[.!?])\s+|\n")
 
 
+def _asks_now(pattern: re.Pattern[str], sentence: str) -> bool:
+    """The sentence names an assessment, with no conditional before it."""
+    found = pattern.search(sentence)
+    return bool(found) and not any(m.start() < found.start()
+                                   for m in _LATER.finditer(sentence))
+
+
 def about_an_application(subject: str, text: str) -> bool:
     return bool(ABOUT_AN_APPLICATION.search(f"{subject}\n{text}")
                 or INTERVIEW_IN_SUBJECT.search(subject))
@@ -426,13 +433,14 @@ def classify(subject: str, text: str) -> tuple[str, str]:
     blob = f"{subject}\n{_SPACES.sub(' ', text)}"
     for kind, name, pattern, where in RULES:
         if pattern.search(subject if where == "subject" else blob):
-            # A receipt that says, in the same sentence, that an assessment
-            # MAY come later ("you may be asked to complete a coding
-            # assessment") is still a receipt; the receipt rule further down
-            # then reads it (review, 2026-12-14).
+            # A receipt that says an assessment MAY come later, with the
+            # conditional first in the same sentence ("you may be asked to
+            # complete a coding assessment"), is still a receipt; the receipt
+            # rule further down then reads it. "Please complete the assessment,
+            # and if successful you will be invited..." is an assessment
+            # (reviews, 2026-12-14).
             if name == "assessment" and _RECEIPT_RE.search(blob) and not any(
-                    pattern.search(s) and not _LATER.search(s)
-                    for s in _SENTENCE.split(blob)):
+                    _asks_now(pattern, s) for s in _SENTENCE.split(blob)):
                 continue
             return kind, name
     return "other", ""
