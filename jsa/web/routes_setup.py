@@ -26,6 +26,36 @@ def _radius_shown(prefs: dict) -> Any:
     return countries.active().DEFAULT_RADIUS
 
 
+def _home_code(draft: dict | None) -> str:
+    """The draft's home country; the working one when it names none or one
+    that doesn't parse (the doctor reports that, not this form)."""
+    from .. import countries
+    from ..config import ConfigError, parse_country
+    value = ((draft or {}).get("job_search_preferences") or {}).get("country")
+    if value is None or str(value).strip() == "":
+        return countries.active().CODE
+    try:
+        return parse_country(value)
+    except ConfigError:
+        return countries.active().CODE
+
+
+def _follow_choices(draft: dict | None) -> list[tuple[str, str]]:
+    """(code, name) for every pack but the home one: setup's "Countries to
+    follow" boxes (plan setup-countries-to-follow, 2026-12-14)."""
+    from .. import countries
+    home = _home_code(draft)
+    return [(c, countries.get(c).NAME) for c in countries.codes() if c != home]
+
+
+def _also_shown(prefs: dict) -> list[str]:
+    """The draft's `also_countries` as canonical codes, for ticking boxes."""
+    from .. import countries
+    value = prefs.get("also_countries") or []
+    items = value if isinstance(value, (list, tuple)) else [value]
+    return [countries.canonical(str(x)) for x in items if str(x or "").strip()]
+
+
 def register(app, ctx) -> None:
     """Add this area's routes to `app`; shared helpers come from `ctx`."""
     connect = ctx.connect
@@ -63,6 +93,7 @@ def register(app, ctx) -> None:
             "max_years": p.get("max_years_experience") or "",
             "years_filter": p.get("years_filter") or "reject",
             "exclude_keywords": NL.join(map(str, p.get("exclude_keywords") or [])),
+            "also_countries": _also_shown(p),
         }
 
     def setup_page(msg: str = "", bad: int = 0, form: dict | None = None,
@@ -92,7 +123,8 @@ def register(app, ctx) -> None:
                                      live.read_bytes() == setup.draft_path().read_bytes()),
                       live_personal=live.exists() and not setup.can_adopt(),
                       draft_full=str(setup.draft_path()), live_full=str(live),
-                      api_key=has_key, progress=progress)
+                      api_key=has_key, progress=progress,
+                      follow=_follow_choices(draft))
 
     def back_to_setup(msg: str, bad: bool = False) -> RedirectResponse:
         return RedirectResponse("/setup?" + urlencode({"msg": msg, "bad": int(bad)}),
@@ -112,10 +144,14 @@ def register(app, ctx) -> None:
     @app.post("/setup/preferences", response_class=HTMLResponse)
     async def setup_preferences(request: Request):
         from .. import setup
-        form = {k: str(v) for k, v in (await request.form()).items() if k != "csrf"}
-        if setup.load_draft() is None:
+        data = await request.form()
+        form: dict = {k: str(v) for k, v in data.items() if k != "csrf"}
+        # Tick boxes repeat their name: all of them, not only the last.
+        form["also_countries"] = [str(v) for v in data.getlist("also_countries")]
+        draft = setup.load_draft()
+        if draft is None:
             return back_to_setup("Start with step 1 first.", True)
-        prefs, errors = setup.validate(form)
+        prefs, errors = setup.validate(form, _home_code(draft))
         if errors:
             values = {**form, "remote": bool(form.get("remote"))}
             return setup_page("Nothing was saved: fix the marked fields.", 1,
