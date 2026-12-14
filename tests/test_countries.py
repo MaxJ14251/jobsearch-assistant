@@ -24,7 +24,7 @@ def profile(**prefs):
 class TestThePacks(unittest.TestCase):
     def test_the_us_is_the_default_then_canada_and_the_uk(self):
         self.assertEqual(countries.DEFAULT, "US")
-        self.assertEqual(countries.codes(), ["CA", "GB", "IE", "US"])
+        self.assertEqual(countries.codes(), ["CA", "DE", "GB", "IE", "US"])
         self.assertIs(countries.get(), us)
         self.assertIs(countries.get("us"), us)
         self.assertEqual(countries.get("ca").NAME, "Canada")

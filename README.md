@@ -1042,7 +1042,7 @@ drafts stay, and discovery will not overwrite the text. See
 
 ## Test coverage
 
-About 2,500 Python tests and 41 extension tests (`node --test extension/test/*.test.mjs`).
+About 2,700 Python tests and 41 extension tests (`node --test extension/test/*.test.mjs`).
 Line coverage **89%**, measured 2026-10-24 with `coverage run --source=jsa -m
 unittest discover -s tests -t .` (80% at the 888-test run before it), reported as
 measured rather than tuned.
@@ -1142,7 +1142,7 @@ Worth knowing before you rely on this.
 - **Nothing is submitted for you.** By design. The tool drafts and tracks; you apply
   and you send. There is no code path that transmits an application or a message.
 - **One home country per profile, and it excludes rather than deprioritises.** The US,
-  Canada, the UK or Ireland (a profile may also follow the others, each in a view of its own). A job in
+  Canada, the UK, Ireland or Germany (a profile may also follow the others, each in a view of its own). A job in
   Berlin scores 0, not "low". The pages and documents are in
   English; in Canada, French postings are read for pay, titles and years asked,
   not translated.
@@ -1209,6 +1209,7 @@ jobsearch/
       data/ca/                  #   Statistics Canada towns, postal areas, outline, basemap
       data/gb/                  #   ONS towns, postcode districts, outline
       data/ie/                  #   CSO urban areas, county outline
+      data/de/                  #   BKG VG250 municipalities, state outline
     config.py                   # paths, .env loading, preferences
     db.py                       # all SQLite access + additive migrations
     sources.py                  # Greenhouse/Lever/Ashby/Workday/Workable/Recruitee/RSS/custom
@@ -1230,8 +1231,9 @@ jobsearch/
   tools/build_ca_data.py        # rebuilds jsa/resources/data/ca/ (Statistics Canada)
   tools/build_gb_data.py        # rebuilds jsa/resources/data/gb/ (ONS)
   tools/build_ie_data.py        # rebuilds jsa/resources/data/ie/ (CSO, Tailte Éireann)
+  tools/build_de_data.py        # rebuilds jsa/resources/data/de/ (BKG VG250)
   tools/build_role_data.py      # rebuilds the role education data (BLS, O*NET)
-  tests/                        # about 2,500 tests
+  tests/                        # about 2,700 tests
 ```
 
 ## Configure it for yourself
@@ -1255,7 +1257,7 @@ and an older `radius_miles` is still read), and `regions`
 instead), and `country`.
 
 **Your country.** `country` is a two-letter code, one per profile, and left
-out it is the US. Four are available: `US`, `CA`, `GB` (`UK` is read as `GB`) and `IE`. Everything the tool
+out it is the US. Five are available: `US`, `CA`, `GB` (`UK` is read as `GB`), `IE` and `DE`. Everything the tool
 assumes about one (places and postal codes, pay and its currency, the
 work-authorization question, nationwide job sources, the map, contact
 formats on a resume) sits in one country pack, so another country can be
@@ -1320,6 +1322,22 @@ Prepared answers ask whether you have the right to work in Ireland, from
 `authorized_to_work_ie` only; nothing assumes you do. Northern Ireland stays
 in the UK pack. There is no aggregator: Adzuna does not cover Ireland.
 
+**Germany** (`country: DE`,
+[ADR 0043](docs/decisions/0043-germany.md)). Set `home_location` to a town
+("Leipzig"; there is no open postcode data, so none is looked up) and
+`radius` in kilometres (50 by default). `jsa init` seeds 27 employers' own
+boards with German postings, 21 of them switched on (those with at least a
+quarter of their postings in Germany; turn the others on in
+`companies_de.yaml`), and Adzuna's German API, with the same
+`ADZUNA_APP_ID` and `ADZUNA_APP_KEY` as the UK. Pay is read in euros written
+either way, "€60,000" or "60.000 € brutto pro Jahr"; a month's pay ("4.500 €
+pro Monat") is shown as a year's (× 12) and says so. "Munich", "Muenchen"
+and "München" are one place, and "Frankfurt" is Frankfurt am Main. Title
+markers such as "(m/w/d)" are read past, and German job words count for
+their English ones. A card says "Written in German" when the posting is; its
+score never changes for that. Prepared answers ask whether you have the
+right to work in Germany, from `authorized_to_work_de` only.
+
 **Following a second country** (`also_countries: [CA]`,
 [ADR 0040](docs/decisions/0040-more-than-one-country-in-one-tracker.md)).
 A US profile can also keep postings located in Canada, without moving home:
@@ -1331,7 +1349,7 @@ and every count on Today and Pipeline stay US. A Canadian job's prepared
 answers ask Canada's work-authorization question and leave it for you unless
 you set `authorized_to_work_ca`; nothing assumes you can work there. Remove
 the line to stop; Canadian cards stay in the tracker, out of the US view.
-The UK and Ireland can be followed the same way (`also_countries: [GB, IE]`), each with a switch
+The UK, Ireland and Germany can be followed the same way (`also_countries: [GB, IE, DE]`), each with a switch
 of its own; a profile that only follows the UK reads the UK's 43 employers' boards,
 not the aggregators, which search near your home.
 
@@ -1406,3 +1424,11 @@ CSO's 2022 urban areas, at their centroids) and the outline of the 26
 counties, rebuilt with `python tools/build_ie_data.py`. © Central Statistics
 Office & Tailte Éireann. Contains Irish Public Sector Data licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No Eircodes.
+
+For Germany (ADR 0043), `jsa/resources/data/de/` holds 12,109 names of the
+10,939 municipalities (with short names and "ae/oe/ue" spellings) and the
+outline of the 16 states, rebuilt with `python tools/build_de_data.py`.
+© BKG (2026) dl-de/by-2-0 (Daten verändert), Datenquellen:
+https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf,
+licensed under the [Datenlizenz Deutschland – Namensnennung
+2.0](https://www.govdata.de/dl-de/by-2-0). No postcodes.

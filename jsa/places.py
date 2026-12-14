@@ -283,6 +283,18 @@ def _one(part: str) -> Place | None:
     pieces = re.split(r"\s+[-–—]\s+", part)
     if len(pieces) == 2 and ADDRESS.match(pieces[1].strip()):
         head = pieces[0].strip()
+    # "Frankfurt (Oder)", "Halle (Saale)": a name whose parentheses are part
+    # of it (ADR 0043) is tried whole first. Only an exact name in the
+    # pack's data matches, so "Boise (HQ)" still falls through to the note.
+    if "(" in head:
+        whole = [b.strip() for b in head.split(",") if b.strip()]
+        found = None
+        if len(whole) == 1:
+            found = resolve(whole[0])
+        elif len(whole) == 2 and _state_of(whole[1]):
+            found = resolve(whole[0], _state_of(whole[1]))
+        if found:
+            return found
     # "NYC (SoHo)", "Boise (HQ)": the parenthetical is a note, not a place.
     head_no_paren = re.sub(r"\s*\(.*?\)\s*", " ", head).strip()
 
@@ -393,7 +405,10 @@ def _town_list(part: str) -> list[Place]:
     text = _noise(_pack().COUNTRY_NOISE).sub("", ARRANGEMENT.sub("", part)).strip(" ,-–—")
     text = re.sub(r"\s*\(.*?\)\s*", " ", text)
     bits = [b.strip() for b in text.split(",") if b.strip()]
-    if len(bits) < 2 or any(_state_of(b) for b in bits):
+    # A region's name that the pack names as a town on purpose ("Berlin",
+    # "Hamburg": Germany's city-states, ADR 0043) is a town here.
+    aliases = _pack().PLACE_ALIASES
+    if len(bits) < 2 or any(_state_of(b) and b.lower() not in aliases for b in bits):
         return []
     found = [resolve(b) for b in bits]
     return list(dict.fromkeys(found)) if all(found) else []

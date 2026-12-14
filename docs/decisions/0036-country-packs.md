@@ -141,3 +141,14 @@ Its optional settings: `CLAIM_TOWN_CODES` ("Town, IE", read in
 One generic change: `places.resolve` lets a pack's explicit alias win over
 a region of the same name, because nineteen Irish counties share their
 county town's name; no other pack has such an alias, so nothing else moves.
+
+## Note, 2026-12-13 (Germany)
+
+Germany is the fifth pack (ADR 0043), again without changing this design.
+Its optional settings: `MIXED_DECIMALS`, `PAY_CUES`, `PAY_VETO`,
+`MONTH_WORDS`, `MONTHLY_BOUNDS` and `RANGE_WORDS` (read in `jsa/salary.py`),
+`LANGUAGE_TAG` (`scoring.written_in`), `CLAIM_OVER_BARE_TOWNS` and
+`CLAIM_TOWN_LISTS` (`jsa/where.py`) and `AGGREGATOR_SUFFIX`
+(`jsa/sources.py`, which the UK pack now sets to "UK"). `places._one` tries
+a name with its parentheses first ("Frankfurt (Oder)"), so only an exact
+name in a pack's data changes how it is read.

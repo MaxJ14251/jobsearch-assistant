@@ -190,6 +190,13 @@ def _places_something(pack, text: str) -> bool:
                 return True
         elif _bare(part) in large:
             return True
+        elif getattr(pack, "CLAIM_TOWN_LISTS", False) and "," in part:
+            # "Hamburg, Berlin": a comma list of the pack's large cities, for
+            # a pack that opts in (Germany, ADR 0043; the UK does not, so
+            # "Manchester, Leeds" is decided as before).
+            bits = [_bare(b) for b in part.split(",") if b.strip()]
+            if len(bits) > 1 and all(b in large for b in bits):
+                return True
     return False
 
 
@@ -290,6 +297,73 @@ def _only_shared_cities(code: str, location: str, found: set[str]) -> bool:
     return all(any(name in other for other in others) for name in names)
 
 
+def _town_parts(pack, location: str) -> list[str]:
+    """The parts of `location` this pack places as a town (_places_something,
+    part by part)."""
+    out = []
+    with countries.using(pack.CODE):
+        for part in places.SPLIT.split(location or ""):
+            part = part.strip()
+            if not part or outside_home_country(part):
+                continue
+            stripped = places.REMOTE.sub("", part).strip(" ,-–—()")
+            if stripped and places.parse(stripped).places:
+                out.append(part)
+    return out
+
+
+def _named_outright(code: str, location: str) -> bool:
+    """`code` claims `location` by its signal or one of its LARGE_CITIES."""
+    pack = countries.get(code)
+    if _compiled(getattr(pack, "CLAIM_SIGNAL", pack.HOME_SIGNAL)).search(_fold(location)):
+        return True
+    large = getattr(pack, "LARGE_CITIES", None) or ()
+    with countries.using(code):
+        return any(_bare(p) in large for p in places.SPLIT.split(location or "") if p.strip())
+
+
+def _only_their_towns(code: str, location: str, found: set[str]) -> bool:
+    """Rule C (ADR 0043): a pack with no LARGE_CITIES (the US) that claims
+    `location` only through bare town parts loses it when another claiming
+    pack that opts in (CLAIM_OVER_BARE_TOWNS: Germany only) names it
+    outright and has every one of those parts as a town too. Canada and the
+    UK do not opt in: "Edmonton" stays both Canada's and the US's, as it was
+    (red-team, 2026-12-13).
+    "Remote; Frankfurt am Main; Ulm; ...; Karlsruhe" is Germany's, not the
+    US's through small US towns of those names; "Amsterdam; Chicago" keeps
+    the US, for Chicago is no German town."""
+    pack = countries.get(code)
+    if getattr(pack, "LARGE_CITIES", None) is not None:
+        return False
+    if _compiled(getattr(pack, "CLAIM_SIGNAL", pack.HOME_SIGNAL)).search(_fold(location)):
+        return False
+    if _claims_town_and_code(code, location):
+        return False
+    parts = _town_parts(pack, location)
+    if not parts:
+        return False
+    rest = "; ".join(p for p in places.SPLIT.split(location) if p.strip() and p.strip() not in parts)
+    if rest.strip() and _claims(code, rest):
+        return False
+    for other in found - {code}:
+        if not getattr(countries.get(other), "CLAIM_OVER_BARE_TOWNS", False):
+            continue
+        if not _named_outright(other, location):
+            continue
+        theirs = set(_town_parts(countries.get(other), location))
+        theirs |= {p for p in parts
+                   if _bare_in(other, p) in (getattr(countries.get(other), "LARGE_CITIES", None)
+                                             or ())}
+        if all(p in theirs for p in parts):
+            return True
+    return False
+
+
+def _bare_in(code: str, part: str) -> str:
+    with countries.using(code):
+        return _bare(part)
+
+
 def _weak(code: str, location: str) -> bool:
     signal = getattr(countries.get(code), "CLAIM_WEAK_SIGNAL", None)
     return bool(signal and _compiled(signal).search(_fold(location)))
@@ -308,6 +382,9 @@ def posting_countries(location: str | None, source_kind: str | None = None) -> f
     found: set[str] = set()
     if location:
         found = {code for code in countries.PACKS if _claims(code, location)}
+        if len(found) > 1:
+            found = {code for code in found
+                     if not _only_their_towns(code, location, found)} or found
         if len(found) > 1:
             # "Toronto; London": London is the UK's only as a bare large
             # city, and Canada has a large London too (red-team, 2026-12-08).

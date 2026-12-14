@@ -96,3 +96,11 @@ their postings in Ireland, because following a country reads whole boards
 and their postings elsewhere land in the home view. Measured on a copy of
 the owner's tracker with `also_countries: [CA, GB, IE]`: 0 rows changed
 (the tracker has no Irish postings).
+
+## Note, 2026-12-13 (Germany)
+
+Germany can be followed the same way (`also_countries: [DE]`, ADR 0043),
+with the same quarter rule for its boards. On a copy of the owner's tracker,
+10 postings ("Frankfurt", "Stuttgart", "Düsseldorf") are decided DE instead
+of unknown. With `also_countries: [CA, GB, DE]` only those 10 move to the
+German view, and nothing else changes.

@@ -1,0 +1,269 @@
+# Employers for a German profile (country: DE; ADR 0043).
+#
+# The US list (companies.yaml) is the US pack's starter list; Canada's, the
+# UK's and Ireland's are companies_ca.yaml, companies_gb.yaml and
+# companies_ie.yaml; this is the German pack's. A clone working in Germany
+# reads and `jsa verify --write`s this file; an installed copy is seeded from
+# it. A profile elsewhere that also follows Germany reads it too (ADR 0040).
+#
+# How these were chosen (plan 2026-12-13-country-germany): German-
+# headquartered employers and large German offices were tried on Greenhouse,
+# Lever and Ashby; these answered with postings located in Germany that day
+# (2026-12-13). Each board's token is the company's own name, and its
+# postings name the company. Celonis is not repeated: it is in the US list.
+#
+# Following a country reads every posting on its boards, and the postings
+# elsewhere land in the home view. So a board is on only when at least a
+# quarter of its postings that day were in Germany; the rest are listed off
+# (enabled: false) for a person to turn on (ADR 0043, decision 24). The count
+# after each is the German postings and the listings that day, in every
+# country.
+#
+# Adzuna's German API comes last. It is read only for a German home, with
+# the same keys as the UK's (ADR 0043, decision 25). No other aggregator
+# qualifies: the Bundesagentur für Arbeit has no official API, and StepStone,
+# EURES, Jooble and Careerjet none for this use.
+#
+# Fields by kind:
+#   greenhouse/lever/ashby   board
+#   adzuna_de                none: asked about your titles and towns, keys in .env
+
+sources:
+
+  - company: Enpal
+    slug: enpal
+    kind: ashby
+    board: enpal
+    hq: Berlin
+    priority: 2
+    verified: true          # 137 of 194 listings in Germany
+
+  - company: Isar Aerospace
+    slug: isar-aerospace
+    kind: greenhouse
+    board: isaraerospace
+    hq: Ottobrunn
+    priority: 2
+    verified: true          # 123 of 149 listings in Germany
+
+  - company: Helsing
+    slug: helsing
+    kind: greenhouse
+    board: helsing
+    hq: Munich
+    priority: 2
+    verified: true          # 110 of 165 listings in Germany
+
+  - company: Flix
+    slug: flix
+    kind: greenhouse
+    board: flix
+    hq: Munich
+    priority: 2
+    verified: true          # 60 of 184 listings in Germany
+
+  - company: GetYourGuide
+    slug: getyourguide
+    kind: ashby
+    board: getyourguide
+    hq: Berlin
+    priority: 2
+    verified: true          # 53 of 77 listings in Germany
+
+  - company: n8n
+    slug: n8n
+    kind: ashby
+    board: n8n
+    hq: Berlin
+    priority: 2
+    verified: true          # 44 of 80 listings in Germany
+
+  - company: Upvest
+    slug: upvest
+    kind: ashby
+    board: upvest
+    hq: Berlin
+    priority: 2
+    verified: true          # 29 of 34 listings in Germany
+
+  - company: FINN
+    slug: finn
+    kind: lever
+    board: finn
+    hq: Munich
+    priority: 2
+    verified: true          # 29 of 31 listings in Germany
+
+  - company: Raisin
+    slug: raisin
+    kind: greenhouse
+    board: raisin
+    hq: Berlin
+    priority: 2
+    verified: true          # 24 of 35 listings in Germany
+
+  - company: Parloa
+    slug: parloa
+    kind: ashby
+    board: parloa
+    hq: Berlin
+    priority: 2
+    verified: true          # 20 of 37 listings in Germany
+
+  - company: trivago
+    slug: trivago
+    kind: greenhouse
+    board: trivago
+    hq: Düsseldorf
+    priority: 2
+    verified: true          # 18 of 18 listings in Germany
+
+  - company: N26
+    slug: n26
+    kind: greenhouse
+    board: n26
+    hq: Berlin
+    priority: 2
+    verified: true          # 15 of 27 listings in Germany
+
+  - company: Staffbase
+    slug: staffbase
+    kind: greenhouse
+    board: staffbase
+    hq: Chemnitz
+    priority: 2
+    verified: true          # 13 of 26 listings in Germany
+
+  - company: Forto
+    slug: forto
+    kind: ashby
+    board: forto
+    hq: Berlin
+    priority: 2
+    verified: true          # 9 of 12 listings in Germany
+
+  - company: Aleph Alpha
+    slug: aleph-alpha
+    kind: ashby
+    board: alephalpha
+    hq: Heidelberg
+    priority: 2
+    verified: true          # 6 of 6 listings in Germany
+
+  - company: Babbel
+    slug: babbel
+    kind: ashby
+    board: babbel
+    hq: Berlin
+    priority: 2
+    verified: true          # 6 of 8 listings in Germany
+
+  - company: commercetools
+    slug: commercetools
+    kind: greenhouse
+    board: commercetools
+    hq: Munich
+    priority: 2
+    verified: true          # 6 of 18 listings in Germany
+
+  - company: Knowunity
+    slug: knowunity
+    kind: ashby
+    board: knowunity
+    hq: Berlin
+    priority: 2
+    verified: true          # 6 of 6 listings in Germany
+
+  - company: Langdock
+    slug: langdock
+    kind: ashby
+    board: langdock
+    hq: Berlin
+    priority: 2
+    verified: true          # 4 of 4 listings in Germany
+
+  - company: MOIA
+    slug: moia
+    kind: greenhouse
+    board: moia
+    hq: Hamburg
+    priority: 2
+    verified: true          # 2 of 2 listings in Germany
+
+  - company: Billie
+    slug: billie
+    kind: ashby
+    board: billie
+    hq: Berlin
+    priority: 2
+    verified: true          # 1 of 1 listings in Germany
+
+  # ==========================================================================
+  # Listed off: under a quarter of their postings in Germany that day.
+  # ==========================================================================
+
+  - company: HelloFresh
+    slug: hellofresh
+    kind: greenhouse
+    board: hellofresh
+    hq: Berlin
+    priority: 2
+    enabled: false
+    verified: true          # 78 of 357 listings in Germany
+
+  - company: SumUp
+    slug: sumup
+    kind: greenhouse
+    board: sumup
+    hq: Berlin
+    priority: 2
+    enabled: false
+    verified: true          # 30 of 340 listings in Germany
+
+  - company: Trade Republic
+    slug: trade-republic
+    kind: greenhouse
+    board: traderepublicbank
+    hq: Berlin
+    priority: 2
+    enabled: false
+    verified: true          # 6 of 36 listings in Germany
+
+  - company: DeepL
+    slug: deepl
+    kind: ashby
+    board: deepl
+    hq: Cologne
+    priority: 2
+    enabled: false
+    verified: true          # 1 of 7 listings in Germany
+
+  - company: Contentful
+    slug: contentful
+    kind: greenhouse
+    board: contentful
+    hq: Berlin
+    priority: 2
+    enabled: false
+    verified: true          # 3 of 47 listings in Germany
+
+  - company: Grover
+    slug: grover
+    kind: greenhouse
+    board: grover
+    hq: Berlin
+    priority: 2
+    enabled: false
+    verified: true          # 6 listings, all "Berlin HQ", which no pack places (ADR 0043)
+
+  # ==========================================================================
+  # Aggregator: Adzuna's German API (a German home only).
+  # ==========================================================================
+
+  - company: Adzuna
+    slug: adzuna-de
+    kind: adzuna_de
+    careers_url: https://www.adzuna.de
+    hq: nationwide
+    priority: 3
+    verified: true

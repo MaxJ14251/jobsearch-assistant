@@ -13,7 +13,7 @@ import tokenize
 import unittest
 from pathlib import Path
 
-from jsa.countries import ca, ie, us
+from jsa.countries import ca, de, ie, us
 
 ROOT = Path(__file__).resolve().parents[1]
 JSA = ROOT / "jsa"
@@ -153,6 +153,40 @@ class TestNoIrelandOutsideItsPack(unittest.TestCase):
         for rel, name in IE_ALLOWED:
             hits = [t for _, t in _strings(ROOT / rel) if IE_PATTERNS[name].search(t)]
             self.assertTrue(hits, f"{rel} no longer names {name}: drop the allowance")
+
+
+# Germany's (ADR 0043) the same way: its names, states, German pay words
+# and title markers stay in the German pack.
+_STATES_DE = "|".join(re.escape(n) for n in de.SUBDIVISIONS.values()
+                      if n not in ("Berlin", "Hamburg", "Bremen"))
+DE_PATTERNS = {
+    "Germany": re.compile(r"\b(Germany|German|Deutschland)\b"),
+    "a German state": re.compile(rf"\b({_STATES_DE}|Bavaria)\b"),
+    "German pay words": re.compile(r"\b(brutto|Gehalt|pro Monat|pro Stunde|monatlich)\b",
+                                   re.I),
+    "a gender marker": re.compile(r"\(m/w/d\)", re.I),
+}
+DE_ALLOWED: set = set()
+
+
+class TestNoGermanyOutsideItsPack(unittest.TestCase):
+    def test_python_strings(self):
+        found = []
+        for path in sorted(JSA.rglob("*.py")):
+            rel = path.relative_to(ROOT).as_posix()
+            if rel.startswith("jsa/countries/"):
+                continue
+            for line, text in _strings(path):
+                for name, rx in DE_PATTERNS.items():
+                    if rx.search(text) and (rel, name) not in DE_ALLOWED:
+                        found.append(f"{rel}:{line} names {name}: {text[:70]}")
+        self.assertEqual(found, [], "\n".join(found))
+
+    def test_the_guard_bites(self):
+        for text, name in (('"outside Germany"', "Germany"), ('"Bayern"', "a German state"),
+                           ('"4.500 € brutto"', "German pay words"),
+                           ('"Engineer (m/w/d)"', "a gender marker")):
+            self.assertTrue(DE_PATTERNS[name].search(text), text)
 
 
 class TestNoUSOutsideThePack(unittest.TestCase):

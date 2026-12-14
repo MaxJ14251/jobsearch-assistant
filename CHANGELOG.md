@@ -8,6 +8,18 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **Germany** (`country: DE`, or `also_countries: [DE]`; ADR 0043). German
+  postings are placed on the BKG's municipalities ("München", "Muenchen" and
+  "Munich" are one place; "Frankfurt" is Frankfurt am Main), measured in
+  kilometres, and shown in their own view on Matches. Pay is read in euros
+  written either way ("€60,000", "60.000 € brutto pro Jahr"), and a month's
+  pay is shown as a year's, saying so. Title markers such as "(m/w/d)" are
+  read past, and a card says "Written in German" without changing its score.
+  The right-to-work question is answered only from `authorized_to_work_de`.
+  `companies_de.yaml` lists 27 employers' boards (21 on), and Adzuna's German
+  API is searched for a German home. Nothing changes for a profile that does
+  not name DE, except 10 tracker postings in Frankfurt, Stuttgart and
+  Düsseldorf, which are now known to be in Germany instead of unknown.
 - **Ireland** (`country: IE`, or `also_countries: [IE]`; ADR 0042). Irish
   postings are placed on the CSO's 835 towns ("Dublin 2" and "D02" are
   Dublin; "Galway" is the city, not the county), measured in kilometres,

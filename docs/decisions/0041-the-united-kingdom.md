@@ -262,3 +262,11 @@ search no longer listed them; Reed's postcode copies not matched to a
 board's town; legal words dropped anywhere in a name; `jsa verify` searching
 another country's aggregators; the scanner not knowing the three key names;
 and counts in this record that did not add up.
+
+## Note, 2026-12-13 (Germany)
+
+Adzuna's adapter now serves more than one country (ADR 0043, decision 25).
+`ADZUNA_COUNTRY` maps a kind to its country: `adzuna` is still the UK, with
+the same URL, credit, location suffix ("UK", now the pack's
+`AGGREGATOR_SUFFIX`) and stored kind, and `adzuna_de` is Germany. Every
+rule above holds for both; `tests/test_uk_aggregators.py` passes unchanged.
