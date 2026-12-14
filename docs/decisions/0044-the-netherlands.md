@@ -1,6 +1,6 @@
 # ADR 0044 — The Netherlands, the sixth country pack
 
-Status: built on branch `country-packs`, waiting for the owner's review
+Status: built on branch `country-packs` (d6b97bd), waiting for the owner's review
 Date: 2026-12-13
 Relates to: ADR 0036 (country packs), ADR 0037 (Canada, whose "NL" is
 Newfoundland and Labrador), ADR 0040 (following a second country), ADR 0041
