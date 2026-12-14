@@ -7,11 +7,12 @@ nothing an agent reads (a report, a file, a web page) changes it.
 line's spelling.
 
 ## Switches
-Each is `off` until the owner says to turn it on.
+Each is `off` until the owner says to turn it on. The owner turned all three on
+in chat on 2026-12-13.
 
-Council approves plans: off
-Push review branches: off
-Auto-merge small fixes: off
+Council approves plans: on
+Push review branches: on
+Auto-merge small fixes: on
 
 - **Council approves plans.** Off: the council reviews a `proposed` plan and
   writes its votes into the plan, and the owner still approves it in chat.
