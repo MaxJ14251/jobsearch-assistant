@@ -58,7 +58,9 @@
   {% if r.status in ('saved', 'drafting', 'ready') %}<div class="status-line">{% if r.drafts.pending %}<a class="flag warn" href="/review">{{ r.drafts.pending|plural('draft') }} to review</a>
     {% elif r.drafts.approved %}<span class="flag ok">resume approved</span>
     {% elif r.drafts.total %}<span class="flag">{{ r.drafts.total|plural('draft') }}, no resume approved</span>
-    {% else %}<span class="flag">no drafts yet</span>{% endif %}</div>{% endif %}
+    {% else %}<span class="flag">no drafts yet</span>{% endif %}
+    {% if r.fill[0] == 'fillable' %}<span class="flag" title="The extension runs on this board's form and fills what your profile answers; you check every field and press Submit yourself">fillable ({{ r.fill[1] }})</span>
+    {% else %}<span class="flag" title="The extension does not run on this form ({{ r.fill[1] }}): you fill it yourself">fill by hand ({{ r.fill[1] }})</span>{% endif %}</div>{% endif %}
   <div class="meta">{{ r.next_action or 'no next action set' }}
     {%- if r.next_action_due %} · due {{ r.next_action_due }}{% endif %}
     {%- if r.last_activity_at %} · last activity {{ r.last_activity_at|localdate }}{% endif %}

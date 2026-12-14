@@ -529,6 +529,57 @@ def register(app, ctx) -> None:
             con.close()
         return RedirectResponse(f"/prep/{prep_id}", status_code=303)
 
+    @app.get("/job/{job_id}/day-sheet", response_class=HTMLResponse)
+    def day_sheet(job_id: int):
+        """One printable page for an interview (plan competitor-gaps D2).
+        Reads only; no model call."""
+        from .. import interview
+        con = connect()
+        try:
+            sheet = interview.day_sheet(con, job_id, profile() or {})
+        finally:
+            con.close()
+        if sheet is None:
+            return not_found("application for this job")
+        return render("daysheet", "pipeline", title="Interview day sheet", s=sheet)
+
+    def _self_check_job(job: str) -> dict | None:
+        # isdecimal, not isdigit ("²" is a digit int() refuses), and short
+        # enough for SQLite's integer (QA review, 2026-12-13).
+        job = str(job or "")
+        if not job.isdecimal() or len(job) > 18:
+            return None
+        con = connect()
+        try:
+            row = con.execute(
+                "SELECT j.id, j.title, j.description, c.name AS company FROM jobs j "
+                "LEFT JOIN companies c ON c.id = j.company_id WHERE j.id = ?",
+                (int(job),)).fetchone()
+        finally:
+            con.close()
+        return dict(row) if row else None
+
+    def _self_check_page(job: dict | None, answer: str = "", found=None):
+        from .. import interview
+        return render("selfcheck", "pipeline", title="Check a practice answer",
+                      job=job, answer=answer, found=found,
+                      max_chars=interview.MAX_ANSWER_CHARS,
+                      wpm=interview.WORDS_PER_MINUTE, long_minutes=interview.LONG_MINUTES)
+
+    @app.get("/self-check", response_class=HTMLResponse)
+    def self_check_form(job: str = ""):
+        return _self_check_page(_self_check_job(job))
+
+    @app.post("/self-check", response_class=HTMLResponse)
+    def self_check(answer: str = Form(""), job: str = Form("")):
+        """Checks a practice answer in memory (plan competitor-gaps D3). The
+        answer is in this request and its response only: nothing is stored
+        or logged."""
+        from .. import interview
+        found_job = _self_check_job(job)
+        found = interview.self_check(answer, profile() or {}, found_job)
+        return _self_check_page(found_job, answer[:interview.MAX_ANSWER_CHARS], found)
+
     @app.get("/prep/{prep_id}", response_class=HTMLResponse)
     def prep_detail(prep_id: int):
         con = connect()

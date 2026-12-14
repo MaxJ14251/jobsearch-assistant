@@ -11,11 +11,12 @@ title, or a years-of-experience requirement well beyond the candidate's.
 
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
 from contextlib import nullcontext
 from functools import lru_cache
-from typing import Any
+from typing import Any, NamedTuple
 
 from . import countries
 from .config import Preferences
@@ -681,9 +682,28 @@ def _in_other_country(country: str | None):
     return nullcontext()
 
 
+# The five weighted parts, in the order score_parts() gives its reasons.
+PART_NAMES = ("title", "location", "keywords", "seniority", "pay")
+
+
+class Scored(NamedTuple):
+    """A score, its reasons, and what each weighted part added to it:
+    [name, points, most] in reason order, [] for a rejected posting."""
+    score: float
+    reasons: list[str]
+    parts: list[list]
+
+
 def score_job(job: dict[str, Any], prefs: Preferences,
               country: str | None = None) -> tuple[float, list[str]]:
-    """Return (score in 0..1, reasons). Score 0 means rejected.
+    """(score, reasons) of score_parts(): every caller that stores no parts."""
+    scored = score_parts(job, prefs, country)
+    return scored.score, scored.reasons
+
+
+def score_parts(job: dict[str, Any], prefs: Preferences,
+                country: str | None = None) -> Scored:
+    """Return (score in 0..1, reasons, parts). Score 0 means rejected.
 
     Reads pay from job["salary_min"/"salary_max"/"salary_period"], which the
     caller fills from jsa.salary.extract. Absent means unknown, never zero.
@@ -702,16 +722,16 @@ def score_job(job: dict[str, Any], prefs: Preferences,
 
     # --- hard rejects --------------------------------------------------
     if rejected is not None:
-        return 0.0, [rejected]
+        return Scored(0.0, [rejected], [])
 
     ceiling = prefs.max_years_experience
     years = required_years(description)
     years_filter = getattr(prefs, "years_filter", "reject")
     if years is not None and years > ceiling and years_filter == "reject":
-        return 0.0, [f"rejected: requires {years}+ years of experience"]
+        return Scored(0.0, [f"rejected: requires {years}+ years of experience"], [])
 
     if elsewhere is None and is_non_us(job.get("location") or ""):
-        return 0.0, [f"rejected: {job.get('location')!r} is outside {_pack().IN_TEXT}"]
+        return Scored(0.0, [f"rejected: {job.get('location')!r} is outside {_pack().IN_TEXT}"], [])
 
     # The floor is a threshold the operator opted into (ADR 0001 decision 7).
     # A job is rejected only when even its TOP figure is below it; unknown pay
@@ -724,8 +744,8 @@ def score_job(job: dict[str, Any], prefs: Preferences,
         if floor is not None and pay.annual_maximum() < floor:
             where = f" for {region}" if region else ""
             sym = _pack().CURRENCY_SYMBOL
-            return 0.0, [f"rejected: pays at most {sym}{pay.annual_maximum():,}/yr, "
-                         f"below your floor of {sym}{floor:,}{where}"]
+            return Scored(0.0, [f"rejected: pays at most {sym}{pay.annual_maximum():,}/yr, "
+                                f"below your floor of {sym}{floor:,}{where}"], [])
 
     # --- weighted signals ----------------------------------------------
     # Engineering titles are tier 1. Only if none match do we consider the
@@ -806,7 +826,55 @@ def score_job(job: dict[str, Any], prefs: Preferences,
     # that both state no pay could swap places -- a reordering caused by
     # nothing. Found by test_unknown_pay_keeps_the_old_order.
     score = W_FIT * fit + W_COMPENSATION * p_score
-    return round(score, 3), reasons
+    # What each part added (plan competitor-gaps D1, 2026-12-13). The score
+    # above is computed exactly as before, so no stored score moves; these
+    # are the same terms, split out, and sum to it within its rounding.
+    scale = W_FIT * (prefs.fallback_weight if track == "sales" else 1.0)
+    parts = [[name, round(scale * weight * value, 4), round(scale * weight, 4)]
+             for name, weight, value in (("title", W_TITLE, t_score),
+                                         ("location", W_LOCATION, l_score),
+                                         ("keywords", W_KEYWORDS, k_score),
+                                         ("seniority", W_SENIORITY, s_score))]
+    parts.append(["pay", round(W_COMPENSATION * p_score, 4), W_COMPENSATION])
+    return Scored(round(score, 3), reasons, parts)
+
+
+def shown_parts(score: Any, parts: Any, reasons: Any) -> list[dict[str, str]] | None:
+    """The parts as a card shows them, one per reason in order, or None when
+    the row has none that line up with its stored reasons (an old row, a
+    rejected one, bad data). The card is decoded before the swipe-learned
+    nudge adds its reasons; those show with no part (card.html).
+
+    Each part and its ceiling are shown to two places. The parts are rounded
+    by largest remainder so they sum exactly to the score as the card prints
+    it ("%.2f"), and a part is not rounded past its shown ceiling while
+    another can take the cent: "+0.41 of 0.405" read wrong on a tracker
+    copy (2026-12-13), so a full title reads "+0.41 of 0.41"."""
+    if not isinstance(score, (int, float)) or not isinstance(parts, list) \
+            or not parts or not isinstance(reasons, list) or len(parts) != len(reasons):
+        return None
+    try:
+        raw = [(str(p[0]), float(p[1]) * 100, float(p[2])) for p in parts]
+    except (TypeError, ValueError, IndexError):
+        return None
+    target = round(float("%.2f" % score) * 100)
+    caps = [round(most * 100) for _, _, most in raw]
+    cents = [min(int(math.floor(r + 1e-9)), cap) for (_, r, _), cap in zip(raw, caps)]
+    order = sorted(range(len(raw)), key=lambda i: raw[i][1] - cents[i], reverse=True)
+    left = target - sum(cents)
+    for capped in (True, False):               # past a ceiling only if nothing else can
+        step = 0
+        while left != 0 and step < 10 * len(order):
+            i = order[step % len(order)]
+            if left > 0 and not (capped and cents[i] >= caps[i]):
+                cents[i] += 1
+                left -= 1
+            elif left < 0 and cents[i] > 0:
+                cents[i] -= 1
+                left += 1
+            step += 1
+    return [{"name": name, "points": f"+{c / 100:.2f}", "most": f"{most:.2f}"}
+            for (name, _, most), c in zip(raw, cents)]
 
 
 def job_track(title: str, prefs: Preferences) -> str:

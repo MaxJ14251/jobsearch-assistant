@@ -37,7 +37,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import db, salary, sources
 from .config import Preferences, load_sources
-from .scoring import dedup_key, job_track, score_job
+from .scoring import dedup_key, job_track, score_parts
 
 SUPPORTED = "Greenhouse, Lever, Ashby, Workday or Recruitee"
 
@@ -224,7 +224,7 @@ def _store(con: sqlite3.Connection, job: dict[str, Any], *, company: str, slug: 
     # The board's own pay field first, as discovery does (n22).
     job.update(salary.columns(job.pop("pay", None)
                               or salary.extract(job.get("description"))))
-    score, reasons = score_job(job, prefs)
+    score, reasons, parts = score_parts(job, prefs)
     warnings = []
     if score <= 0:
         warnings.append(
@@ -242,6 +242,7 @@ def _store(con: sqlite3.Connection, job: dict[str, Any], *, company: str, slug: 
         "track": job_track(job["title"], prefs),
         "match_score": score,
         "match_reasons": reasons,
+        "match_parts": parts,
     })
     if before is not None:
         is_new = False
@@ -355,18 +356,18 @@ def fill(con: sqlite3.Connection, job_id: int, text: str,
     # A board's own pay field still outranks prose (ADR 0006, n22).
     if row["salary_source"] != "field":
         job.update(salary.columns(salary.extract(text)))
-    score, reasons = score_job(job, prefs)
+    score, reasons, parts = score_parts(job, prefs)
     track = job_track(row["title"], prefs)
     con.execute(
         "UPDATE jobs SET description = ?, description_hash = ?, "
         "description_origin = 'pasted', salary_min = ?, salary_max = ?, "
         "salary_period = ?, salary_text = ?, salary_currency = ?, "
-        "salary_source = ?, match_score = ?, match_reasons = ?, track = ?, "
+        "salary_source = ?, match_score = ?, match_reasons = ?, match_parts = ?, track = ?, "
         "location = ?, remote = ?, enriched_at = NULL WHERE id = ?",
         (text, sources.content_hash(text), job.get("salary_min"),
          job.get("salary_max"), job.get("salary_period"), job.get("salary_text"),
          job.get("salary_currency"), job.get("salary_source"), score,
-         json.dumps(reasons), track, job["location"], job["remote"], job_id))
+         json.dumps(reasons), json.dumps(parts), track, job["location"], job["remote"], job_id))
     from .degree import columns as degree_columns
     con.execute("UPDATE jobs SET degree_level = :degree_level, certs_named = :certs_named, "
                 "degree_evidence = :degree_evidence WHERE id = :id",

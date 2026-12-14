@@ -219,8 +219,11 @@
     if (data.state !== "ready") return { data, filled: [], missing: [], skipped: [] };
     const filled = [], missing = [], skipped = [];
     openQuestions = [];
-    for (const q of questions()) {
+    const found = questions();
+    let recognized = 0;          // fields whose question it knew (plan competitor-gaps D5)
+    for (const q of found) {
       const key = F.keyFor({ board: BOARD, id: q.id, name: q.name, label: q.label });
+      if (key) recognized += 1;
       const required = F.isRequired(q);
       const name = q.label.replace(/\s*\*\s*$/, "") || q.name || q.id || "a field";
       if (key === "salary") {
@@ -257,8 +260,10 @@
         q.els.forEach((el) => mark(el, AMBER));
       }
     }
-    rememberFill();
-    return { data, filled, missing, skipped };
+    // Nothing filled here: nothing to remember, so no "record it as applied?"
+    // question on a fill that never happened.
+    if (filled.length) rememberFill();
+    return { data, filled, missing, skipped, seen: found.length, recognized };
   }
 
   // What this tab filled, for the confirmation page's question (plan 36).
@@ -876,11 +881,9 @@
       intro(d.message || "Nothing to fill here.");
       return;
     }
-    const count = filled.length === 1 ? "1 field" : filled.length + " fields";
-    const parts = [
-      ...heading(d.job),
-      note("good", "Filled " + count + ". Check them, then press the page's Submit yourself."),
-    ];
+    const said = F.fillSummary({ seen: result.seen, recognized: result.recognized,
+                                 filled: filled.length });
+    const parts = [...heading(d.job), note(said.kind, said.text)];
     // What needs you comes first; what went fine folds away.
     const forYou = [...missing, ...skipped, ...(d.left_out || []).map((x) => x.note),
                     ...(d.warnings || [])];

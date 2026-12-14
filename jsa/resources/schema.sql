@@ -89,6 +89,7 @@ CREATE TABLE IF NOT EXISTS jobs (
     -- Scoring produced by the discovery filter; explains itself in match_reasons.
     match_score       REAL,                        -- 0.0-1.0
     match_reasons     TEXT,                        -- JSON array of strings
+    match_parts       TEXT,                        -- JSON [[part, points, most]...] in reason order; NULL before 2026-12-13
     -- Regional variants of one req share a dedup_key; the dashboard shows
     -- the best-scoring row per key and counts the rest.
     dedup_key         TEXT,
@@ -481,6 +482,8 @@ SELECT r.id            AS job_id,
        r.remote,
        r.match_score,
        r.match_reasons,
+       -- what each reason added to the score (plan competitor-gaps D1)
+       r.match_parts,
        r.url,
        r.track,
        r.discovered_at,

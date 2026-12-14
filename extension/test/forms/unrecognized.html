@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixture: a form the extension recognizes nothing on</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px;
+         background: #fff; color: #222; }
+  .field { margin: 14px 0; }
+  label { display: block; font-weight: 600; }
+  input[type=text], input[type=email], select { width: 100%; padding: 6px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<!-- A custom form on a board's host, whose fields name nothing the extension
+     knows (plan competitor-gaps D5, 2026-12-13). Fictional; not a copied page.
+     The panel must say "Nothing filled" with the count, not "Filled 0 fields". -->
+<h1>Grid Operations Trainee</h1>
+<form action="#" onsubmit="document.body.dataset.submitted = 'yes'; return false;">
+  <div class="field"><label for="q101">Contact</label><input type="email" id="q101" name="q_101"></div>
+  <div class="field"><label for="q102">Team code</label><input type="text" id="q102" name="q_102"></div>
+  <div class="field"><label for="q103">Badge number</label><input type="text" id="q103" name="q_103"></div>
+  <div class="field"><label for="q104">Shift preference</label>
+    <select id="q104" name="q_104"><option value="">Choose</option><option>Days</option><option>Nights</option></select></div>
+  <p><button type="submit">Submit application</button></p>
+</form>
+<script>window.__jsaTestBoard = "greenhouse"; window.__jsaTestPage = "greenhouse:4019999";</script>
+<script src="harness.js"></script>
+<script src="../../fill.js"></script>
+<script src="../../session.js"></script>
+<script src="../../research.js"></script>
+<script src="../../content.js"></script>
+</body>
+</html>

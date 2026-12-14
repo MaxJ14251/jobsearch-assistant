@@ -1,0 +1,34 @@
+{% extends "base" %}{% block body %}
+{% if job %}<p class="sub" style="margin-top:18px"><a class="plain" href="/job/{{ job.id }}">← {{ job.title }} at {{ job.company }}</a></p>{% endif %}
+<h1>Check a practice answer</h1>
+<p class="sub">Type or paste an answer you plan to give. It is checked on this computer against your profile, with no model call, and is not saved anywhere: leave the page and it is gone. It never rewrites your answer.</p>
+<form method="post" action="/self-check">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if job %}<input type="hidden" name="job" value="{{ job.id }}">{% endif %}
+  <label for="answer" class="meta">Your answer</label>
+  <textarea name="answer" id="answer" rows="9" maxlength="{{ max_chars }}" style="width:100%;max-width:75ch" required>{{ answer }}</textarea>
+  <p><button type="submit">Check my answer</button></p>
+</form>
+{% if found %}
+<h2>What it found</h2>
+<p class="meta">A flag is a fact about the words, not a verdict; a clean result is not a fact-check. You decide what to say.</p>
+<div class="qa"><div class="q">Degree phrasing</div>
+{% if not found.degree_checked %}<p class="meta">Your profile records a degree; only a higher degree than it names is flagged.</p>{% endif %}
+{% if found.degree %}<p class="say">Reads as a degree your profile doesn't record: {% for d in found.degree %}"{{ d }}"{{ ', ' if not loop.last }}{% endfor %}</p>
+{% else %}<p class="say">None found.</p>{% endif %}</div>
+
+<div class="qa"><div class="q">Profile bullets it relies on</div>
+{% for b in found.bullets %}<p class="say">{{ b.text }}</p>{% else %}<p class="say">None: no sentence keeps most of the words of one of your bullets.</p>{% endfor %}</div>
+
+<div class="qa"><div class="q">Claims no profile fact backs</div>
+{% if found.unsupported or found.not_to_claim or found.completion %}<ul class="sheet">
+{% for u in found.unsupported %}<li>{{ u }}</li>{% endfor %}
+{% for n in found.not_to_claim %}<li>names {{ n }}</li>{% endfor %}
+{% for c in found.completion %}<li>says something was completed, naming no certificate your profile records as issued and no project it lists: "{{ c }}"</li>{% endfor %}
+</ul>{% else %}<p class="say">None found.</p>{% endif %}</div>
+
+<div class="qa"><div class="q">Length</div>
+<p class="say">{{ found.length.words|plural('word') }}, about {{ found.length.minutes }} minutes spoken at {{ wpm }} words a minute{% if found.length.long %}: longer than {{ long_minutes }} minutes{% endif %}.{% if found.length.cut %} Only the first {{ max_chars }} characters were read.{% endif %}</p></div>
+{% endif %}
+<style>.sheet{max-width:75ch;padding-left:20px}.sheet li{margin:4px 0;overflow-wrap:anywhere}</style>
+{% endblock %}

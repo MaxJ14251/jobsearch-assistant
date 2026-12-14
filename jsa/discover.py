@@ -384,7 +384,7 @@ def discover(
                     pay = (salary.in_country(job.pop("pay", None), _alone(country))
                            or salary.extract(job.get("description")))
                     job.update(salary.columns(pay))
-                score, reasons = _score(job, prefs, elsewhere)
+                score, reasons, parts = _score(job, prefs, elsewhere)
                 if score < min_score:
                     report.rejected += 1
                     continue
@@ -401,6 +401,7 @@ def discover(
                     "track": track,
                     "match_score": score,
                     "match_reasons": reasons,
+                    "match_parts": parts,
                 }
                 if db.find_duplicate(con, payload) is not None:
                     report.duplicate += 1
@@ -459,7 +460,7 @@ def rescore(con, prefs: Preferences) -> RescoreReport:
         if job.get("salary_source") != "field":
             with _reading_in(elsewhere):
                 job.update(salary.columns(salary.extract(job.get("description"))))
-        score, reasons = _score(job, prefs, elsewhere)
+        score, reasons, parts = _score(job, prefs, elsewhere)
         report.jobs += 1
         report.with_pay += int(job["salary_min"] is not None)
         report.rejected_by_floor += int(score == 0 and "floor" in reasons[0])
@@ -468,11 +469,13 @@ def rescore(con, prefs: Preferences) -> RescoreReport:
             "UPDATE jobs SET salary_min = :salary_min, salary_max = :salary_max, "
             "salary_period = :salary_period, salary_text = :salary_text, "
             "salary_currency = :salary_currency, salary_source = :salary_source, "
-            "match_score = :score, match_reasons = :reasons WHERE id = :id",
+            "match_score = :score, match_reasons = :reasons, match_parts = :parts "
+            "WHERE id = :id",
             {**{k: job.get(k) for k in ("salary_min", "salary_max", "salary_period",
                                         "salary_text", "salary_currency",
                                         "salary_source")},
-             "score": score, "reasons": json.dumps(reasons), "id": row["id"]})
+             "score": score, "reasons": json.dumps(reasons), "parts": json.dumps(parts),
+             "id": row["id"]})
     # What each posting asks for in education, read again with today's rules
     # (plan 32). No network either.
     db.backfill_degree(con, only_missing=False)
@@ -480,12 +483,14 @@ def rescore(con, prefs: Preferences) -> RescoreReport:
 
 
 def _score(job: dict[str, Any], prefs: Preferences,
-           elsewhere: str | None = None) -> tuple[float, list[str]]:
-    from .scoring import score_job
+           elsewhere: str | None = None):
+    """(score, reasons, parts): scoring.score_parts, read in the posting's
+    other followed country when it has one."""
+    from .scoring import score_parts
 
     if elsewhere is None:
-        return score_job(job, prefs)
-    return score_job(job, prefs, country=elsewhere)
+        return score_parts(job, prefs)
+    return score_parts(job, prefs, country=elsewhere)
 
 
 def _alone(country: str | None) -> str | None:
