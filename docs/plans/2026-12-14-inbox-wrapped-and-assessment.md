@@ -1,7 +1,7 @@
 # Plan: The inbox reads a wrapped line, and says when an assessment is due
-Status: drafting
-Refinement passes: 0
-Proposed: (the date it becomes proposed)
+Status: proposed
+Refinement passes: 1
+Proposed: 2026-12-14
 Approved: (left empty; only the owner's session fills it in)
 
 From night-shift note 2026-12-11-email-status-tracking.md (its ideas 1
@@ -14,8 +14,7 @@ brainstormer on 2026-12-14.
 plain-text mail breaks the line in the middle of it, so the owner sees
 the right suggestion on the Replies page instead of an unlabelled "other".
 A reply asking the owner to complete an assessment, coding challenge or
-take-home is shown on the Replies page as "assessment", with its deadline
-words if the mail states one. Nothing moves by itself: no stage change is
+take-home is shown on the Replies page as "assessment". Nothing moves by itself: no stage change is
 suggested for an assessment, and a person still confirms or dismisses
 every reply (ADR 0021).
 
@@ -30,11 +29,21 @@ mailbox, no tracker):
   - "will not be" / line break / "moving forward" -> `other`.
   - "schedule" / line break / "an interview" -> `other`.
   - "Please complete the HackerRank assessment within 5 days." -> `other`.
-- So a rejection or interview invitation wrapped mid-phrase is missed, and
-  an assessment invitation, the one reply with a deadline, gets no label.
+- Re-checked on refinement pass 1 (2026-12-14, same fictional strings plus
+  more): a CRLF break, a double space ("regret  to inform"), "your" /
+  break / "availability" and "pleased" / break / "to offer" all read
+  `other`; a take-home "by Friday" reads `other`. The unwrapped rejection
+  still reads `rejection`.
+- `ABOUT_AN_APPLICATION` and `INTERVIEW_IN_SUBJECT` (`jsa/inbox.py`) are
+  single-word alternations with no spaces, so wrapping does not affect
+  them; only `RULES` needs the fix.
+- So a rejection, offer or interview invitation wrapped mid-phrase is
+  missed, and an assessment invitation, the one reply with a deadline,
+  gets no label.
 
 Measured from the tracker, read only, counts only, 2026-12-14:
-- 54 stored replies: 25 received, 25 other, 3 rejection, 1 interview.
+- 54 stored replies: 25 received (16 by rule `receipt`, 9 by
+  `receipt-subject`), 25 other (no rule), 3 rejection, 1 interview.
   8 of the 25 "other" are matched to an application.
 - States: 29 confirmed, 21 dismissed, 4 pending.
 - By month received: 1 in September, 24 October, 24 November, 5 December.
@@ -43,8 +52,12 @@ Measured from the tracker, read only, counts only, 2026-12-14:
 What is NOT measured yet: how many of the 25 "other" replies would read
 differently after the fix. Stored replies keep no body (ADR 0021), so this
 needs `tools/measure_inbox.py`, which re-reads each stored reply from the
-mailbox read-only (BODY.PEEK) and prints kinds and counts only. A
-refinement pass or the builder takes that number; see Owner decisions.
+mailbox read-only (BODY.PEEK) and prints only counts and, per changed
+reply, its id and old and new kind and rule name (checked in the script,
+2026-12-14). It already compares (kind, rule), so it shows an
+`assessment` rule under decision 1(a) with no change to the script. The
+builder takes that number only if the owner allows it (decision 4); the
+brainstormer does not open the mailbox.
 
 ## Done when
 1. A test in `tests/test_inbox.py` shows, for every rejection, offer and
@@ -53,11 +66,14 @@ refinement pass or the builder takes that number; see Owner decisions.
    text only). It fails before the change and passes after.
 2. A test shows an assessment invitation (fictional: "complete the coding
    assessment", "take-home exercise", "online assessment") classifies as
-   the assessment reading, and that a receipt saying "complete your
-   application" and a rejection mentioning "the assessment" do not.
-3. The Replies page shows "assessment" for such a reply, and its deadline
-   words ("within 5 days", "by Friday") when the text has them; no stage is
-   suggested for it.
+   `("other", "assessment")` (decision 1(a)), that `suggest()` gives None
+   for it, and that a receipt saying "complete your application" and a
+   rejection mentioning "the assessment" do not read as assessment.
+3. A new test in `tests/test_web.py` (there is no Replies page test today;
+   checked 2026-12-14) shows `/replies` labels a pending reply with
+   kind `other` and rule `assessment` as "assessment", and an `other` reply
+   with no rule still as "other". The existing `test_no_body_is_stored`
+   still passes.
 4. `tools/measure_inbox.py` run before and after (owner's say-so, see
    Owner decisions) reports how many stored replies change kind, counts
    only; recorded in a dated note on ADR 0021.
@@ -66,39 +82,45 @@ refinement pass or the builder takes that number; see Owner decisions.
 ## Steps
 1. Test first: in `tests/test_inbox.py`, a table of wrapped fictional
    phrases for each rule in `RULES` (`jsa/inbox.py`), asserting
-   `classify()` gives the same kind and rule as the unwrapped phrase. Also
-   cover `about_an_application()` and `ABOUT_AN_APPLICATION`, which have
-   the same literal-space problem if their patterns contain spaces (check).
-2. Fix: in `classify()` (and `about_an_application()`), collapse runs of
-   whitespace in the text to one space before the patterns run. Do it
-   there, not in `text_of()`, so nothing else that reads `text_of()` (for
-   example `match()` and `_names()`) changes behaviour. Run the whole
+   `classify()` gives the same kind and rule as the unwrapped phrase, for
+   "\n", "\r\n" and double-space breaks. (`about_an_application()` needs
+   no change: its patterns have no spaces.) Put it in
+   `TestClassification` (`tests/test_inbox.py`, line 168).
+2. Fix: in `classify()` (`jsa/inbox.py`, line 394), collapse runs of
+   whitespace in both subject and text to one space
+   (`re.sub(r"\s+", " ", ...)`) before the patterns run. Do it there, not
+   in `text_of()`, so nothing else that reads `text_of()` (for example
+   `match()` and `_names()`) changes behaviour. Run the whole
    inbox test file: the receipt-subject rule must still win over the
    softer interview phrases (the 2026-10-23 case in the `RULES` comment).
 3. Test first for the assessment reading: fictional mails for an
    assessment invitation (several platform and wording variants), a
    receipt that says "complete your application", a rejection that says
    "after reviewing your assessment", and an interview invite that
-   mentions an assessment later. Decide the expected results from Owner
-   decision 1.
-4. Add the assessment rule to `RULES`, placed after the rejection and
-   offer rules and the receipt-subject rule, so a rejection or receipt
-   still wins. Keep the phrases narrow; "assessment" alone is not enough.
-   `suggest()` returns None for it.
-5. Deadline words: a small pattern for "within N days/hours", "by
-   <weekday or date>", "expires" near the matched phrase; shown as text,
-   never parsed into a follow-up date and never stored beyond what the
-   chosen storage (decision 1) allows. ADR 0021 says no mail body is kept:
-   if storing a short deadline phrase counts as keeping body text, show it
-   only at fetch time or drop this step (decision 2).
-6. Replies page (`jsa/web/templates/replies.html`, and `today.html` /
-   `pipeline.html` wherever a reply's kind is shown): show "assessment" and
-   the deadline words. Check `jsa/outcomes.py` line 126: replies with
-   kind other than 'received' and not dismissed count as hearing back; say
-   in the ADR note whether an assessment counts (decision 3).
-7. Measure (if the owner allows it): `tools/measure_inbox.py` before step 2
-   and after step 4; record the counts on ADR 0021 with the date.
-8. CHANGELOG line; full suite; scan.
+   mentions an assessment later (expected: interview).
+4. Add the assessment rule to `RULES` as `("other", "assessment", ...,
+   "all")`, placed after the receipt-subject rule and the interview
+   "invitation" rule and before the plain "receipt" rule, so a rejection,
+   offer, interview or receipt subject still wins. Keep the phrases
+   narrow: "complete (?:the|our|a|an|your) (?:online |coding |technical )?
+   (?:assessment|challenge|exercise|test)", "take-home", "online
+   assessment"; "assessment" alone is not enough. `suggest()` already
+   returns None for `other`; `fetch()` already keeps an `other` only if
+   `about_an_application()` is true, so an assessment mail must also say
+   "application" or "candidate", or the rule's kind check in `fetch()`
+   (line 456) must treat rule `assessment` as kept: the builder adds the
+   latter, with a test.
+5. Replies page: `jsa/web/templates/replies.html` line 22 is the only
+   place a reply's kind is shown (checked 2026-12-14; `today.html` and
+   `pipeline.html` do not show it). Show "assessment" when
+   `r.rule == 'assessment'`; `inbox.pending()` already selects `r.*`, so
+   the rule is there. `jsa/outcomes.py` (around line 126) counts every
+   non-received, non-dismissed reply as hearing back, so an assessment
+   counts with no change (decision 3); say so in the ADR note.
+6. Measure (only if the owner allows it, decision 4):
+   `tools/measure_inbox.py` before step 2 and after step 4; record the
+   counts on ADR 0021 with the date.
+7. CHANGELOG line; full suite; scan.
 
 ## Out of scope
 - Moving any application's stage, or suggesting one for an assessment.
@@ -109,6 +131,12 @@ refinement pass or the builder takes that number; see Owner decisions.
 - Model calls of any kind; reading mail outside `jsa inbox`'s existing
   read-only search.
 - Changing `text_of()` or `match()`.
+- Deadline words ("within 5 days"): dropped on refinement pass 1. ADR 0021
+  stores the subject and the rule NAME and has no body column; a phrase
+  from the body would be body text. Only if the owner says otherwise in
+  decision 2.
+- A schema change to `inbox_replies` (its `kind` CHECK list in
+  `jsa/resources/schema.sql`, line 201), unless the owner picks 1(b).
 
 ## Paid model calls
 None.
@@ -120,19 +148,27 @@ None.
    page reads the rule to show "assessment". (b) A new kind
    `'assessment'`: needs a table rebuild migration for the CHECK
    constraint on the owner's tracker. Recommendation: (a).
-2. Deadline words: may a short phrase ("within 5 days") be stored with the
-   reply, or only shown when fetched? ADR 0021 stores subjects but no
-   body. Recommendation: store at most the matched phrase, capped at 40
-   characters, like the subject; or drop step 5 if the owner prefers.
+2. Deadline words: the Replies page reads stored rows, so "show only at
+   fetch time" is not possible there; the choice is store a short body
+   phrase (an exception to ADR 0021, which keeps no body text) or leave
+   it out. Recommendation: leave it out (the plan's steps assume this);
+   the owner opens the mail for the deadline.
 3. Does an assessment count as "heard back" in `jsa outcomes`?
    Recommendation: yes (a person at the employer took a step), which is
    already the case under (a), because `outcomes.py` counts every
    non-received, non-dismissed reply.
+   (Each decision has a recommendation; the steps follow the
+   recommendations. If the owner approves without answering, the builder
+   follows the recommendations, except decision 4, which defaults to no
+   mailbox run.)
 4. May the builder run `tools/measure_inbox.py` against the owner's
    mailbox (read-only, BODY.PEEK, counts only) before and after? Without
    it, "Done when" 4 is replaced by the fixture tests alone.
 
 ## Risks and undo
+- An assessment rule could catch a receipt that says "complete the
+  assessment below" as part of applying: the receipt-subject rule runs
+  first, and step 3's receipt test guards the body case.
 - A longer match window could turn a receipt into a rejection or
   interview: rule order already puts the receipt-subject rule before the
   softer interview phrases; step 2's full test run guards it.
@@ -148,3 +184,12 @@ None.
 - 2026-12-14: created from night-shift note
   2026-12-11-email-status-tracking.md. Code check of `classify()` and
   `text_of()` with fictional strings; tracker counts of stored replies.
+- 2026-12-14, pass 1: re-ran the fictional classify check (9 strings, 8
+  read `other`). Confirmed `ABOUT_AN_APPLICATION` needs no change, that
+  only `replies.html` shows a reply's kind, that no Replies page test
+  exists, and that `measure_inbox.py` already reports rule changes. Took
+  the stored replies' rule split. Dropped deadline words (ADR 0021 keeps
+  no body text), fixed the assessment rule's place in `RULES` and the
+  `fetch()` keep check, gave every decision a default. Set proposed.
+  Night-shift note read this run: 2026-12-14-data-export-ownership.md
+  (input for the next IDEAS refresh, not this plan).
