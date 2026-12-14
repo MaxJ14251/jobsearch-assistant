@@ -6,30 +6,32 @@ here is approved; the top idea not yet planned becomes the next plan when
 none is in hand. Competitor claims are only leads until a refinement pass
 sources them from a public page.
 
-Refreshed 2026-12-14 (nothing drafting or proposed; approved and not
-merged: workday take-turns, built on plan/workday-take-turns; the four
-country packs (Australia, Germany, Ireland, Netherlands), not built; card
-honesty fixes, merged from fix/card-honesty though its plan still reads
-approved. Night-shift notes read: all ten, four new since 2026-12-09:
-2026-12-10, 12-11, 12-12, 12-13). Tracker counts dated 2026-12-14 unless
-an item says otherwise.
+Refreshed 2026-12-14, second time (nothing drafting or proposed; approved
+and not built: inbox wrapped-line and assessment, workday take-turns (built
+on plan/workday-take-turns, not merged). Merged since the first refresh:
+card honesty fixes, and the four country packs (Australia, Germany,
+Ireland, Netherlands). Night-shift notes read: all eleven, one new:
+2026-12-14-data-export-ownership.md). Tracker counts dated 2026-12-14,
+read only.
 
 Built and merged: feed health, follow-up answers, warm paths, hook in
 worktrees, weekly apply plan (phases 1, 2, 4), years on every card,
 country switch, posting age on match cards, requirement coverage, the
-competitor gaps (points per reason, interview day sheet, self-check,
-fillable badge, "nothing filled"; D6 not built, ADR 0042), card honesty
-fixes. Weekly plan phase 3 ("New this week" lane) still not approved.
+competitor gaps (D6 not built, ADR 0042), card honesty fixes, country
+packs. Weekly plan phase 3 ("New this week" lane) still not approved.
 
-1. **The inbox reads a wrapped line, and says when an assessment is due** (from night-shift note 2026-12-11-email-status-tracking.md): drafting, pass 0. Checked 2026-12-14 with fictional strings: a rejection or interview phrase split by a line break classifies as `other`, and an assessment invitation is `other`. 25 of 54 stored replies are `other` (8 matched to an application); 22 applications wait. Small, no paid calls. Plan: `2026-12-14-inbox-wrapped-and-assessment.md`.
-2. **Sameness check on approved letters** (from night-shift note 2026-12-12-ai-cover-letters-generic.md): say when a draft's first sentence or closing matches a recent approved letter, and mark a stock opener. Evidence: vendor blogs only (search summaries); the fallback frame in `jsa/letter.py` `compose()` is fixed. Not measured: how many approved letters share a first sentence (count it first; 34 letters drafted as of 2026-12-04). Small, no paid calls. Drop if the count shows nothing.
-3. **Pay missing where usually required** (from night-shift note 2026-12-10-pay-transparency.md): a card note when a posting in a pay-disclosure place states no pay; score unchanged. Measured 2026-12-14: 20 of 157 open strong matches nobody has acted on state no pay. The law list is unsourced (the note read no page). Small, needs a dated, sourced data file. Modest reach.
-4. **Re-read pay on old "not stated" postings** (same note): count read-only how many stored descriptions give pay under today's `salary.extract`. Measure-only first; build only if more than a handful.
-5. **Ask the Workday boards less often while the limit lasts**: follows the take-turns build (not merged); waits for its results.
-6. **Screen-out check before saving**: 5 rejections, 1 ghosted, 22 waiting; the years and degree flags exist. Waits for about 20 closed outcomes.
-7. **Employer reply record** (from night-shift note 2026-12-07-ghost-jobs-stale-postings.md): per employer, applied N, heard back M. Waits for about 20 closed outcomes, like item 6.
-8. **Interview to offer kit, the rest**: day sheet and self-check built; debriefs and thank-you drafts wait until interviews come (none at an interview stage today).
-9. **Workday fill**: not built by decision (ADR 0042); 7 of 53 queued applications on Workday (2026-12-13).
+1. **`jsa export`: your applications as a spreadsheet file** (from night-shift note 2026-12-14-data-export-ownership.md): drafting, pass 0. Checked in the code: no command or page writes the applications to a file readable without SQLite (backup and restore copy the database). 86 applications, 265 events. Competitor evidence is one search summary (unverified). Small, no paid calls. Plan: `2026-12-14-export-applications.md`.
+2. **Pay missing where usually required** (from night-shift note 2026-12-10-pay-transparency.md): measured 2026-12-14 with a provisional, unsourced list of pay-law places: 20 of 157 open strong matches nobody has acted on state no pay, and 5 of those name a pay-law place (127 of 2,448 across all open postings). Small reach; needs a dated, sourced data file first.
+3. **Say where your data lives** (from night-shift note 2026-12-14-data-export-ownership.md): a short "Your data" line on the dashboard (where the file is, the last verified backup, nothing uploaded). Copy plus the last backup date; small. Fold into item 1 if the owner wants it.
+4. **Ask the Workday boards less often while the limit lasts**: follows the take-turns build (not merged); waits for its results.
+5. **Screen-out check before saving**: 5 rejections, 1 ghosted; waits for about 20 closed outcomes.
+6. **Employer reply record** (from night-shift note 2026-12-07-ghost-jobs-stale-postings.md): waits for about 20 closed outcomes, like item 5.
+7. **Interview to offer kit, the rest**: waits until interviews come.
+8. **Workday fill**: not built by decision (ADR 0042).
+
+Considered and dropped, 2026-12-14 (second refresh):
+- Sameness check on approved letters (from night-shift note 2026-12-12-ai-cover-letters-generic.md): counted read only. All 21 approved letters (and all 7 pending) open with the same sentence frame, "I am applying for the <title> role at <company>.", whether the model wrote the letter (12) or the fallback built it (9); 9 of 21 end on the same fixed closing line (the fallback's). 0 use a stock phrase ("excited to", "passionate about", "I am writing to"). A per-draft warning would fire on every letter, so it tells the owner nothing. The sameness is the ADR 0007 frame itself; changing the opener is the owner's call, not a check. Not a plan unless the owner asks to revisit the frame.
+- Re-read pay on old "not stated" postings (was item 4): measured 2026-12-14, today's `salary.extract` finds pay in 0 of 593 open postings stored with none. Nothing to recover.
 
 Considered and dropped, 2026-12-14:
 - Pre-Submit field report in the extension (from night-shift note 2026-12-13-auto-apply-complaints.md): the panel already lists "What was filled (N)" with each field's source and the open questions left empty (`extension/content.js`), and says "Nothing filled". Parity already. "Filled from" tags per field: the same list gives the source; parity.
