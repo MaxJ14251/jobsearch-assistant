@@ -8,6 +8,10 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **Pick the countries to follow in setup.** The setup page has a
+  "Countries to follow" group, one tick box per country the tool covers
+  besides your home one. Saving writes `also_countries` into the draft
+  profile, the same line you could type by hand; nothing else changes.
 - **Your applications as a spreadsheet.** `jsa export` writes
   `output/applications-<date>.csv`, one row per application (archived ones
   included), and Pipeline's "Download as a spreadsheet" link serves the

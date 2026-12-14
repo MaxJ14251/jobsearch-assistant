@@ -1399,6 +1399,8 @@ the line to stop; Canadian cards stay in the tracker, out of the US view.
 The UK, Ireland, Germany, the Netherlands and Australia can be followed the same way (`also_countries: [GB, IE, DE, NL, AU]`), each with a switch
 of its own; a profile that only follows the UK reads the UK's 43 employers' boards,
 not the aggregators, which search near your home.
+The setup page (`jsa serve`, then Set up) can write the line for you: tick
+the countries under "Countries to follow" and save the draft.
 
 **How the resume reads.** All optional; leave them out and the resume is
 built as before. `experience[].company_descriptor` is printed beside the

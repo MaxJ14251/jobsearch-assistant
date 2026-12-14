@@ -47,8 +47,10 @@ job_search_preferences:
   # town, radius is in miles).
   # country: US
   # Other countries to follow as well, each shown apart (a switch on Matches);
-  # left out, nothing changes. It does not say you may work there.
-  # also_countries: [CA]          (or [GB], or [CA, GB])
+  # left out, nothing changes. It does not say you may work there. The setup
+  # page's "Countries to follow" boxes write this line for you.
+  # Available: CA, GB, IE, DE, NL, AU (and US, from another home country).
+  # also_countries: [CA, GB]
   target_titles:
     - "AI Engineer"
     - "LLM Engineer"
