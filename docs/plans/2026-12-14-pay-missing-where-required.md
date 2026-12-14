@@ -1,6 +1,6 @@
 # Plan: Pay missing where it is usually required
 Status: drafting
-Refinement passes: 0
+Refinement passes: 1
 Proposed:
 Approved:
 
@@ -20,6 +20,23 @@ which unstated-pay postings are unusual, and can ask about pay or skip.
   strong matches nobody has acted on state no pay; 5 of those 20 name a
   pay-law place. Across all open postings, 127 of 2,448. Small reach; it
   must be re-measured once the list is sourced (step 1).
+- Sourced so far (official pages read 2026-12-14): California, Labor Code
+  432.3, pay scale in job postings, employers with 15 or more staff, and
+  the Labor Commissioner reads it as covering a job that "may ever be
+  filled in California, either in-person or remotely"
+  (https://www.dir.ca.gov/dlse/California_Equal_Pay_Act.htm). Washington,
+  Equal Pay and Opportunities Act, wage scale or salary range in postings,
+  15 or more staff
+  (https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act).
+  New York State, Labor Law 194-b, compensation range for advertised jobs,
+  4 or more staff (https://dol.ny.gov/pay-transparency). None of the three
+  pages states the start date; still to source.
+- Not yet sourced (official page refused or moved on 2026-12-14: NYC, BC,
+  Ontario, Colorado, Massachusetts). Search summaries of compliance blogs
+  name 13 to 14 states plus DC (among them CO, CT, HI, IL, ME, MD, MA, MN,
+  NJ, VT, VA) and, in Canada, BC, PEI and Ontario (from 2026-01-01, 25 or
+  more staff); the blogs disagree on several dates and thresholds, so none
+  of this goes in the data file until a public page confirms it.
 - The app today shows the same reason, "pay not stated (scored neutral)"
   (`jsa/scoring.py`, `pay_score`), for a posting in a place with no rule
   and one in a place where omitting pay is unusual.
@@ -51,14 +68,18 @@ which unstated-pay postings are unusual, and can ask about pay or skip.
    state or city and Canadian province that requires a pay range in job
    postings as of 2026-12, with the start date and employer-size threshold.
    Read date and URL per entry. Drop anything unsourced.
-2. Data file: `jsa/resources/data/pay_disclosure.csv` (or one file per
-   country pack under `jsa/resources/data/us/` and `ca/`; pack layout to be
-   checked in a refinement pass). Columns: country, region code, city (empty
+2. Data file, one per country pack, matching the existing layout
+   (checked 2026-12-14: `jsa/resources/data/us/` and `ca/` hold each
+   pack's files, e.g. `us_places.csv.gz`): `jsa/resources/data/us/
+   us_pay_disclosure.csv` and `jsa/resources/data/ca/ca_pay_disclosure.csv`,
+   plain CSV (small, readable in review). Columns: country, region code, city (empty
    for statewide), from date, threshold, source URL, read date.
 3. Test first, in `tests/test_scoring.py`: the cases in "Done when",
    fictional locations and descriptions only.
 4. Code: a helper that takes the posting's location text, runs
-   `jsa.places.parse`, and answers covered only if every parsed place's
+   `jsa.places.parse` (it uses the working country's pack, so the helper
+   is skipped when `elsewhere` is set: the other-country branch at
+   `jsa/scoring.py:805` already rewrites the reason there), and answers covered only if every parsed place's
    state (and city where the rule is city-level) is in the file and
    `remote` is false. Called from the scoring path at `jsa/scoring.py`
    where `p_reason` is set (around line 804), after the other-currency
@@ -82,9 +103,13 @@ which unstated-pay postings are unusual, and can ask about pay or skip.
 None.
 
 ## Owner decisions
-- (none yet; refinement passes will check whether the exact wording and
-  whether the reason may ever affect the score need the owner. Recommend:
-  never affects the score.)
+- Remote postings. California's own guidance counts a remote job that may
+  be filled in California. The plan flags only postings that name a
+  covered place and are not remote-only, so a "Remote, US" posting keeps
+  today's words. Recommend: keep remote out (a remote posting may be
+  hired anywhere, and a wrong "usually must state it" is worse than none).
+- The score. Recommend: the new reason never affects the score.
+- (A later pass checks whether the exact wording needs the owner.)
 
 ## Risks and undo
 - The list goes stale as laws change: the file carries read dates, and the
@@ -98,3 +123,13 @@ None.
   `pay_score` at `jsa/scoring.py:599`, its caller at line 804,
   `jsa.places.parse` and `Placement` (`places`, `remote`, `unplaced`),
   `tests/test_scoring.py`. Law list not yet sourced.
+- 2026-12-14 (pass 1): code re-checked (`pay_score` at `jsa/scoring.py:599`,
+  call at 804, other-currency branch at 805-813, `places.parse` at
+  `jsa/places.py:332`, `Placement.remote`); data-file location fixed to the
+  per-pack layout; the helper skips other-country postings. Sourced CA, WA
+  and NY State from official pages (start dates still missing); five
+  official pages refused or moved, left unsourced. Found that California
+  covers remote jobs: moved remote handling and the score question to
+  "Owner decisions". Next pass: start dates, NYC, Colorado, Massachusetts,
+  BC and Ontario from other public pages (statute text or law-firm
+  summaries citing it), then re-measure the count with the sourced list.
