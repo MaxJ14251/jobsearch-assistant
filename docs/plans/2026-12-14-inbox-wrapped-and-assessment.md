@@ -1,8 +1,8 @@
 # Plan: The inbox reads a wrapped line, and says when an assessment is due
-Status: proposed
+Status: approved
 Refinement passes: 1
 Proposed: 2026-12-14
-Approved: (left empty; only the owner's session fills it in)
+Approved: 2026-12-14 (owner, by voice in the session: "yes to both", the plan and decision 4)
 
 From night-shift note 2026-12-11-email-status-tracking.md (its ideas 1
 and 2). The note's competitor claims are search summaries only; this plan
@@ -193,3 +193,9 @@ None.
   `fetch()` keep check, gave every decision a default. Set proposed.
   Night-shift note read this run: 2026-12-14-data-export-ownership.md
   (input for the next IDEAS refresh, not this plan).
+
+## Owner's answers (2026-12-14)
+- Approved. Decisions 1-3: the recommendations (1(a), no deadline words,
+  an assessment counts as heard back).
+- Decision 4: yes. The builder may run `tools/measure_inbox.py` against the
+  owner's mailbox, read-only (BODY.PEEK), counts only, before and after.
