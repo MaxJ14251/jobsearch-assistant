@@ -40,7 +40,8 @@ def switch_links(con, request: Request, home_code: str, also: list[str],
     out = []
     for code in [home_code, *also]:
         is_home = code == home_code
-        clause, params = country_of.view_clause(None if is_home else code, also)
+        clause, params = country_of.view_clause(None if is_home else code, also,
+                                                home=home_code)
         count = con.execute(f"SELECT COUNT(*) FROM v_new_matches m WHERE {clause}",
                             params).fetchone()[0]
         if is_home:

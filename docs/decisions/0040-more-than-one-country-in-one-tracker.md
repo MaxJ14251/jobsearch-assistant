@@ -87,3 +87,35 @@ this design: a profile may follow GB as it follows CA. Its
 aggregator sources (Adzuna, Reed) search near the profile's home, so a
 profile that only follows the UK skips them and reads the UK's employer
 boards.
+
+## Note, 2026-12-13
+
+Ireland can be followed as the UK is (`also_countries: [IE]`, ADR 0043).
+Its employer list switches on only the boards with at least a quarter of
+their postings in Ireland, because following a country reads whole boards
+and their postings elsewhere land in the home view. Measured on a copy of
+the owner's tracker with `also_countries: [CA, GB, IE]`: 0 rows changed
+(the tracker has no Irish postings).
+
+## Note, 2026-12-13 (Germany)
+
+Germany can be followed the same way (`also_countries: [DE]`, ADR 0044),
+with the same quarter rule for its boards. On a copy of the owner's tracker,
+10 postings ("Frankfurt", "Stuttgart", "Düsseldorf") are decided DE instead
+of unknown. With `also_countries: [CA, GB, DE]` only those 10 move to the
+German view, and nothing else changes.
+
+## Note, 2026-12-13 (the Netherlands)
+
+The Netherlands can be followed the same way (`also_countries: [NL]`, ADR
+0045), with the same quarter rule for its boards. On a copy of the owner's
+tracker, "The Hague" is decided NL instead of unknown, and "Delft, NL" NL
+instead of CA. With `also_countries: [CA, GB, NL]` only those 2 move to the
+Dutch view, and nothing else changes.
+
+## Note, 2026-12-14 (Australia)
+
+Australia can be followed the same way (`also_countries: [AU]`, ADR 0046),
+with the same quarter rule for its boards. On a copy of the owner's tracker
+no posting is decided AU, with or without `also_countries: [CA, GB, AU]`, and
+nothing changes.

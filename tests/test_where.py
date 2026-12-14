@@ -116,9 +116,9 @@ class TestBoth(unittest.TestCase):
         self.assertEqual(
             of("Edmonton-Alberta-Canada; York-Pennsylvania-United States of America"),
             {"CA", "US"})
-        # The UK is a pack since ADR 0041, so it is named too.
+        # The UK is a pack since ADR 0041, and Germany since ADR 0044.
         self.assertEqual(of("Canada; United States; United Kingdom; Germany"),
-                         {"CA", "US", "GB"})
+                         {"CA", "US", "GB", "DE"})
         self.assertEqual(of("Austin, TX; Toronto, ON"), {"CA", "US"})
 
     def test_us_beside_canada_in_a_list(self):
@@ -138,7 +138,7 @@ class TestNeither(unittest.TestCase):
         self.assertEqual(of(""), set())
         self.assertEqual(of(None), set())
         self.assertEqual(of("Remote"), set())
-        self.assertEqual(of("Berlin, Germany"), set())
+        self.assertEqual(of("Paris, France"), set())        # Germany: ADR 0044
 
     def test_a_countrys_own_source_decides_only_when_nothing_else_does(self):
         self.assertEqual(of("Remote", "usajobs"), {"US"})
@@ -147,6 +147,88 @@ class TestNeither(unittest.TestCase):
         # An employer board belongs to no country (ADR 0036 decision 5).
         self.assertEqual(of("Remote", "ashby"), set())
 
+
+class TestATownAndItsCode(unittest.TestCase):
+    """CLAIM_TOWN_CODES (Ireland plan, step 3; ADR 0043): "Town, XX" is a
+    pack's when XX is one of its codes and the town one of its places."""
+
+    def test_ireland(self):
+        self.assertEqual(of("Dublin, IE"), {"IE"})
+        self.assertEqual(of("Dublin, CA"), {"US"})           # unchanged
+        self.assertEqual(of("Dublin, OH"), set())            # unchanged
+        self.assertEqual(of("Cork, Ireland"), {"IE"})
+        self.assertEqual(of("Remote - Ireland"), {"IE"})
+        self.assertEqual(of("Belfast"), {"GB"})               # unchanged
+        self.assertEqual(of("Northern Ireland"), {"GB"})
+        self.assertEqual(of("UK & Ireland"), {"GB", "IE"})
+
+    def test_a_smaller_town_with_the_code(self):
+        self.assertEqual(of("Naas, IE"), {"IE"})
+        self.assertEqual(of("Hybrid - Naas, IE (HQ)"), {"IE"})
+        self.assertEqual(of("Naas, ie"), set())               # the code is in capitals
+
+    def test_a_code_after_a_town_it_does_not_have_is_no_claim(self):
+        self.assertEqual(of("Springfield, IE"), set())
+
+
+class TestGermany(unittest.TestCase):
+    """Germany plan, step 4 (ADR 0044): rule C and "Town, DE"."""
+
+    def test_rule_c_drops_a_claim_made_only_through_german_towns(self):
+        self.assertEqual(of("Remote; Frankfurt am Main; Ulm; Stuttgart; München; "
+                            "Nürnberg; Ingolstadt; Karlsruhe"), {"DE"})
+
+    def test_rule_c_is_germanys_alone(self):
+        # Red-team, 2026-12-13: Canada and the UK do not take bare US towns.
+        self.assertEqual(of("Edmonton"), {"CA", "US"})
+        self.assertEqual(of("Perth; London"), {"GB", "US"})
+        # Nor does a UK comma list of towns become a UK claim.
+        self.assertEqual(of("Manchester, Leeds"), set())
+
+    def test_rule_c_keeps_a_claim_with_a_town_of_its_own(self):
+        self.assertIn("US", of("Amsterdam; Chicago; New York"))
+        self.assertNotIn("DE", of("Amsterdam; Chicago; New York"))
+
+    def test_a_bare_name_germany_does_not_claim_stays_as_on_main(self):
+        self.assertEqual(of("Karlsruhe"), {"US"})
+        self.assertEqual(of("Nuremberg"), {"US"})
+
+    def test_a_town_and_the_code(self):
+        self.assertEqual(of("Berlin, DE"), {"DE"})
+        self.assertEqual(of("Wilmington, DE"), {"US"})
+        self.assertEqual(of("Berlin, CT"), set())               # as on main
+        self.assertEqual(of("Hanover, NH"), {"US"})
+        self.assertEqual(of("Hamburg, NY"), {"US"})
+
+    def test_the_country(self):
+        self.assertEqual(of("Germany; Remote"), {"DE"})
+        self.assertEqual(of("Berlin, Germany"), {"DE"})
+        self.assertEqual(of("Munich"), {"DE"})
+        self.assertEqual(of("München, Bayern, Deutschland"), {"DE"})
+
+
+
+class TestNetherlands(unittest.TestCase):
+    """Netherlands plan, step 4 (ADR 0045): rule B and "Town, NL"."""
+
+    def test_rule_b_a_dutch_town_and_its_code(self):
+        self.assertEqual(of("Delft, NL"), {"NL"})                 # main: CA
+        self.assertEqual(of("Amsterdam, NL"), {"NL"})
+        self.assertEqual(of("Hybrid - Delft, NL"), {"NL"})
+
+    def test_rule_b_leaves_newfoundland_its_towns(self):
+        self.assertEqual(of("St. John's, NL"), {"CA"})
+        self.assertEqual(of("Corner Brook, NL"), {"CA"})
+
+    def test_rule_b_keeps_a_claim_made_elsewhere_in_the_location(self):
+        self.assertEqual(of("Delft, NL; Toronto, ON"), {"CA", "NL"})
+
+    def test_us_towns_of_dutch_names_stay_as_on_main(self):
+        self.assertEqual(of("Amsterdam, NY"), set())
+        self.assertEqual(of("Holland, MI"), {"US"})
+        self.assertEqual(of("Rotterdam, NY"), {"US"})
+        self.assertEqual(of("Rotterdam"), {"US"})
+        self.assertEqual(of("Amsterdam; Chicago; New York"), {"NL", "US"})
 
 class TestStorageForm(unittest.TestCase):
     def test_codes_text(self):

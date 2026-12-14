@@ -121,6 +121,16 @@ class TestShownParts(unittest.TestCase):
         self.assertIsNone(shown_parts(0.7, [["title", "x", 0.4]], ["a"]))
         self.assertIsNone(shown_parts(None, [["title", 0.3, 0.405]], ["a"]))
 
+    def test_a_trailing_language_note_has_no_part(self):
+        # "Written in German" is said, never scored (ADR 0044): the five
+        # parts still line up with the five scored reasons before it.
+        parts = [["title", 0.3, 0.405], ["location", 0.1, 0.2], ["keywords", 0.1, 0.18],
+                 ["seniority", 0.05, 0.115], ["pay", 0.05, 0.1]]
+        shown = shown_parts(0.6, parts, ["a", "b", "c", "d", "e", "Written in German"])
+        self.assertEqual([p["name"] for p in shown],
+                         ["title", "location", "keywords", "seniority", "pay"])
+        self.assertIsNone(shown_parts(0.6, parts, ["a", "b", "c", "d", "Written in German"]))
+
     def test_the_words(self):
         shown = shown_parts(0.5, [["title", 0.3, 0.405], ["pay", 0.2, 0.25]], ["a", "b"])
         self.assertEqual(shown[0], {"points": "+0.30", "most": "0.41", "name": "title"})

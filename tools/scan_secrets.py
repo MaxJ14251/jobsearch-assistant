@@ -75,7 +75,8 @@ NEVER_SCAN = {
 # kind of public list: Toronto's longitudes alone begin -79.2..., which is
 # a run of digits in somebody's phone number. ONS's UK towns, postcode
 # districts and outline (ADR 0041) are the same: 8,000 town names and their
-# coordinates.
+# coordinates. The Netherlands' BAG places and CBS postcode areas (ADR 0045)
+# are the same: every 4-digit postcode the country has, and its coordinates.
 SKIP_PERSONAL_FILES = {
     ".env.example",
     "master_profile.example.yaml",
@@ -93,6 +94,12 @@ SKIP_PERSONAL_FILES = {
     "gb_places.csv.gz",
     "gb_postcode_districts.csv.gz",
     "gb_outline.json.gz",
+    "nl_places.csv.gz",
+    "nl_pc4.csv.gz",
+    "nl_outline.json.gz",
+    "au_places.csv.gz",
+    "au_postcodes.csv.gz",
+    "au_outline.json.gz",
 }
 
 # Credential shapes that are never acceptable, regardless of whose they are.

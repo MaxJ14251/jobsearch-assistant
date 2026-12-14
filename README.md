@@ -1044,7 +1044,7 @@ drafts stay, and discovery will not overwrite the text. See
 
 ## Test coverage
 
-About 2,500 Python tests and 41 extension tests (`node --test extension/test/*.test.mjs`).
+About 2,850 Python tests and 41 extension tests (`node --test extension/test/*.test.mjs`).
 Line coverage **89%**, measured 2026-10-24 with `coverage run --source=jsa -m
 unittest discover -s tests -t .` (80% at the 888-test run before it), reported as
 measured rather than tuned.
@@ -1144,7 +1144,7 @@ Worth knowing before you rely on this.
 - **Nothing is submitted for you.** By design. The tool drafts and tracks; you apply
   and you send. There is no code path that transmits an application or a message.
 - **One home country per profile, and it excludes rather than deprioritises.** The US,
-  Canada or the UK (a profile may also follow the others, each in a view of its own). A job in
+  Canada, the UK, Ireland, Germany, the Netherlands or Australia (a profile may also follow the others, each in a view of its own). A job in
   Berlin scores 0, not "low". The pages and documents are in
   English; in Canada, French postings are read for pay, titles and years asked,
   not translated.
@@ -1210,6 +1210,10 @@ jobsearch/
       data/us/                  #   Census centroids, outline, basemap; public domain
       data/ca/                  #   Statistics Canada towns, postal areas, outline, basemap
       data/gb/                  #   ONS towns, postcode districts, outline
+      data/ie/                  #   CSO urban areas, county outline
+      data/de/                  #   BKG VG250 municipalities, state outline
+      data/nl/                  #   BAG woonplaatsen, CBS postcode areas, province outline
+      data/au/                  #   ABS urban centres and localities, postal areas, state outline
     config.py                   # paths, .env loading, preferences
     db.py                       # all SQLite access + additive migrations
     sources.py                  # Greenhouse/Lever/Ashby/Workday/Workable/Recruitee/RSS/custom
@@ -1230,8 +1234,12 @@ jobsearch/
   tools/build_map_data.py       # rebuilds jsa/resources/data/ from its public sources
   tools/build_ca_data.py        # rebuilds jsa/resources/data/ca/ (Statistics Canada)
   tools/build_gb_data.py        # rebuilds jsa/resources/data/gb/ (ONS)
+  tools/build_ie_data.py        # rebuilds jsa/resources/data/ie/ (CSO, Tailte Éireann)
+  tools/build_de_data.py        # rebuilds jsa/resources/data/de/ (BKG VG250)
+  tools/build_nl_data.py        # rebuilds jsa/resources/data/nl/ (BAG, CBS on PDOK)
+  tools/build_au_data.py        # rebuilds jsa/resources/data/au/ (ABS)
   tools/build_role_data.py      # rebuilds the role education data (BLS, O*NET)
-  tests/                        # about 2,500 tests
+  tests/                        # about 2,850 tests
 ```
 
 ## Configure it for yourself
@@ -1255,7 +1263,7 @@ and an older `radius_miles` is still read), and `regions`
 instead), and `country`.
 
 **Your country.** `country` is a two-letter code, one per profile, and left
-out it is the US. Three are available: `US`, `CA` and `GB` (`UK` is read as `GB`). Everything the tool
+out it is the US. Seven are available: `US`, `CA`, `GB` (`UK` is read as `GB`), `IE`, `DE`, `NL` and `AU`. Everything the tool
 assumes about one (places and postal codes, pay and its currency, the
 work-authorization question, nationwide job sources, the map, contact
 formats on a resume) sits in one country pack, so another country can be
@@ -1307,6 +1315,62 @@ skipped with one line, and nothing fails. To get the keys:
       the key arrives by email. Put it in `REED_API_KEY` in `.env`.
 - [ ] Run `jsa discover`: each shows a count, or "skipped (no ...)".
 
+**Ireland** (`country: IE`,
+[ADR 0043](docs/decisions/0043-ireland.md)). Set `home_location` to a town
+("Galway"; Eircodes are licensed, not open, so none are looked up) and
+`radius` in kilometres (50 by default). `jsa init` seeds 16 employers' own
+boards with Irish postings, 4 of them switched on (those with at least a
+quarter of their postings in Ireland; turn the others on in
+`companies_ie.yaml`). Pay is read in euros, as "€55,000 per annum", "€40k"
+or "€40 ph"; a day rate is not read. "Dublin 2", "D02" and Dún Laoghaire
+are read as Dublin, and "Galway" alone is the city, not the county.
+Prepared answers ask whether you have the right to work in Ireland, from
+`authorized_to_work_ie` only; nothing assumes you do. Northern Ireland stays
+in the UK pack. There is no aggregator: Adzuna does not cover Ireland.
+
+**Germany** (`country: DE`,
+[ADR 0044](docs/decisions/0044-germany.md)). Set `home_location` to a town
+("Leipzig"; there is no open postcode data, so none is looked up) and
+`radius` in kilometres (50 by default). `jsa init` seeds 27 employers' own
+boards with German postings, 21 of them switched on (those with at least a
+quarter of their postings in Germany; turn the others on in
+`companies_de.yaml`), and Adzuna's German API, with the same
+`ADZUNA_APP_ID` and `ADZUNA_APP_KEY` as the UK. Pay is read in euros written
+either way, "€60,000" or "60.000 € brutto pro Jahr"; a month's pay ("4.500 €
+pro Monat") is shown as a year's (× 12) and says so. "Munich", "Muenchen"
+and "München" are one place, and "Frankfurt" is Frankfurt am Main. Title
+markers such as "(m/w/d)" are read past, and German job words count for
+their English ones. A card says "Written in German" when the posting is; its
+score never changes for that. Prepared answers ask whether you have the
+right to work in Germany, from `authorized_to_work_de` only.
+
+**The Netherlands** (`country: NL`,
+[ADR 0045](docs/decisions/0045-the-netherlands.md)). Set `home_location` to a
+town or a postcode ("3511 AB"; only the area, 3511, is kept) and `radius` in
+kilometres (40 by default). `jsa init` seeds 9 employers' own boards with
+Dutch postings, 5 of them switched on (those with at least a quarter of
+their postings in the Netherlands; turn the others on in
+`companies_nl.yaml`), and Adzuna's Dutch API, with the same keys as the UK.
+Pay is read in euros written either way, "€60,000" or "€ 60.000 bruto per
+jaar"; a month's pay ("€4.000,- per maand") is shown as a year's (× 12) and
+says so, with nothing added for holiday pay. "Den Haag", "The Hague" and
+"'s-Gravenhage" are one place, and "Delft, NL" is Delft, not Newfoundland.
+Title markers such as "(m/v/x)" are read past, a card says "Written in
+Dutch" when the posting is, and prepared answers ask whether you have the
+right to work in the Netherlands, from `authorized_to_work_nl` only.
+
+**Australia** (`country: AU`,
+[ADR 0046](docs/decisions/0046-australia.md)). Set `home_location` to a town
+or a postcode ("5000") and `radius` in kilometres (50 by default). `jsa init`
+seeds 16 employers' own boards with Australian postings, 13 of them switched
+on (those with at least a quarter of their postings in Australia; turn the
+others on in `companies_au.yaml`), and Adzuna's Australian API, with the
+same keys as the UK. A bare "$" is the Australian dollar; "$120,000 + super"
+is base pay, and a figure "incl. super" is kept as stated and says so. "Perth,
+WA" and "Darwin, NT" are Australia's, while "Seattle, WA" stays Washington's
+and "Victoria" alone stays Canada's. Prepared answers ask whether you have
+the right to work in Australia, from `authorized_to_work_au` only.
+
 **Following a second country** (`also_countries: [CA]`,
 [ADR 0040](docs/decisions/0040-more-than-one-country-in-one-tracker.md)).
 A US profile can also keep postings located in Canada, without moving home:
@@ -1318,7 +1382,7 @@ and every count on Today and Pipeline stay US. A Canadian job's prepared
 answers ask Canada's work-authorization question and leave it for you unless
 you set `authorized_to_work_ca`; nothing assumes you can work there. Remove
 the line to stop; Canadian cards stay in the tracker, out of the US view.
-The UK can be followed the same way (`also_countries: [GB]`), with a switch
+The UK, Ireland, Germany, the Netherlands and Australia can be followed the same way (`also_countries: [GB, IE, DE, NL, AU]`), each with a switch
 of its own; a profile that only follows the UK reads the UK's 43 employers' boards,
 not the aggregators, which search near your home.
 
@@ -1387,3 +1451,31 @@ for National Statistics, licensed under the
 [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 Contains OS data © Crown copyright and database right 2025. Contains Royal
 Mail data © Royal Mail copyright and database right 2025.
+
+For Ireland (ADR 0043), `jsa/resources/data/ie/` holds 835 town names (the
+CSO's 2022 urban areas, at their centroids) and the outline of the 26
+counties, rebuilt with `python tools/build_ie_data.py`. © Central Statistics
+Office & Tailte Éireann. Contains Irish Public Sector Data licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No Eircodes.
+
+For Germany (ADR 0044), `jsa/resources/data/de/` holds 12,109 names of the
+10,939 municipalities (with short names and "ae/oe/ue" spellings) and the
+outline of the 16 states, rebuilt with `python tools/build_de_data.py`.
+© BKG (2026) dl-de/by-2-0 (Daten verändert), Datenquellen:
+https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf,
+licensed under the [Datenlizenz Deutschland – Namensnennung
+2.0](https://www.govdata.de/dl-de/by-2-0). No postcodes.
+
+For the Netherlands (ADR 0045), `jsa/resources/data/nl/` holds 2,385
+woonplaatsen from the Kadaster's BAG (Public Domain Mark 1.0), the 4,071
+numeric postcode areas (© CBS, © ESRI Nederland, licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and the outline
+of the 12 provinces (© CBS, CC BY 4.0), each placed at a point inside it,
+rebuilt with `python tools/build_nl_data.py` from PDOK.
+
+For Australia (ADR 0046), `jsa/resources/data/au/` holds 1,776 Urban
+Centres and Localities (2021), the 2,642 Postal Areas (2026) and the outline
+of the 8 states and territories, each placed at a point inside it, rebuilt
+with `python tools/build_au_data.py`. Based on Australian Bureau of
+Statistics data, licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

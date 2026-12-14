@@ -1,0 +1,642 @@
+[
+ {
+  "location": "Aachen, Germany",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Aachen, Germany - Germany; Berlin, Germany - Germany; Munich, Germany - Germany",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Amsterdam, North Holland, Netherlands; Berlin, Berlin, Germany; London, England, United Kingdom",
+  "postings": 1,
+  "main": [
+   "GB"
+  ]
+ },
+ {
+  "location": "Amsterdam, North Holland, Netherlands; Berlin, Berlin, Germany; London, England, United Kingdom; Paris, Paris, France",
+  "postings": 2,
+  "main": [
+   "GB"
+  ]
+ },
+ {
+  "location": "Amsterdam, North Holland, Netherlands; Berlin, Berlin, Germany; UK",
+  "postings": 2,
+  "main": [
+   "GB"
+  ]
+ },
+ {
+  "location": "Amsterdam, The Netherlands; Germany, Remote; London, United Kingdom; Paris, France; United Kingdom, Remote",
+  "postings": 1,
+  "main": [
+   "GB"
+  ]
+ },
+ {
+  "location": "Austria, Remote ; Germany, Remote; Poland, Remote",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Baden-Württemberg, Germany",
+  "postings": 2,
+  "main": []
+ },
+ {
+  "location": "Barcelona, Berlin or Madrid",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Barcelona; Berlin; London; Munich; Paris",
+  "postings": 1,
+  "main": [
+   "GB"
+  ]
+ },
+ {
+  "location": "Barleben, Saxony-Anhalt, Germany",
+  "postings": 4,
+  "main": []
+ },
+ {
+  "location": "Barleben, Saxony-Anhalt, Germany; Magdeburg, Saxony-Anhalt, Germany",
+  "postings": 2,
+  "main": []
+ },
+ {
+  "location": "Belgium; Croatia; Finland; Ireland; Israel; Norway; Portugal; Remote - Denmark; Remote - France; Remote - Germany; Remote - Italy; Remote - Netherlands; Remote - Spain; Remote - Sweden; Remote - United Kingdom; Saudi Arabia; Serbia; Sweden; Switzerland",
+  "postings": 1,
+  "main": [
+   "GB",
+   "IE"
+  ]
+ },
+ {
+  "location": "Belgium; France; Germany; Italy; Netherlands; Poland; Portugal; Spain",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Belgium; France; Germany; Italy; Netherlands; Portugal; Spain; United Kingdom",
+  "postings": 1,
+  "main": [
+   "GB"
+  ]
+ },
+ {
+  "location": "Belgrade, Serbia; Munich, Germany; Zürich, Switzerland",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Berlin",
+  "postings": 309,
+  "main": []
+ },
+ {
+  "location": "Berlin HQ",
+  "postings": 7,
+  "main": []
+ },
+ {
+  "location": "Berlin and Munich",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Berlin and Umgebung",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Berlin, Amsterdam, Milan or Poland",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Berlin, Berlin, Germany",
+  "postings": 47,
+  "main": []
+ },
+ {
+  "location": "Berlin, Berlin, Germany, Germany, Hamburg",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Berlin, Berlin, Germany; Frankfurt a. M.",
+  "postings": 2,
+  "main": []
+ },
+ {
+  "location": "Berlin, Berlin, Germany; Frankfurt a. M.; Hamburg; Munich",
+  "postings": 4,
+  "main": []
+ },
+ {
+  "location": "Berlin, Berlin, Germany; Hamburg",
+  "postings": 4,
+  "main": []
+ },
+ {
+  "location": "Berlin, Germany",
+  "postings": 57,
+  "main": []
+ },
+ {
+  "location": "Berlin, Germany (Hybrid)",
+  "postings": 3,
+  "main": []
+ },
+ {
+  "location": "Berlin, Germany - Germany",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Berlin, Germany; Chemnitz, Sachsen, Germany; Dresden, Sachsen, Germany",
+  "postings": 5,
+  "main": []
+ },
+ {
+  "location": "Berlin, Germany; Chemnitz, Sachsen, Germany; Dresden, Sachsen, Germany; Germany Remote; Köln, Nordrhein-Westfalen, Germany; München, Bayern, Germany",
+  "postings": 4,
+  "main": []
+ },
+ {
+  "location": "Berlin, Germany; Chemnitz, Sachsen, Germany; Dresden, Sachsen, Germany; Germany; Germany Remote; Köln, Nordrhein-Westfalen, Germany; München, Bayern, Germany",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Berlin, Germany; Dublin, Ireland; London, England",
+  "postings": 2,
+  "main": [
+   "GB",
+   "IE"
+  ]
+ },
+ {
+  "location": "Berlin, Germany; Hamburg, Germany; Hannover, Germany; Munich, Germany; Wolfsburg, Germany",
+  "postings": 2,
+  "main": []
+ },
+ {
+  "location": "Berlin, Germany; Munich, Germany",
+  "postings": 5,
+  "main": []
+ },
+ {
+  "location": "Berlin, Hamburg",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Berlin, Hamburg, Budapest, Zagreb, Skopje",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Berlin, Munich",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Berlin; Cologne; Frankfurt; Hamburg; Munich; Stuttgart",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Berlin; Cologne; Hamburg",
+  "postings": 3,
+  "main": []
+ },
+ {
+  "location": "Berlin; Frankfurt",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Berlin; Frankfurt; Munich",
+  "postings": 2,
+  "main": []
+ },
+ {
+  "location": "Berlin; Frankfurt; Munich; Stuttgart",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Berlin; Germany",
+  "postings": 3,
+  "main": []
+ },
+ {
+  "location": "Berlin; London",
+  "postings": 2,
+  "main": [
+   "GB"
+  ]
+ },
+ {
+  "location": "Berlin; London, England, United Kingdom; Munich",
+  "postings": 1,
+  "main": [
+   "GB"
+  ]
+ },
+ {
+  "location": "Berlin; London; Munich",
+  "postings": 2,
+  "main": [
+   "GB"
+  ]
+ },
+ {
+  "location": "Berlin; London; Munich; Paris",
+  "postings": 3,
+  "main": [
+   "GB"
+  ]
+ },
+ {
+  "location": "Berlin; London; Munich; Paris; Stockholm",
+  "postings": 1,
+  "main": [
+   "GB"
+  ]
+ },
+ {
+  "location": "Berlin; Munich",
+  "postings": 13,
+  "main": []
+ },
+ {
+  "location": "Berlin; Munich - Berlin - London",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Bremen",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Cologne",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Cologne, Germany",
+  "postings": 4,
+  "main": []
+ },
+ {
+  "location": "DE - Berlin",
+  "postings": 6,
+  "main": []
+ },
+ {
+  "location": "DE - Munich",
+  "postings": 3,
+  "main": []
+ },
+ {
+  "location": "Dortmund",
+  "postings": 2,
+  "main": []
+ },
+ {
+  "location": "Dortmund, North Rhine-Westphalia, Germany",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Dresden",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Dublin or Germany (Berlin or Remote)",
+  "postings": 1,
+  "main": [
+   "IE"
+  ]
+ },
+ {
+  "location": "Düsseldorf",
+  "postings": 26,
+  "main": []
+ },
+ {
+  "location": "Düsseldorf, North Rhine-Westphalia, Germany",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Essen",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "France; Germany; Italy; Spain; The Netherlands; United Kingdom",
+  "postings": 1,
+  "main": [
+   "GB"
+  ]
+ },
+ {
+  "location": "Frankfurt",
+  "postings": 13,
+  "main": []
+ },
+ {
+  "location": "Frankfurt am Main",
+  "postings": 4,
+  "main": []
+ },
+ {
+  "location": "Frankfurt am Main, Hesse, Germany",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Frankfurt am Main, Hesse, Germany; Frankfurt, Germany",
+  "postings": 2,
+  "main": []
+ },
+ {
+  "location": "Frankfurt, Germany",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Frankfurt, Germany; Hamburg, Germany",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Germany",
+  "postings": 69,
+  "main": []
+ },
+ {
+  "location": "Germany - Remote",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Germany Remote",
+  "postings": 4,
+  "main": []
+ },
+ {
+  "location": "Germany, Remote",
+  "postings": 3,
+  "main": []
+ },
+ {
+  "location": "Germany; Munich, Germany",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Germany; Spain; U.S.A; United Kingdom",
+  "postings": 1,
+  "main": [
+   "GB",
+   "US"
+  ]
+ },
+ {
+  "location": "Hamburg",
+  "postings": 12,
+  "main": []
+ },
+ {
+  "location": "Hamburg und Umgebung",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Hamburg, Berlin",
+  "postings": 6,
+  "main": []
+ },
+ {
+  "location": "Hamburg, Hamburg, Germany",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Hanburg, Berlin",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Hannover",
+  "postings": 3,
+  "main": []
+ },
+ {
+  "location": "Hannover, Lower Saxony, Germany",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Heidelberg",
+  "postings": 5,
+  "main": []
+ },
+ {
+  "location": "Hesse, Germany",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Hybrid - London, Berlin",
+  "postings": 4,
+  "main": []
+ },
+ {
+  "location": "Karlsruhe",
+  "postings": 1,
+  "main": [
+   "US"
+  ]
+ },
+ {
+  "location": "Kiel",
+  "postings": 1,
+  "main": [
+   "US"
+  ]
+ },
+ {
+  "location": "Köln",
+  "postings": 2,
+  "main": []
+ },
+ {
+  "location": "Leipzig",
+  "postings": 2,
+  "main": []
+ },
+ {
+  "location": "Leonberg, Germany",
+  "postings": 7,
+  "main": []
+ },
+ {
+  "location": "London; Munich",
+  "postings": 2,
+  "main": [
+   "GB"
+  ]
+ },
+ {
+  "location": "London; Munich - Berlin",
+  "postings": 1,
+  "main": [
+   "GB"
+  ]
+ },
+ {
+  "location": "Magdeburg, Saxony-Anhalt, Germany",
+  "postings": 13,
+  "main": []
+ },
+ {
+  "location": "Mainz",
+  "postings": 2,
+  "main": []
+ },
+ {
+  "location": "Munich",
+  "postings": 121,
+  "main": []
+ },
+ {
+  "location": "Munich - Berlin",
+  "postings": 10,
+  "main": []
+ },
+ {
+  "location": "Munich - Berlin - London",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Munich - Berlin - London - Paris",
+  "postings": 6,
+  "main": []
+ },
+ {
+  "location": "Munich - London",
+  "postings": 3,
+  "main": []
+ },
+ {
+  "location": "Munich, Bavaria, Germany",
+  "postings": 2,
+  "main": []
+ },
+ {
+  "location": "Munich, Berlin, Kiel, Cologne",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Munich, Germany",
+  "postings": 105,
+  "main": []
+ },
+ {
+  "location": "Munich, Germany; Zürich, Switzerland",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "München",
+  "postings": 3,
+  "main": []
+ },
+ {
+  "location": "München, Bavaria, Germany",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "München, Bayern, Germany (Hybrid)",
+  "postings": 3,
+  "main": []
+ },
+ {
+  "location": "Nuremberg",
+  "postings": 1,
+  "main": [
+   "US"
+  ]
+ },
+ {
+  "location": "Nürnberg",
+  "postings": 2,
+  "main": []
+ },
+ {
+  "location": "Ottobrunn, Bavaria, Germany",
+  "postings": 6,
+  "main": []
+ },
+ {
+  "location": "Ottobrunn, Bavaria, Germany; Parsdorf, Bavaria, Germany",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Parsdorf, Bavaria, Germany",
+  "postings": 116,
+  "main": []
+ },
+ {
+  "location": "Potsdam",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Remote - Germany",
+  "postings": 2,
+  "main": []
+ },
+ {
+  "location": "Remote Germany",
+  "postings": 3,
+  "main": []
+ },
+ {
+  "location": "Remote, Germany",
+  "postings": 6,
+  "main": []
+ },
+ {
+  "location": "Remote, Germany, Berlin",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Stuttgart",
+  "postings": 7,
+  "main": []
+ },
+ {
+  "location": "Verden, Niedersachsen, Germany",
+  "postings": 14,
+  "main": []
+ }
+]

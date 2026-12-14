@@ -836,6 +836,10 @@ def score_parts(job: dict[str, Any], prefs: Preferences,
                                          ("keywords", W_KEYWORDS, k_score),
                                          ("seniority", W_SENIORITY, s_score))]
     parts.append(["pay", round(W_COMPENSATION * p_score, 4), W_COMPENSATION])
+    with _in_other_country(elsewhere):
+        language = written_in(description)
+    if language:
+        reasons.append(f"Written in {language}")    # said, never scored (ADR 0044)
     return Scored(round(score, 3), reasons, parts)
 
 
@@ -850,6 +854,10 @@ def shown_parts(score: Any, parts: Any, reasons: Any) -> list[dict[str, str]] | 
     it ("%.2f"), and a part is not rounded past its shown ceiling while
     another can take the cent: "+0.41 of 0.405" read wrong on a tracker
     copy (2026-12-13), so a full title reads "+0.41 of 0.41"."""
+    if isinstance(reasons, list):
+        # A trailing language note is said, never scored, so it has no part.
+        while reasons and str(reasons[-1]).startswith("Written in "):
+            reasons = reasons[:-1]
     if not isinstance(score, (int, float)) or not isinstance(parts, list) \
             or not parts or not isinstance(reasons, list) or len(parts) != len(reasons):
         return None
@@ -875,6 +883,26 @@ def shown_parts(score: Any, parts: Any, reasons: Any) -> list[dict[str, str]] | 
             step += 1
     return [{"name": name, "points": f"+{c / 100:.2f}", "most": f"{most:.2f}"}
             for (name, _, most), c in zip(raw, cents)]
+
+
+# English's commonest short words, to weigh against a pack's LANGUAGE_TAG.
+_ENGLISH_STOP = re.compile(
+    r"\b(?:the|and|is|are|with|for|we|you|your|our|to|of|in|on|a|an|this|that|will|"
+    r"be|as|or|at|by|from|have)\b", re.I)
+LANGUAGE_MIN_HITS = 10
+
+
+def written_in(description: str) -> str | None:
+    """The working pack's LANGUAGE_TAG name when the description is written
+    in that language: at least 10 of its stop words, more than English's.
+    None for every pack that sets no tag (ADR 0044)."""
+    tag = getattr(_pack(), "LANGUAGE_TAG", None)
+    if not tag or not description:
+        return None
+    name, pattern = tag
+    hits = len(re.findall(pattern, description, re.I))
+    return name if hits >= LANGUAGE_MIN_HITS and hits > len(
+        _ENGLISH_STOP.findall(description)) else None
 
 
 def job_track(title: str, prefs: Preferences) -> str:

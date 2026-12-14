@@ -1,0 +1,175 @@
+# Employers for an Australian profile (country: AU; ADR 0046).
+#
+# The US list (companies.yaml) is the US pack's starter list; the other
+# countries' are companies_<code>.yaml; this is the Australian pack's. A
+# clone working in Australia reads and `jsa verify --write`s this file; an
+# installed copy is seeded from it. A profile elsewhere that also follows
+# Australia reads it too (ADR 0040).
+#
+# How these were chosen (plan 2026-12-13-country-australia): Australian-
+# headquartered employers and large Australian offices were tried on
+# Greenhouse, Lever and Ashby; these answered with postings located in
+# Australia that day (2026-12-13). Each board's token is the company's own
+# name, and its postings name the company.
+#
+# Following a country reads every posting on its boards, and the postings
+# elsewhere land in the home view. So a board is on only when at least a
+# quarter of its postings that day were in Australia; the rest are listed off
+# (enabled: false) for a person to turn on (ADR 0046). The count after each
+# is the Australian postings and the listings that day, in every country.
+#
+# Adzuna's Australian API comes last. It is read only for an Australian home,
+# with the same keys as the UK's (ADR 0046).
+#
+# Fields by kind:
+#   greenhouse/lever/ashby   board
+#   adzuna_au                none: asked about your titles and towns, keys in .env
+
+sources:
+
+  - company: Xero
+    slug: xero
+    kind: ashby
+    board: xero
+    hq: Melbourne
+    priority: 2
+    verified: true          # 29 of 95 listings in Australia
+
+  - company: Mable
+    slug: mable
+    kind: lever
+    board: mable
+    hq: Sydney
+    priority: 2
+    verified: true          # 15 of 16 listings in Australia
+
+  - company: Prospa
+    slug: prospa
+    kind: greenhouse
+    board: prospa
+    hq: Sydney
+    priority: 2
+    verified: true          # 8 of 8 listings in Australia
+
+  - company: Buildkite
+    slug: buildkite
+    kind: greenhouse
+    board: buildkite
+    hq: Melbourne
+    priority: 2
+    verified: true          # 7 of 16 listings in Australia
+
+  - company: Culture Amp
+    slug: culture-amp
+    kind: greenhouse
+    board: cultureamp
+    hq: Melbourne
+    priority: 2
+    verified: true          # 6 of 18 listings in Australia
+
+  - company: Lorikeet
+    slug: lorikeet
+    kind: ashby
+    board: lorikeet
+    hq: Sydney
+    priority: 2
+    verified: true          # 6 of 15 listings in Australia
+
+  - company: Airtasker
+    slug: airtasker
+    kind: ashby
+    board: airtasker
+    hq: Sydney
+    priority: 2
+    verified: true          # 4 of 5 listings in Australia
+
+  - company: Immutable
+    slug: immutable
+    kind: lever
+    board: immutable
+    hq: Sydney
+    priority: 2
+    verified: true          # 3 of 3 listings in Australia
+
+  - company: Octopus Deploy
+    slug: octopus-deploy
+    kind: greenhouse
+    board: octopusdeploy
+    hq: Brisbane
+    priority: 2
+    verified: true          # 3 of 5 listings in Australia
+
+  - company: UpGuard
+    slug: upguard
+    kind: ashby
+    board: upguard
+    hq: Sydney
+    priority: 2
+    verified: true          # 3 of 12 listings in Australia
+
+  - company: Deputy
+    slug: deputy
+    kind: lever
+    board: deputy
+    hq: Sydney
+    priority: 2
+    verified: true          # 1 of 1 listing in Australia
+
+  - company: Relevance AI
+    slug: relevance-ai
+    kind: ashby
+    board: relevanceai
+    hq: Sydney
+    priority: 2
+    verified: true          # 1 of 1 listing in Australia
+
+  - company: Dovetail
+    slug: dovetail
+    kind: ashby
+    board: dovetail
+    hq: Sydney
+    priority: 2
+    verified: true          # 1 of 2 listings in Australia
+
+  # ==========================================================================
+  # Listed off: under a quarter of their postings in Australia that day.
+  # ==========================================================================
+
+  - company: Airwallex
+    slug: airwallex
+    kind: ashby
+    board: airwallex
+    hq: Melbourne
+    priority: 2
+    enabled: false
+    verified: true          # 38 of 525 listings in Australia
+
+  - company: Megaport
+    slug: megaport
+    kind: lever
+    board: megaport
+    hq: Brisbane
+    priority: 2
+    enabled: false
+    verified: true          # 12 of 67 listings in Australia
+
+  - company: SiteMinder
+    slug: siteminder
+    kind: ashby
+    board: siteminder
+    hq: Sydney
+    priority: 2
+    enabled: false
+    verified: true          # 1 of 32 listings in Australia
+
+  # ==========================================================================
+  # Aggregator: Adzuna's Australian API (an Australian home only).
+  # ==========================================================================
+
+  - company: Adzuna
+    slug: adzuna-au
+    kind: adzuna_au
+    careers_url: https://www.adzuna.com.au
+    hq: nationwide
+    priority: 3
+    verified: true
