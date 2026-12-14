@@ -1,8 +1,8 @@
 # Plan: Workday boards take turns
-Status: proposed
+Status: approved
 Refinement passes: 2
 Proposed: 2026-12-09
-Approved:
+Approved: 2026-12-14 (the owner, option a)
 
 Backlog item 7b. Not from a night-shift note: found in the tracker's own
 run records on 2026-12-09.
@@ -125,6 +125,8 @@ None.
    Recommendation: b, then a if the limit turns out to lift for a first
    request after a gap: a without b changes which board fails, not
    whether postings arrive.
+   Decided 2026-12-14 by the owner in chat: (a), build it as the council
+   designed it (see "Council 2026-12-13").
 (Settled in pass 1, not a decision: order by time since last asked, not by
 `priority` in companies.yaml. The 12 boards hold priorities 1 to 4, and
 ordering by priority would put the same board first every run again.)
