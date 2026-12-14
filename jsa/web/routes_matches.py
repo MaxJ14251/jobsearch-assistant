@@ -22,6 +22,7 @@ from . import (
     _map_note,
     _pipeline_rows,
     attach_posted_at,
+    attach_posting_state,
     attach_text_years,
 )
 
@@ -157,6 +158,7 @@ def register(app, ctx) -> None:
         try:
             attach_text_years(shown_con, rows)
             attach_posted_at(shown_con, rows)
+            attach_posting_state(shown_con, rows)
         finally:
             shown_con.close()
         # Remote postings pass any radius, so without this the page can say

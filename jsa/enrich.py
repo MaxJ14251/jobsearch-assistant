@@ -35,7 +35,7 @@ from __future__ import annotations
 import concurrent.futures as cf
 import json
 import sqlite3
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from typing import Any
 
 from . import db, llm, posting
@@ -109,6 +109,22 @@ class Enrichment:
     note: str = ""
 
 
+# The result's own field names. A model sometimes puts one in tech_stack
+# (measured 2026-12-14: 3 stored rows, e.g. "years_required"), and the cards
+# then showed a field name as a technology. Never stored, never shown.
+FIELD_NAMES = frozenset(f.name for f in fields(Enrichment))
+
+
+def stack_tags(items: Any) -> list[str]:
+    """The stack tags fit to show: strings that aren't one of the result's
+    field names. Display filter for rows stored before validate() did this."""
+    if not isinstance(items, list):
+        return []
+    return [t for t in items if isinstance(t, str)
+            and t.strip().lower().replace(" ", "_").replace("-", "_")
+            not in FIELD_NAMES]
+
+
 def _as_bool(value: Any) -> bool | None:
     if isinstance(value, bool):
         return value
@@ -152,7 +168,7 @@ def validate(data: Any) -> Enrichment:
                 # Reject echoes of the prompt's own placeholder text.
                 if "primary technolog" in text.lower():
                     continue
-                stack.append(text)
+                stack.extend(stack_tags([text]))
 
     note = data.get("note")
     note = note.strip()[:200] if isinstance(note, str) else ""

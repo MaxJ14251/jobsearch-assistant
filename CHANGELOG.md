@@ -8,6 +8,11 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **Matches and Turbo cards say more about the posting.** A posting with
+  almost no description (the same rule drafting and prep warn by) carries
+  "short posting: the score has little to go on", and a saved job whose
+  posting was taken down or dropped off its feed carries the same flag
+  Pipeline shows. Display only: nothing is hidden or reordered.
 - **Interview day sheet.** At phone screen, technical or onsite, the job
   page links one printable page: the posting's qualifications lines as
   written (else its start), pay and years, your bullets that name a term
@@ -99,6 +104,10 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Fixed
 
+- **No field name as a stack tag.** A card could show an enrichment field
+  name such as "years_required" as a technology. Enrichment no longer
+  stores one, and cards, the job page and `jsa matches` leave out any
+  already stored.
 - **"£27,700 base" is no longer read as billions**: a k/m/b after a figure
   counts only when no letter follows it (every country).
 - **Keep no longer hides a follow-up you dated, and a crashed first run no
