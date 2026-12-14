@@ -240,3 +240,11 @@ Built 2026-12-14 on `plan/workday-take-turns`, from the council's Final Design.
   branch's commits; it predates this work. `tools/scan_secrets.py` clean.
 - Not verified: the "Done when" check on the owner's next two daily runs
   (not run by the builder). No real tracker was touched.
+- Council review 2026-12-14: main merged into the branch (97aa3c3, only
+  CHANGELOG.md conflicted; both entries kept). qa-security (c207be9) moved the
+  `_workday_turns` call to the first line inside `discover()`'s try/finally,
+  so the connection always closes, and added a full-run test with a
+  non-Workday board between two Workday boards (test (c) is now covered end
+  to end too). `tests.test_workday_ratelimit` 15 pass; full suite 2910 run,
+  0 failures, 29 skipped (`tests/test_history_scan.py` passes on this branch
+  and on main); `tools/scan_secrets.py` clean.
