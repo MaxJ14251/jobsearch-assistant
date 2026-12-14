@@ -469,6 +469,7 @@ def _profile_or_none():
 
 
 def cmd_matches(args: argparse.Namespace) -> int:
+    from .enrich import stack_tags
     from . import degree
     # One large board (SpaceX posts 2,300 reqs) otherwise fills the whole page
     # and buries every other company. Cap per company, then take the top N.
@@ -561,7 +562,7 @@ def cmd_matches(args: argparse.Namespace) -> int:
             flags.append(ylabel)
         if flags:
             print(f"       ⚑ {'  |  '.join(flags)}")
-        stack = json.loads(row["tech_stack"] or "[]")
+        stack = stack_tags(json.loads(row["tech_stack"] or "[]"))
         if stack:
             print(f"       stack: {', '.join(stack)}")
         if row["enrichment_note"]:

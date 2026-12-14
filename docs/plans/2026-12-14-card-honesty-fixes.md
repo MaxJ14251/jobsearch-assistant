@@ -1,6 +1,6 @@
 # Card honesty fixes: stray stack tag, thin posting, taken-down posting
 
-Status: approved
+Status: built on fix/card-honesty (52cfc0d)
 Approved: 2026-12-14 (the owner, in chat: "do all of them")
 
 ## What and why
@@ -33,3 +33,17 @@ No paid model calls. No new requests to any job board. Tracker read-only
 (counts only). No profile edits. Tests for each part; full suite green;
 `tools/scan_secrets.py` clean. Commit locally on the branch; don't push or
 merge.
+
+## Built (2026-12-14)
+
+- Stack tags: 3 stored rows carry a field-name tag (2 of them open
+  matches). Filtered on display; validate() no longer stores one; the
+  tracker was not rewritten.
+- Thin posting: 61 of 2,152 open matches are thin by posting.thin (60
+  words), 23 of them scoring 0.6 or more. The plan's 67 counted under
+  1,000 characters, a different measure.
+- Taken down: open new matches exclude closed postings (v_new_matches),
+  so the flag shows on saved jobs listed on Matches: 33 of 75 live
+  applications are closed (26 taken down, 7 dropped off a feed), shown
+  when the page's filters include them. Turbo deals only new matches,
+  so it shows none.

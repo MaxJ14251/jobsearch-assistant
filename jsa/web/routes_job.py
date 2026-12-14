@@ -12,6 +12,7 @@ from fastapi import Form
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from .. import applyqueue, approvals
+from ..enrich import stack_tags
 from ..inbox import BEFORE_APPLIED
 from ..prep import INTERVIEW_ROUNDS
 from . import APPLY_BY_HAND_STAGES, _json_list, plural
@@ -178,7 +179,7 @@ def register(app, ctx) -> None:
                       thin=posting.thin(row["description"], job_id),
                       min_chars=intake.MIN_PASTED_CHARS,
                       max_chars=intake.MAX_PASTED_CHARS,
-                      stack=_json_list(row["tech_stack"]),
+                      stack=stack_tags(_json_list(row["tech_stack"])),
                       application=dict(application) if application else None,
                       record=record, stages=approvals.STAGES,
                       via_labels=approvals.VIA_LABELS,
