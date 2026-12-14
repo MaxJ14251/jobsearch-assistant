@@ -1,6 +1,6 @@
 # ADR 0043 — Germany, the fifth country pack
 
-Status: built on branch `country-packs`, waiting for the owner's review
+Status: built on branch `country-packs` (3186713), waiting for the owner's review
 Date: 2026-12-13
 Relates to: ADR 0036 (country packs), ADR 0040 (following a second country),
 ADR 0041 (the UK and its aggregators), ADR 0042 (Ireland, whose
