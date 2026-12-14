@@ -1,5 +1,5 @@
 # Plan: The inbox reads a wrapped line, and says when an assessment is due
-Status: approved
+Status: built on fix/inbox-wrapped-assessment (8cb7c95)
 Refinement passes: 1
 Proposed: 2026-12-14
 Approved: 2026-12-14 (owner, by voice in the session: "yes to both", the plan and decision 4)
