@@ -1,10 +1,18 @@
 # Plan: Pay missing where it is usually required
-Status: drafting
-Refinement passes: 2
-Proposed:
+Status: proposed
+Refinement passes: 3
+Proposed: 2026-12-14
 Approved:
 
 From night-shift note 2026-12-10-pay-transparency.md.
+
+Still uncertain at proposal (pass 3): California's start date has no
+readable public page (its statute and bill pages refuse, 403); the
+Labor Commissioner's FAQ confirms the rule is in force today, so the
+California row carries an empty start date. Colorado, Ontario and the
+other states the blogs name stay out until a page is read. With the
+sourced list the new reason reaches 0 of 19 strong no-pay matches
+(see Owner decisions).
 
 ## Goal
 When a posting states no pay and its location is clearly in a place whose
@@ -37,12 +45,15 @@ which unstated-pay postings are unusual, and can ask about pay or skip.
   New York State, Labor Law 194-b, compensation range for advertised jobs,
   4 or more staff (https://dol.ny.gov/pay-transparency; statute text
   read 2026-12-14 at https://www.nysenate.gov/legislation/laws/LAB/194-B,
-  "four or more employees"). Start dates for these three still unsourced:
-  the official pages don't state them, and leginfo.legislature.ca.gov
-  refused (403). Washington's RCW page
-  (https://app.leg.wa.gov/RCW/default.aspx?cite=49.58.110) gives
-  "takes effect January 1, 2023" (2022 c 242), but only in a fetch
-  summary, not the verbatim text: re-read before relying on it.
+  "four or more employees").
+- Start dates (pass 3, read 2026-12-14): Washington, "This act takes
+  effect January 1, 2023." (Notes, 2022 c 242, read verbatim at
+  https://app.leg.wa.gov/RCW/default.aspx?cite=49.58.110). New York
+  State, "The law goes into effect on September 17, 2023."
+  (https://dol.ny.gov/pay-transparency-act-frequently-asked-questions).
+  California: no page read gives it (leginfo statute and bill pages and
+  Justia refused, 403; three DIR and Civil Rights pages 404); the
+  California row's start date stays empty.
 - Sourced in pass 2 (read 2026-12-14):
   - New York City: "Effective November 1, 2022", a good-faith pay range
     in all job advertisements for work performed in New York City; no
@@ -62,8 +73,9 @@ which unstated-pay postings are unusual, and can ask about pay or skip.
   Ontario (ontario.ca refused, 403; law-firm search summaries say
   2026-01-01, but disagree on "25 or more" versus "more than 25"). Not in
   the file until a page is read.
-- Not yet sourced (official page refused or moved on 2026-12-14: NYC, BC,
-  Ontario, Colorado, Massachusetts). Search summaries of compliance blogs
+- Not sourced (pass 1 found official pages refused or moved for NYC,
+  BC, Ontario, Colorado and Massachusetts; pass 2 sourced NYC, BC and
+  Massachusetts elsewhere). Search summaries of compliance blogs
   name 13 to 14 states plus DC (among them CO, CT, HI, IL, ME, MD, MA, MN,
   NJ, VT, VA) and, in Canada, BC, PEI and Ontario (from 2026-01-01, 25 or
   more staff); the blogs disagree on several dates and thresholds, so none
@@ -71,11 +83,10 @@ which unstated-pay postings are unusual, and can ask about pay or skip.
 - The app today shows the same reason, "pay not stated (scored neutral)"
   (`jsa/scoring.py`, `pay_score`), for a posting in a place with no rule
   and one in a place where omitting pay is unusual.
-- Night-shift note leads (search summary only, pages not read; not yet
-  evidence): an Indeed report via SHRM on the share of US postings with
-  pay; survey figures on workers skipping postings with no range; that
-  California and New York City require ranges. To be sourced from public
-  pages or dropped in a refinement pass.
+- Night-shift note leads (an Indeed report via SHRM on the share of US
+  postings with pay; survey figures on workers skipping postings with no
+  range) were never read on a public page: dropped in pass 3. The note's
+  California and New York City claims are now sourced above.
 
 ## Done when
 - A dated data file lists each covered place (US state or city, Canadian
@@ -98,10 +109,14 @@ which unstated-pay postings are unusual, and can ask about pay or skip.
    governments, or law-firm summaries that cite the statute), list each US
    state or city and Canadian province that requires a pay range in job
    postings as of 2026-12, with the start date and employer-size threshold.
-   Read date and URL per entry. Drop anything unsourced. Status after
-   pass 2: sourced CA, WA, NY State, NYC, MA, BC (start dates missing for
-   CA, NY State; WA's needs a verbatim re-read); unsourced CO, ON and the
-   other states the blogs name. The builder uses only the sourced rows.
+   Read date and URL per entry. Drop anything unsourced. Done in the
+   refinement passes (see Why): the builder writes exactly these rows,
+   with the URLs and read dates given there, and no others:
+   US CA statewide (start empty, 15+), US WA statewide (2023-01-01, 15+),
+   US NY statewide (2023-09-17, 4+), US NY New York City (2022-11-01, no
+   threshold stated), US MA statewide (2025-10-29, 25+), CA BC
+   provincial (2023-11-01, none for postings). The builder re-reads
+   nothing and adds nothing.
 2. Data file, one per country pack, matching the existing layout
    (checked 2026-12-14: `jsa/resources/data/us/` and `ca/` hold each
    pack's files, e.g. `us_places.csv.gz`): `jsa/resources/data/us/
@@ -119,9 +134,9 @@ which unstated-pay postings are unusual, and can ask about pay or skip.
    where `p_reason` is set (around line 804), after the other-currency
    branch, only when `pay is None`.
    Note: `tests/fixtures/country_switch_before.json` stores reason
-   strings including "pay not stated (scored neutral)"; if any of its
-   fictional postings names a covered place, its expected reason changes.
-   Check that fixture before and after; scores in it must not move.
+   strings including "pay not stated (scored neutral)". Checked in pass 3:
+   all 4 such entries are remote roles, so none gets the new reason and
+   the fixture should not change; if it does, stop and report.
 5. Check the reason reaches the card (`jsa/web/templates/card.html`) and the
    job page (`job.html`) unchanged by template code; check at phone and
    desktop widths in the browser pane.
@@ -152,7 +167,9 @@ None.
   open no-pay postings overall). Recommend: build only if the owner wants
   it for all postings, not just strong matches; otherwise park until more
   places are sourced or the owner's search moves into a covered place.
-- (A later pass checks whether the exact wording needs the owner.)
+- The words. Recommend: "pay not stated (scored neutral); postings here
+  usually must state it". The builder uses the owner's wording if given,
+  otherwise this.
 
 ## Risks and undo
 - The list goes stale as laws change: the file carries read dates, and the
@@ -188,3 +205,13 @@ None.
   `jsa/scoring.py:599`, call at 804, `places.parse` at `jsa/places.py:332`.
   Next pass: CA and NY State start dates (statute history notes from
   another public page), WA verbatim, then decide whether to mark proposed.
+- 2026-12-14 (pass 3): same 11 night-shift notes, nothing new for this
+  plan. Code re-checked (`pay_score` at `jsa/scoring.py:599`, call at
+  804, other-currency branch 812, `places.parse` at `jsa/places.py:332`,
+  per-pack data folders, `card.html`, `job.html`). Sourced WA (verbatim
+  RCW note) and NY State (DOL FAQ) start dates; California's date has no
+  readable page and stays empty. Dropped the unread SHRM and survey
+  leads. Checked the reason fixture: its 4 no-pay entries are remote, so
+  it does not change. Fixed step 1 to the exact sourced rows, moved the
+  wording to Owner decisions. Marked proposed: every step names real
+  code, the baseline is measured, every remaining claim has a source.
