@@ -140,11 +140,12 @@ Plan `docs/plans/2026-12-14-inbox-wrapped-and-assessment.md`.
   coding, technical, programming) or a known assessment platform's name,
   or "take-home" with assignment, exercise, project, challenge or test:
   wider wording caught an employer's newsletter phrasing in review. In a
-  receipt ("thank you for applying"), the assessment wins only if its own
-  sentence asks for it now: "please", "we'd like you to", "you're
-  invited", a deadline ("within 5 days", "by Friday"), "below" or
-  "attached". A receipt that describes the process ("our process may
-  include a take-home") stays a receipt. It is stored as kind `other` with rule
+  receipt ("thank you for applying"), the assessment wins only if it is
+  itself asked for: right after "please", "kindly", "we'd like you to",
+  "you're invited to" or "invite you to" (or at the start of its
+  sentence), or followed by "is below" / "is attached". A request word
+  elsewhere in the sentence does not count, so "please note our process
+  may include a take-home" stays a receipt. It is stored as kind `other` with rule
   `assessment` (no schema change), suggests no stage, and the Replies page
   shows it as "assessment". It runs after the rejection, offer, interview
   and receipt-subject rules, so those still win. Like any other `other`,

@@ -281,7 +281,19 @@ class TestClassification(unittest.TestCase):
         "Thank you for applying. Our process includes a take-home project if you are "
         "shortlisted.",
         "Thank you for applying. Our process may include a take-home assignment.",
-        "Thank you for applying. Candidates who move forward complete a technical test.")
+        "Thank you for applying. Candidates who move forward complete a technical test.",
+        # Round five: a request word elsewhere in the sentence is not a request
+        # for the assessment.
+        "Thank you for applying. Please note our process may include a take-home "
+        "assignment.",
+        "Thank you for applying. Please be aware that shortlisted candidates complete an "
+        "online assessment.",
+        "Thank you for applying. Please allow up to two weeks; if selected, you will "
+        "complete a technical test.",
+        "Thank you for applying. If selected, you will be asked to complete a coding test "
+        "within 5 days.",
+        "Thank you for applying. We aim to respond within 10 days; shortlisted candidates "
+        "then take a technical test.")
 
     def test_an_assessment_invitation_reads_as_assessment(self):
         """Plan inbox-wrapped-and-assessment, decision 1(a): kind 'other',
@@ -337,7 +349,11 @@ class TestClassification(unittest.TestCase):
                      "Thank you for applying. Please complete the coding assessment within 5 "
                      "days, after which you will be contacted by our team.",
                      "Thanks for applying! We would like you to complete the online assessment "
-                     "below; you will be asked to share your screen."):
+                     "below; you will be asked to share your screen.",
+                     "Thank you for applying. You're invited to complete the HackerRank "
+                     "assessment.",
+                     "Thank you for applying. The link to your CodeSignal test is below.",
+                     "Thank you for applying. Your take-home assignment is attached."):
             with self.subTest(body=body):
                 self.assertEqual(inbox.classify("Acme Careers", body), ("other", "assessment"))
         # Newsletter and product wording (review, 2026-12-14).

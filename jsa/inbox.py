@@ -123,18 +123,24 @@ ABOUT_AN_APPLICATION = re.compile(
 INTERVIEW_IN_SUBJECT = re.compile(r"\binterview", re.I)
 _SPACES = re.compile(r"\s+")
 _RECEIPT_RE = re.compile(_RECEIPT, re.I)
-# A direct request: what makes an assessment in a receipt a request now,
-# rather than a description of the process ("our process may include a
-# take-home"). Small on purpose (review, 2026-12-14).
-_WEEKDAYS = r"monday|tuesday|wednesday|thursday|friday|saturday|sunday"
-_MONTHS = r"jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec"
-_ASKS_NOW = re.compile(
-    r"\bplease\b|\bwe(?:['\u2019]d| would) like you to\b"
-    r"|\byou(?: are|['\u2019]re) invited\b|\binvite you to\b"
-    r"|\bwithin \d+ (?:days?|hours?)\b"
-    rf"|\bby (?:{_WEEKDAYS}|(?:{_MONTHS})[a-z]*\.? \d|\d{{1,2}}[/.-]\d{{1,2}})"
-    r"|\bbelow\b|\battached\b", re.I)
+# A direct request for the assessment itself, right before the phrase or
+# "is below/attached" right after it, is what makes an assessment in a
+# receipt a request now rather than a description of the process ("please
+# note our process may include a take-home"). Small on purpose (reviews,
+# 2026-12-14).
+_ASKED_BEFORE = re.compile(
+    r"(?:^|\bplease|\bkindly|\bwe(?:['\u2019]d| would) like you to"
+    r"|\byou(?:['\u2019]re| are)(?: invited to)?|\b(?:we )?invite you to)\s*$", re.I)
+_ASKED_AFTER = re.compile(r"^\s+(?:link\s+)?(?:is|are)\s+(?:below|attached)\b", re.I)
 _SENTENCE = re.compile(r"(?<=[.!?])\s+|\n")
+
+
+def _asks_now(pattern: re.Pattern[str], sentence: str) -> bool:
+    """The assessment phrase is itself asked for: a request right before it,
+    or 'is below/attached' right after it."""
+    return any(_ASKED_BEFORE.search(sentence[:m.start()])
+               or _ASKED_AFTER.search(sentence[m.end():])
+               for m in pattern.finditer(sentence))
 
 
 def about_an_application(subject: str, text: str) -> bool:
@@ -432,14 +438,13 @@ def classify(subject: str, text: str) -> tuple[str, str]:
     blob = f"{subject}\n{_SPACES.sub(' ', text)}"
     for kind, name, pattern, where in RULES:
         if pattern.search(subject if where == "subject" else blob):
-            # In a receipt, an assessment counts only when its own sentence
-            # asks for it now ("please complete...", a deadline, "below");
+            # In a receipt, an assessment counts only when it is itself asked
+            # for ("please complete...", "your test is below");
             # a receipt that describes the process ("you may be asked to
             # complete a coding test") is a receipt, read by the receipt rule
             # further down (reviews, 2026-12-14).
             if name == "assessment" and _RECEIPT_RE.search(blob) and not any(
-                    pattern.search(s) and _ASKS_NOW.search(s)
-                    for s in _SENTENCE.split(blob)):
+                    _asks_now(pattern, s) for s in _SENTENCE.split(blob)):
                 continue
             return kind, name
     return "other", ""
