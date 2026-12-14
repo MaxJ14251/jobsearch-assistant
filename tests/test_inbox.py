@@ -302,13 +302,20 @@ class TestClassification(unittest.TestCase):
         self.assertEqual(inbox.classify("Next steps", "Please share your availability; then "
                                         "complete the coding assessment.")[0], "interview")
         # A receipt that says what may come later stays a receipt.
-        for body in ("We received your application. Shortlisted candidates complete an "
-                     "online assessment.",
+        for body in ("We received your application. Shortlisted candidates may be asked to "
+                     "complete an online assessment.",
                      "Thank you for applying. You may be asked to complete a coding assessment.",
                      "We received your application. If selected, you will be invited to "
                      "complete a technical challenge."):
             with self.subTest(body=body):
                 self.assertEqual(inbox.classify("Acme Careers", body), ("received", "receipt"))
+        # ...but only when the "later" wording is in the assessment's own sentence.
+        for body in ("Thank you for applying. Congratulations, you have been shortlisted! "
+                     "Please complete the HackerRank assessment within 5 days.",
+                     "Thank you for applying. Please complete the online assessment by "
+                     "Friday. Successful candidates will be invited to an interview."):
+            with self.subTest(body=body):
+                self.assertEqual(inbox.classify("Acme Careers", body), ("other", "assessment"))
         # Newsletter and product wording (review, 2026-12-14).
         for body in self.NOT_ASSESSMENTS:
             with self.subTest(body=body):
@@ -402,23 +409,51 @@ class TestFetch(InboxCase):
                                 body="Try them today in the app.", mid="n2")])
         self.assertEqual(self.replies(), [])
 
+    NEWSLETTERS = (
+        "Join this week's HackerRank challenge and climb the leaderboard!",
+        "Try the CodeSignal assessment builder free for 14 days.",
+        "New: take the online challenge and win a hoodie.",
+        "Complete the online test to earn your certificate.",
+        "Complete the programming exercise in module 3.",
+        "You're invited to the coding challenge livestream on Friday.",
+        "Our 18 karat test kit is back in stock.")
+
     def test_newsletter_challenges_and_take_home_pay_are_not_stored(self):
-        """Review, 2026-12-14: these were stored as pending assessments."""
-        for i, body in enumerate(TestClassification.NOT_ASSESSMENTS):
+        """Review, 2026-12-14: an employer's own newsletter must say it is
+        about an application to be kept, assessment wording or not."""
+        bodies = TestClassification.NOT_ASSESSMENTS + self.NEWSLETTERS
+        for i, body in enumerate(bodies):
             with self.subTest(body=body):
-                self.run_fetch([message(sender="Acme Robotics <no-reply@email.acmerobotics.com>",
-                                        subject="This week at Acme Robotics", body=body,
-                                        mid=f"nl{i}")])
+                report = self.run_fetch([message(sender="Acme Robotics <news@acmerobotics.test>",
+                                                 subject="This week at Acme Robotics", body=body,
+                                                 mid=f"nl{i}")])
                 self.assertEqual(self.replies(), [])
+                self.assertEqual(report.skipped, 1)    # matched, then skipped
 
     def test_a_platform_assessment_is_stored_as_assessment(self):
         self.run_fetch([message(sender="Acme Robotics <no-reply@acmerobotics.com>",
                                 subject="Acme Robotics: next step",
-                                body="Please complete the HackerRank assessment within 5 days.",
+                                body="Thank you for your application. Please complete the "
+                                     "HackerRank assessment within 5 days.",
                                 mid="hr1")])
         (row,) = self.replies()
         self.assertEqual((row["kind"], row["rule"], row["suggested_stage"]),
                          ("other", "assessment", None))
+
+    def test_an_assessment_from_a_hiring_system_is_stored(self):
+        self.run_fetch([message(sender="Acme Robotics <no-reply@greenhouse-mail.io>",
+                                subject="Acme Robotics coding challenge",
+                                body="Please complete the coding challenge within a week.",
+                                mid="gh1")])
+        (row,) = self.replies()
+        self.assertEqual((row["kind"], row["rule"]), ("other", "assessment"))
+
+    def test_the_same_assessment_from_the_employers_domain_must_say_why(self):
+        self.run_fetch([message(sender="Acme Robotics <no-reply@acmerobotics.com>",
+                                subject="Acme Robotics coding challenge",
+                                body="Please complete the coding challenge within a week.",
+                                mid="gh2")])
+        self.assertEqual(self.replies(), [])
 
     def test_an_unclassified_reply_about_the_application_is_kept(self):
         self.run_fetch([message(sender="Acme Robotics <no-reply@acmerobotics.com>",
@@ -427,10 +462,11 @@ class TestFetch(InboxCase):
         (row,) = self.replies()
         self.assertEqual((row["kind"], row["application_id"]), ("other", self.apps[1]))
 
-    def test_an_assessment_is_kept_without_saying_application(self):
+    def test_an_assessment_about_the_application_is_stored(self):
         self.run_fetch([message(sender="Acme Robotics <no-reply@acmerobotics.com>",
                                 subject="Acme Robotics coding challenge",
-                                body="Please complete the coding challenge within a week.",
+                                body="As a candidate for the role, please complete the "
+                                     "coding challenge within a week.",
                                 mid="as1")])
         (row,) = self.replies()
         self.assertEqual((row["kind"], row["rule"], row["application_id"],

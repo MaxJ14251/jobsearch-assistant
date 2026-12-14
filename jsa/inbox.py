@@ -64,7 +64,7 @@ _RECEIPT = (r"received your application|thank you for applying|thanks for applyi
             r"|application (?:has been )?received")
 # Coding-assessment platforms, and the words that make a "challenge" or
 # "test" a hiring one.
-_PLATFORMS = (r"hackerrank|codesignal|codility|hackerearth|testgorilla|karat|coderpad"
+_PLATFORMS = (r"hackerrank|codesignal|codility|hackerearth|testgorilla|coderpad"
               r"|qualified\.io|codingame")
 _QUALIFIER = rf"online|coding|technical|programming|{_PLATFORMS}"
 # (kind, rule name, pattern, where it is looked for: the subject, or all).
@@ -125,10 +125,10 @@ _SPACES = re.compile(r"\s+")
 _RECEIPT_RE = re.compile(_RECEIPT, re.I)
 # Conditional or future wording: what happens to some applicants, later.
 _LATER = re.compile(
-    r"\b(?:may|might|could)(?: also)? be (?:asked|invited|required)|\bshortlisted\b"
+    r"\b(?:may|might|could)(?: also)? be (?:asked|invited|required)"
     r"|\bif (?:you are |you're )?(?:selected|shortlisted|successful|invited)"
-    r"|\bwill be (?:invited|asked|contacted)|\b(?:selected|successful) (?:candidates|applicants)",
-    re.I)
+    r"|\bwill be (?:invited|asked|contacted)", re.I)
+_SENTENCE = re.compile(r"(?<=[.!?])\s+|\n")
 
 
 def about_an_application(subject: str, text: str) -> bool:
@@ -426,10 +426,13 @@ def classify(subject: str, text: str) -> tuple[str, str]:
     blob = f"{subject}\n{_SPACES.sub(' ', text)}"
     for kind, name, pattern, where in RULES:
         if pattern.search(subject if where == "subject" else blob):
-            # A receipt that says what MAY come later ("shortlisted candidates
-            # complete an online assessment") is still a receipt (review,
-            # 2026-12-14); the receipt rule further down then reads it.
-            if name == "assessment" and _RECEIPT_RE.search(blob) and _LATER.search(blob):
+            # A receipt that says, in the same sentence, that an assessment
+            # MAY come later ("you may be asked to complete a coding
+            # assessment") is still a receipt; the receipt rule further down
+            # then reads it (review, 2026-12-14).
+            if name == "assessment" and _RECEIPT_RE.search(blob) and not any(
+                    pattern.search(s) and not _LATER.search(s)
+                    for s in _SENTENCE.split(blob)):
                 continue
             return kind, name
     return "other", ""
@@ -488,10 +491,11 @@ def fetch(con: sqlite3.Connection, imap: imaplib.IMAP4 | None = None) -> Report:
             if app is None and not ambiguous:
                 continue
             kind, rule = classify(head["subject"], text)
-            # An assessment is kept even if it never says "application": the
-            # employer is already matched, and the rule's phrases are narrow.
-            if (kind == "other" and rule != "assessment"
-                    and not about_an_application(head["subject"], text)):
+            # An assessment from the employer's own domain must say what it is
+            # about, like any other 'other': its newsletters run coding
+            # challenges too (review, 2026-12-14).
+            if (kind == "other" and not about_an_application(head["subject"], text)
+                    and not (rule == "assessment" and is_hiring_sender(head["domain"]))):
                 report.skipped += 1
                 continue
             report.matched += 1

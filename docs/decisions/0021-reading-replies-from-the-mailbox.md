@@ -140,12 +140,16 @@ Plan `docs/plans/2026-12-14-inbox-wrapped-and-assessment.md`.
   coding, technical, programming) or a known assessment platform's name,
   or "take-home" with assignment, exercise, project, challenge or test:
   wider wording caught an employer's newsletter phrasing in review. A
-  receipt that says an assessment may come later stays a receipt. It is stored as kind `other` with rule
+  receipt that says, in the same sentence as the assessment, that one may
+  come later stays a receipt. It is stored as kind `other` with rule
   `assessment` (no schema change), suggests no stage, and the Replies page
   shows it as "assessment". It runs after the rejection, offer, interview
-  and receipt-subject rules, so those still win. `fetch()` keeps it even
-  when the mail never says "application" (the employer is already
-  matched). No deadline words are kept: the store still has no body text.
+  and receipt-subject rules, so those still win. Like any other `other`,
+  `fetch()` keeps it only if the mail says it is about an application
+  (application, candidate, recruiter...) or comes from a hiring system
+  (`HIRING_SENDERS`): an employer's own newsletter can run a coding
+  challenge too. No deadline words are kept: the store still has no body
+  text.
 - An assessment counts as hearing back in `jsa outcomes` with no change:
   `outcomes.py` counts every reply that is not a receipt and not dismissed.
 
