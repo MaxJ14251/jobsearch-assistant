@@ -152,9 +152,11 @@ def rekey(con: sqlite3.Connection) -> int:
     for row in rows:
         key = dedup_key(row["company_id"], row["title"], row["location"])
         # A copy read in another followed country keeps its mark while it is
-        # still in that country alone (ADR 0040); only rescore changes it.
+        # still in that country (ADR 0040); only rescore changes it. "In it"
+        # and not "in it alone": a copy in a followed country and one nobody
+        # follows keeps its mark too (ADR 0042), and rescore decides.
         mark = group_mark(row["dedup_key"])
-        if mark and codes_of(row["country"]) == {mark}:
+        if mark and mark in codes_of(row["country"]):
             key = group_key(key, mark)
         if key != row["dedup_key"]:
             con.execute("UPDATE jobs SET dedup_key = ? WHERE id = ?",

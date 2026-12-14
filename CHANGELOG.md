@@ -8,6 +8,15 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **Ireland** (`country: IE`, or `also_countries: [IE]`; ADR 0042). Irish
+  postings are placed on the CSO's 835 towns ("Dublin 2" and "D02" are
+  Dublin; "Galway" is the city, not the county), measured in kilometres,
+  paid in euros ("€55,000 per annum", "€40k", "€40 ph"), shown in their own
+  view on Matches, and asked "Do you have the right to work in Ireland?",
+  answered only from `authorized_to_work_ie`. `companies_ie.yaml` lists 16
+  employers' boards with Irish postings, 4 switched on. Nothing changes for
+  a profile that does not name IE (0 of 3,628 tracker rows moved).
+
 - **Requirements that name your profile, on the job page.** Above the
   posting text, under "From the posting's qualifications section", the
   sentences that name a term your profile claims (the keyword bank, your
@@ -43,6 +52,10 @@ version number lives in one place, `jsa/__init__.py`.
   ([ADR 0041](docs/decisions/0041-the-united-kingdom.md)).
 
 ### Changed
+
+- **The UK list switches off Lendable's board**, which answers 404 on
+  Ashby (and the same token on Greenhouse and Lever). It stays listed with
+  `enabled: false`, to turn back on when its new board is found.
 
 - **The pre-commit hook works from a git worktree.** It now finds the main
   checkout's `.venv` Python (never a Windows Store stub, and never a

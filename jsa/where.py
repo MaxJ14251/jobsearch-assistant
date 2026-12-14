@@ -42,17 +42,25 @@ def codes_of(text: str | None) -> set[str]:
     return set((text or "").split())
 
 
+def followed_alone(codes: set[str], home: str, also) -> str | None:
+    """The one followed country a posting is in, when it is in no other
+    country the profile lives in or follows. A country nobody follows does
+    not count: "Dublin; London" is the UK's for a US profile following the
+    UK and not Ireland (red-team, 2026-12-13, ADR 0042)."""
+    if home in codes:
+        return None
+    mine = codes & set(also or [])
+    return next(iter(mine)) if len(mine) == 1 else None
+
+
 def followed_elsewhere(country: str | None, prefs) -> str | None:
     """The other country a posting is read in: set only when the profile
-    follows it (`also_countries`) and the posting is in that country alone.
-    A posting in both, or in none we can tell, is read as at home."""
-    codes = codes_of(country)
-    also = getattr(prefs, "also_countries", None) or []
-    if len(codes) == 1:
-        (code,) = codes
-        if code in also and code != getattr(prefs, "country", countries.DEFAULT):
-            return code
-    return None
+    follows it (`also_countries`) and the posting is in that country alone
+    among the countries the profile lives in or follows. A posting in two of
+    them, or in none we can tell, is read as at home."""
+    return followed_alone(codes_of(country),
+                          getattr(prefs, "country", countries.DEFAULT),
+                          getattr(prefs, "also_countries", None) or [])
 
 
 def followed(profile) -> tuple[str, list[str]]:
@@ -77,7 +85,8 @@ def view_of(country: str | None, also: list[str]) -> str | None:
 
 
 def view_clause(view: str | None, also: list[str], alias: str = "m",
-                prefix: str = "ctry") -> tuple[str | None, dict[str, str]]:
+                prefix: str = "ctry", home: str | None = None
+                ) -> tuple[str | None, dict[str, str]]:
     """The SQL condition for one view of the cards, or None when the profile
     follows no other country (then nothing is filtered: every page as before).
 
@@ -99,10 +108,16 @@ def view_clause(view: str | None, also: list[str], alias: str = "m",
     if view:
         return (any_copy("(' ' || COALESCE({c}.country, '') || ' ') LIKE :" + prefix),
                 {prefix: f"% {view} %"})
+    # Home keeps a card unless every copy is in one followed country alone
+    # (followed_alone): home not among its codes, and exactly one of the
+    # followed countries is.
     names = [f"{prefix}{n}" for n in range(len(also))]
-    listed = ", ".join(":" + n for n in names)
-    return (any_copy("COALESCE({c}.country, '') NOT IN (" + listed + ")"),
-            dict(zip(names, also)))
+    padded = "(' ' || COALESCE({c}.country, '') || ' ')"
+    followed = " + ".join(f"({padded} LIKE :{n})" for n in names)
+    alone = (f"({padded} NOT LIKE :{prefix}home AND ({followed}) = 1)")
+    return (any_copy(f"NOT {alone}"),
+            {**{n: f"% {code} %" for n, code in zip(names, also)},
+             f"{prefix}home": f"% {home or countries.DEFAULT} %"})
 
 
 def home_clause(profile, alias: str = "m", view: str | None = None
@@ -110,8 +125,8 @@ def home_clause(profile, alias: str = "m", view: str | None = None
     """The condition every count of matches uses (Today, Pipeline, the
     morning summary, `jsa matches`): the home view, or `view`'s. "1=1" when
     the profile follows no other country, so those numbers never move."""
-    _, also = followed(profile)
-    clause, params = view_clause(view_of(view, also), also, alias)
+    home, also = followed(profile)
+    clause, params = view_clause(view_of(view, also), also, alias, home=home)
     return clause or "1=1", params
 
 
@@ -178,12 +193,56 @@ def _places_something(pack, text: str) -> bool:
     return False
 
 
+_TOWN_AND_CODE = re.compile(r"(.+?),\s*([A-Z]{1,3})")
+
+
+def _town_code_parts(location: str):
+    """(town, code) for each part written "Town, XX" with XX in capitals:
+    "Naas, IE", "Hybrid - Perth, WA (HQ)"."""
+    for part in places.SPLIT.split(location or ""):
+        part = places.ARRANGEMENT.sub("", places.REMOTE.sub("", part))
+        part = re.sub(r"\s*\(.*?\)\s*", " ", part).strip(" ,-–—()")
+        m = _TOWN_AND_CODE.fullmatch(part)
+        if m:
+            yield m.group(1).strip(" ,-–—"), m.group(2)
+
+
+def _placed_under(code: str, town: str, region: str) -> bool:
+    """This pack's own data has `town` under `region` (one of its region
+    codes) or, when `region` is its country code, anywhere in it."""
+    pack = countries.get(code)
+    with countries.using(code):
+        if region == pack.CODE:
+            return places.resolve(town) is not None
+        return region in pack.SUBDIVISIONS and places.resolve(town, region) is not None
+
+
+def _claims_town_and_code(code: str, location: str) -> bool:
+    """CLAIM_TOWN_CODES (ADR 0042): "Town, XX" is the pack's when XX is one
+    of the codes it lists and the town one of its places. Not when another
+    pack also has that town under that code: then the location is decided as
+    it was before (a tie is not ours to break)."""
+    codes = getattr(countries.get(code), "CLAIM_TOWN_CODES", None)
+    if not codes:
+        return False
+    for town, region in _town_code_parts(location):
+        if region not in codes or not _placed_under(code, town, region):
+            continue
+        if any(_placed_under(other, town, region) for other in countries.PACKS
+               if other != code):
+            continue
+        return True
+    return False
+
+
 def _claims(code: str, location: str) -> bool:
     pack = countries.get(code)
     folded = _fold(location)
     with countries.using(code):
         signal = getattr(pack, "CLAIM_SIGNAL", pack.HOME_SIGNAL)
         if _compiled(signal).search(folded):
+            return True
+        if _claims_town_and_code(code, location):
             return True
         if _places_something(pack, location):
             return True

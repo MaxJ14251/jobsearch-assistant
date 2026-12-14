@@ -213,8 +213,9 @@ def resolve(name: str, state: str | None = None) -> Place | None:
         return None
     # A bare state name is a state. Pennsylvania has a borough called
     # Oklahoma, and placing a posting that said "Oklahoma" there would be
-    # 1,100 miles wrong and invisible.
-    if state is None and key in pack.REGION_BY_NAME:
+    # 1,100 miles wrong and invisible. Unless the pack names the town on
+    # purpose: Ireland's "Galway" is the city, not the county (ADR 0042).
+    if state is None and key in pack.REGION_BY_NAME and key not in pack.PLACE_ALIASES:
         return None
     if key in pack.PLACE_ALIASES:
         alias_name, alias_state = pack.PLACE_ALIASES[key]

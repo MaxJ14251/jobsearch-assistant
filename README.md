@@ -1142,7 +1142,7 @@ Worth knowing before you rely on this.
 - **Nothing is submitted for you.** By design. The tool drafts and tracks; you apply
   and you send. There is no code path that transmits an application or a message.
 - **One home country per profile, and it excludes rather than deprioritises.** The US,
-  Canada or the UK (a profile may also follow the others, each in a view of its own). A job in
+  Canada, the UK or Ireland (a profile may also follow the others, each in a view of its own). A job in
   Berlin scores 0, not "low". The pages and documents are in
   English; in Canada, French postings are read for pay, titles and years asked,
   not translated.
@@ -1208,6 +1208,7 @@ jobsearch/
       data/us/                  #   Census centroids, outline, basemap; public domain
       data/ca/                  #   Statistics Canada towns, postal areas, outline, basemap
       data/gb/                  #   ONS towns, postcode districts, outline
+      data/ie/                  #   CSO urban areas, county outline
     config.py                   # paths, .env loading, preferences
     db.py                       # all SQLite access + additive migrations
     sources.py                  # Greenhouse/Lever/Ashby/Workday/Workable/Recruitee/RSS/custom
@@ -1228,6 +1229,7 @@ jobsearch/
   tools/build_map_data.py       # rebuilds jsa/resources/data/ from its public sources
   tools/build_ca_data.py        # rebuilds jsa/resources/data/ca/ (Statistics Canada)
   tools/build_gb_data.py        # rebuilds jsa/resources/data/gb/ (ONS)
+  tools/build_ie_data.py        # rebuilds jsa/resources/data/ie/ (CSO, Tailte Éireann)
   tools/build_role_data.py      # rebuilds the role education data (BLS, O*NET)
   tests/                        # about 2,500 tests
 ```
@@ -1253,7 +1255,7 @@ and an older `radius_miles` is still read), and `regions`
 instead), and `country`.
 
 **Your country.** `country` is a two-letter code, one per profile, and left
-out it is the US. Three are available: `US`, `CA` and `GB` (`UK` is read as `GB`). Everything the tool
+out it is the US. Four are available: `US`, `CA`, `GB` (`UK` is read as `GB`) and `IE`. Everything the tool
 assumes about one (places and postal codes, pay and its currency, the
 work-authorization question, nationwide job sources, the map, contact
 formats on a resume) sits in one country pack, so another country can be
@@ -1305,6 +1307,19 @@ skipped with one line, and nothing fails. To get the keys:
       the key arrives by email. Put it in `REED_API_KEY` in `.env`.
 - [ ] Run `jsa discover`: each shows a count, or "skipped (no ...)".
 
+**Ireland** (`country: IE`,
+[ADR 0042](docs/decisions/0042-ireland.md)). Set `home_location` to a town
+("Galway"; Eircodes are licensed, not open, so none are looked up) and
+`radius` in kilometres (50 by default). `jsa init` seeds 16 employers' own
+boards with Irish postings, 4 of them switched on (those with at least a
+quarter of their postings in Ireland; turn the others on in
+`companies_ie.yaml`). Pay is read in euros, as "€55,000 per annum", "€40k"
+or "€40 ph"; a day rate is not read. "Dublin 2", "D02" and Dún Laoghaire
+are read as Dublin, and "Galway" alone is the city, not the county.
+Prepared answers ask whether you have the right to work in Ireland, from
+`authorized_to_work_ie` only; nothing assumes you do. Northern Ireland stays
+in the UK pack. There is no aggregator: Adzuna does not cover Ireland.
+
 **Following a second country** (`also_countries: [CA]`,
 [ADR 0040](docs/decisions/0040-more-than-one-country-in-one-tracker.md)).
 A US profile can also keep postings located in Canada, without moving home:
@@ -1316,7 +1331,7 @@ and every count on Today and Pipeline stay US. A Canadian job's prepared
 answers ask Canada's work-authorization question and leave it for you unless
 you set `authorized_to_work_ca`; nothing assumes you can work there. Remove
 the line to stop; Canadian cards stay in the tracker, out of the US view.
-The UK can be followed the same way (`also_countries: [GB]`), with a switch
+The UK and Ireland can be followed the same way (`also_countries: [GB, IE]`), each with a switch
 of its own; a profile that only follows the UK reads the UK's 43 employers' boards,
 not the aggregators, which search near your home.
 
@@ -1385,3 +1400,9 @@ for National Statistics, licensed under the
 [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 Contains OS data © Crown copyright and database right 2025. Contains Royal
 Mail data © Royal Mail copyright and database right 2025.
+
+For Ireland (ADR 0042), `jsa/resources/data/ie/` holds 835 town names (the
+CSO's 2022 urban areas, at their centroids) and the outline of the 26
+counties, rebuilt with `python tools/build_ie_data.py`. © Central Statistics
+Office & Tailte Éireann. Contains Irish Public Sector Data licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No Eircodes.

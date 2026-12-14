@@ -66,11 +66,11 @@ def register(app, ctx) -> None:
             # 0040); none without the opt-in. No filter here.
             from .. import countries as packs
             from .. import where as country_of
-            _, also = country_of.followed(profile())
+            home, also = country_of.followed(profile())
             for r in rows:
-                codes = country_of.codes_of(r.get("country"))
-                r["elsewhere"] = (packs.get(next(iter(codes))).NAME
-                                  if len(codes) == 1 and codes <= set(also) else "")
+                code = country_of.followed_alone(country_of.codes_of(r.get("country")),
+                                                 home, also)
+                r["elsewhere"] = packs.get(code).NAME if code else ""
             # Outreach per job, by status, for a line on each card. A
             # discarded draft is history, not news.
             sent_out: dict[int, dict[str, int]] = {}

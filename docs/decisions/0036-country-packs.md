@@ -132,3 +132,12 @@ The United Kingdom is the third pack (ADR 0041), built without changing
 this design: the pack gained optional settings that only it sets
 (`TOWN_LISTS`, `PAY_WORDS`, `PAY_MARKS`, `POSTCODES_IN_LOCATIONS`), and
 `countries.canonical()` reads "UK" as GB.
+
+## Note, 2026-12-13
+
+Ireland is the fourth pack (ADR 0042), again without changing this design.
+Its optional settings: `CLAIM_TOWN_CODES` ("Town, IE", read in
+`where._claims`) and `HOUR_WORDS` ("€40 ph", read in `salary._patterns`).
+One generic change: `places.resolve` lets a pack's explicit alias win over
+a region of the same name, because nineteen Irish counties share their
+county town's name; no other pack has such an alias, so nothing else moves.

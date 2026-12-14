@@ -148,6 +148,29 @@ class TestNeither(unittest.TestCase):
         self.assertEqual(of("Remote", "ashby"), set())
 
 
+class TestATownAndItsCode(unittest.TestCase):
+    """CLAIM_TOWN_CODES (Ireland plan, step 3; ADR 0042): "Town, XX" is a
+    pack's when XX is one of its codes and the town one of its places."""
+
+    def test_ireland(self):
+        self.assertEqual(of("Dublin, IE"), {"IE"})
+        self.assertEqual(of("Dublin, CA"), {"US"})           # unchanged
+        self.assertEqual(of("Dublin, OH"), set())            # unchanged
+        self.assertEqual(of("Cork, Ireland"), {"IE"})
+        self.assertEqual(of("Remote - Ireland"), {"IE"})
+        self.assertEqual(of("Belfast"), {"GB"})               # unchanged
+        self.assertEqual(of("Northern Ireland"), {"GB"})
+        self.assertEqual(of("UK & Ireland"), {"GB", "IE"})
+
+    def test_a_smaller_town_with_the_code(self):
+        self.assertEqual(of("Naas, IE"), {"IE"})
+        self.assertEqual(of("Hybrid - Naas, IE (HQ)"), {"IE"})
+        self.assertEqual(of("Naas, ie"), set())               # the code is in capitals
+
+    def test_a_code_after_a_town_it_does_not_have_is_no_claim(self):
+        self.assertEqual(of("Springfield, IE"), set())
+
+
 class TestStorageForm(unittest.TestCase):
     def test_codes_text(self):
         self.assertEqual(where.codes_text({"US", "CA"}), "CA US")

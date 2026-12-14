@@ -13,7 +13,7 @@ import tokenize
 import unittest
 from pathlib import Path
 
-from jsa.countries import ca, us
+from jsa.countries import ca, ie, us
 
 ROOT = Path(__file__).resolve().parents[1]
 JSA = ROOT / "jsa"
@@ -115,6 +115,43 @@ class TestNoUKOutsideItsPack(unittest.TestCase):
     def test_every_allowance_is_still_needed(self):
         for rel, name in UK_ALLOWED:
             hits = [t for _, t in _strings(ROOT / rel) if UK_PATTERNS[name].search(t)]
+            self.assertTrue(hits, f"{rel} no longer names {name}: drop the allowance")
+
+
+# Ireland's (ADR 0042) stay in the Irish pack the same way. "EUR" is allowed
+# in salary.py's short list of other currencies, which predates the pack.
+_COUNTIES = "|".join(re.escape(n) for n in ie.SUBDIVISIONS.values())
+IE_PATTERNS = {
+    "Ireland": re.compile(r"\b(Ireland|Irish|Éire|Eire)\b"),
+    "EUR": re.compile(r"\bEUR\b"),
+    "a euro sign": re.compile(r"€"),
+    "an Eircode": re.compile(r"\bEircodes?\b"),
+    "a county": re.compile(rf"\b(?:Co\.|County) ({_COUNTIES})\b|\b({_COUNTIES}), Ireland\b"),
+}
+IE_ALLOWED = {("jsa/salary.py", "EUR")}
+
+
+class TestNoIrelandOutsideItsPack(unittest.TestCase):
+    def test_python_strings(self):
+        found = []
+        for path in sorted(JSA.rglob("*.py")):
+            rel = path.relative_to(ROOT).as_posix()
+            if rel.startswith("jsa/countries/"):
+                continue
+            for line, text in _strings(path):
+                for name, rx in IE_PATTERNS.items():
+                    if rx.search(text) and (rel, name) not in IE_ALLOWED:
+                        found.append(f"{rel}:{line} names {name}: {text[:70]}")
+        self.assertEqual(found, [], "\n".join(found))
+
+    def test_the_guard_bites(self):
+        for text, name in (('"outside Ireland"', "Ireland"), ('"€55,000"', "a euro sign"),
+                           ('"your Eircode"', "an Eircode"), ('"Co. Cork"', "a county")):
+            self.assertTrue(IE_PATTERNS[name].search(text), text)
+
+    def test_every_allowance_is_still_needed(self):
+        for rel, name in IE_ALLOWED:
+            hits = [t for _, t in _strings(ROOT / rel) if IE_PATTERNS[name].search(t)]
             self.assertTrue(hits, f"{rel} no longer names {name}: drop the allowance")
 
 

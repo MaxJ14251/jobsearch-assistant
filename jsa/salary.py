@@ -66,7 +66,12 @@ def _patterns(code: str) -> SimpleNamespace:
     marks = getattr(pack, "PAY_MARKS", ())
     extra += ("|" + "|".join(map(re.escape, marks))) if marks else ""
     unit_extra = ("|" + "|".join(words)) if words else ""
+    # A pack's own words for an hour's pay after a figure ("€40 - €50 ph" in
+    # Ireland, ADR 0042). None elsewhere: the pattern then matches nothing.
+    hours = getattr(pack, "HOUR_WORDS", ())
+    hour_after = (r"^\s?(?:" + "|".join(hours) + r")(?!\w)") if hours else r"(?!)"
     return SimpleNamespace(
+        hour_after=re.compile(hour_after, re.I),
         range=re.compile(
             sym + r"\s?" + _NUMBER + r"\s?([kK])?"
             + rf"(?:\s?(?:{cur}|{low}))?\s*(?:-|–|—|[Tt][Oo])\s*(?:{cur}\s*)?{sym}?\s?"
@@ -247,7 +252,7 @@ def _candidates(text: str):
         near = text[max(0, m.start() - VETO_WINDOW):min(len(text), m.end() + VETO_WINDOW)]
         after = text[m.end():m.end() + 40]
         if not (continued or rx.cue.search(before) or rx.cue.search(after)
-                or _EQUITY_AFTER.search(after)):
+                or _EQUITY_AFTER.search(after) or rx.hour_after.match(after)):
             continue
         if _VETO.search(near):
             continue
@@ -265,7 +270,8 @@ def _candidates(text: str):
         elif hourly_bounds[0] <= low and high <= hourly_bounds[1]:
             if not (_HOURLY.search(after) or _HOURLY.search(
                     text[max(0, m.start() - HOURLY_WINDOW):m.start()])
-                    or rx.cents.search(m.group(0)) or hourly_work):
+                    or rx.cents.search(m.group(0)) or hourly_work
+                    or rx.hour_after.match(after)):
                 continue
             period = "hour"
         else:

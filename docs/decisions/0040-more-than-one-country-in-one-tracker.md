@@ -87,3 +87,12 @@ this design: a profile may follow GB as it follows CA. Its
 aggregator sources (Adzuna, Reed) search near the profile's home, so a
 profile that only follows the UK skips them and reads the UK's employer
 boards.
+
+## Note, 2026-12-13
+
+Ireland can be followed as the UK is (`also_countries: [IE]`, ADR 0042).
+Its employer list switches on only the boards with at least a quarter of
+their postings in Ireland, because following a country reads whole boards
+and their postings elsewhere land in the home view. Measured on a copy of
+the owner's tracker with `also_countries: [CA, GB, IE]`: 0 rows changed
+(the tracker has no Irish postings).

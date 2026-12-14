@@ -1,0 +1,173 @@
+# Employers for an Irish profile (country: IE; ADR 0042).
+#
+# The US list (companies.yaml) is the US pack's starter list; Canada's and
+# the UK's are companies_ca.yaml and companies_gb.yaml; this is the Irish
+# pack's. A clone working in Ireland reads and `jsa verify --write`s this
+# file; an installed copy is seeded from it. A profile elsewhere that also
+# follows Ireland reads it too (ADR 0040).
+#
+# How these 16 were chosen (plan 2026-12-13-country-ireland): Irish-
+# headquartered employers and large Dublin offices were tried on Greenhouse,
+# Lever and Ashby; these answered with postings located in Ireland (330 that
+# day, 2026-12-13). Each board was confirmed to be the employer's own:
+# Greenhouse's board name matched the company, and for Lever and Ashby the
+# postings name the company.
+#
+# Following a country reads every posting on its boards, and the postings
+# elsewhere land in the home view. So a board is on only when at least a
+# quarter of its postings that day were in Ireland; the rest are listed off
+# (enabled: false) for a person to turn on (ADR 0042, decision 9). The count
+# after each is the Irish postings and the listings that day, in every
+# country.
+#
+# No aggregator: Adzuna does not cover Ireland, and no other has an API whose
+# terms allow this use (ADR 0042).
+#
+# Fields by kind:
+#   greenhouse/lever/ashby   board
+
+sources:
+
+  - company: CarTrawler
+    slug: cartrawler
+    kind: lever
+    board: cartrawler
+    hq: Dublin
+    priority: 2
+    verified: true          # 9 of 9 listings in Ireland
+
+  - company: Intercom
+    slug: intercom
+    kind: greenhouse
+    board: intercom
+    hq: Dublin
+    priority: 2
+    verified: true          # 51 of 142 listings in Ireland
+    # Its Greenhouse board's name reads "Fin" (its AI product); all 142
+    # postings that day name Intercom.
+
+  - company: Workhuman
+    slug: workhuman
+    kind: ashby
+    board: workhuman
+    hq: Dublin
+    priority: 2
+    verified: true          # 5 of 15 listings in Ireland
+
+  - company: Flipdish
+    slug: flipdish
+    kind: greenhouse
+    board: flipdish
+    hq: Dublin
+    priority: 2
+    verified: true          # 4 of 11 listings in Ireland
+
+  - company: Wayflyer
+    slug: wayflyer
+    kind: ashby
+    board: wayflyer
+    hq: Dublin
+    priority: 2
+    verified: true          # 2 of 11 listings in Ireland
+    # Off: 2 of 11 in Ireland on 2026-12-13, under the quarter (the plan's
+    # day measured 4 of 11).
+    enabled: false
+
+  - company: Stripe
+    slug: stripe
+    kind: greenhouse
+    board: stripe
+    hq: Dublin
+    priority: 2
+    verified: true          # 84 of 731 listings in Ireland
+    enabled: false
+
+  - company: MongoDB
+    slug: mongodb
+    kind: greenhouse
+    board: mongodb
+    hq: Dublin
+    priority: 2
+    verified: true          # 75 of 450 listings in Ireland
+    enabled: false
+
+  - company: Toast
+    slug: toast
+    kind: greenhouse
+    board: toast
+    hq: Dublin
+    priority: 2
+    verified: true          # 35 of 267 listings in Ireland
+    enabled: false
+
+  - company: Datadog
+    slug: datadog
+    kind: greenhouse
+    board: datadog
+    hq: Dublin
+    priority: 2
+    verified: true          # 24 of 405 listings in Ireland
+    enabled: false
+
+  - company: Okta
+    slug: okta
+    kind: greenhouse
+    board: okta
+    hq: Dublin
+    priority: 2
+    verified: true          # 16 of 338 listings in Ireland
+    enabled: false
+
+  - company: Twilio
+    slug: twilio
+    kind: greenhouse
+    board: twilio
+    hq: Dublin
+    priority: 2
+    verified: true          # 8 of 111 listings in Ireland
+    enabled: false
+
+  - company: Tines
+    slug: tines
+    kind: greenhouse
+    board: tines
+    hq: Dublin
+    priority: 2
+    verified: true          # 5 of 35 listings in Ireland
+    enabled: false
+
+  - company: Squarespace
+    slug: squarespace
+    kind: greenhouse
+    board: squarespace
+    hq: Dublin
+    priority: 2
+    verified: true          # 4 of 22 listings in Ireland
+    enabled: false
+
+  - company: Dropbox
+    slug: dropbox
+    kind: greenhouse
+    board: dropbox
+    hq: Dublin
+    priority: 2
+    verified: true          # 3 of 89 listings in Ireland
+    enabled: false
+
+  - company: Coinbase
+    slug: coinbase
+    kind: greenhouse
+    board: coinbase
+    hq: Dublin
+    priority: 2
+    verified: true          # 3 of 245 listings in Ireland
+    enabled: false
+
+  - company: NearForm
+    slug: nearform
+    kind: greenhouse
+    board: nearform
+    hq: Waterford
+    priority: 2
+    verified: true          # 2 of 25 listings in Ireland
+    enabled: false
