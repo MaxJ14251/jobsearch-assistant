@@ -19,7 +19,7 @@
 {% for r in replies %}
 <div class="card">
   <div class="row1">
-    <span class="flag {{ 'warn' if r.kind == 'rejection' else ('ok' if r.kind in ('interview','offer') else '') }}">{{ 'receipt' if r.kind == 'received' else r.kind }}</span>
+    <span class="flag {{ 'warn' if r.kind == 'rejection' else ('ok' if r.kind in ('interview','offer') else '') }}">{{ 'receipt' if r.kind == 'received' else ('assessment' if r.rule == 'assessment' else r.kind) }}</span>
     {% if r.application_id %}<span class="title"><a class="plain" href="/job/{{ r.job_id }}">{{ r.title }}</a></span>
     <span class="co">{{ r.company }} · now {{ r.status|replace('_',' ') }}</span>
     {% else %}<span class="title">Unclear which application</span>{% endif %}

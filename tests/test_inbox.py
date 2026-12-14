@@ -259,6 +259,40 @@ class TestClassification(unittest.TestCase):
                 self.assertEqual(inbox.classify(subject, "We'll schedule a call if it fits."),
                                  ("received", "receipt-subject"))
 
+    def test_an_assessment_invitation_reads_as_assessment(self):
+        """Plan inbox-wrapped-and-assessment, decision 1(a): kind 'other',
+        rule 'assessment', and no stage suggested."""
+        for subject, body in (
+                ("Next step", "Please complete the coding assessment within 5 days."),
+                ("Next step", "Please complete our technical challenge by Friday."),
+                ("Northwind: your take-home", "Here is the take-home exercise for the role."),
+                ("Online assessment", "You are invited to an online assessment on our platform."),
+                ("Next step", "As a next step, please complete a coding test."),
+                ("Next step", "Please complete the\r\nonline   assessment this week.")):
+            with self.subTest(body=body):
+                self.assertEqual(inbox.classify(subject, body), ("other", "assessment"))
+        self.assertIsNone(inbox.suggest("other", "applied"))
+
+    def test_what_is_not_an_assessment(self):
+        # A receipt asking to finish applying.
+        self.assertEqual(inbox.classify("Thanks for applying to Northwind",
+                                        "Please complete your application profile.")[0],
+                         "received")
+        self.assertEqual(inbox.classify("Update", "We received your application. Please "
+                                        "complete your application profile.")[0], "received")
+        # A rejection that mentions the assessment already taken.
+        self.assertEqual(inbox.classify("Your application", "After reviewing your assessment, "
+                                        "we have decided not to move forward.")[0], "rejection")
+        # An interview invitation that mentions an assessment later.
+        self.assertEqual(inbox.classify("Next steps", "We'd like to invite you to an interview. "
+                                        "Later you will complete a technical assessment.")[0],
+                         "interview")
+        self.assertEqual(inbox.classify("Next steps", "Please share your availability; then "
+                                        "complete the coding assessment.")[0], "interview")
+        # "Assessment" alone is not enough.
+        self.assertEqual(inbox.classify("Update", "Our annual self-assessment report is out."),
+                         ("other", ""))
+
     def test_suggested_stages(self):
         self.assertEqual(inbox.suggest("rejection", "phone_screen"), "rejected")
         self.assertEqual(inbox.suggest("interview", "applied"), "phone_screen")
@@ -350,6 +384,17 @@ class TestFetch(InboxCase):
                                 body="Your code is 123456.", mid="n3")])
         (row,) = self.replies()
         self.assertEqual((row["kind"], row["application_id"]), ("other", self.apps[1]))
+
+    def test_an_assessment_is_kept_without_saying_application(self):
+        self.run_fetch([message(sender="Acme Robotics <no-reply@acmerobotics.com>",
+                                subject="Acme Robotics coding challenge",
+                                body="Please complete the coding challenge within a week.",
+                                mid="as1")])
+        (row,) = self.replies()
+        self.assertEqual((row["kind"], row["rule"], row["application_id"],
+                          row["suggested_stage"]), ("other", "assessment", self.apps[1], None))
+        self.assertEqual(self.con.execute("SELECT status FROM applications WHERE id = ?",
+                                          (self.apps[1],)).fetchone()[0], "applied")
 
     def test_two_applications_at_one_employer_choose_by_title(self):
         self.run_fetch([message(sender="Globex Careers <no-reply@globex.com>",
@@ -630,6 +675,24 @@ class TestTheDashboard(unittest.TestCase):
                                (reply_id,)).fetchone()[0]
         finally:
             con.close()
+
+    def test_an_assessment_is_labelled_and_a_plain_other_is_not(self):
+        con = self.box.connect()
+        for rid, subject, rule in ((9, "Acme: coding challenge", "assessment"),
+                                   (10, "Acme: security code", "")):
+            con.execute("INSERT INTO inbox_replies (id, message_id, application_id, "
+                        "received_at, sender_domain, subject, kind, rule) VALUES "
+                        "(?, ?, 1, '2026-10-04T15:00:00Z', 'acme.test', ?, 'other', ?)",
+                        (rid, f"<o{rid}@x>", subject, rule))
+        con.commit()
+        con.close()
+        page = self.client.get("/replies").text
+        cards = {rid: next(c for c in page.split('<div class="card">') if s in c)
+                 for rid, s in ((9, "Acme: coding challenge"), (10, "Acme: security code"))}
+        self.assertRegex(cards[9], r">assessment</span>")
+        self.assertNotRegex(cards[9], r">other</span>")
+        self.assertRegex(cards[10], r">other</span>")
+        self.assertEqual(self.status(), "applied")
 
     def test_a_receipt_offers_got_it_and_moves_nothing(self):
         self.add_receipt(8)

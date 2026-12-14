@@ -88,6 +88,14 @@ RULES: list[tuple[str, str, re.Pattern[str], str]] = [
         ("interview", "invitation",
          r"your availability|schedule (?:a|an|your|some) (?:time|call|chat|interview|conversation)"
          r"|phone screen|next steps? in (?:the|our) (?:interview|hiring) process", "all"),
+        # An assessment, coding challenge or take-home: stored as 'other' with
+        # this rule name (no schema change) and never a stage suggestion. After
+        # every rule above, so a rejection that mentions "your assessment" or an
+        # invitation that mentions one later still reads as such; "assessment"
+        # alone is not enough (plan inbox-wrapped-and-assessment, 2026-12-14).
+        ("other", "assessment",
+         r"complete (?:the|our|a|an|your) (?:online |coding |technical )?"
+         r"(?:assessment|challenge|exercise|test)\b|take-home|online assessment", "all"),
         ("received", "receipt", _RECEIPT, "all"),
     )
 ]
@@ -458,7 +466,10 @@ def fetch(con: sqlite3.Connection, imap: imaplib.IMAP4 | None = None) -> Report:
             if app is None and not ambiguous:
                 continue
             kind, rule = classify(head["subject"], text)
-            if kind == "other" and not about_an_application(head["subject"], text):
+            # An assessment is kept even if it never says "application": the
+            # employer is already matched, and the rule's phrases are narrow.
+            if (kind == "other" and rule != "assessment"
+                    and not about_an_application(head["subject"], text)):
                 report.skipped += 1
                 continue
             report.matched += 1
