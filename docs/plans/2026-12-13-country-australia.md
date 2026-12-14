@@ -1,8 +1,8 @@
 # Plan: Australia, the seventh country pack
-Status: proposed
+Status: approved
 Refinement passes: 1
 Proposed: 2026-12-13
-Approved:
+Approved: 2026-12-13 (the owner, in chat: build all four countries autonomously)
 
 Written at the owner's request in chat on 2026-12-13, one of four country
 plans asked for together (Ireland, Germany, the Netherlands, Australia).
