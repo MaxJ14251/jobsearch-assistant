@@ -213,6 +213,52 @@ class TestClassification(unittest.TestCase):
             "Your application", "Unfortunately you were not selected for this role.")[0],
             "rejection")
 
+    # One fictional phrase for each alternative of every rule in RULES that
+    # has a space in it, with the (kind, rule) it reads as unwrapped.
+    WRAPPED = {
+        ("rejection", "not-moving-forward"): (
+            "not moving forward", "not be moving forward",
+            "move forward with other candidates", "moving forward with other candidates",
+            "decided not to proceed", "decided not to move", "regret to inform",
+            "position has been filled", "position has now been filled",
+            "will not be proceeding", "have not been selected", "were not selected",
+            "pursue other candidates", "unable to offer you"),
+        ("offer", "offer"): ("pleased to offer", "offer letter", "extend you an offer",
+                             "extend an offer"),
+        ("interview", "invitation-link"): ("invite you to an interview", "invite you to a call",
+                                           "invite you to chat"),
+        ("interview", "invitation"): (
+            "your availability", "schedule a time", "schedule an interview", "phone screen",
+            "next step in the interview process", "next steps in our hiring process"),
+        ("received", "receipt"): ("received your application", "thank you for applying",
+                                  "thanks for applying", "application has been received",
+                                  "application received"),
+    }
+
+    def test_a_phrase_broken_across_lines_reads_the_same(self):
+        """Found 2026-12-14 (plan inbox-wrapped-and-assessment): plain-text
+        mail breaks lines mid-phrase, and the rules use literal spaces, so a
+        wrapped rejection read as 'other'. Every break point, every break."""
+        for expected, phrases in self.WRAPPED.items():
+            for phrase in phrases:
+                words = phrase.split(" ")
+                self.assertEqual(inbox.classify("Update", f"Hello,\nWe {phrase}.\nBest"),
+                                 expected, phrase)
+                for at in range(1, len(words)):
+                    for brk in ("\n", "\r\n", "  ", " \r\n  "):
+                        wrapped = " ".join(words[:at]) + brk + " ".join(words[at:])
+                        with self.subTest(phrase=phrase, at=at, brk=repr(brk)):
+                            self.assertEqual(
+                                inbox.classify("Update", f"Hello,\nWe {wrapped}.\nBest"),
+                                expected)
+
+    def test_a_receipt_subject_with_extra_spaces_reads_the_same(self):
+        for subject in ("Thank you  for applying to Northwind",
+                        "Thanks for\tapplying", "Application  received"):
+            with self.subTest(subject=subject):
+                self.assertEqual(inbox.classify(subject, "We'll schedule a call if it fits."),
+                                 ("received", "receipt-subject"))
+
     def test_suggested_stages(self):
         self.assertEqual(inbox.suggest("rejection", "phone_screen"), "rejected")
         self.assertEqual(inbox.suggest("interview", "applied"), "phone_screen")

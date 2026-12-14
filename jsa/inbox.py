@@ -103,6 +103,7 @@ RULES: list[tuple[str, str, re.Pattern[str], str]] = [
 ABOUT_AN_APPLICATION = re.compile(
     r"\b(?:application|applied|applying|candidate|candidacy|recruit(?:er|ing))\b", re.I)
 INTERVIEW_IN_SUBJECT = re.compile(r"\binterview", re.I)
+_SPACES = re.compile(r"\s+")
 
 
 def about_an_application(subject: str, text: str) -> bool:
@@ -393,7 +394,11 @@ def match(head: dict[str, Any], text: str,
 
 def classify(subject: str, text: str) -> tuple[str, str]:
     """(kind, rule name). The first rule that matches wins; else 'other'."""
-    blob = f"{subject}\n{text}"
+    # Plain-text mail breaks lines mid-phrase, and the rules use literal
+    # spaces: a wrapped "decided not to\nmove forward" read as 'other'
+    # (2026-12-14). Collapsed here only, so text_of() and match() are unchanged.
+    subject = _SPACES.sub(" ", subject)
+    blob = f"{subject}\n{_SPACES.sub(' ', text)}"
     for kind, name, pattern, where in RULES:
         if pattern.search(subject if where == "subject" else blob):
             return kind, name
