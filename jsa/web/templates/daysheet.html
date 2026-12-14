@@ -1,0 +1,37 @@
+{% extends "base" %}{% block body %}
+<p class="sub" style="margin-top:18px"><a class="plain" href="/job/{{ s.job_id }}">← {{ s.title }} at {{ s.company }}</a></p>
+<h1>Interview day sheet</h1>
+{% if not s.at_interview %}
+<p class="note" role="status">The day sheet is for interview stages (phone screen, technical, onsite). This application is at {{ s.stage|replace('_',' ') }}.</p>
+{% else %}
+<p class="sub">{{ s.title }} · {{ s.company }}{% if s.location %} · {{ s.location }}{% endif %} · {{ s.stage|replace('_',' ') }} · built from your tracker and profile, no model call · <button type="button" class="ghost" onclick="window.print()">Print</button></p>
+
+<h2>The posting</h2>
+<p class="meta">{% if s.pay %}{{ s.pay }} · {% endif %}{{ s.years or 'years not stated' }}{% if s.summary_from == 'qualifications' %} · from the posting's qualifications section, as written{% elif s.summary_from == 'start' %} · the start of the posting, as written (it has no qualifications section){% endif %}</p>
+{% if s.thin_note %}<p class="note warn">{{ s.thin_note }}</p>{% endif %}
+{% if s.summary %}<ul class="sheet">{% for line in s.summary %}<li>{{ line }}</li>{% endfor %}</ul>{% if s.summary_more %}<p class="meta">and {{ s.summary_more }} more on the <a class="plain" href="/job/{{ s.job_id }}">job page</a></p>{% endif %}
+{% else %}<p class="empty">The posting has no text.</p>{% endif %}
+
+<h2>Your bullets that match</h2>
+<p class="meta">From {{ s.drilled_from }}. Shown when a bullet names a term from your profile that the posting also names{% if s.other_bullets %}; {{ s.other_bullets|plural('other bullet') }} name none{% endif %}.</p>
+{% for b in s.bullets %}<div class="qa"><p class="say">{{ b.text }}</p><div class="why">names: {{ b.terms|join(', ') }}</div></div>
+{% else %}<p class="empty">None of these bullets names a term the posting names.</p>{% endfor %}
+{% if s.held_back %}<p class="note warn">{{ s.held_back|plural('matching bullet') }} left off: it reads as a degree your profile doesn't record. Check the wording in your profile.</p>{% endif %}
+
+<h2>Standard drills</h2>
+{% for q in s.drills %}<div class="qa"><div class="q">{{ q.question }}</div>{% if q.why %}<div class="why">Why they ask: {{ q.why }}</div>{% endif %}{% if q.answer_notes %}<p class="say">{{ q.answer_notes }}</p>{% endif %}</div>{% endfor %}
+
+<h2>Questions to ask</h2>
+<ol class="sheet">{% for q in s.questions %}<li>{{ q }}</li>{% endfor %}</ol>
+
+<h2>Stage history</h2>
+{% if s.history %}<ul class="sheet">{% for h in s.history %}<li>{{ h.at|localdate }}: {% if h.from %}{{ h.from|replace('_',' ') }} → {% endif %}{{ h.to|replace('_',' ') }}{% if h.actor == 'human' %} (you){% endif %}</li>{% endfor %}</ul>
+{% else %}<p class="empty">No stage changes recorded.</p>{% endif %}
+
+<p class="meta" style="margin-top:18px"><a class="plain" href="/self-check?job={{ s.job_id }}">Check a practice answer</a>: flags degree wording and claims your profile doesn't back, never rewrites it.</p>
+{% endif %}
+<style>
+  .sheet{max-width:75ch;padding-left:20px}.sheet li{margin:4px 0;overflow-wrap:anywhere}
+  @media print{h2{break-after:avoid}.qa{break-inside:avoid}}
+</style>
+{% endblock %}

@@ -139,6 +139,26 @@ def _is_negated(haystack: str, start: int) -> bool:
     return bool(_NEGATION.search(haystack[max(0, start - _NEGATION_WINDOW):start]))
 
 
+def degree_claims(text: str) -> list[str]:
+    """Every phrase in the text that ASSERTS a conferred degree, in the order
+    the checks run: the deny list (each phrase at its first place), then the
+    verb-family patterns. Empty when there is none. A match preceded by a
+    negation is a denial and is not listed. Shared with the interview day
+    sheet and the self-check (jsa/interview.py), so all three hold text to
+    exactly one rule."""
+    lowered = " ".join((text or "").lower().split())
+    found: list[str] = []
+    for phrase in DEGREE_DENY:
+        index = lowered.find(phrase)
+        if index != -1 and not _is_negated(lowered, index):
+            found.append(phrase)
+    for pattern in DEGREE_PATTERNS:
+        for match in pattern.finditer(lowered):
+            if not _is_negated(lowered, match.start()):
+                found.append(match.group(0))
+    return found
+
+
 def assert_no_degree_claim(text: str) -> str:
     """Raise if the text ASSERTS a conferred degree.
 
@@ -151,25 +171,13 @@ def assert_no_degree_claim(text: str) -> str:
       the degree" contains "finish the degree". A match preceded by a negation
       is a denial, not a claim, so it is allowed through.
     """
-    lowered = " ".join((text or "").lower().split())
-
-    for phrase in DEGREE_DENY:
-        index = lowered.find(phrase)
-        if index != -1 and not _is_negated(lowered, index):
-            raise DegreeClaimError(
-                f"generated prep contains {phrase!r}, which implies a degree "
-                "that was not conferred; the honest framing is coursework "
-                "completed in the field"
-            )
-
-    for pattern in DEGREE_PATTERNS:
-        for match in pattern.finditer(lowered):
-            if not _is_negated(lowered, match.start()):
-                raise DegreeClaimError(
-                    f"generated prep contains {match.group(0)!r}, which implies "
-                    "a degree that was not conferred; the honest framing is "
-                    "coursework completed in the field"
-                )
+    found = degree_claims(text)
+    if found:
+        raise DegreeClaimError(
+            f"generated prep contains {found[0]!r}, which implies a degree "
+            "that was not conferred; the honest framing is coursework "
+            "completed in the field"
+        )
     return text
 
 

@@ -274,6 +274,9 @@ document.querySelectorAll('button.copy').forEach(function (b) {
   <span class="co">{{ p.count|plural('question') }} · {{ p.generated_at|localdate }}</span></div></div>
 {% else %}<p class="empty">No interview prep yet.{% if application %} Run <code>jsa prep {{ application.id }}</code> to draft one.{% endif %}</p>{% endfor %}
 {% if application and application.status in interview_rounds %}
+<p style="margin-top:8px"><a class="btn" href="/job/{{ job.id }}/day-sheet">Interview day sheet</a>
+  <a class="plain" href="/self-check?job={{ job.id }}">Check a practice answer</a>
+  <span class="meta">one printable page from what you already have; no model call</span></p>
 <form method="post" action="/job/{{ job.id }}/prep" class="inline" style="margin-top:8px"
       onsubmit="var b=this.querySelector('button');b.disabled=true;b.textContent='Drafting prep…'">
   <input type="hidden" name="csrf" value="{{ csrf }}">

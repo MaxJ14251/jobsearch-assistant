@@ -3,6 +3,7 @@
 <h1>Interview prep: {{ (prep.round or 'general')|replace('_',' ') }}</h1>
 <p class="sub">{{ questions|length|plural('question') }} · drafted {{ prep.generated_at|localdate }} · the answers are notes in your own words, not a script</p>
 {% if prep.company_brief %}<h2>Company brief</h2><p style="max-width:70ch;overflow-wrap:anywhere">{{ prep.company_brief }}</p>{% endif %}
+<p class="meta"><a class="plain" href="/self-check?job={{ prep.job_id }}">Check a practice answer</a>: flags degree wording and claims your profile doesn't back, never rewrites it.</p>
 <h2>Questions</h2>
 {% for q in questions %}
 <div class="qa">

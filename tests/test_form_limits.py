@@ -118,6 +118,7 @@ class TestTheGuard(Base):
             "/turbo/interested": {"job_id": 1, "js": "1"}, "/turbo/cancel": {"js": "1"},
             "/daily/seen": {"run_id": 1, "back": "/"},
             "/job/1/answers": {},
+            "/self-check": {"answer": "I answered customers' questions.", "job": "1"},
             "/learning/reset": {"back": "/turbo"},
             "/settings/weekly-target": {"target": "5"}, "/job/1/keep": {},
             "/setup/start": {}, "/setup/preferences": {"target_titles": "Engineer"},
