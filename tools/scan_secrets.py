@@ -97,6 +97,9 @@ SKIP_PERSONAL_FILES = {
     "nl_places.csv.gz",
     "nl_pc4.csv.gz",
     "nl_outline.json.gz",
+    "au_places.csv.gz",
+    "au_postcodes.csv.gz",
+    "au_outline.json.gz",
 }
 
 # Credential shapes that are never acceptable, regardless of whose they are.

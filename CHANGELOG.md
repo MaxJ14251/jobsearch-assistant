@@ -8,6 +8,19 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **Australia** (`country: AU`, or `also_countries: [AU]`; ADR 0045).
+  Australian postings are placed on the ABS's Urban Centres and Localities
+  ("Sydney NSW 2000", "AU: Melbourne" and "Sydney, Australia HQ" too) and a
+  home postcode on its Postal Area, measured in kilometres, and shown in
+  their own view on Matches. A bare "$" is the Australian dollar; "+ super"
+  figures are base pay and a figure "incl. super" is kept and labelled.
+  "Perth, WA" and "Darwin, NT" are Australia's; "Seattle, WA", "Esperance,
+  WA" and "Victoria" alone are not. The right-to-work question is answered
+  only from `authorized_to_work_au`. `companies_au.yaml` lists 16 employers'
+  boards (13 on), and Adzuna's Australian API is searched for an Australian
+  home. Nothing changes for a profile that does not name AU (0 tracker rows
+  measured). "Zealand" is no longer read as a Dutch province, so "Australia/
+  New Zealand" is Australia's, not the Netherlands'.
 - **The Netherlands** (`country: NL`, or `also_countries: [NL]`; ADR 0044).
   Dutch postings are placed on the BAG's woonplaatsen ("Den Haag", "The
   Hague" and "'s-Gravenhage" are one place) and a home postcode on its CBS

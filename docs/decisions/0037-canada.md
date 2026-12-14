@@ -383,3 +383,11 @@ suits a build. CanVec's stated accuracy is 150–250 m; against the
 precedes it and Canada has no town of that name there (rule B, ADR 0044):
 "Delft, NL" is the Netherlands'. "St. John's, NL" stays Canada's. On a copy
 of the owner's tracker, one posting leaves the Canada view this way.
+
+## Note, 2026-12-14 (Australia)
+
+", NT" after an Australian town is the Northern Territory's, not the
+Northwest Territories' (rule B, ADR 0044): "Darwin, NT" is Australia's;
+"Yellowknife, NT" stays Canada's. "Victoria" alone and "Victoria, BC" stay
+Canada's; "Victoria" in a list that names Australia is the state (rule D).
+On a copy of the owner's tracker no posting changes.

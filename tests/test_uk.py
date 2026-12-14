@@ -279,7 +279,7 @@ class TestWhereAPostingIs(unittest.TestCase):
                           ("Vancouver, British Columbia", {"CA"}),
                           ("Cambridge, MA", {"US"}), ("Birmingham, AL", {"US"}),
                           ("Austin, TX", {"US"}), ("Remote - New England", set()),
-                          ("Sydney, New South Wales", set()), ("Birmingham", set()),
+                          ("Sydney, New South Wales", {"AU"}), ("Birmingham", set()),
                           ("Cambridge", set()), ("Remote - can travel to the UKG office",
                                                   set())]:
             with self.subTest(loc):

@@ -404,6 +404,41 @@ def _lost_to_a_town_and_code(code: str, location: str, found: set[str]) -> bool:
     return not (rest and _claims(code, rest))
 
 
+def _only_their_region(code: str, location: str, found: set[str]) -> bool:
+    """Rule D (ADR 0045): "Melbourne; Victoria; New South Wales" is
+    Australia's alone. `code` loses its claim when every part it claims is a
+    bare large city of its own whose name is a region of another claiming
+    pack that sets CLAIM_REGION_OVER_CITIES and names itself outright in the
+    location (its CLAIM_SIGNAL). "Victoria" alone and "Victoria, BC" stay
+    Canada's."""
+    pack = countries.get(code)
+    large = getattr(pack, "LARGE_CITIES", None)
+    if not large:
+        return False
+    # "Victoria, Canada; Sydney, Australia": named outright, Canada keeps it
+    # (red team and reviewer, 2026-12-14).
+    if _compiled(getattr(pack, "CLAIM_SIGNAL", pack.HOME_SIGNAL)).search(_fold(location)):
+        return False
+    for other in found - {code}:
+        rival = countries.get(other)
+        if not getattr(rival, "CLAIM_REGION_OVER_CITIES", False):
+            continue
+        if not _compiled(getattr(rival, "CLAIM_SIGNAL", rival.HOME_SIGNAL)).search(
+                _fold(location)):
+            continue
+        regions = set(rival.REGION_BY_NAME)
+        with countries.using(code):
+            parts = [p.strip() for p in places.SPLIT.split(location) if p.strip()]
+            ours = [p for p in parts if _claims(code, p)]
+            # The part as written, with only arrangement and remote words
+            # removed: "Victoria (BC)" and "Victoria, CA" are not bare.
+            plain = [places.fold(places.REMOTE.sub("", places.ARRANGEMENT.sub("", p))
+                                 .strip(" ,-–—")) for p in ours]
+            if ours and all(p in large and p in regions for p in plain):
+                return True
+    return False
+
+
 def _weak(code: str, location: str) -> bool:
     signal = getattr(countries.get(code), "CLAIM_WEAK_SIGNAL", None)
     return bool(signal and _compiled(signal).search(_fold(location)))
@@ -428,6 +463,9 @@ def posting_countries(location: str | None, source_kind: str | None = None) -> f
         if len(found) > 1:
             found = {code for code in found
                      if not _only_their_towns(code, location, found)} or found
+        if len(found) > 1:
+            found = {code for code in found
+                     if not _only_their_region(code, location, found)} or found
         if len(found) > 1:
             # "Toronto; London": London is the UK's only as a bare large
             # city, and Canada has a large London too (red-team, 2026-12-08).

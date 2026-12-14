@@ -1015,7 +1015,7 @@ def fetch_usajobs(entry: dict[str, Any]) -> FetchResult:
 # One Adzuna adapter for every country it searches, a kind per country so
 # that countries.country_of_source names one (ADR 0043, decision 25). The UK
 # keeps the kind "adzuna", so nothing stored changes.
-ADZUNA_COUNTRY = {"adzuna": "GB", "adzuna_de": "DE", "adzuna_nl": "NL"}
+ADZUNA_COUNTRY = {"adzuna": "GB", "adzuna_de": "DE", "adzuna_nl": "NL", "adzuna_au": "AU"}
 ADZUNA_URL = "https://api.adzuna.com/v1/api/jobs/{cc}/search/1"
 ADZUNA_BASE = ADZUNA_URL.format(cc="gb")
 REED_BASE = "https://www.reed.co.uk/api/1.0/search"
@@ -1031,6 +1031,7 @@ AGGREGATOR_COUNTRY = "GB"
 CREDITS = {"adzuna": ("Adzuna", "https://www.adzuna.co.uk"),
            "adzuna_de": ("Adzuna", "https://www.adzuna.de"),
            "adzuna_nl": ("Adzuna", "https://www.adzuna.nl"),
+           "adzuna_au": ("Adzuna", "https://www.adzuna.com.au"),
            "reed": ("Reed", "https://www.reed.co.uk")}
 
 
@@ -1215,7 +1216,7 @@ def _aggregate(name: str, entry: dict[str, Any], ask, parse) -> FetchResult:
 def fetch_adzuna(entry: dict[str, Any]) -> FetchResult:
     """Postings near the profile's towns, for its target titles, in the
     country of the entry's kind (ADZUNA_COUNTRY: "adzuna" the UK,
-    "adzuna_de" Germany, "adzuna_nl" the Netherlands).
+    "adzuna_de" Germany, "adzuna_nl" the Netherlands, "adzuna_au" Australia).
 
     `locations`, `titles`, `radius_miles`, `app_id` and `app_key` are filled
     in by discovery from the profile and .env. Without the id or the key it
@@ -1280,7 +1281,7 @@ def fetch_reed(entry: dict[str, Any]) -> FetchResult:
 # items, or a capped number of search pages per city. A posting gone from one may
 # only have scrolled off, where gone from an employer's own board means taken down.
 WINDOWED_KINDS = frozenset({"rss", "themuse", "usajobs", "adzuna", "adzuna_de", "adzuna_nl",
-                            "reed"})
+                            "adzuna_au", "reed"})
 
 FETCHERS: dict[str, Callable[[dict[str, Any]], FetchResult]] = {
     "greenhouse": fetch_greenhouse,
@@ -1296,6 +1297,7 @@ FETCHERS: dict[str, Callable[[dict[str, Any]], FetchResult]] = {
     "adzuna": fetch_adzuna,
     "adzuna_de": fetch_adzuna,
     "adzuna_nl": fetch_adzuna,
+    "adzuna_au": fetch_adzuna,
     "reed": fetch_reed,
 }
 
@@ -1311,6 +1313,7 @@ URL_BUILDERS: dict[str, Callable[[dict[str, Any]], str]] = {
     "adzuna": adzuna_url,
     "adzuna_de": adzuna_url,
     "adzuna_nl": adzuna_url,
+    "adzuna_au": adzuna_url,
     "reed": reed_url,
 }
 
@@ -1328,6 +1331,7 @@ REQUIRED_FIELDS: dict[str, tuple[str, ...]] = {
     "adzuna": (),
     "adzuna_de": (),
     "adzuna_nl": (),
+    "adzuna_au": (),
     "reed": (),
 }
 

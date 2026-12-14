@@ -197,14 +197,15 @@ NATIONWIDE = {
     # The UK's aggregators (ADR 0041), asked about towns and target titles.
     "adzuna": {"app_id": "ADZUNA_APP_ID", "app_key": "ADZUNA_APP_KEY"},
     "reed": {"api_key": "REED_API_KEY"},
-    # Germany's (ADR 0043) and the Netherlands' (ADR 0044): Adzuna's German and
-    # Dutch APIs, with the same keys.
+    # Germany's (ADR 0043), the Netherlands' (ADR 0044) and Australia's (ADR
+    # 0045): Adzuna's German, Dutch and Australian APIs, with the same keys.
     "adzuna_de": {"app_id": "ADZUNA_APP_ID", "app_key": "ADZUNA_APP_KEY"},
     "adzuna_nl": {"app_id": "ADZUNA_APP_ID", "app_key": "ADZUNA_APP_KEY"},
+    "adzuna_au": {"app_id": "ADZUNA_APP_ID", "app_key": "ADZUNA_APP_KEY"},
 }
 # The nationwide sources that also search by the profile's target titles,
 # within its radius.
-BY_TITLE = frozenset({"adzuna", "adzuna_de", "adzuna_nl", "reed"})
+BY_TITLE = frozenset({"adzuna", "adzuna_de", "adzuna_nl", "adzuna_au", "reed"})
 
 
 def _verify_context(entry: dict[str, Any]) -> dict[str, Any]:

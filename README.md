@@ -1142,7 +1142,7 @@ Worth knowing before you rely on this.
 - **Nothing is submitted for you.** By design. The tool drafts and tracks; you apply
   and you send. There is no code path that transmits an application or a message.
 - **One home country per profile, and it excludes rather than deprioritises.** The US,
-  Canada, the UK, Ireland, Germany or the Netherlands (a profile may also follow the others, each in a view of its own). A job in
+  Canada, the UK, Ireland, Germany, the Netherlands or Australia (a profile may also follow the others, each in a view of its own). A job in
   Berlin scores 0, not "low". The pages and documents are in
   English; in Canada, French postings are read for pay, titles and years asked,
   not translated.
@@ -1211,6 +1211,7 @@ jobsearch/
       data/ie/                  #   CSO urban areas, county outline
       data/de/                  #   BKG VG250 municipalities, state outline
       data/nl/                  #   BAG woonplaatsen, CBS postcode areas, province outline
+      data/au/                  #   ABS urban centres and localities, postal areas, state outline
     config.py                   # paths, .env loading, preferences
     db.py                       # all SQLite access + additive migrations
     sources.py                  # Greenhouse/Lever/Ashby/Workday/Workable/Recruitee/RSS/custom
@@ -1234,6 +1235,7 @@ jobsearch/
   tools/build_ie_data.py        # rebuilds jsa/resources/data/ie/ (CSO, Tailte Éireann)
   tools/build_de_data.py        # rebuilds jsa/resources/data/de/ (BKG VG250)
   tools/build_nl_data.py        # rebuilds jsa/resources/data/nl/ (BAG, CBS on PDOK)
+  tools/build_au_data.py        # rebuilds jsa/resources/data/au/ (ABS)
   tools/build_role_data.py      # rebuilds the role education data (BLS, O*NET)
   tests/                        # about 2,700 tests
 ```
@@ -1259,7 +1261,7 @@ and an older `radius_miles` is still read), and `regions`
 instead), and `country`.
 
 **Your country.** `country` is a two-letter code, one per profile, and left
-out it is the US. Six are available: `US`, `CA`, `GB` (`UK` is read as `GB`), `IE`, `DE` and `NL`. Everything the tool
+out it is the US. Seven are available: `US`, `CA`, `GB` (`UK` is read as `GB`), `IE`, `DE`, `NL` and `AU`. Everything the tool
 assumes about one (places and postal codes, pay and its currency, the
 work-authorization question, nationwide job sources, the map, contact
 formats on a resume) sits in one country pack, so another country can be
@@ -1355,6 +1357,18 @@ Title markers such as "(m/v/x)" are read past, a card says "Written in
 Dutch" when the posting is, and prepared answers ask whether you have the
 right to work in the Netherlands, from `authorized_to_work_nl` only.
 
+**Australia** (`country: AU`,
+[ADR 0045](docs/decisions/0045-australia.md)). Set `home_location` to a town
+or a postcode ("5000") and `radius` in kilometres (50 by default). `jsa init`
+seeds 16 employers' own boards with Australian postings, 13 of them switched
+on (those with at least a quarter of their postings in Australia; turn the
+others on in `companies_au.yaml`), and Adzuna's Australian API, with the
+same keys as the UK. A bare "$" is the Australian dollar; "$120,000 + super"
+is base pay, and a figure "incl. super" is kept as stated and says so. "Perth,
+WA" and "Darwin, NT" are Australia's, while "Seattle, WA" stays Washington's
+and "Victoria" alone stays Canada's. Prepared answers ask whether you have
+the right to work in Australia, from `authorized_to_work_au` only.
+
 **Following a second country** (`also_countries: [CA]`,
 [ADR 0040](docs/decisions/0040-more-than-one-country-in-one-tracker.md)).
 A US profile can also keep postings located in Canada, without moving home:
@@ -1366,7 +1380,7 @@ and every count on Today and Pipeline stay US. A Canadian job's prepared
 answers ask Canada's work-authorization question and leave it for you unless
 you set `authorized_to_work_ca`; nothing assumes you can work there. Remove
 the line to stop; Canadian cards stay in the tracker, out of the US view.
-The UK, Ireland, Germany and the Netherlands can be followed the same way (`also_countries: [GB, IE, DE, NL]`), each with a switch
+The UK, Ireland, Germany, the Netherlands and Australia can be followed the same way (`also_countries: [GB, IE, DE, NL, AU]`), each with a switch
 of its own; a profile that only follows the UK reads the UK's 43 employers' boards,
 not the aggregators, which search near your home.
 
@@ -1456,3 +1470,10 @@ numeric postcode areas (© CBS, © ESRI Nederland, licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and the outline
 of the 12 provinces (© CBS, CC BY 4.0), each placed at a point inside it,
 rebuilt with `python tools/build_nl_data.py` from PDOK.
+
+For Australia (ADR 0045), `jsa/resources/data/au/` holds 1,776 Urban
+Centres and Localities (2021), the 2,642 Postal Areas (2026) and the outline
+of the 8 states and territories, each placed at a point inside it, rebuilt
+with `python tools/build_au_data.py`. Based on Australian Bureau of
+Statistics data, licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

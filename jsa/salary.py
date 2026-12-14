@@ -597,6 +597,30 @@ def _snippet(text: str, start: int, end: int) -> str:
     return " ".join((head + text[start:end] + tail).split())
 
 
+def _includes_more(text: str, minimum: int) -> bool:
+    """A pack's words for a figure that includes something on top of base pay
+    ("$140,000 p.a. incl. super", ADR 0045), within 40 characters after the
+    figure that was read (the first one written with the minimum's value), in
+    the same sentence, and not negated ("not including super"). Such a
+    figure is kept as stated, and said."""
+    includes = getattr(_pack(), "INCLUDES_WORDS", ())
+    if not includes:
+        return False
+    figure = re.escape(_pack().CURRENCY_SYMBOL) + r"\s?(\d[\d,]*(?:\.\d+)?)\s?([kK])?\b"
+    for m in re.finditer(figure, text):
+        try:
+            value = float(m.group(1).replace(",", "")) * (1000 if m.group(2) else 1)
+        except ValueError:
+            continue
+        if round(value) != minimum:
+            continue
+        after = text[m.end():m.end() + 40]
+        after = re.split(r"\n|\.\s+(?=[A-Z])", after, maxsplit=1)[0]
+        return bool(re.search(r"(?<!not )(?<!excluding )(?<!plus )(?:"
+                              + "|".join(includes) + ")", after, re.I))
+    return False
+
+
 def extract(text: str | None) -> Salary | None:
     """The posting's pay, or None when it states none we can trust.
 
@@ -622,6 +646,8 @@ def extract(text: str | None) -> Salary | None:
     period = chosen[0][2]
     chosen = [c for c in chosen if c[2] == period and c[4] == chosen[0][4]]
     text_out = chosen[0][3]
+    if _includes_more(text, min(c[0] for c in chosen)):
+        text_out += _pack().INCLUDES_NOTE
     distinct = {(c[0], c[1]) for c in chosen}
     if len(distinct) > 1:
         text_out += f" (+{plural(len(distinct) - 1, 'more range')} combined)"

@@ -163,3 +163,11 @@ Netherlands) also read "€4.000,-", the code before a figure ("EUR 84.000
 and 99.000") and their `RANGE_WORDS`, hour and month words in the English
 reader. The Irish and German phone patterns no longer take a pair of ISO
 dates for a number.
+
+## Note, 2026-12-14 (Australia)
+
+Australia is the seventh pack (ADR 0045), again without changing this
+design. New optional settings: `CLAIM_REGION_OVER_CITIES` (rule D,
+`where._only_their_region`) and `INCLUDES_WORDS`/`INCLUDES_NOTE`
+(`jsa/salary.py`: a figure that includes something on top of base pay is
+kept and labelled). The Dutch pack no longer reads "Zealand" as Zeeland.

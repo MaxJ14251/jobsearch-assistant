@@ -28,10 +28,11 @@ STATES = {
 TERRITORIES: dict[str, str] = {}
 SUBDIVISIONS = {**STATES, **TERRITORIES}
 # Postings write a province in Dutch or English ("Noord-Holland", "North
-# Holland"), with or without its accent or hyphen.
+# Holland"), with or without its accent or hyphen. Not "Zealand": it is in
+# "New Zealand" (ADR 0045).
 _ENGLISH_STATES = {
     "FR": ("Friesland", "Frisia"), "NB": ("North Brabant",), "NH": ("North Holland",),
-    "ZH": ("South Holland",), "ZE": ("Zealand",), "GE": ("Guelders",),
+    "ZH": ("South Holland",), "GE": ("Guelders",),
 }
 
 

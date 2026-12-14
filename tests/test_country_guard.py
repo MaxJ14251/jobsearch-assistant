@@ -13,7 +13,7 @@ import tokenize
 import unittest
 from pathlib import Path
 
-from jsa.countries import ca, de, ie, nl, us
+from jsa.countries import au, ca, de, ie, nl, us
 
 ROOT = Path(__file__).resolve().parents[1]
 JSA = ROOT / "jsa"
@@ -226,6 +226,43 @@ class TestNoNetherlandsOutsideItsPack(unittest.TestCase):
     def test_every_allowance_is_still_needed(self):
         for rel, name in NL_ALLOWED:
             hits = [t for _, t in _strings(ROOT / rel) if NL_PATTERNS[name].search(t)]
+            self.assertTrue(hits, f"{rel} no longer names {name}: drop the allowance")
+
+
+_STATES_AU = "|".join(re.escape(n) for n in au.STATES.values()
+                       if n != "Victoria")
+AU_PATTERNS = {
+    "Australia": re.compile(r"\b(Australia|Australian)\b"),
+    "an Australian state": re.compile(rf"\b({_STATES_AU})\b"),
+    "Australian pay words": re.compile(r"\b(super(?:annuation)?)\b", re.I),
+}
+# Adzuna's Australian kind is named in the shared source tables (ADR 0045);
+# its comments name the country, as the Dutch and German ones do.
+AU_ALLOWED: set = set()
+
+
+class TestNoAustraliaOutsideItsPack(unittest.TestCase):
+    def test_python_strings(self):
+        found = []
+        for path in sorted(JSA.rglob("*.py")):
+            rel = path.relative_to(ROOT).as_posix()
+            if rel.startswith("jsa/countries/"):
+                continue
+            for line, text in _strings(path):
+                for name, rx in AU_PATTERNS.items():
+                    if rx.search(text) and (rel, name) not in AU_ALLOWED:
+                        found.append(f"{rel}:{line} names {name}: {text[:70]}")
+        self.assertEqual(found, [], "\n".join(found))
+
+    def test_the_guard_bites(self):
+        for text, name in (('"outside Australia"', "Australia"),
+                           ('"New South Wales"', "an Australian state"),
+                           ('"$120,000 + super"', "Australian pay words")):
+            self.assertTrue(AU_PATTERNS[name].search(text), text)
+
+    def test_every_allowance_is_still_needed(self):
+        for rel, name in AU_ALLOWED:
+            hits = [t for _, t in _strings(ROOT / rel) if AU_PATTERNS[name].search(t)]
             self.assertTrue(hits, f"{rel} no longer names {name}: drop the allowance")
 
 

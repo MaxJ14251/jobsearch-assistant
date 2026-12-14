@@ -112,3 +112,10 @@ The Netherlands can be followed the same way (`also_countries: [NL]`, ADR
 tracker, "The Hague" is decided NL instead of unknown, and "Delft, NL" NL
 instead of CA. With `also_countries: [CA, GB, NL]` only those 2 move to the
 Dutch view, and nothing else changes.
+
+## Note, 2026-12-14 (Australia)
+
+Australia can be followed the same way (`also_countries: [AU]`, ADR 0045),
+with the same quarter rule for its boards. On a copy of the owner's tracker
+no posting is decided AU, with or without `also_countries: [CA, GB, AU]`, and
+nothing changes.
