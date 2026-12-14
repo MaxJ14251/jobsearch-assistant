@@ -1,7 +1,7 @@
 # Plan: your applications as a spreadsheet file (`jsa export`)
-Status: drafting
-Refinement passes: 0
-Proposed: (the date it becomes proposed)
+Status: proposed
+Refinement passes: 1
+Proposed: 2026-12-14
 Approved: (left empty; only the owner's session fills it in)
 
 From night-shift note 2026-12-14-data-export-ownership.md.
@@ -26,10 +26,15 @@ no pay floor. It only reads the tracker; it changes nothing.
   2026-12-14), so there is a real history to take out: to look at in a
   spreadsheet, to share a month of counts with a career coach, or to keep
   outside the tool.
-- Competitors: the night-shift note found, by search summary only (no page
-  opened), small trackers advertising "export" and "data stays on your
-  device". Unverified; a lead, not evidence. To source or drop in a
-  refinement pass. The plan does not rest on it: the gap is in our own code.
+- Competitors: dropped (pass 1). The night-shift note's only lead was a
+  search summary about small trackers advertising export, with no page
+  opened; it is not sourced here, so the plan claims nothing about
+  competitors. The case is the gap in our own code, above; call it parity
+  at most.
+- Checked read only, 2026-12-14: of the 86 applications, 28 have an
+  applied date, 0 are archived, and 10 belong to a job whose `country` is
+  empty. A search of `jsa/web/*.py` and `jsa/web/templates/*.html` finds no
+  CSV, export or download-as-attachment code.
 
 ## Done when
 - `jsa export` writes `output/applications-<date>.csv` and prints the path
@@ -46,12 +51,18 @@ no pay floor. It only reads the tracker; it changes nothing.
 - Pipeline has a "Download as a spreadsheet" link that serves the same CSV
   (same function), checked by a route test and in the browser pane at
   phone and desktop widths.
+- An empty value stays empty: a job with no `country` (10 of 86 today)
+  gets an empty cell, never a guessed country; a test pins it.
 - The full suite passes; `tools/scan_secrets.py` is clean; a CHANGELOG line.
 
 ## Steps
-1. **Test first**: `tests/test_export.py` on a fictional database (the
-   existing fixtures in `tests/` that build a tracker): rows equal
-   applications, the fixed header, no private fields, tracker unchanged.
+1. **Test first**: `tests/test_export.py` on a fictional database, built
+   the way `tests/test_outcomes.py` does it (`Tracker.setUp`: a temp file,
+   `db.init_db(path)`, `db.connect(path)`, fictional companies, sources,
+   jobs and applications inserted). Cases: rows equal applications, the
+   fixed header, no private fields (seed `notes`, a contact and a draft
+   with marker strings and assert none appear), an empty country stays
+   empty, tracker unchanged (file hash before and after).
 2. **`jsa/export.py`**: `rows(con) -> list[dict]` built from `applications`
    joined to `jobs` and `companies`, plus `outcomes.all_outcomes(con)`
    (`jsa/outcomes.py:141`, the `Outcome` fields at line 49) for the
@@ -59,15 +70,27 @@ no pay floor. It only reads the tracker; it changes nothing.
    `csv.DictWriter`, `encoding="utf-8-sig"`. Columns (fixed): application
    id, job id, company, title, country, location, stage (`status`), saved,
    applied, last activity, next action due, applied via, reached
-   (`point`), closed, quiet, archived, posting URL.
+   (`point`), closed, quiet, archived, posting URL. Not
+   `applications.next_action` (free text the owner may have typed), not
+   `notes`, not `referral_contact_id`, `resume_doc_id` or `cover_doc_id`.
+   `outcomes.py` only reads (no INSERT, UPDATE or commit, checked), so it is
+   safe on a read-only connection.
 3. **CLI**: `p_exp = sub.add_parser("export", ...)` next to `outcomes` in
-   `jsa/cli.py`, `cmd_export` opening the tracker read only and writing to
+   `jsa/cli.py` (line 2059 today), `cmd_export` opening the tracker read
+   only. `db.connect` (`jsa/db.py:48`) opens read-write, as `cmd_outcomes`
+   uses it; `cmd_export` instead opens
+   `sqlite3.connect(f"file:{path}?mode=ro", uri=True)` with
+   `row_factory = sqlite3.Row`, so it cannot write, and writes to
    `output/` (`--to <path>` optional). Prints "Nothing here changed
    anything." like `cmd_outcomes`.
-4. **Pipeline link**: a GET route in `jsa/web/routes_pipeline.py` returning
-   the CSV as a download (`Content-Disposition: attachment`), and one link
-   on `jsa/web/templates/pipeline.html`. GET only; it writes no file on
-   disk when served from the page.
+4. **Pipeline link**: inside `register(app, ctx)` in
+   `jsa/web/routes_pipeline.py` (the `/pipeline` route is at line 47), add
+   `@app.get("/pipeline/export.csv")` returning a FastAPI `Response` with
+   `media_type="text/csv"` and `Content-Disposition: attachment`, built by
+   the same `export.rows` and CSV writer into memory. One plain link on
+   `jsa/web/templates/pipeline.html`. GET only; it writes no file on disk
+   when served from the page. Route test with `fastapi.testclient`, the
+   way `tests/golden_pages.py` uses it.
 5. CHANGELOG line; a dated note in the README's command list.
 
 ## Out of scope
@@ -100,3 +123,15 @@ None.
   To do next pass: source or drop the competitor lead; confirm the test
   fixtures to reuse; confirm how Pipeline links and routes are laid out;
   check whether the `jobs.country` value is set on every applied job.
+- 2026-12-14: pass 1. Dropped the unsourced competitor lead. Confirmed
+  `cmd_backup` (cli.py:75), `cmd_outcomes` (cli.py:1592), the `outcomes`
+  parser (cli.py:2059), `Outcome` (outcomes.py:49), `all_outcomes`
+  (outcomes.py:141), `db.connect` (db.py:48, read-write, so the export
+  opens its own read-only URI connection), `register` and `/pipeline` in
+  routes_pipeline.py, `output/` ignored (.gitignore:47), no CSV or export
+  code in the web layer. Test fixture: `tests/test_outcomes.py`'s
+  `Tracker.setUp`; route tests: `fastapi.testclient` as in
+  `tests/golden_pages.py`. Measured read only: 28 of 86 applied, 0
+  archived, 10 with an empty job country (new check: empty stays empty).
+  Left `next_action` free text out of the columns. Meets the readiness
+  bar: set to proposed.
