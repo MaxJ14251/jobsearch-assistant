@@ -1,5 +1,5 @@
 # Plan: The open competitor-gap features
-Status: building on feature/competitor-gaps
+Status: built on feature/competitor-gaps (see git log); D6 deliberately not built (ADR 0042)
 Proposed: 2026-12-13
 Approved: 2026-12-13 (the owner asked the agents to build items 7c, 9 and 10
 and the two extension items, and to make the design decisions themselves,
@@ -19,13 +19,13 @@ adds another thin-posting flag.
 - 3,628 postings; 86 live applications: 40 saved, 13 ready, 22 applied,
   5 rejected, 5 withdrawn, 1 ghosted. None is at an interview stage today.
 - Where the form of each live application is (the address `form_link`
-  gives, read by host): Greenhouse 28, Ashby 23, Lever 10, Workday 7,
-  other 18.
+  gives, read by host, Workday on myworkdayjobs.com or myworkdaysite.com):
+  Greenhouse 28, Ashby 23, Lever 10, Workday 10, other 15.
 - Open queue (saved, drafting or ready): 53. Greenhouse 20, Ashby 11,
-  Lever 3, Workday 4, other 15. With the posting still open: 27, of which
-  Workday 1.
-- Open strong matches nobody has acted on (0.8 or above): 141; on a Workday
-  source 2.
+  Lever 3, Workday 7, other 12. With the posting still open: 27, of which
+  Workday 3. (A first pass read only myworkdayjobs.com and counted 4 and 1;
+  the tracker copy's Pipeline showed 7, which found the miss.)
+- Open strong matches nobody has acted on (0.8 or above): 141; on Workday 2.
 
 ## Decisions (each made by the build, with its reason)
 
@@ -49,8 +49,10 @@ reason only when the row has parts and they line up with its reasons.
   up on screen: title 0.405, location 0.225, keywords 0.18, seniority 0.09,
   pay 0.10 (0.90 x the fit weights, and pay). The note's example "of 0.45"
   quoted the fit weight, which does not sum to the score.
-- Rounding: each part is shown to two places, rounded by largest remainder
-  so the shown parts sum exactly to the shown two-place score.
+- Rounding: each part and ceiling is shown to two places, the parts rounded
+  by largest remainder so they sum exactly to the shown two-place score,
+  and not past their shown ceiling while another part can take the cent
+  (a tracker copy showed "+0.41 of 0.405"; now "+0.41 of 0.41").
 - A rejected posting (score 0, one reason) has no parts.
 - The score itself does not change: rescoring a copy of the tracker before
   and after must change 0 scores in the US, Canada and UK packs.
@@ -83,7 +85,7 @@ only; it makes no model call and stores nothing.
 - Printable: a print stylesheet hides the sidebar and buttons.
 
 ### D3. Self-check on a practice answer: server-side, never stored
-`/self-check` (linked from the day sheet and the prep page). The person
+`/self-check` (linked from the day sheet, the job page at an interview stage, and each prep page). The person
 types or pastes an answer and presses Check; the page shows four findings
 and the answer back in its box. Nothing is stored, logged or sent anywhere:
 the dashboard binds to this computer only, the answer lives in the request
@@ -122,9 +124,9 @@ in `fill.js`, tested in Node against a new fixture form whose labels match
 nothing. The extension still never submits.
 
 ### D6. Workday fill: not built
-Re-measured above: 4 of 53 open-queue applications are on Workday (the same
-as IDEAS item 10), and 1 of the 27 whose posting is still open; 2 of 141
-open strong matches. Not enough to justify a large, brittle build. ADR 0042
+Re-measured above: 7 of 53 open-queue applications are on Workday (IDEAS
+item 10 said 4; it missed the myworkdaysite.com host), and 3 of the 27 whose
+posting is still open; 2 of 141 open strong matches. Not enough to justify a large, brittle build. ADR 0042
 records what count would change that. Bot checks are never evaded either way.
 
 ## Paid model calls
@@ -140,3 +142,37 @@ None.
 ## Owner decisions
 None open. `jsa rescore` on the real tracker (to show parts on old rows) is
 the owner's to run when they want it.
+
+## Build notes (2026-12-13)
+- D1: `scoring.score_parts` (score_job wraps it); `jobs.match_parts`; written
+  by discovery, rescore, add and paste; `scoring.shown_parts` for the card.
+  Rescoring copies of the tracker under the code before and after, per pack:
+  0 of 3,628 scores changed in US, Canada and UK; parts sum to the score and
+  shown parts to the shown score on 3,625 / 1,286 / 643 scored rows; no shown
+  part past its shown ceiling. Found on the copy: the swipe-learned nudge
+  adds reasons after a card is decoded, which crashed Matches; the card now
+  shows those with no part (test added first).
+- D2/D3: `jsa/interview.py`; `prep.degree_claims` is the one deny-list
+  check (prep's `assert_no_degree_claim` now raises on its first hit, same
+  message). Spot-checked on the real profile, read only: a 58-word answer
+  built from one real bullet found that bullet, flagged 4 words over 3
+  sentences, and flagged a completion claim for a course the profile does
+  not record as issued.
+- D4: `applyqueue.fill_badge`, Greenhouse only on the two hosts the
+  extension's manifest names. On a tracker copy's Pipeline: 53 badges,
+  fillable 34 (Greenhouse 20, Ashby 11, Lever 3), by hand 19 (Workday 7,
+  other 12). That count found the myworkdaysite.com miss in D6's first
+  measurement.
+- D5: `fill.js` `fillSummary`, used by the panel; a fill of nothing is not
+  remembered, so no "record it as applied?" follows it. Fixture
+  `extension/test/forms/unrecognized.html`, test `nothing.test.mjs`. Not
+  checked in Chrome (the extension can't load in the browser pane): owner
+  check, on any Greenhouse, Lever or Ashby form, that the panel's first line
+  after Fill reads "Filled N fields"; and on a custom question page with
+  nothing it knows, "Nothing filled: ..." with a field count.
+- Reviews: red-team (design and diff) and reviewer found no blockers;
+  QA-security voted NO on `/self-check?job=²` and a 30-digit id (500s),
+  fixed with `isdecimal` and a length cap, its tests kept
+  (`tests/test_competitor_gaps_qa.py`). Minor findings taken: exact
+  Greenhouse hosts, singular wording, unissued course beside an issued one,
+  print button, prep-page link.

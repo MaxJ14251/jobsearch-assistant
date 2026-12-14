@@ -8,11 +8,35 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **Interview day sheet.** At phone screen, technical or onsite, the job
+  page links one printable page: the posting's qualifications lines as
+  written (else its start), pay and years, your bullets that name a term
+  the posting names (from the resume you sent, else the whole profile, and
+  it says which), the standard drills, six questions to ask, and the stage
+  history. No model call, nothing stored. Without a degree in your profile,
+  a bullet that reads as one is left off and counted, by the same deny list
+  interview prep uses.
+- **Check a practice answer.** From the day sheet, the job page or
+  `/self-check`: type or paste an answer and it flags degree wording, the
+  profile bullets it relies on, words, numbers and terms your profile
+  doesn't back (do-not-claim and unverified terms by name, and "completed"
+  next to anything not recorded as issued), and its length at 150 words a
+  minute. On this computer, no model call; the answer is not saved. It
+  never rewrites the answer or suggests wording.
+- **"Fillable" or "fill by hand" on saved Pipeline cards.** Saved, drafting
+  and ready cards say "fillable (Greenhouse)", "(Lever)" or "(Ashby)", or
+  "fill by hand (Workday)" / "(other)", read from the form's address. Workday
+  fill itself is not built: 7 of 53 queued applications are on Workday
+  (ADR 0042).
+- **The extension says when it filled nothing.** On a form where no field
+  was recognized, or none could be filled, the panel says "Nothing filled"
+  with the count of fields it saw, instead of "Filled 0 fields", and no
+  "record it as applied?" question follows a fill that never happened.
 - **Points per reason on the match card.** Beside each reason, what it
-  added to the score and the most it can add ("title +0.36 of 0.405",
-  "pay +0.05 of 0.1"); the shown parts sum to the shown score. The ceilings
+  added to the score and the most it can add ("title +0.36 of 0.41",
+  "pay +0.05 of 0.10"); the shown parts sum to the shown score. The ceilings
   are the real weights in the final score (90% of 0.45 for the title, and
-  so on). Stored with the score in a new column, so no score moved
+  so on), shown to two places. Stored with the score in a new column, so no score moved
   (rescoring a copy of the tracker changed 0 scores in the US, Canada and
   UK packs). Postings scored before this show their reasons only, as
   before, until `jsa rescore` (no network, no model) fills them in.
