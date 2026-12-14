@@ -1,8 +1,8 @@
 # Plan: "Countries to follow" in setup
-Status: proposed
+Status: approved
 Refinement passes: 0
 Proposed: 2026-12-14
-Approved:
+Approved: 2026-12-14 (owner, by voice in the session: "yes")
 
 Written by the session at the owner's request (2026-12-14: a new user
 should be able to add countries without editing the profile by hand).
