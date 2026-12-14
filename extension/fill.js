@@ -332,7 +332,35 @@
     return age >= 0 && age <= FILL_MEMORY_MS ? memory : null;
   }
 
-  const api = { normalize, keyForLabel, keyFor, valueFor, chooseYesNo, chooseOption,
+  // The panel's first line after a fill (plan competitor-gaps D5, 2026-12-13).
+  // counts: {seen, recognized, filled}: fields on the page, fields whose
+  // question it knew, fields it filled. "Filled 0 fields" read as if it had
+  // worked; when nothing was filled it says so, and why, plainly.
+  function fillSummary(counts) {
+    const seen = Number((counts && counts.seen) || 0);
+    const recognized = Number((counts && counts.recognized) || 0);
+    const filled = Number((counts && counts.filled) || 0);
+    const fields = (n) => (n === 1 ? "1 field" : n + " fields");
+    if (filled > 0) {
+      return { kind: "good", text: "Filled " + fields(filled) +
+               ". Check them, then press the page's Submit yourself." };
+    }
+    if (seen === 0) {
+      return { kind: "warn", text: "Nothing filled: no form fields found on this page. " +
+               "Open the application form, then try again." };
+    }
+    if (recognized === 0) {
+      return { kind: "warn", text: "Nothing filled: none of the " + fields(seen) +
+               " on this page asks for anything the extension knows. Fill this form by hand." };
+    }
+    return { kind: "warn", text: "Nothing filled: " + recognized + " of the " + fields(seen) +
+             (recognized === 1 ? " asks" : " ask") + " for something it knows, but it has " +
+             "no answer for " + (recognized === 1 ? "it" : "them") + " from your profile, " +
+             "it never fills, or " + (recognized === 1 ? "it already holds" : "they already hold") +
+             " text. Fill the form by hand." };
+  }
+
+  const api = { normalize, fillSummary, keyForLabel, keyFor, valueFor, chooseYesNo, chooseOption,
                 namesOtherCountry, isRequired, isActionLabel,
                 isOpenEnded, isQuestionLike, questionKey, questionText, REFUSED,
                 looksSubmitted, rememberedFor, FILL_MEMORY_MS,
