@@ -1633,12 +1633,17 @@ def cmd_export(args: argparse.Namespace) -> int:
     the tracker is opened read only (plan 2026-12-14-export-applications)."""
     from . import export
 
+    target = Path(args.to) if args.to else config.OUTPUT_DIR / export.filename()
+    # Checked before anything is opened: a database target is never written.
+    why = export.refused_target(target, config.DB_PATH)
+    if why:
+        print(f"Not written: {why}. Choose a .csv path; nothing was changed.")
+        return 1
     try:
         con = export.connect_read_only(config.DB_PATH)
     except sqlite3.OperationalError:
         print(f"No tracker at {config.DB_PATH}; run `jsa init` first.")
         return 1
-    target = Path(args.to) if args.to else config.OUTPUT_DIR / export.filename()
     try:
         n = export.write(con, target)
     finally:

@@ -216,6 +216,47 @@ class TestCommand(Tracker):
         self.run_cli(to=str(target))
         self.assertTrue(target.exists())
 
+    def refused(self, to) -> str:
+        from jsa import cli
+        said = io.StringIO()
+        with mock.patch("jsa.config.DB_PATH", self.path), \
+             mock.patch("jsa.config.OUTPUT_DIR", self.folder / "output"), \
+             redirect_stdout(said):
+            self.assertEqual(cli.cmd_export(Namespace(to=str(to))), 1)
+        self.assertIn("Not written", said.getvalue())
+        return said.getvalue()
+
+    def test_the_tracker_is_never_a_target(self):
+        # Review, 2026-12-14: --to the tracker used to empty it.
+        before = digest(self.path)
+        self.refused(self.path)
+        self.refused(self.folder / "." / "t.db")
+        self.refused(str(self.path).upper())
+        self.assertEqual(digest(self.path), before)
+        for side in ("-wal", "-shm", "-journal"):
+            self.refused(str(self.path) + side)
+            self.assertFalse(Path(str(self.path) + side).exists())
+        self.assertEqual(digest(self.path), before)
+
+    def test_a_database_file_elsewhere_is_refused(self):
+        for name in ("other.db", "other.sqlite", "other.SQLITE3"):
+            target = self.folder / "elsewhere" / name
+            self.refused(target)
+            self.assertFalse(target.exists())
+        existing = self.folder / "keep.db"
+        existing.write_bytes(b"not mine to touch")
+        self.refused(existing)
+        self.assertEqual(existing.read_bytes(), b"not mine to touch")
+
+    def test_nothing_is_written_when_reading_fails(self):
+        import sqlite3
+        target = self.folder / "out.csv"
+        target.write_text("earlier", encoding="utf-8")
+        with mock.patch("jsa.export.rows", side_effect=sqlite3.OperationalError("x")):
+            with self.assertRaises(sqlite3.OperationalError):
+                export.write(self.read_only(), target)
+        self.assertEqual(target.read_text(encoding="utf-8"), "earlier")
+
     def test_a_missing_tracker_is_said_plainly(self):
         from jsa import cli
         said = io.StringIO()

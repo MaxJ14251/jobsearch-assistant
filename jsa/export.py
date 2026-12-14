@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import csv
 import io
+import os
 import sqlite3
 from datetime import date
 from pathlib import Path
@@ -104,11 +105,36 @@ def csv_text(con: sqlite3.Connection) -> str:
 
 def write(con: sqlite3.Connection, path: Path) -> int:
     """Write the CSV (UTF-8 with a BOM, so Excel reads accented names).
-    Returns the number of rows."""
+    Returns the number of rows. The text is built first and the file opened
+    only after reading has succeeded (review, 2026-12-14)."""
+    found = rows(con)
+    buf = io.StringIO()
+    out = csv.DictWriter(buf, fieldnames=COLUMNS, lineterminator="\r\n")
+    out.writeheader()
+    out.writerows(found)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8-sig", newline="") as handle:
-        return _write_to(handle, con)
+        handle.write(buf.getvalue())
+    return len(found)
+
+
+# A target that is a database is never written: `--to jobsearch.db` would
+# empty the tracker (review, 2026-12-14).
+DATABASE_SUFFIXES = (".db", ".sqlite", ".sqlite3")
+_TRACKER_SIDES = ("", "-wal", "-shm", "-journal")
+
+
+def refused_target(target: Path, db_path: Path) -> str | None:
+    """Why `target` must not be written, or None when it is fine."""
+    def same(p: Path) -> str:
+        return os.path.normcase(str(Path(p).expanduser().resolve()))
+    where = same(target)
+    if any(where == same(Path(str(db_path) + side)) for side in _TRACKER_SIDES):
+        return f"{target} is the tracker (or one of its files)"
+    if Path(target).name.lower().endswith(DATABASE_SUFFIXES):
+        return f"{target} ends in {', '.join(DATABASE_SUFFIXES)}: a database, not a CSV"
+    return None
 
 
 def filename(today: date | None = None) -> str:
