@@ -1,5 +1,5 @@
 # Plan: your applications as a spreadsheet file (`jsa export`)
-Status: built on plan/export-applications (ec122de)
+Status: built on plan/export-applications (fe71c96)
 Refinement passes: 1
 Proposed: 2026-12-14
 Approved: 2026-12-14 (owner, by voice in the session: "yes")
@@ -166,3 +166,9 @@ None.
 - Full suite: 2921 tests OK (29 skipped); `tools/scan_secrets.py` clean.
 - Left: nothing in the plan. Not checked: opening the file in Excel itself
   (the BOM, header and ISO dates are tested; the program was not run).
+- Review fix (fe71c96): `--to` the tracker emptied it (the file was
+  opened before reading). `jsa export` now refuses, touching nothing, a
+  target that is the tracker or its -wal/-shm/-journal file, or ends in
+  .db, .sqlite or .sqlite3; the CSV text is built before the file opens.
+  3 new tests (20 in test_export); full suite 2924 OK (29 skipped); scan
+  clean.
