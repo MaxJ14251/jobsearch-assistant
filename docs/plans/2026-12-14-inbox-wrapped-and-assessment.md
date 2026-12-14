@@ -1,5 +1,5 @@
 # Plan: The inbox reads a wrapped line, and says when an assessment is due
-Status: built on fix/inbox-wrapped-assessment (e0cdcb6)
+Status: built on fix/inbox-wrapped-assessment (cddda39)
 Refinement passes: 1
 Proposed: 2026-12-14
 Approved: 2026-12-14 (owner, by voice in the session: "yes to both", the plan and decision 4)
@@ -180,6 +180,11 @@ None.
 - An interview phrase beats an assessment invitation, by design: a mail
   that says "phone screen" or "your availability" and also asks for a
   coding assessment reads as an interview (added after review, 2026-12-14).
+- Marketing mail from a matched employer that names "application" or
+  "candidate" and uses assessment wording may be labelled "assessment"
+  rather than "other". It was already stored as `other` on main, so only
+  the label changes; the heard-back count does not (added after the third
+  review, 2026-12-14).
 - US results: untouched (inbox only; no scoring, discovery or Pipeline
   logic changes).
 
@@ -277,3 +282,13 @@ None.
 - ADR 0021: the sentence about `fetch()` keeping mail that never says
   "application" now says what it does.
 - Full suite after the second fixes: 2904 tests OK (29 skipped); scan_secrets clean.
+
+### After the third review (one blocker, 2026-12-14)
+- The receipt guard now counts the "later" wording only when it starts
+  before the assessment phrase in the same sentence (`_asks_now()`), so a
+  request followed by "and if successful you will be invited..." stays an
+  assessment. Four must-stay-assessment tests added; the three
+  conditional-receipt tests pass unchanged.
+- Risks: added that marketing mail naming "application" or "candidate"
+  may be labelled assessment instead of other (label only).
+- Full suite after the third fix: 2904 tests OK (29 skipped); scan_secrets clean.
