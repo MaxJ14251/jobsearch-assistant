@@ -123,19 +123,18 @@ ABOUT_AN_APPLICATION = re.compile(
 INTERVIEW_IN_SUBJECT = re.compile(r"\binterview", re.I)
 _SPACES = re.compile(r"\s+")
 _RECEIPT_RE = re.compile(_RECEIPT, re.I)
-# Conditional or future wording: what happens to some applicants, later.
-_LATER = re.compile(
-    r"\b(?:may|might|could)(?: also)? be (?:asked|invited|required)"
-    r"|\bif (?:you are |you're )?(?:selected|shortlisted|successful|invited)"
-    r"|\bwill be (?:invited|asked|contacted)", re.I)
+# A direct request: what makes an assessment in a receipt a request now,
+# rather than a description of the process ("our process may include a
+# take-home"). Small on purpose (review, 2026-12-14).
+_WEEKDAYS = r"monday|tuesday|wednesday|thursday|friday|saturday|sunday"
+_MONTHS = r"jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec"
+_ASKS_NOW = re.compile(
+    r"\bplease\b|\bwe(?:['\u2019]d| would) like you to\b"
+    r"|\byou(?: are|['\u2019]re) invited\b|\binvite you to\b"
+    r"|\bwithin \d+ (?:days?|hours?)\b"
+    rf"|\bby (?:{_WEEKDAYS}|(?:{_MONTHS})[a-z]*\.? \d|\d{{1,2}}[/.-]\d{{1,2}})"
+    r"|\bbelow\b|\battached\b", re.I)
 _SENTENCE = re.compile(r"(?<=[.!?])\s+|\n")
-
-
-def _asks_now(pattern: re.Pattern[str], sentence: str) -> bool:
-    """The sentence names an assessment, with no conditional before it."""
-    found = pattern.search(sentence)
-    return bool(found) and not any(m.start() < found.start()
-                                   for m in _LATER.finditer(sentence))
 
 
 def about_an_application(subject: str, text: str) -> bool:
@@ -433,14 +432,14 @@ def classify(subject: str, text: str) -> tuple[str, str]:
     blob = f"{subject}\n{_SPACES.sub(' ', text)}"
     for kind, name, pattern, where in RULES:
         if pattern.search(subject if where == "subject" else blob):
-            # A receipt that says an assessment MAY come later, with the
-            # conditional first in the same sentence ("you may be asked to
-            # complete a coding assessment"), is still a receipt; the receipt
-            # rule further down then reads it. "Please complete the assessment,
-            # and if successful you will be invited..." is an assessment
-            # (reviews, 2026-12-14).
+            # In a receipt, an assessment counts only when its own sentence
+            # asks for it now ("please complete...", a deadline, "below");
+            # a receipt that describes the process ("you may be asked to
+            # complete a coding test") is a receipt, read by the receipt rule
+            # further down (reviews, 2026-12-14).
             if name == "assessment" and _RECEIPT_RE.search(blob) and not any(
-                    _asks_now(pattern, s) for s in _SENTENCE.split(blob)):
+                    pattern.search(s) and _ASKS_NOW.search(s)
+                    for s in _SENTENCE.split(blob)):
                 continue
             return kind, name
     return "other", ""

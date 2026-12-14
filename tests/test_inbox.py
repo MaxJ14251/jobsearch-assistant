@@ -267,6 +267,22 @@ class TestClassification(unittest.TestCase):
                        "Complete your exercise to unlock the next lesson.",
                        "Complete your test drive booking today.")
 
+    RECEIPTS_THAT_DESCRIBE_THE_PROCESS = (
+        "We received your application. Shortlisted candidates may be asked to "
+        "complete an online assessment.",
+        "Thank you for applying. You may be asked to complete a coding assessment.",
+        "We received your application. If selected, you will be invited to "
+        "complete a technical challenge.",
+        # Round four of review, 2026-12-14.
+        "We received your application. You will complete a coding test if selected "
+        "for the next stage.",
+        "Thank you for applying. The next step is to complete an online assessment, "
+        "if you are selected.",
+        "Thank you for applying. Our process includes a take-home project if you are "
+        "shortlisted.",
+        "Thank you for applying. Our process may include a take-home assignment.",
+        "Thank you for applying. Candidates who move forward complete a technical test.")
+
     def test_an_assessment_invitation_reads_as_assessment(self):
         """Plan inbox-wrapped-and-assessment, decision 1(a): kind 'other',
         rule 'assessment', and no stage suggested."""
@@ -301,16 +317,13 @@ class TestClassification(unittest.TestCase):
                          "interview")
         self.assertEqual(inbox.classify("Next steps", "Please share your availability; then "
                                         "complete the coding assessment.")[0], "interview")
-        # A receipt that says what may come later stays a receipt.
-        for body in ("We received your application. Shortlisted candidates may be asked to "
-                     "complete an online assessment.",
-                     "Thank you for applying. You may be asked to complete a coding assessment.",
-                     "We received your application. If selected, you will be invited to "
-                     "complete a technical challenge."):
+        # A receipt that describes the process, or what may come later, stays a
+        # receipt.
+        for body in self.RECEIPTS_THAT_DESCRIBE_THE_PROCESS:
             with self.subTest(body=body):
                 self.assertEqual(inbox.classify("Acme Careers", body), ("received", "receipt"))
-        # ...but only when the "later" wording comes first in the assessment's own
-        # sentence.
+        # A receipt whose assessment sentence asks for it now ("please", a
+        # deadline, "below") is an assessment.
         for body in ("Thank you for applying. Congratulations, you have been shortlisted! "
                      "Please complete the HackerRank assessment within 5 days.",
                      "Thank you for applying. Please complete the online assessment by "
