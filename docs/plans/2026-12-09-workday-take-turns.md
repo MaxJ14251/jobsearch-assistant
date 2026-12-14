@@ -162,3 +162,60 @@ ordering by priority would put the same board first every run again.)
   Not checked: which command made the 07:00 UTC poll (part of owner
   decision 1b). Nothing left to refine without that decision: set to
   proposed. Night-shift notes: 6 listed, none new since 2026-12-08.
+
+## Council 2026-12-13
+Reviewed option (a) as written; one debate round (red team NO on round 0,
+YES on round 1).
+
+Votes (final Design):
+- tech-lead: YES - option (a) buildable in about 25 lines of discover.py, a
+  tenant-routed test fake and new tests; meets "Done when" with no extra
+  requests; waits on the owner's a/b/c choice.
+- red-team: YES - the tenant-routed fake makes the existing test independent
+  of timing, key 0 keeps held-over postings first, and back-off keeps one
+  board from leading forever.
+- explorer: YES - medium blast radius: one shared function (four callers)
+  reordering only Workday requests; no missed caller or test.
+- qa-security: YES - low-risk reorder with no new requests; needs the pause
+  reset in each test, stamp-independent tests and a back-off-on-the-third-run
+  test.
+- builder: YES - clear and buildable; about 2-3 hours, 4 files, 4 new tests
+  plus a test-fake rework.
+
+Final Design:
+1. In `tests/test_workday_ratelimit.py`, replace `discover_two`'s call-order
+   fake (`next(it)`) with a Router fake that picks a FakeBoard by the tenant
+   in the URL; the existing assertions stay as they are. Round 0 found that
+   `test_a_first_limit_on_a_detail_request_fails_the_run` would otherwise
+   pass or fail on a one-second clock boundary.
+2. Failing tests first: (a) three fictional boards, a different board asked
+   first in run 2; (b) a board whose last status says "left for the next
+   run" leads the next run (name the exact status text); (c) non-Workday
+   order unchanged; (d) `_workday_turns` unit test with NULL and set stamps;
+   (e) the leading board is backed off on its third run and the next leads.
+   Reset `sources._workday_paused_until` in setUp/tearDown and between runs;
+   never rely on the clock (set stamps directly).
+3. `_workday_turns(con, entries)` in `jsa/discover.py`, called after
+   `load_followed_sources` is appended and before the entry loop. One
+   read-only SELECT of name, last_status, last_polled_at for kind workday,
+   matched by `f"{slug}-workday"`. Reorders only the positions Workday
+   entries hold, key: (0 if "left for the next run" in last_status, else 1
+   if never polled, else 2; then last_polled_at; then file order).
+4. Unchanged: `_workday_send`, `WORKDAY_PAUSE_S`, `next_try`, `BACKOFF_*`.
+   At most one limit per run, no new requests.
+5. CHANGELOG line; dated note on ADR 0009 with the before count, that
+   back-off will rarely skip with about 12 runs between turns, and that the
+   "Done when" check compares each daily run with the poll just before it
+   in `sources`.
+
+Size: major (4 files, over 50 lines, ADR 0009 under protected
+`docs/decisions/`). The built branch goes to the owner as a draft PR.
+Open majors: none. Dissent: none.
+Minor notes: a shared constant for the "left for the next run" text would
+be safer than matching the wording; the helper repeats a by-name
+`last_polled_at` lookup that `companies.py` also does.
+
+Not approved by the council: owner decision 1 is open. Council
+recommendation: the design for (a) is sound and ready; the choice between
+(a), (b) and (c) is the owner's. The owner says "approve plan
+workday-take-turns" (option a) or picks b or c.
