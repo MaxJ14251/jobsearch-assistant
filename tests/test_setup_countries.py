@@ -77,7 +77,8 @@ class TestThePage(Folder):
         html = self.c.get("/setup").text
         self.assertIn("Countries to follow (besides your home country)", html)
         values = [re.search(r'value="([A-Z]+)"', b).group(1) for b in self.boxes(html)]
-        self.assertEqual(values, [c for c in countries.codes() if c != "US"])
+        others = [c for c in countries.codes() if c != "US"]
+        self.assertEqual(values, sorted(others, key=lambda c: countries.get(c).NAME))
         for code in values:
             self.assertIn(countries.get(code).NAME, html)
         self.assertFalse(any("checked" in b for b in self.boxes(html)))

@@ -42,10 +42,12 @@ def _home_code(draft: dict | None) -> str:
 
 def _follow_choices(draft: dict | None) -> list[tuple[str, str]]:
     """(code, name) for every pack but the home one: setup's "Countries to
-    follow" boxes (plan setup-countries-to-follow, 2026-12-14)."""
+    follow" boxes (plan setup-countries-to-follow, 2026-12-14). By name:
+    in code order "United Kingdom" (GB) sat between Germany and Ireland."""
     from .. import countries
     home = _home_code(draft)
-    return [(c, countries.get(c).NAME) for c in countries.codes() if c != home]
+    return sorted(((c, countries.get(c).NAME) for c in countries.codes() if c != home),
+                  key=lambda pair: pair[1])
 
 
 def _also_shown(prefs: dict) -> list[str]:
