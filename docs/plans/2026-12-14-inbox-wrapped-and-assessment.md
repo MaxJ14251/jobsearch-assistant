@@ -1,5 +1,5 @@
 # Plan: The inbox reads a wrapped line, and says when an assessment is due
-Status: built on fix/inbox-wrapped-assessment (cddda39)
+Status: built on fix/inbox-wrapped-assessment (b4226d1)
 Refinement passes: 1
 Proposed: 2026-12-14
 Approved: 2026-12-14 (owner, by voice in the session: "yes to both", the plan and decision 4)
@@ -292,3 +292,18 @@ None.
 - Risks: added that marketing mail naming "application" or "candidate"
   may be labelled assessment instead of other (label only).
 - Full suite after the third fix: 2904 tests OK (29 skipped); scan_secrets clean.
+
+### After the fourth review (guard replaced, 2026-12-14)
+- The receipt guard is replaced, not patched: `_LATER` and `_asks_now()`
+  are gone. When the mail has a receipt phrase, the assessment wins only
+  if the assessment phrase's own sentence has a direct-request cue
+  (`_ASKS_NOW`): "please", "we'd/we would like you to", "you are/you're
+  invited", "invite you to", "within N days/hours", "by <weekday or
+  date>", "below", "attached". With no receipt phrase the rule is
+  unchanged.
+- Five receipts that describe the process added as must-stay-receipt
+  tests; all five failed on 53e3f58 and pass now. The three earlier
+  conditional receipts and all eight must-stay-assessment sentences pass
+  unchanged.
+- ADR 0021's sentence on the guard rewritten to match.
+- Full suite after the fourth fix: 2904 tests OK (29 skipped); scan_secrets clean.
