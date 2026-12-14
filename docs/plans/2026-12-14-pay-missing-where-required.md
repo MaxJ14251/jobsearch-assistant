@@ -215,3 +215,39 @@ None.
   it does not change. Fixed step 1 to the exact sourced rows, moved the
   wording to Owner decisions. Marked proposed: every step names real
   code, the baseline is measured, every remaining claim has a source.
+
+## Council 2026-12-14
+Reviewed by the council chair (scheduled run). Revision rounds: 0 (the red team raised no blockers).
+
+Votes:
+- tech-lead: NO - design buildable and meets "Done when" except the job-page wording; votes NO only because four Owner decisions are open (procedural, not feasibility).
+- red-team: YES - no open blockers; buildable and rule-safe; owner decisions still gate approval.
+- explorer: YES - large blast radius by rule (scoring) but additive and text-only; add the `jsa matches` caller to the plan.
+- qa-security: YES - score-neutral and sourced; no veto; needs the named tests below.
+- builder: YES - clear and buildable, about 2-3 hours, about 8 files, about 8 new tests.
+
+Result: 4/5 YES, not unanimous. Not approved; and with four open Owner decisions it waits for the owner whatever the vote.
+
+Final Design (tech lead, round 0):
+1. Data: `jsa/resources/data/us/us_pay_disclosure.csv` (the 5 US rows of step 1) and `jsa/resources/data/ca/ca_pay_disclosure.csv` (the BC row), columns as step 2. Add `resources/data/*/*.csv` to package-data in `pyproject.toml` (only `*/*.gz` ships today, so without it an installed copy silently does nothing).
+2. Helper `pay_rule_applies(location, remote_col)` in `jsa/scoring.py` beside `pay_score`: loads the pack's CSV through a cache keyed by country code (missing or bad file gives an empty set, never raises; empty start date and threshold allowed); runs `places.parse`; True only if the job is not remote, `placement.remote` is false, `places` is non-empty, `unplaced` is empty, and every `place.state` is in the statewide set. `Place.state` is a `SUBDIVISIONS` code ("NY", "CA", "BC"), checked by the explorer at `places.py:226-230`.
+3. Call site `jsa/scoring.py:804-814`, after the other-currency branch, only when `elsewhere is None` and `pay is None`: append "; postings here usually must state it" to the same `p_reason` string. No new list entry (`card.html:26` aligns parts with reasons by index). `pay_score`'s signature unchanged (`tests/country_baseline.py` calls it).
+4. Tests in `tests/test_scoring.py`: the six Done-when cases; CSV rows each have URL and read date; region codes exist as parser `state` values; exact score equality helper-off vs on; reasons list length unchanged.
+5. `tests/test_salary.py:326-327` asserts the old exact string for a San Diego onsite job and will break: relax to a prefix match.
+6. CHANGELOG line; dated note on ADR 0001 with the re-measured count.
+
+Size: major (about 8 files, about 100 lines, protected paths `pyproject.toml` and `docs/decisions/`). Branch would be `plan/pay-missing-where-required`.
+
+Open majors (for the builder and the owner):
+- The plan's Goal and step 5 say "card and the job page", but `job.html` shows no score reasons; the words reach the card (and `jsa matches`) only. Either drop "job page" or the owner accepts template work.
+- The `jsa matches` CLI (`cli.py:570-571`) prints stored reasons and is not in the plan; it gets the new words too.
+- The NYC row is dead data (New York State already covers it); record it as informational only.
+- Stored reasons change only on rescore.
+
+Tests qa-security asks for: "Vancouver, BC" under the US pack and "Sacramento, CA" under the CA pack give no flag; the cache is cleared on a pack switch; empty or None location and an empty place list return False (`all([])`); "Remote (WA)" returns False; a missing or BOM-prefixed CSV does not raise; `country_switch_before.json` unchanged; a fresh-clone check that the CSVs ship.
+
+Minors: the loader repeats the `places`/`roles` data-file pattern (reuse the pack's `DATA`); prefer a shared constant for the reason text.
+
+Dissent: tech-lead's NO (owner decisions open). Red team's counter-proposal: park until the owner answers the reach question (0 of 19 strong no-pay matches today).
+
+Council recommendation to the owner: the design is sound. Build it only if you want the note on all postings (105 of 583 open no-pay postings), not just strong matches. Otherwise park it.
