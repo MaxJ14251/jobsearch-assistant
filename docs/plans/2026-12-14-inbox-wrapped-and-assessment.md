@@ -199,3 +199,32 @@ None.
   an assessment counts as heard back).
 - Decision 4: yes. The builder may run `tools/measure_inbox.py` against the
   owner's mailbox, read-only (BODY.PEEK), counts only, before and after.
+
+## Build notes (builder, 2026-12-14)
+- Steps 1-2: `classify()` collapses whitespace in subject and text before
+  the rules run. Test `test_a_phrase_broken_across_lines_reads_the_same`
+  splits every phrase of every spaced rule at every break point with "\n",
+  "\r\n", double space and a mixed break: 351 subtests failed before, all
+  pass after. Receipt-subject still wins over the softer interview phrases.
+- Steps 3-4: rule `("other", "assessment", ..., "all")` placed after the
+  interview "invitation" rule and before the plain "receipt" rule;
+  `fetch()` keeps an `other` with rule `assessment` without the
+  "application" word check. Tests: six invitation variants (one wrapped),
+  `suggest()` None, and the non-cases (receipt "complete your
+  application", rejection "after reviewing your assessment", interview
+  invitations that mention an assessment later, "self-assessment" alone),
+  plus a fetch test that stores it with no stage moved.
+- Step 5: `replies.html` shows "assessment" for rule `assessment`.
+  `outcomes.py` unchanged (decision 3); said so on ADR 0021.
+- Full suite: 2900 tests OK (29 skipped); scan_secrets clean.
+- Step 6 (decision 4: yes): `tools/measure_inbox.py`, read-only, counts
+  only. Before (main's code): 54 stored, 5 found again, 0 read
+  differently. After (this branch's code): 54, 5, 0. Recorded on ADR 0021.
+- Deviation: the plan said no Replies page test existed and put the new
+  one in `tests/test_web.py`; one does exist (`TestTheDashboard` in
+  `tests/test_inbox.py`), so the new page test went there, beside its
+  fixtures. `test_no_body_is_stored` still passes.
+- Left open: only 5 of 54 stored replies are found again by Message-ID,
+  so the mailbox measure says little; why was not investigated (it would
+  mean looking past counts). Not verified in the browser pane; the page
+  label is covered by the test only.

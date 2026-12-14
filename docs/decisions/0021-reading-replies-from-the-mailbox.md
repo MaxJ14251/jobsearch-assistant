@@ -126,3 +126,37 @@ one as a rejection, which the owner had acted on as one (2026-10-13).
 The sample is small and holds no real interview or offer yet, so it says
 nothing about those rules beyond the receipt case. Re-run the tool after
 the first of each.
+
+## Wrapped lines and assessments, 2026-12-14
+
+Plan `docs/plans/2026-12-14-inbox-wrapped-and-assessment.md`.
+
+- `classify()` now collapses runs of whitespace (line breaks, CRLF, extra
+  spaces) in the subject and text before the rules run, so a phrase the
+  mail wraps mid-way reads the same as unwrapped. `text_of()` and
+  `match()` are unchanged.
+- A new rule, `assessment`, reads an invitation to complete an assessment,
+  coding challenge or take-home. It is stored as kind `other` with rule
+  `assessment` (no schema change), suggests no stage, and the Replies page
+  shows it as "assessment". It runs after the rejection, offer, interview
+  and receipt-subject rules, so those still win. `fetch()` keeps it even
+  when the mail never says "application" (the employer is already
+  matched). No deadline words are kept: the store still has no body text.
+- An assessment counts as hearing back in `jsa outcomes` with no change:
+  `outcomes.py` counts every reply that is not a receipt and not dismissed.
+
+Measured with `tools/measure_inbox.py` (owner's say-so; read-only,
+BODY.PEEK, counts only), before the change and after it on the build
+branch's code:
+
+| | before | after |
+|---|---|---|
+| stored replies | 54 | 54 |
+| found again in the mailbox by Message-ID | 5 | 5 |
+| read differently by today's rules | 0 | 0 |
+
+So no stored reply's reading changes; only 5 of 54 could be re-read, which
+limits what this says. Why 49 were not found again was not investigated
+(the tool reports only counts). The change is held by fictional fixture
+tests in `tests/test_inbox.py`. Stored replies keep their kind; the change
+applies to mail read by the next `jsa inbox` run.

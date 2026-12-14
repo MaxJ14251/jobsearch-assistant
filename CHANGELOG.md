@@ -8,6 +8,11 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **Replies reads wrapped lines and spots assessments.** `jsa inbox` reads
+  a rejection, offer, interview or receipt phrase even when the mail breaks
+  the line in the middle of it, and the Replies page shows an invitation to
+  an assessment, coding challenge or take-home as "assessment". It
+  suggests no stage; you still confirm or dismiss every reply.
 - **Matches and Turbo cards say more about the posting.** A posting with
   almost no description (the same rule drafting and prep warn by) carries
   "short posting: the score has little to go on", and a saved job whose
