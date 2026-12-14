@@ -65,6 +65,10 @@ sources:
     hq: London
     priority: 2
     verified: true          # 58 listings
+    # Switched off 2026-12-13: its Ashby board answers 404, and so do the
+    # same token on Greenhouse and Lever (one request each). Turn it back
+    # on, or point it at the new board, when one is found.
+    enabled: false
 
   - company: Wayve
     slug: wayve
