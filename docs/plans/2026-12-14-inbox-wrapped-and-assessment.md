@@ -1,5 +1,5 @@
 # Plan: The inbox reads a wrapped line, and says when an assessment is due
-Status: approved
+Status: built on fix/inbox-wrapped-assessment (7236508)
 Refinement passes: 1
 Proposed: 2026-12-14
 Approved: 2026-12-14 (owner, by voice in the session: "yes to both", the plan and decision 4)
@@ -177,6 +177,14 @@ None.
   skipped). Old replies keep their stored kind.
 - Undo: revert the commit. Under decision 1(a) there is no schema change
   to undo.
+- An interview phrase beats an assessment invitation, by design: a mail
+  that says "phone screen" or "your availability" and also asks for a
+  coding assessment reads as an interview (added after review, 2026-12-14).
+- Marketing mail from a matched employer that names "application" or
+  "candidate" and uses assessment wording may be labelled "assessment"
+  rather than "other". It was already stored as `other` on main, so only
+  the label changes; the heard-back count does not (added after the third
+  review, 2026-12-14).
 - US results: untouched (inbox only; no scoring, discovery or Pipeline
   logic changes).
 
@@ -199,3 +207,116 @@ None.
   an assessment counts as heard back).
 - Decision 4: yes. The builder may run `tools/measure_inbox.py` against the
   owner's mailbox, read-only (BODY.PEEK), counts only, before and after.
+
+## Build notes (builder, 2026-12-14)
+- Steps 1-2: `classify()` collapses whitespace in subject and text before
+  the rules run. Test `test_a_phrase_broken_across_lines_reads_the_same`
+  splits every phrase of every spaced rule at every break point with "\n",
+  "\r\n", double space and a mixed break: 351 subtests failed before, all
+  pass after. Receipt-subject still wins over the softer interview phrases.
+- Steps 3-4: rule `("other", "assessment", ..., "all")` placed after the
+  interview "invitation" rule and before the plain "receipt" rule;
+  `fetch()` keeps an `other` with rule `assessment` without the
+  "application" word check. Tests: six invitation variants (one wrapped),
+  `suggest()` None, and the non-cases (receipt "complete your
+  application", rejection "after reviewing your assessment", interview
+  invitations that mention an assessment later, "self-assessment" alone),
+  plus a fetch test that stores it with no stage moved.
+- Step 5: `replies.html` shows "assessment" for rule `assessment`.
+  `outcomes.py` unchanged (decision 3); said so on ADR 0021.
+- Full suite: 2900 tests OK (29 skipped); scan_secrets clean.
+- Step 6 (decision 4: yes): `tools/measure_inbox.py`, read-only, counts
+  only. Before (main's code): 54 stored, 5 found again, 0 read
+  differently. After (this branch's code): 54, 5, 0. Recorded on ADR 0021.
+- Deviation: the plan said no Replies page test existed and put the new
+  one in `tests/test_web.py`; one does exist (`TestTheDashboard` in
+  `tests/test_inbox.py`), so the new page test went there, beside its
+  fixtures. `test_no_body_is_stored` still passes.
+- Left open: only 5 of 54 stored replies are found again by Message-ID,
+  so the mailbox measure says little; why was not investigated (it would
+  mean looking past counts). Not verified in the browser pane; the page
+  label is covered by the test only.
+
+### After review (reviewer FAIL, 2026-12-14)
+- Blocker fixed: the assessment rule was too wide, and with the `fetch()`
+  exception it stored an employer's newsletter wording as a pending
+  assessment (which `outcomes` counts as heard back). The rule now needs a
+  verb (complete, take, invited to, invitation to) and a qualifier
+  (online, coding, technical, programming or a platform name) before
+  assessment/challenge/exercise/test; or a platform name right before
+  assessment/challenge/test; or "take-home" followed by
+  assignment/exercise/project/challenge/test. Platforms: HackerRank,
+  CodeSignal, Codility, HackerEarth, TestGorilla, Karat, CoderPad,
+  Qualified.io, CodinGame. The plan's own example ("complete the
+  HackerRank assessment") now reads assessment. The bare "online
+  assessment" phrase was dropped. The `fetch()` exception is kept, since
+  every review probe is now skipped (new fetch tests check each one,
+  beside the product-news test).
+- Medium fixed: a receipt body that says what may come later
+  ("shortlisted candidates", "may be asked", "if selected ... will be
+  invited") now reads `received`, not assessment, via a guard in
+  `classify()`. A receipt that plainly asks for an assessment still reads
+  assessment.
+- Low fixed: the wrapped-phrase test now covers "invite you to (a)
+  conversation" / "to interview" and all twenty "schedule a/an/your/some
+  time/call/chat/interview/conversation" forms.
+- The mailbox measure was not re-run (the coordinator said not to).
+- Full suite after the fixes: 2902 tests OK (29 skipped); scan_secrets clean.
+
+### After the second review (reviewer FAIL, 2026-12-14)
+- `fetch()` exception removed: an assessment is kept only if
+  `about_an_application()` is true or the sender passes the existing
+  `is_hiring_sender()`. Seven more newsletter probes from a matched
+  employer's news address are skipped (the test also checks each was
+  matched first, then skipped). Positive fetch tests: an assessment that
+  says "candidate", the HackerRank sentence with "your application", and
+  one from a hiring system.
+- Karat dropped from the platform list ("18 karat test kit").
+- Receipt guard narrowed: it applies only when the "later" wording is in
+  the same sentence as the assessment phrase, and bare "shortlisted" and
+  "successful/selected candidates" are gone from it. Two must-stay-
+  assessment tests added. One existing conditional-receipt test relied on
+  bare "shortlisted": its wording changed to "Shortlisted candidates may be
+  asked to complete an online assessment."
+- Risks: added that an interview phrase beats an assessment, by design.
+- ADR 0021: the sentence about `fetch()` keeping mail that never says
+  "application" now says what it does.
+- Full suite after the second fixes: 2904 tests OK (29 skipped); scan_secrets clean.
+
+### After the third review (one blocker, 2026-12-14)
+- The receipt guard now counts the "later" wording only when it starts
+  before the assessment phrase in the same sentence (`_asks_now()`), so a
+  request followed by "and if successful you will be invited..." stays an
+  assessment. Four must-stay-assessment tests added; the three
+  conditional-receipt tests pass unchanged.
+- Risks: added that marketing mail naming "application" or "candidate"
+  may be labelled assessment instead of other (label only).
+- Full suite after the third fix: 2904 tests OK (29 skipped); scan_secrets clean.
+
+### After the fourth review (guard replaced, 2026-12-14)
+- The receipt guard is replaced, not patched: `_LATER` and `_asks_now()`
+  are gone. When the mail has a receipt phrase, the assessment wins only
+  if the assessment phrase's own sentence has a direct-request cue
+  (`_ASKS_NOW`): "please", "we'd/we would like you to", "you are/you're
+  invited", "invite you to", "within N days/hours", "by <weekday or
+  date>", "below", "attached". With no receipt phrase the rule is
+  unchanged.
+- Five receipts that describe the process added as must-stay-receipt
+  tests; all five failed on 53e3f58 and pass now. The three earlier
+  conditional receipts and all eight must-stay-assessment sentences pass
+  unchanged.
+- ADR 0021's sentence on the guard rewritten to match.
+- Full suite after the fourth fix: 2904 tests OK (29 skipped); scan_secrets clean.
+
+### After the fifth review (reviewer's minimal fix applied, 2026-12-14)
+- The cue could sit anywhere in the sentence ("Please note our process
+  may include a take-home assignment" read as an assessment). Applied the
+  reviewer's fix as given: `_ASKS_NOW` replaced by `_ASKED_BEFORE` (a
+  request word right before the assessment phrase, or the sentence start)
+  and `_ASKED_AFTER` ("is/are below/attached" right after it), checked per
+  match by `_asks_now()`. The only change from the given text: the curly
+  apostrophe is written `\u2019` so the source stays ASCII.
+- Five more must-stay-receipt sentences and three more
+  must-stay-assessment sentences; earlier ones all pass unchanged.
+- ADR 0021's sentence on the guard rewritten to match.
+- Full suite after the fifth fix: 2904 tests OK (29 skipped); scan_secrets clean.
