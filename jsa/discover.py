@@ -295,7 +295,6 @@ def discover(
     upgraded = db.upgrade(db_path) if db_path else db.upgrade()
 
     con = db.connect(db_path) if db_path else db.connect()
-    entries = _workday_turns(con, entries)
     reports: list[SourceReport] = []
     # Whether the Workday limit met this run (which pauses every later
     # Workday board) was already reported; None until one is met.
@@ -304,6 +303,7 @@ def discover(
         reports.append(SourceReport("(tracker)", "schema",
                                     "upgraded: " + ", ".join(upgraded)))
     try:
+        entries = _workday_turns(con, entries)
         for entry in entries:
             company = entry["company"]
             kind = entry.get("kind", "?")

@@ -401,6 +401,30 @@ class TestWorkdayTakeTurns(unittest.TestCase):
         # The input list is not changed.
         self.assertEqual([e["slug"] for e in entries], list("abcde"))
 
+    def test_a_full_run_keeps_a_non_workday_entry_in_its_place(self):
+        # File order: Workday Alpha, a non-Workday board, Workday Beta. Beta
+        # was asked longer ago, so it leads; the other board stays second.
+        from jsa.sources import FetchResult
+        self.stamp("alpha-workday", "ok", "2026-12-10T00:00:00Z")
+        self.stamp("beta-workday", "ok", "2026-12-01T00:00:00Z")
+        wd = {**ENTRY, "verified": True}
+        extra = [{**wd, "tenant": "alpha", "company": "Alpha", "slug": "alpha"},
+                 {"kind": "greenhouse", "board": "plain", "company": "Plain",
+                  "slug": "plain", "verified": True},
+                 {**wd, "tenant": "beta", "company": "Beta", "slug": "beta"}]
+        asked: list[str] = []
+
+        def plain(entry):
+            asked.append(entry["slug"])
+            return FetchResult(True, [], "ok")
+
+        with mock.patch.dict(sources.FETCHERS, {"greenhouse": plain}):
+            reports, router = self.run_discover(
+                {"alpha": FakeBoard(), "beta": FakeBoard()}, (), extra)
+        self.assertEqual([r.company for r in reports], ["Beta", "Plain", "Alpha"])
+        self.assertEqual(router.asked, ["beta", "alpha"])
+        self.assertEqual(asked, ["plain"])
+
     def test_a_backed_off_leader_is_skipped_and_the_next_board_leads(self):
         from datetime import datetime, timedelta, timezone
 
