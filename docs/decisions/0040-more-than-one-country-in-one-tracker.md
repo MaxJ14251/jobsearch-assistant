@@ -104,3 +104,11 @@ with the same quarter rule for its boards. On a copy of the owner's tracker,
 10 postings ("Frankfurt", "Stuttgart", "Düsseldorf") are decided DE instead
 of unknown. With `also_countries: [CA, GB, DE]` only those 10 move to the
 German view, and nothing else changes.
+
+## Note, 2026-12-13 (the Netherlands)
+
+The Netherlands can be followed the same way (`also_countries: [NL]`, ADR
+0044), with the same quarter rule for its boards. On a copy of the owner's
+tracker, "The Hague" is decided NL instead of unknown, and "Delft, NL" NL
+instead of CA. With `also_countries: [CA, GB, NL]` only those 2 move to the
+Dutch view, and nothing else changes.

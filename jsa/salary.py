@@ -87,6 +87,13 @@ def _patterns(code: str) -> SimpleNamespace:
     month_after = (r"^[^\d\n.;,]{0,20}?(?<!\w)(?:" + "|".join(months) + r")(?!\w)"
                    if months else r"(?!)")
     vetoes = getattr(pack, "PAY_VETO", ())
+    # For a pack with MIXED_DECIMALS only: the Dutch whole amount "4.000,-",
+    # its words for "to" between two figures ("tot", "bis"), and its hour and
+    # month words as units after a single figure ("€ 18,50 per uur",
+    # "€4.000,- per maand"; ADR 0044).
+    whole = r"(?:,[-–])?" if mixed else ""
+    joins = "".join(rf"(?i:\b{w}\b)|" for w in getattr(pack, "RANGE_WORDS", ())) if mixed else ""
+    mixed_units = ("|" + "|".join(hours + months)) if mixed and (hours or months) else ""
     # "monatliches Fix-Gehalt von 3.500,00 €", "Verdiene monatlich rund
     # 4.300 € brutto": the month said before the figure, in its own sentence.
     month_before = (r"(?<!\w)(?:" + "|".join(months) + r")\w*[^\d\n.;,"
@@ -104,9 +111,9 @@ def _patterns(code: str) -> SimpleNamespace:
         pack_veto=re.compile(r"(?<!\w)(?:" + "|".join(vetoes) + ")" if vetoes else r"(?!)",
                              re.I),
         range=re.compile(
-            sym + r"\s?" + number + r"\s?([kK])?"
-            + rf"(?:\s?(?:{cur}|{low}))?\s*(?:-|–|—|[Tt][Oo])\s*(?:{cur}\s*)?{sym}?\s?"
-            + number + r"\s?([kK])?"),
+            sym + r"\s?" + number + whole + r"\s?([kK])?"
+            + rf"(?:\s?(?:{cur}|{low}))?\s*(?:-|–|—|{joins}[Tt][Oo])\s*(?:{cur}\s*)?{sym}?\s?"
+            + number + whole + r"\s?([kK])?"),
         # Wording that says the number is pay. Checked in the text just before
         # the range, which is where "Pay Range:" sits even when a level name
         # intervenes.
@@ -120,7 +127,7 @@ def _patterns(code: str) -> SimpleNamespace:
         # A b followed by a lowercase letter starts a word: "£27,700 base" is
         # no billions (Deliveroo's shape, ADR 0041). k and m read as before,
         # so "$95kUSD" and "$90kpa" still do.
-        single=re.compile(sym + r"\s?" + number + r"\s?([kKmM]|[bB](?![a-z]))?" + end),
+        single=re.compile(sym + r"\s?" + number + whole + r"\s?([kKmM]|[bB](?![a-z]))?" + end),
         single_cue=re.compile(
             r"\b(pay|salary|compensation|wage|rate|earnings|ote|starting at|zone \d"
             + cue_extra + r")\b" + rf"[^{sym}.]{{0,40}}$",
@@ -133,7 +140,7 @@ def _patterns(code: str) -> SimpleNamespace:
             + r"[^.]{0,80}?\bmaximum\b[^.$]{0,20}?" + sym + r"\s?" + number, re.I),
         unit_after=re.compile(
             rf"^\s?(?:{low})?\s?(?:/\s?h(?:ou)?r\b|per\s+hour|an\s+hour|/\s?year|"
-            r"per\s+year|annually|a\s+year" + unit_extra + ")",
+            r"per\s+year|annually|a\s+year" + unit_extra + mixed_units + ")",
             re.I),
     )
 
@@ -497,6 +504,7 @@ def _eu_patterns(code: str) -> SimpleNamespace:
     money = (r"\s?(?:" + re.escape(pack.CURRENCY_SYMBOL) + "|" + re.escape(pack.CURRENCY)
              + r"\b)")
     figure = _MIXED_NUMBER + r"\s?([kK])?"
+    code_word = re.escape(pack.CURRENCY)
     joins = "|".join(getattr(pack, "RANGE_WORDS", ())) or r"(?!)"
     words = getattr(pack, "PAY_WORDS", ()) + getattr(pack, "HOUR_WORDS", ()) \
         + getattr(pack, "MONTH_WORDS", ())
@@ -504,6 +512,13 @@ def _eu_patterns(code: str) -> SimpleNamespace:
         range=re.compile(figure + rf"(?:{money})?\s*(?:-|–|—|{joins})\s*"
                          + figure + money + r"(?!\w)", re.I),
         single=re.compile(r"(?<![\d.,])" + figure + money + r"(?!\w)", re.I),
+        # The code written before the figure: "EUR 84.000 and 99.000 gross
+        # per year", "EUR 60,000 - EUR 70,000" (ADR 0044). The symbol before
+        # it is the English reader's.
+        pre_range=re.compile(rf"(?<!\w){code_word}\s?" + figure
+                             + rf"\s*(?:-|–|—|\band\b|\bto\b|{joins})\s*(?:{code_word}\s?)?"
+                             + figure + r"(?![\w.,]\d)", re.I),
+        pre_single=re.compile(rf"(?<!\w){code_word}\s?" + figure + r"(?![\w.,]?\d)", re.I),
         cue=re.compile(r"(?<!\w)(?:" + "|".join(getattr(pack, "PAY_CUES", ()) or ["(?!)"])
                        + r")(?!\w)", re.I),
         unit=re.compile(r"^[^\d\n;]{0,20}?(?<!\w)(?:" + "|".join(words or ["(?!)"])
@@ -522,14 +537,18 @@ def _european(text: str):
     rx, words = _eu_patterns(_pack().CODE), _rx()
     annual_bounds, hourly_bounds = _bounds("year"), _bounds("hour")
     found, taken = [], []
-    for m in rx.range.finditer(text):
-        found.append((m, _amount(m.group(1), m.group(2)),
-                      _amount(m.group(3), m.group(4) or m.group(2))))
-        taken.append((m.start(), m.end()))
-    for m in rx.single.finditer(text):
-        if not any(a <= m.start() < b for a, b in taken):
-            value = _amount(m.group(1), m.group(2))
-            found.append((m, value, value))
+    for pattern in (rx.range, rx.pre_range):
+        for m in pattern.finditer(text):
+            if not any(a <= m.start() < b for a, b in taken):
+                found.append((m, _amount(m.group(1), m.group(2)),
+                              _amount(m.group(3), m.group(4) or m.group(2))))
+                taken.append((m.start(), m.end()))
+    for pattern in (rx.single, rx.pre_single):
+        for m in pattern.finditer(text):
+            if not any(a <= m.start() < b for a, b in taken):
+                value = _amount(m.group(1), m.group(2))
+                found.append((m, value, value))
+                taken.append((m.start(), m.end()))
     for m, low, high in sorted(found, key=lambda f: f[0].start()):
         before = text[max(0, m.start() - SINGLE_CUE_WINDOW):m.start()]
         after = text[m.end():m.end() + 30]

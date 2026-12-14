@@ -16,10 +16,10 @@ from contextvars import ContextVar
 from types import ModuleType
 from typing import Iterator
 
-from . import ca, de, gb, ie, us
+from . import ca, de, gb, ie, nl, us
 
 PACKS: dict[str, ModuleType] = {us.CODE: us, ca.CODE: ca, gb.CODE: gb, ie.CODE: ie,
-                               de.CODE: de}
+                               de.CODE: de, nl.CODE: nl}
 DEFAULT = us.CODE
 # Codes people type that mean a pack under its ISO code: "UK" is the United
 # Kingdom's everyday code, GB its ISO one (ADR 0041).

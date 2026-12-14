@@ -344,8 +344,8 @@ LANGUAGE_TAG = ("German", r"\b(?:der|die|das|und|ist|mit|für|fur|wir|sie|nicht|
 # A German number: +49 (optionally "(0)") or a leading 0, an area code, then
 # the rest with spaces or hyphens ("030 5550 1234", "+49 151 5550 1234",
 # "030/5550123"). Not a month and year span: "01/2020-03/2023".
-CONTACT_PHONE = (r"(?<![\w+/.])(?:\+49[\s.-]?(?:\(0\)\s?)?|\(?0)\d{1,5}\)?"
-                 r"(?:[\s/-]{1,3})?\d(?:[\s-]?\d){4,10}(?![\d/]|\.\d)")
+CONTACT_PHONE = (r"(?<![\w+/.])(?<!\d-)(?:\+49[\s.-]?(?:\(0\)\s?)?|\(?0)\d{1,5}\)?"
+                 r"(?:[\s/-]{1,3})?\d(?:[\s-]?\d){4,10}(?![\d/]|\.\d|-\d)")
 # A PLZ before its town: "99999 Lindau".
 CONTACT_POSTAL = r"(?<![\w/.@-])\d{5}(?= [A-ZÄÖÜ])"
 CONTACT_CITY_REGION = (

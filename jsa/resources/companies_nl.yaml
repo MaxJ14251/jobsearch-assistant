@@ -1,0 +1,125 @@
+# Employers for a Dutch profile (country: NL; ADR 0044).
+#
+# The US list (companies.yaml) is the US pack's starter list; Canada's, the
+# UK's, Ireland's and Germany's are companies_ca.yaml, companies_gb.yaml,
+# companies_ie.yaml and companies_de.yaml; this is the Dutch pack's. A clone
+# working in the Netherlands reads and `jsa verify --write`s this file; an
+# installed copy is seeded from it. A profile elsewhere that also follows the
+# Netherlands reads it too (ADR 0040).
+#
+# How these were chosen (plan 2026-12-13-country-netherlands): Dutch-
+# headquartered employers and large Dutch offices were tried on Greenhouse,
+# Lever and Ashby; these answered with postings located in the Netherlands
+# that day (2026-12-13). Each board's token is the company's own name, and
+# its postings name the company.
+#
+# Following a country reads every posting on its boards, and the postings
+# elsewhere land in the home view. So a board is on only when at least a
+# quarter of its postings that day were in the Netherlands; the rest are
+# listed off (enabled: false) for a person to turn on (ADR 0044). The count
+# after each is the Dutch postings and the listings that day, in every
+# country.
+#
+# Adzuna's Dutch API comes last. It is read only for a Dutch home, with the
+# same keys as the UK's (ADR 0044). No other aggregator qualifies: UWV has no
+# API of all vacancies, and Nationale Vacaturebank, EURES, Jooble and
+# Careerjet none for this use.
+#
+# Fields by kind:
+#   greenhouse/lever/ashby   board
+#   adzuna_nl                none: asked about your titles and towns, keys in .env
+
+sources:
+
+  - company: Adyen
+    slug: adyen
+    kind: greenhouse
+    board: adyen
+    hq: Amsterdam
+    priority: 2
+    verified: true          # 72 of 237 listings in the Netherlands
+
+  - company: Mollie
+    slug: mollie
+    kind: ashby
+    board: mollie
+    hq: Amsterdam
+    priority: 2
+    verified: true          # 23 of 49 listings in the Netherlands
+
+  - company: Insify
+    slug: insify
+    kind: lever
+    board: insify
+    hq: Amsterdam
+    priority: 2
+    verified: true          # 17 of 17 listings in the Netherlands
+
+  - company: Catawiki
+    slug: catawiki
+    kind: greenhouse
+    board: catawiki
+    hq: Amsterdam
+    priority: 2
+    verified: true          # 15 of 26 listings in the Netherlands
+
+  - company: Polarsteps
+    slug: polarsteps
+    kind: ashby
+    board: polarsteps
+    hq: Amsterdam
+    priority: 2
+    verified: true          # 6 of 6 listings in the Netherlands
+
+  # ==========================================================================
+  # Listed off: under a quarter of their postings in the Netherlands that
+  # day, or postings this app cannot place.
+  # ==========================================================================
+
+  - company: DEPT
+    slug: dept
+    kind: greenhouse
+    board: dept
+    hq: Amsterdam
+    priority: 2
+    enabled: false
+    verified: true          # 38 of 206 listings in the Netherlands
+
+  - company: Databricks
+    slug: databricks
+    kind: greenhouse
+    board: databricks
+    hq: San Francisco
+    priority: 2
+    enabled: false
+    verified: true          # 34 of 801 listings in the Netherlands
+
+  - company: Elastic
+    slug: elastic
+    kind: greenhouse
+    board: elastic
+    hq: Amsterdam
+    priority: 2
+    enabled: false
+    verified: true          # 4 of 341 listings in the Netherlands
+
+  - company: myTomorrows
+    slug: mytomorrows
+    kind: ashby
+    board: mytomorrows
+    hq: Amsterdam
+    priority: 2
+    enabled: false
+    verified: true          # 4 listings; its 2 Dutch ones say "Amsterdam HQ", which is not placed
+
+  # ==========================================================================
+  # Aggregator: Adzuna's Dutch API (a Dutch home only).
+  # ==========================================================================
+
+  - company: Adzuna
+    slug: adzuna-nl
+    kind: adzuna_nl
+    careers_url: https://www.adzuna.nl
+    hq: nationwide
+    priority: 3
+    verified: true

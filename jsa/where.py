@@ -197,7 +197,19 @@ def _places_something(pack, text: str) -> bool:
             bits = [_bare(b) for b in part.split(",") if b.strip()]
             if len(bits) > 1 and all(b in large for b in bits):
                 return True
+            # "Amsterdam, Rotterdam": one large city and the rest the pack's
+            # own places, for a pack that opts in (the Netherlands, ADR 0044).
+            if (len(bits) > 1 and getattr(pack, "CLAIM_TOWN_LIST_PLACES", False)
+                    and any(b in large for b in bits)
+                    and all(b in large or places.resolve(b) is not None
+                            for b in bits if b not in places_noise(pack))):
+                return True
     return False
+
+
+def places_noise(pack) -> set[str]:
+    """Words a town list may carry that are no town ("hybrid")."""
+    return set(getattr(pack, "REGION_WORDS", ()))
 
 
 _TOWN_AND_CODE = re.compile(r"(.+?),\s*([A-Z]{1,3})")
@@ -260,7 +272,8 @@ def _claims(code: str, location: str) -> bool:
                               folded, re.I)]
         if not named:
             return False
-        shared = _towns_of_others(code)
+        shared = _towns_of_others(code) | set(
+            getattr(pack, "CLAIM_REGION_NAMES_SHARED", ()))
         if any(name not in shared for name in named):
             return True
         # Only names another country also has as a town: Canadian only if
@@ -364,6 +377,33 @@ def _bare_in(code: str, part: str) -> str:
         return _bare(part)
 
 
+def _lost_to_a_town_and_code(code: str, location: str, found: set[str]) -> bool:
+    """Rule B (ADR 0044): "Delft, NL" is the Netherlands' (a Dutch town and
+    its code, CLAIM_TOWN_CODES), not Newfoundland's through ", NL" alone.
+    `code` loses its claim when every part another claiming pack takes as
+    its own town and code is a part `code` holds only through the code (the
+    town is not one of `code`'s under that code), and nothing else in the
+    location is `code`'s. "St. John's, NL" stays Canada's: the Netherlands
+    has no St. John's."""
+    taken = []
+    for other in found - {code}:
+        codes = getattr(countries.get(other), "CLAIM_TOWN_CODES", None)
+        if not codes:
+            continue
+        for part in places.SPLIT.split(location or ""):
+            if part.strip() and _claims_town_and_code(other, part):
+                taken.append(part.strip())
+    if not taken:
+        return False
+    for part in taken:
+        for town, region in _town_code_parts(part):
+            if _placed_under(code, town, region):
+                return False                 # the town is ours too: a tie
+    rest = "; ".join(p.strip() for p in places.SPLIT.split(location)
+                     if p.strip() and p.strip() not in taken)
+    return not (rest and _claims(code, rest))
+
+
 def _weak(code: str, location: str) -> bool:
     signal = getattr(countries.get(code), "CLAIM_WEAK_SIGNAL", None)
     return bool(signal and _compiled(signal).search(_fold(location)))
@@ -382,6 +422,9 @@ def posting_countries(location: str | None, source_kind: str | None = None) -> f
     found: set[str] = set()
     if location:
         found = {code for code in countries.PACKS if _claims(code, location)}
+        if len(found) > 1:
+            found = {code for code in found
+                     if not _lost_to_a_town_and_code(code, location, found)} or found
         if len(found) > 1:
             found = {code for code in found
                      if not _only_their_towns(code, location, found)} or found

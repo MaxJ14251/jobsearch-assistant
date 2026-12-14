@@ -207,6 +207,29 @@ class TestGermany(unittest.TestCase):
         self.assertEqual(of("München, Bayern, Deutschland"), {"DE"})
 
 
+
+class TestNetherlands(unittest.TestCase):
+    """Netherlands plan, step 4 (ADR 0044): rule B and "Town, NL"."""
+
+    def test_rule_b_a_dutch_town_and_its_code(self):
+        self.assertEqual(of("Delft, NL"), {"NL"})                 # main: CA
+        self.assertEqual(of("Amsterdam, NL"), {"NL"})
+        self.assertEqual(of("Hybrid - Delft, NL"), {"NL"})
+
+    def test_rule_b_leaves_newfoundland_its_towns(self):
+        self.assertEqual(of("St. John's, NL"), {"CA"})
+        self.assertEqual(of("Corner Brook, NL"), {"CA"})
+
+    def test_rule_b_keeps_a_claim_made_elsewhere_in_the_location(self):
+        self.assertEqual(of("Delft, NL; Toronto, ON"), {"CA", "NL"})
+
+    def test_us_towns_of_dutch_names_stay_as_on_main(self):
+        self.assertEqual(of("Amsterdam, NY"), set())
+        self.assertEqual(of("Holland, MI"), {"US"})
+        self.assertEqual(of("Rotterdam, NY"), {"US"})
+        self.assertEqual(of("Rotterdam"), {"US"})
+        self.assertEqual(of("Amsterdam; Chicago; New York"), {"NL", "US"})
+
 class TestStorageForm(unittest.TestCase):
     def test_codes_text(self):
         self.assertEqual(where.codes_text({"US", "CA"}), "CA US")

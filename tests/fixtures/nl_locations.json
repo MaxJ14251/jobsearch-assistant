@@ -1,0 +1,290 @@
+[
+ {
+  "location": "Almere",
+  "postings": 2,
+  "main": []
+ },
+ {
+  "location": "Amsterdam",
+  "postings": 148,
+  "main": []
+ },
+ {
+  "location": "Amsterdam HQ",
+  "postings": 2,
+  "main": []
+ },
+ {
+  "location": "Amsterdam, Hybrid",
+  "postings": 2,
+  "main": []
+ },
+ {
+  "location": "Amsterdam, Netherlands",
+  "postings": 71,
+  "main": []
+ },
+ {
+  "location": "Amsterdam, Netherlands; France; Italy",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Amsterdam, Netherlands; Netherlands",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Amsterdam, Netherlands; Rotterdam, South Holland, Netherlands",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Amsterdam, North Holland, Netherlands",
+  "postings": 9,
+  "main": []
+ },
+ {
+  "location": "Amsterdam, North Holland, Netherlands; Berlin, Berlin, Germany; London, England, United Kingdom",
+  "postings": 1,
+  "main": [
+   "DE",
+   "GB"
+  ]
+ },
+ {
+  "location": "Amsterdam, North Holland, Netherlands; Berlin, Berlin, Germany; London, England, United Kingdom; Paris, Paris, France",
+  "postings": 2,
+  "main": [
+   "DE",
+   "GB"
+  ]
+ },
+ {
+  "location": "Amsterdam, North Holland, Netherlands; Berlin, Berlin, Germany; UK",
+  "postings": 2,
+  "main": [
+   "DE",
+   "GB"
+  ]
+ },
+ {
+  "location": "Amsterdam, Rotterdam",
+  "postings": 18,
+  "main": []
+ },
+ {
+  "location": "Amsterdam, Rotterdam, hybrid",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Amsterdam, Rotterdam; Netherlands",
+  "postings": 3,
+  "main": []
+ },
+ {
+  "location": "Amsterdam, The Netherlands",
+  "postings": 3,
+  "main": []
+ },
+ {
+  "location": "Amsterdam, The Netherlands; Dublin, Ireland",
+  "postings": 11,
+  "main": [
+   "IE"
+  ]
+ },
+ {
+  "location": "Amsterdam, The Netherlands; Germany, Remote; London, United Kingdom; Paris, France; United Kingdom, Remote",
+  "postings": 1,
+  "main": [
+   "DE",
+   "GB"
+  ]
+ },
+ {
+  "location": "Amsterdam, hybrid",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Amsterdam; Chicago; New York",
+  "postings": 1,
+  "main": [
+   "US"
+  ]
+ },
+ {
+  "location": "Amsterdam; London",
+  "postings": 1,
+  "main": [
+   "GB"
+  ]
+ },
+ {
+  "location": "Amsterdam; San Francisco",
+  "postings": 1,
+  "main": [
+   "US"
+  ]
+ },
+ {
+  "location": "Belgium; Croatia; Finland; Ireland; Israel; Norway; Portugal; Remote - Denmark; Remote - France; Remote - Germany; Remote - Italy; Remote - Netherlands; Remote - Spain; Remote - Sweden; Remote - United Kingdom; Saudi Arabia; Serbia; Sweden; Switzerland",
+  "postings": 1,
+  "main": [
+   "DE",
+   "GB",
+   "IE"
+  ]
+ },
+ {
+  "location": "Belgium; France; Germany; Italy; Netherlands; Poland; Portugal; Spain",
+  "postings": 1,
+  "main": [
+   "DE"
+  ]
+ },
+ {
+  "location": "Belgium; France; Germany; Italy; Netherlands; Portugal; Spain; United Kingdom",
+  "postings": 1,
+  "main": [
+   "DE",
+   "GB"
+  ]
+ },
+ {
+  "location": "Belgium; Netherlands",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Berlin, Amsterdam, Milan or Poland",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Bleiswijk, South Holland, Netherlands",
+  "postings": 6,
+  "main": []
+ },
+ {
+  "location": "Delft, NL",
+  "postings": 2,
+  "main": [
+   "CA"
+  ]
+ },
+ {
+  "location": "Denmark, Remote; Sweden, Remote; The Netherlands, Remote; United Kingdom, Remote",
+  "postings": 1,
+  "main": [
+   "GB"
+  ]
+ },
+ {
+  "location": "France, Remote; Spain, Remote; The Netherlands, Remote",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "France; Germany; Italy; Spain; The Netherlands; United Kingdom",
+  "postings": 1,
+  "main": [
+   "DE",
+   "GB"
+  ]
+ },
+ {
+  "location": "Maastricht",
+  "postings": 3,
+  "main": []
+ },
+ {
+  "location": "NL - Amsterdam",
+  "postings": 10,
+  "main": []
+ },
+ {
+  "location": "NL Amsterdam, Netherlands",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Netherlands",
+  "postings": 16,
+  "main": []
+ },
+ {
+  "location": "Netherlands (Remote)",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Netherlands - Remote",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Remote - The Netherlands",
+  "postings": 3,
+  "main": []
+ },
+ {
+  "location": "Remote in the Netherlands",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Remote, Netherlands",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Rotterdam",
+  "postings": 2,
+  "main": [
+   "US"
+  ]
+ },
+ {
+  "location": "Rotterdam, Amsterdam",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Rotterdam, Amsterdam, Hybrid",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Rotterdam, Amsterdam, Veenendaal, Zwolle, Maastricht",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Rotterdam, South Holland, Netherlands",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "The Hague",
+  "postings": 2,
+  "main": []
+ },
+ {
+  "location": "The Netherlands",
+  "postings": 3,
+  "main": []
+ },
+ {
+  "location": "The Netherlands, Remote",
+  "postings": 1,
+  "main": []
+ },
+ {
+  "location": "Utrecht",
+  "postings": 1,
+  "main": []
+ }
+]

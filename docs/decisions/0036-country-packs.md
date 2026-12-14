@@ -152,3 +152,14 @@ Its optional settings: `MIXED_DECIMALS`, `PAY_CUES`, `PAY_VETO`,
 (`jsa/sources.py`, which the UK pack now sets to "UK"). `places._one` tries
 a name with its parentheses first ("Frankfurt (Oder)"), so only an exact
 name in a pack's data changes how it is read.
+
+## Note, 2026-12-13 (the Netherlands)
+
+The Netherlands is the sixth pack (ADR 0044), again without changing this
+design. New optional settings: `CLAIM_TOWN_LIST_PLACES` (`jsa/where.py`).
+Rule B (`where._lost_to_a_town_and_code`) applies to every pack that sets
+`CLAIM_TOWN_CODES`. Packs with `MIXED_DECIMALS` (Germany and the
+Netherlands) also read "€4.000,-", the code before a figure ("EUR 84.000
+and 99.000") and their `RANGE_WORDS`, hour and month words in the English
+reader. The Irish and German phone patterns no longer take a pair of ISO
+dates for a number.

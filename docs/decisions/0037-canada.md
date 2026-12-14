@@ -376,3 +376,10 @@ suits a build. CanVec's stated accuracy is 150–250 m; against the
 - French page wording (option B; the owner chose A).
 - A nationwide source: Job Bank is refused (ADR 0020) and The Muse left out
   (23 of 100 for Toronto, 0–3 elsewhere).
+
+## Note, 2026-12-13 (the Netherlands)
+
+", NL" is no longer read as Newfoundland and Labrador when a Dutch town
+precedes it and Canada has no town of that name there (rule B, ADR 0044):
+"Delft, NL" is the Netherlands'. "St. John's, NL" stays Canada's. On a copy
+of the owner's tracker, one posting leaves the Canada view this way.

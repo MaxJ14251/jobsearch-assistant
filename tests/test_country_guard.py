@@ -13,7 +13,7 @@ import tokenize
 import unittest
 from pathlib import Path
 
-from jsa.countries import ca, de, ie, us
+from jsa.countries import ca, de, ie, nl, us
 
 ROOT = Path(__file__).resolve().parents[1]
 JSA = ROOT / "jsa"
@@ -187,6 +187,46 @@ class TestNoGermanyOutsideItsPack(unittest.TestCase):
                            ('"4.500 € brutto"', "German pay words"),
                            ('"Engineer (m/w/d)"', "a gender marker")):
             self.assertTrue(DE_PATTERNS[name].search(text), text)
+
+
+# The Netherlands' (ADR 0044) the same way: its names, provinces, Dutch pay
+# words and title markers stay in the Dutch pack.
+_STATES_NL = "|".join(re.escape(n) for n in nl.SUBDIVISIONS.values()
+                      if n not in ("Utrecht", "Groningen", "Limburg"))
+NL_PATTERNS = {
+    "the Netherlands": re.compile(r"\b(Netherlands|Dutch|Nederland)\b"),
+    "a Dutch province": re.compile(rf"\b({_STATES_NL}|North Holland|South Holland)\b"),
+    "Dutch pay words": re.compile(r"\b(bruto|salaris|per maand|per uur|vakantiegeld)\b",
+                                  re.I),
+    "a gender marker": re.compile(r"\(m/v(?:/x)?\)", re.I),
+}
+NL_ALLOWED: set = set()
+
+
+class TestNoNetherlandsOutsideItsPack(unittest.TestCase):
+    def test_python_strings(self):
+        found = []
+        for path in sorted(JSA.rglob("*.py")):
+            rel = path.relative_to(ROOT).as_posix()
+            if rel.startswith("jsa/countries/"):
+                continue
+            for line, text in _strings(path):
+                for name, rx in NL_PATTERNS.items():
+                    if rx.search(text) and (rel, name) not in NL_ALLOWED:
+                        found.append(f"{rel}:{line} names {name}: {text[:70]}")
+        self.assertEqual(found, [], "\n".join(found))
+
+    def test_the_guard_bites(self):
+        for text, name in (('"outside the Netherlands"', "the Netherlands"),
+                           ('"Noord-Holland"', "a Dutch province"),
+                           ('"€ 4.000 bruto per maand"', "Dutch pay words"),
+                           ('"Engineer (m/v/x)"', "a gender marker")):
+            self.assertTrue(NL_PATTERNS[name].search(text), text)
+
+    def test_every_allowance_is_still_needed(self):
+        for rel, name in NL_ALLOWED:
+            hits = [t for _, t in _strings(ROOT / rel) if NL_PATTERNS[name].search(t)]
+            self.assertTrue(hits, f"{rel} no longer names {name}: drop the allowance")
 
 
 class TestNoUSOutsideThePack(unittest.TestCase):

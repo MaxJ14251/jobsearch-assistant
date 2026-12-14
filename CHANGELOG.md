@@ -8,6 +8,19 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **The Netherlands** (`country: NL`, or `also_countries: [NL]`; ADR 0044).
+  Dutch postings are placed on the BAG's woonplaatsen ("Den Haag", "The
+  Hague" and "'s-Gravenhage" are one place) and a home postcode on its CBS
+  area, measured in kilometres, and shown in their own view on Matches. Pay
+  is read in euros written either way, including "€4.000,-" and "EUR 84.000"
+  before the figure, and a month's pay is shown as a year's, saying so.
+  Title markers such as "(m/v/x)" are read past, and a card says "Written in
+  Dutch" without changing its score. The right-to-work question is answered
+  only from `authorized_to_work_nl`. `companies_nl.yaml` lists 9 employers'
+  boards (5 on), and Adzuna's Dutch API is searched for a Dutch home.
+  Nothing changes for a profile that does not name NL, except 2 tracker
+  postings: "The Hague", now known to be in the Netherlands, and "Delft, NL",
+  no longer read as Newfoundland and so out of the Canada view.
 - **Germany** (`country: DE`, or `also_countries: [DE]`; ADR 0043). German
   postings are placed on the BKG's municipalities ("München", "Muenchen" and
   "Munich" are one place; "Frankfurt" is Frankfurt am Main), measured in

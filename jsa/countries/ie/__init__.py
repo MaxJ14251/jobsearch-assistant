@@ -239,8 +239,8 @@ AUTHORIZED_KEY = "authorized_to_work_ie"
 # An Irish number: +353 (optionally "(0)") or a leading 0, then eight digits
 # (a Dublin landline, "01 555 0142") or nine (a mobile, "087 555 0142").
 # No dots between digits: "01.02.2023-03" is a date span, not a number.
-CONTACT_PHONE = (r"(?<![\w+])(?:\+353[\s.-]?(?:\(0\)\s?)?|\(?0)"
-                 r"(?:\d[\s)-]{0,2}){7,8}\d(?!\d|\.\d)")
+CONTACT_PHONE = (r"(?<![\w+])(?<!\d-)(?:\+353[\s.-]?(?:\(0\)\s?)?|\(?0)"
+                 r"(?:\d[\s)-]{0,2}){7,8}\d(?!\d|\.\d|-\d)")
 # An Eircode: a routing key (a letter and two digits, or D6W), then four.
 CONTACT_POSTAL = r"(?<![\w/.@-])(?:[A-Z]\d{2}|D6W) ?[A-Z\d]{4}(?![\w/])"
 CONTACT_CITY_REGION = (
