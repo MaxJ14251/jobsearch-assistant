@@ -133,6 +133,15 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Changed
 
+- **Workday boards take turns.** Workday's rate limit meets the first
+  board asked, and the run then pauses the rest, so the same two boards
+  were asked run after run (2 distinct boards over the last 5 daily runs,
+  12 followed). Each run now asks first the Workday board with postings
+  left from its last run, then one never asked, then the one asked longest
+  ago. No extra requests, and the pause and back-off are unchanged: it
+  changes which board meets the limit, and brings no postings back while
+  the limit lasts ([ADR 0009](docs/decisions/0009-what-the-shipped-feed-list-is.md),
+  note of 2026-12-14).
 - **The UK list switches off Lendable's board**, which answers 404 on
   Ashby (and the same token on Greenhouse and Lever). It stays listed with
   `enabled: false`, to turn back on when its new board is found.

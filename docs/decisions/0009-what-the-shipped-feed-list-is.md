@@ -234,3 +234,29 @@ The first-request question: no probe was made (owner's decision), so it
 stays unchecked. In both runs above the run's very first Workday request
 was answered 429, and so were its two retries; that is consistent with an
 address-level block but does not prove one.
+
+## Note, 2026-12-14: Workday boards take turns
+
+Plan `docs/plans/2026-12-09-workday-take-turns.md` (owner chose to build it
+as the council designed it). The list is unchanged.
+
+Before, from the owner's tracker (read only, measured 2026-12-09): 12 Workday
+boards followed; in each of the 5 daily runs with per-feed records (runs 16
+to 20) exactly 1 Workday board was asked, it met the limit, and 10 or 11
+others were "not reached (Workday paused)". Distinct boards asked across the
+5 runs: 2. 10 of the 12 were last asked on 2026-12-04.
+
+Now `_workday_turns` in `jsa/discover.py` reorders only the positions the
+Workday entries hold: a board whose last status says "left for the next
+run" first, then boards never asked, then the oldest `last_polled_at`, ties
+in file order. Boards not reached keep their old stamp, so the board that
+met the limit goes to the back. The pause, back-off and request count are
+unchanged (at most one limit met per run). With about 12 boards, a board
+comes round after about 12 runs, so back-off (1 to 7 days) will rarely skip
+a board that leads.
+
+To check after the owner's next two daily runs: compare each run's Workday
+boards asked (state not "not reached" or "skipped") with the board asked in
+the run before. Compare each daily run with the poll just before it in
+`sources`, since a poll outside `daily` (such as the 07:00 UTC one on
+2026-12-09) also moves the stamps. Postings return only if the limit lifts.

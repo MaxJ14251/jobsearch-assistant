@@ -49,6 +49,11 @@ BACKOFF_AFTER = 2
 BACKOFF_DAYS = (1, 2, 4, 7)
 
 
+# What a Workday board's status says when the limit hit partway and some
+# postings were seen but not stored.
+LEFT_FOR_NEXT_RUN = "left for the next run"
+
+
 def rate_limited(status: str | None) -> bool:
     """'FAIL WorkdayRateLimited: ...', 'rate limited by The Muse (403)'."""
     text = (status or "").lower()
@@ -69,6 +74,38 @@ def next_try(row: Any) -> date | None:
         return None
     wait = BACKOFF_DAYS[min(streak - BACKOFF_AFTER, len(BACKOFF_DAYS) - 1)]
     return last + timedelta(days=wait)
+
+
+def _workday_turns(con: Any, entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Workday boards take turns (plan workday-take-turns, 2026-12-14).
+
+    Workday's limit meets the first board asked, and the run then pauses the
+    rest, so file order asked the same two boards run after run (measured
+    2026-12-09: 2 distinct boards over 5 daily runs, 12 followed). Reorder
+    only the positions the Workday entries already hold: a board with
+    postings left from its last run first, then boards never asked, then
+    the one asked longest ago; ties keep file order. Every other entry stays
+    where it was. One read of `sources`; no request, no write."""
+    slots = [i for i, e in enumerate(entries) if e.get("kind") == "workday"]
+    if len(slots) < 2:
+        return list(entries)
+    rows = {r["name"]: r for r in con.execute(
+        "SELECT name, last_status, last_polled_at FROM sources "
+        "WHERE kind = 'workday'")}
+
+    def turn(at: int) -> tuple[int, str, int]:
+        row = rows.get(f"{entries[at]['slug']}-workday")
+        if row is not None and LEFT_FOR_NEXT_RUN in (row["last_status"] or ""):
+            return (0, row["last_polled_at"] or "", at)
+        if row is None or not row["last_polled_at"]:
+            return (1, "", at)
+        return (2, row["last_polled_at"], at)
+
+    ordered = sorted(slots, key=turn)
+    out = list(entries)
+    for slot, src in zip(slots, ordered):
+        out[slot] = entries[src]
+    return out
 
 
 def verify_sources(entries: list[dict[str, Any]] | None = None) -> list[SourceReport]:
@@ -266,6 +303,7 @@ def discover(
         reports.append(SourceReport("(tracker)", "schema",
                                     "upgraded: " + ", ".join(upgraded)))
     try:
+        entries = _workday_turns(con, entries)
         for entry in entries:
             company = entry["company"]
             kind = entry.get("kind", "?")
@@ -358,8 +396,8 @@ def discover(
                 report.known = repeat_limit
                 report.streak = (health["fail_streak"] or 0) + 1
             if result.deferred_ids:
-                report.status = (f"ok, {len(result.deferred_ids)} postings left for "
-                                 "the next run (Workday rate limit)")
+                report.status = (f"ok, {len(result.deferred_ids)} postings "
+                                 f"{LEFT_FOR_NEXT_RUN} (Workday rate limit)")
                 # A limit met partway is a limit: it counts toward the streak
                 # and back-off, and a first one is news (review, 2026-12-03:
                 # it used to reset the streak and could recur unseen).

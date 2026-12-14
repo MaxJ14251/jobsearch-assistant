@@ -1,5 +1,5 @@
 # Plan: Workday boards take turns
-Status: approved
+Status: built on plan/workday-take-turns (2159a1a)
 Refinement passes: 2
 Proposed: 2026-12-09
 Approved: 2026-12-14 (the owner, option a)
@@ -221,3 +221,30 @@ Not approved by the council: owner decision 1 is open. Council
 recommendation: the design for (a) is sound and ready; the choice between
 (a), (b) and (c) is the owner's. The owner says "approve plan
 workday-take-turns" (option a) or picks b or c.
+
+## Build notes
+Built 2026-12-14 on `plan/workday-take-turns`, from the council's Final Design.
+- Done: Router fake replaces the call-order fake (existing assertions
+  unchanged); tests (a) to (e) written first and failing (2 failures, 3
+  errors), then `_workday_turns` in `jsa/discover.py`; CHANGELOG line; dated
+  note on ADR 0009. `_workday_send`, `WORKDAY_PAUSE_S`, `next_try` and
+  `BACKOFF_*` untouched.
+- Deviations: the helper is called right after the tracker connection opens
+  (it needs `con`), still after `load_followed_sources` and before the entry
+  loop. Added a `LEFT_FOR_NEXT_RUN` constant in `jsa/discover.py`, used by the
+  status text and the helper (the council's minor note). Test (c) is a unit
+  test on `_workday_turns`, not a full-run test.
+- Tests: `tests.test_workday_ratelimit` 14 pass (5 new). Full suite: 2635 run,
+  1 failure, 29 skipped. The failure is `tests/test_history_scan.py` flagging
+  blobs in the `country-packs` branch's history (nl data files), not this
+  branch's commits; it predates this work. `tools/scan_secrets.py` clean.
+- Not verified: the "Done when" check on the owner's next two daily runs
+  (not run by the builder). No real tracker was touched.
+- Council review 2026-12-14: main merged into the branch (97aa3c3, only
+  CHANGELOG.md conflicted; both entries kept). qa-security (c207be9) moved the
+  `_workday_turns` call to the first line inside `discover()`'s try/finally,
+  so the connection always closes, and added a full-run test with a
+  non-Workday board between two Workday boards (test (c) is now covered end
+  to end too). `tests.test_workday_ratelimit` 15 pass; full suite 2910 run,
+  0 failures, 29 skipped (`tests/test_history_scan.py` passes on this branch
+  and on main); `tools/scan_secrets.py` clean.
