@@ -66,6 +66,47 @@ def form_link(kind: str | None, source_url: str | None, external_id: str | None,
     return (apply_url(link.kind, link.board, link.job_id) if link else None) or listing
 
 
+# The hosts the extension runs on: extension/manifest.json's matches.
+_FILL_NAMES = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby"}
+
+
+def _form_host_board(url: str | None) -> str | None:
+    from urllib.parse import urlparse
+    try:
+        host = (urlparse(url or "").hostname or "").lower()
+    except ValueError:
+        return None
+    # The two Greenhouse hosts extension/manifest.json runs on, exactly.
+    if host in ("boards.greenhouse.io", "job-boards.greenhouse.io"):
+        return "greenhouse"
+    if host == "jobs.lever.co":
+        return "lever"
+    if host == "jobs.ashbyhq.com":
+        return "ashby"
+    return None
+
+
+def fill_badge(kind: str | None, source_url: str | None, external_id: str | None,
+               listing: str | None) -> tuple[str, str]:
+    """("fillable", "Greenhouse") or ("by_hand", "Workday" | "other"): whether
+    the extension will run on this job's form (plan competitor-gaps D4,
+    2026-12-13). Read from the address `form_link` gives, by the host rules
+    content.js uses, since that is where the extension runs or doesn't.
+    Display only."""
+    url = form_link(kind, source_url, external_id, listing)
+    board = _form_host_board(url)
+    if board:
+        return "fillable", _FILL_NAMES[board]
+    from urllib.parse import urlparse
+    try:
+        host = (urlparse(url or "").hostname or "").lower()
+    except ValueError:
+        host = ""
+    if kind == "workday" or host.endswith(".myworkdayjobs.com") or host.endswith(".myworkdaysite.com"):
+        return "by_hand", "Workday"
+    return "by_hand", "other"
+
+
 def _status(con: sqlite3.Connection, document_id: int) -> str:
     """The latest decision on a document. "approved" only when it is a
     person's standing approval, checked by the same gate every send uses."""

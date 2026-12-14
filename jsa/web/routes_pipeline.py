@@ -55,7 +55,8 @@ def register(app, ctx) -> None:
                 "       a.next_action_due, a.last_activity_at, j.title, j.closed_at, "
                 "       j.years_required, j.posted_at, a.referral_contact_id, j.country, "
                 "       c.name AS company, s.kind AS source_kind, "
-                "       s.last_polled_at AS source_polled "
+                "       s.last_polled_at AS source_polled, s.url AS source_url, "
+                "       j.external_id, j.url "
                 "  FROM applications a JOIN jobs j ON j.id = a.job_id "
                 "  LEFT JOIN companies c ON c.id = j.company_id "
                 "  LEFT JOIN sources s ON s.id = j.source_id "
@@ -113,6 +114,10 @@ def register(app, ctx) -> None:
 
         today = date.today()
         for row in rows:
+            # Whether the extension runs on this job's form (plan
+            # competitor-gaps D4); shown on cards not yet applied to.
+            row["fill"] = applyqueue.fill_badge(row["source_kind"], row["source_url"],
+                                                row["external_id"], row["url"])
             row["drafts"] = drafts.get(row["job_id"], {"total": 0, "pending": 0, "approved": 0})
             counts = sent_out.get(row["job_id"], {})
             items = [(s, counts[s]) for s in OUTREACH_ORDER if counts.get(s)]
