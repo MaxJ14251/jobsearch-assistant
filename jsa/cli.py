@@ -447,6 +447,7 @@ def cmd_rescore(args: argparse.Namespace) -> int:
         print(f"no tracker at {DB_PATH} - run `python -m jsa init` first", file=sys.stderr)
         return 1
     prefs = Preferences.from_profile(load_profile())
+    db.upgrade()           # jobs.match_parts on an older tracker
     con = db.connect()
     try:
         report = discover.rescore(con, prefs)
