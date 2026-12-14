@@ -29,7 +29,8 @@ Auto-merge small fixes: on
   it is reported like any other branch.
 
 ## Limits
-Max council runs a day: 3
+`none` means no daily cap (the owner removed it on 2026-12-13).
+Max council runs a day: none
 Max revision rounds: 2
 
 ## Small-fix gate

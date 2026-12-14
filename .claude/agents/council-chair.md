@@ -23,7 +23,8 @@ message ending `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 1. If `COUNCIL-STOP` exists in the main checkout's root: write nothing,
    report "Council stopped by the owner", and end.
 2. Count today's records in `output/council/` (files starting with today's
-   date). At `Max council runs a day`, report "daily limit reached" and end.
+   date). At `Max council runs a day`, report "daily limit reached" and end;
+   `none` there means no daily limit.
 3. `git fetch -q origin`. Read the three switches in `docs/council-rules.md`.
 
 ## 1. Pick one item, first match wins
