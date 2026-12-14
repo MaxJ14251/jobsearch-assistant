@@ -1,5 +1,5 @@
 # Plan: The inbox reads a wrapped line, and says when an assessment is due
-Status: built on fix/inbox-wrapped-assessment (93c4b12)
+Status: built on fix/inbox-wrapped-assessment (e0cdcb6)
 Refinement passes: 1
 Proposed: 2026-12-14
 Approved: 2026-12-14 (owner, by voice in the session: "yes to both", the plan and decision 4)
@@ -177,6 +177,9 @@ None.
   skipped). Old replies keep their stored kind.
 - Undo: revert the commit. Under decision 1(a) there is no schema change
   to undo.
+- An interview phrase beats an assessment invitation, by design: a mail
+  that says "phone screen" or "your availability" and also asks for a
+  coding assessment reads as an interview (added after review, 2026-12-14).
 - US results: untouched (inbox only; no scoring, discovery or Pipeline
   logic changes).
 
@@ -254,3 +257,23 @@ None.
   time/call/chat/interview/conversation" forms.
 - The mailbox measure was not re-run (the coordinator said not to).
 - Full suite after the fixes: 2902 tests OK (29 skipped); scan_secrets clean.
+
+### After the second review (reviewer FAIL, 2026-12-14)
+- `fetch()` exception removed: an assessment is kept only if
+  `about_an_application()` is true or the sender passes the existing
+  `is_hiring_sender()`. Seven more newsletter probes from a matched
+  employer's news address are skipped (the test also checks each was
+  matched first, then skipped). Positive fetch tests: an assessment that
+  says "candidate", the HackerRank sentence with "your application", and
+  one from a hiring system.
+- Karat dropped from the platform list ("18 karat test kit").
+- Receipt guard narrowed: it applies only when the "later" wording is in
+  the same sentence as the assessment phrase, and bare "shortlisted" and
+  "successful/selected candidates" are gone from it. Two must-stay-
+  assessment tests added. One existing conditional-receipt test relied on
+  bare "shortlisted": its wording changed to "Shortlisted candidates may be
+  asked to complete an online assessment."
+- Risks: added that an interview phrase beats an assessment, by design.
+- ADR 0021: the sentence about `fetch()` keeping mail that never says
+  "application" now says what it does.
+- Full suite after the second fixes: 2904 tests OK (29 skipped); scan_secrets clean.
