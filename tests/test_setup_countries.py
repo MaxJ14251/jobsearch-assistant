@@ -104,7 +104,8 @@ class TestThePage(Folder):
                         data={"csrf": self.token, **GOOD,
                               "also_countries": ["CA", "<b>XX</b>"]})
         self.assertIn("Nothing was saved", r.text)
-        self.assertNotIn("<b>XX</b>", r.text)          # autoescaped, never raw
+        self.assertNotIn("<B>XX</B>", r.text.upper())  # autoescaped, never raw
+        self.assertIn("&LT;B&GT;XX&LT;/B&GT;", r.text.upper())
         self.assertEqual(setup.draft_path().read_bytes(), draft)
 
     def test_the_live_profile_is_untouched(self):
