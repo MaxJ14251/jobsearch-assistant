@@ -108,9 +108,12 @@ def set_preferences(path: Path, prefs: dict[str, Any]) -> None:
     path.write_bytes("".join(lines).encode("utf-8"))
 
 
-def validate(form: dict[str, str]) -> tuple[dict[str, Any], dict[str, str]]:
+def validate(form: dict[str, Any], home_country: str | None = None
+             ) -> tuple[dict[str, Any], dict[str, str]]:
     """The form's fields through the profile's own parsers. Returns
-    (preferences, errors); nothing is written while errors is non-empty."""
+    (preferences, errors); nothing is written while errors is non-empty.
+    `home_country` is the draft's (default: the working country); the
+    "Countries to follow" boxes never hold it."""
     from . import places
     from .config import (FLOOR_KEY, OLD_FLOOR_KEY, OLD_RADIUS_KEY, RADIUS_KEY, ConfigError,
                          parse_compensation_floor, parse_radius,
@@ -194,6 +197,20 @@ def validate(form: dict[str, str]) -> tuple[dict[str, Any], dict[str, str]]:
     except ConfigError as exc:
         errors["years_filter"] = str(exc)
     prefs["exclude_keywords"] = lines("exclude_keywords")
+    # "Countries to follow" (plan setup-countries-to-follow, 2026-12-14): one
+    # tick box per pack. A single tick can arrive as a plain string; a code
+    # that is not a pack (a forged POST) is refused, the home one dropped.
+    ticked = form.get("also_countries") or []
+    if isinstance(ticked, str):
+        ticked = [ticked]
+    home_code = countries.canonical(home_country) or countries.active().CODE
+    picked = {countries.canonical(str(x)) for x in ticked if str(x).strip()}
+    unknown = sorted(c for c in picked if c not in countries.PACKS)
+    if unknown:
+        errors["also_countries"] = (f"{unknown[0]!r} isn't a country this follows. "
+                                    f"Use: {', '.join(countries.codes())}.")
+    prefs["also_countries"] = [c for c in countries.codes()
+                               if c in picked and c != home_code]
     return prefs, errors
 
 

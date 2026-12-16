@@ -33,7 +33,7 @@ class TestTheOptIn(unittest.TestCase):
     def test_the_example_profile_leaves_it_commented(self):
         from jsa.config import EXAMPLE_PROFILE
         text = EXAMPLE_PROFILE.read_text(encoding="utf-8")
-        self.assertIn("# also_countries: [CA]", text)
+        self.assertIn("# also_countries: [CA, GB]", text)
 
 
 if __name__ == "__main__":

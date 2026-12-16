@@ -38,6 +38,14 @@
   <label for="s-locs">Other cities you'd work in, one per line ("{{ country().PLACE_FORM }}")
     <textarea name="locations" id="s-locs" rows="2" maxlength="2000">{{ f.locations }}</textarea>
     {% if errors.locations %}<span class="err">{{ errors.locations }}</span>{% endif %}</label>
+  {% if follow %}<fieldset class="follow">
+    <legend>Countries to follow (besides your home country)</legend>
+    <p class="meta">Their postings are shown apart, with a switch on Matches. It does not say you may work there.</p>
+    <div class="boxes">{% for code, name in follow %}
+      <label class="check" for="s-also-{{ code }}"><input type="checkbox" name="also_countries" id="s-also-{{ code }}" value="{{ code }}" {{ 'checked' if code in f.also_countries }}> {{ name }}</label>{% endfor %}
+    </div>
+    {% if errors.also_countries %}<span class="err">{{ errors.also_countries }}</span>{% endif %}
+  </fieldset>{% endif %}
   <label for="s-auth">How you can work in {{ country().IN_TEXT }}, in your words (e.g. "{{ country().AUTH_EXAMPLE }}")
     <input type="text" name="work_authorization" id="s-auth" value="{{ f.work_authorization }}" maxlength="200"></label>
   <div class="two">
@@ -103,5 +111,9 @@
 {% endif %}
 <style>.err{color:var(--clay);font-size:12.5px}
   form.stack label.check{display:flex;gap:8px;align-items:center;font-size:13.5px}
-  form.stack label.check input{width:auto;margin:0}</style>
+  form.stack label.check input{width:auto;margin:0}
+  fieldset.follow{border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:0;min-width:0}
+  fieldset.follow legend{font-size:13.5px;padding:0 4px}
+  fieldset.follow p.meta{margin:0 0 6px}
+  fieldset.follow .boxes{display:flex;flex-wrap:wrap;gap:6px 18px}</style>
 {% endblock %}
