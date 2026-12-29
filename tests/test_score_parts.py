@@ -199,6 +199,7 @@ class TestStored(Tracker):
         applied = db.upgrade(self.path)
         self.assertIn("jobs.match_parts", applied)
         self.con = db.connect(self.path)
+        self.addCleanup(self.con.close)
         cols = {r["name"] for r in self.con.execute("PRAGMA table_info(v_new_matches)")}
         self.assertIn("match_parts", cols)
 
