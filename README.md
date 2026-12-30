@@ -731,10 +731,10 @@ match to a resume you can upload yourself:
   and it gives no score. Four fictional strangers' resumes are there to try
   cold: `python -m jsa demo seven-seconds`. See
   [ADR 0048](docs/decisions/0048-seven-seconds.md).
-- **Best take** (`/best-take`): practise an interview answer out loud, in
+- **Best take** (`/best-take`): practice an interview answer out loud, in
   short parts. Fluff one and say it again; the page cuts the silence, evens
   the loudness and joins the takes you pick into one answer in your own
-  voice. "Now without the tape" then goes quiet for one part, then two, then
+  voice. Practice then goes quiet for one part, then two, then
   all of it, for you to say. Questions come from your profile, the resume you
   sent and what you wrote on "Have you ever…?". Nothing is scored. Recordings
   stay in the browser: no route here accepts any. `python -m jsa demo
@@ -1088,7 +1088,7 @@ drafts stay, and discovery will not overwrite the text. See
 
 ## Test coverage
 
-About 3,020 Python tests and 41 extension tests (`node --test extension/test/*.test.mjs`).
+About 3,060 Python tests and 41 extension tests (`node --test extension/test/*.test.mjs`).
 Line coverage **89%**, measured 2026-10-24 with `coverage run --source=jsa -m
 unittest discover -s tests -t .` (80% at the 888-test run before it), reported as
 measured rather than tuned.
@@ -1283,7 +1283,7 @@ jobsearch/
   tools/build_nl_data.py        # rebuilds jsa/resources/data/nl/ (BAG, CBS on PDOK)
   tools/build_au_data.py        # rebuilds jsa/resources/data/au/ (ABS)
   tools/build_role_data.py      # rebuilds the role education data (BLS, O*NET)
-  tests/                        # about 3,020 tests
+  tests/                        # about 3,060 tests
 ```
 
 ## Configure it for yourself

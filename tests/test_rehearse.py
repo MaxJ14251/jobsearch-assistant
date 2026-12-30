@@ -39,8 +39,8 @@ class TestQuestions(unittest.TestCase):
 
     def test_a_line_with_no_figure_is_asked_how_they_knew(self):
         last = {i.question: i.beats[-1].ask for i in rehearse.questions(None, PROFILE)}
-        self.assertEqual(last["“Cut lost orders from 9 to 1.” Tell me about that."], "What changed?")
-        self.assertEqual(last["“Trained the new clerks.” Tell me about that."], "How did you know it worked?")
+        self.assertEqual(next(a for q, a in last.items() if "Cut lost orders" in q), "What changed?")
+        self.assertEqual(next(a for q, a in last.items() if "Trained the new" in q), "How did you know it worked?")
         self.assertFalse(any("Goal:" in q for q in last), "an aim hasn't happened")
 
     def test_the_same_question_keeps_its_id_and_ids_are_safe_in_a_url(self):
@@ -86,7 +86,7 @@ class TestPages(unittest.TestCase):
         source = (ROOT / "jsa" / "web" / "templates" / "take.html").read_text(encoding="utf-8")
         for word in ("sendBeacon", "XMLHttpRequest", "WebSocket", "method: 'POST'", "RTCPeerConnection"):
             self.assertNotIn(word, source)
-        self.assertEqual(re.findall(r"fetch\((.{0,24})", source), ["'/best-take/file/sample/'"])
+        self.assertEqual(re.findall(r"fetch\(.(/[^']+)", source), ["/best-take/file/sample/"])
 
     def test_every_question_opens(self):
         html = self.client.get("/best-take").text
@@ -109,7 +109,12 @@ class TestPages(unittest.TestCase):
         self.assertNotIn("3 </script>", self.client.get(link).text)
 
     def test_for_a_job_it_asks_about_that_job(self):
-        self.assertIn("Why do you want this job at", self.client.get("/best-take?job=1").text)
+        html = self.client.get("/best-take?job=1").text
+        for words in ("Tell me about yourself.", "Why do you want this job at", "What this job asks for",
+                      "They wrote:", "Tell me about a mistake you made."):
+            self.assertIn(words, html)
+        for link in re.findall(r'href="(/best-take/[0-9a-f]{16}\?job=1)"', html):
+            self.assertEqual(self.client.get(link).status_code, 200, link)
         for junk in ("x", "999999", "9" * 40, "-1"):
             self.assertIn("Tell me about yourself", self.client.get(f"/best-take?job={junk}").text)
 

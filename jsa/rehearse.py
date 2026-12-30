@@ -57,33 +57,60 @@ def story(text: str, question: str, group: str) -> Item:
         Beat("What changed?" if counted else "How did you know it worked?")])
 
 
-def told(answer: str, question: str) -> Item:
-    """An answer the profile already words exactly (education, a gap): said a
-    sentence or two at a time, so it comes out the same way every time."""
-    lines = _sentences(answer)
-    size = max(1, -(-len(lines) // 3))
-    parts = [" ".join(lines[i:i + size]) for i in range(0, len(lines), size)]
-    names = ("Start here", "Then", "And finish") if len(parts) == 3 else (
-        ("Start here", "And finish") if len(parts) == 2 else ("Say it plainly",))
-    return _item(question, "The ones you dread", [Beat(n, p) for n, p in zip(names, parts)])
+def told(answer: str, question: str, asks: tuple[str, ...], starts: tuple[str, ...]) -> Item:
+    """An answer the profile already words exactly (education, a gap): its own
+    sentences as notes, each beside the question it answers. `starts` are the
+    openings that begin the next part."""
+    parts: list[list[str]] = [[]]
+    for line in _sentences(answer):
+        if parts[-1] and len(parts) < len(asks) and line.startswith(starts[len(parts) - 1]):
+            parts.append([])
+        parts[-1].append(line)
+    return _item(question, DREAD, [Beat(a, " ".join(p)) for a, p in zip(asks, parts)])
+
+
+DREAD = "The ones you dread"
+# What nearly everyone is asked. The parts are the help; there are no answers.
+COMMON = (
+    ("Why this kind of work, and why now?",
+     ("What were you doing before?", "What pulled you this way?", "What carries over?")),
+    ("Tell me about a mistake you made.",
+     ("What happened?", "What did you do about it?", "What do you do differently now?")),
+    ("Tell me about a time you disagreed with someone.",
+     ("What was it about?", "How did you handle it?", "How did it end?")),
+    ("What are you still learning?", ("What is it?", "How are you learning it?", "Where will you use it?")),
+)
+FOLLOW = ("What was hard about that?", "How did you go about it?", "What would you do differently now?")
+FROM_POSTING = 4
+
+
+def asked_by(job: dict[str, Any]) -> list[Item]:
+    """What this posting's own requirement lines would have someone ask."""
+    from . import experience as xp
+    city = xp.build([job], {})
+    out, seen = [], set()
+    for w in city.windows:
+        for name in w.asks[:1]:
+            e = xp.bank()[name]
+            if name in seen or (e.like and e.like in seen):
+                continue
+            seen |= {name, e.like or name}
+            out.append(_item(f"Have you ever {e.ask}?", "What this job asks for", [
+                Beat("When was it?", f"They wrote: “{w.text}”"), Beat("What did you do?"),
+                Beat("How did it turn out?")]))
+    return out[:FROM_POSTING]
 
 
 def questions(con: sqlite3.Connection | None, profile: dict[str, Any] | None,
               job: dict[str, Any] | None = None) -> list[Item]:
-    """What there is to practise, the hardest first. Never raises on a
+    """What there is to practice, the hardest first. Never raises on a
     half-written profile: it gives fewer."""
     from . import experience as xp
     from . import facts
-    from .tailor import collect_bullets
+    from .tailor import collect_bullets, most_recent_job
 
     profile = profile if isinstance(profile, dict) else {}
     out: list[Item] = []
-    where = f" at {job['company']}" if job and job.get("company") else ""
-    out.append(_item(f"Why do you want this job{where}?" if job else "Tell me about yourself.",
-                     "The one they start with", [
-                         Beat("What caught your eye?" if job else "What do you do now?"),
-                         Beat("What have you done that's close to it?" if job else "What led you here?"),
-                         Beat("What do you want to do there?" if job else "What do you want next, and why?")]))
 
     def attempt(make):
         try:
@@ -91,33 +118,57 @@ def questions(con: sqlite3.Connection | None, profile: dict[str, Any] | None,
         except Exception:  # noqa: BLE001 - a malformed profile: skip what it breaks
             return None
 
+    recent = attempt(lambda: most_recent_job(profile)) or {}
+    now = " at ".join(str(recent[k]) for k in ("title", "company") if recent.get(k))
+    targets = attempt(lambda: [str(t) for t in profile["job_search_preferences"]["target_titles"]]) or []
+    bullets, source = [], ""
+    if job and con is not None and job.get("application_id"):
+        from .prep import sent_bullets
+        bullets, source = attempt(lambda: sent_bullets(con, job["application_id"], profile)) or ([], "")
+        # Said in full it reads like an error; the group's name says enough.
+        source = "the resume you sent" if source and not source.startswith("the whole") else ""
+    if not bullets:
+        bullets = sorted((attempt(lambda: collect_bullets(profile)) or {}).values(),
+                         key=lambda b: (b.strength, b.id))
+    # An aim isn't something that happened yet.
+    bullets = [b for b in bullets if not b.text.lower().startswith("goal:")]
+    strong = bullets[0].text if bullets else ""
+
+    start = "How they start"
+    out.append(_item("Tell me about yourself.", start, [
+        Beat("What do you do now?", now), Beat("What led you here?", strong),
+        Beat("What do you want next, and why?", (job or {}).get("title") or (targets[0] if targets else ""))]))
+    if job:
+        where = f" at {job['company']}" if job.get("company") else ""
+        out.append(_item(f"Why do you want this job{where}?", start, [
+            Beat("What caught your eye?", job.get("title") or ""),
+            Beat("What have you done that's close to it?", strong), Beat("What do you want to do there?")]))
+        out += attempt(lambda: asked_by(job)) or []
+
     gap = attempt(lambda: facts.gap_since(profile))
     answer = attempt(lambda: facts.gap_answer(profile)) if gap else None
     if gap and answer:
-        out.append(told(answer, f"Can you walk me through the gap since {gap[0]}?"))
+        out.append(told(answer, f"Can you walk me through the gap since {gap[0]}?",
+                        ("When did you leave, and what was it?", "What have you done since?"),
+                        (("Since then", "I've also"),)))
     education = profile.get("education")
     if isinstance(education, list) and education and isinstance(education[0], dict) \
             and education[0].get("credential"):
         answer = attempt(lambda: facts.degree_answer(profile))
         if answer:
-            out.append(told(answer, "Tell me about your educational background."))
+            out.append(told(answer, "Tell me about your educational background.",
+                            ("What did you study, and where?", "How far did you get?",
+                             "What have you done since?"), ("In my own words", ("Since then", "Where a posting"))))
+    out += [_item(q, DREAD, [Beat(a, now if n == i == 0 else "") for i, a in enumerate(asks)])
+            for n, (q, asks) in enumerate(COMMON)]
 
     kept = attempt(lambda: xp.stored(con)) if con is not None else None
     for r in [r for r in kept or [] if r["story"]][:MAX_STORIES]:
         out.append(story(r["story"], "Have you ever " + xp.bank()[r["experience_id"]].ask + "?",
                          "Things you remembered"))
 
-    bullets, source = [], ""
-    if job and con is not None and job.get("application_id"):
-        from .prep import sent_bullets
-        bullets, source = attempt(lambda: sent_bullets(con, job["application_id"], profile)) or ([], "")
-    if not bullets:
-        bullets = sorted((attempt(lambda: collect_bullets(profile)) or {}).values(),
-                         key=lambda b: (b.strength, b.id))
-        source = "your profile"
-    # An aim isn't something that happened yet.
-    for b in [b for b in bullets if not b.text.lower().startswith("goal:")][:MAX_BULLETS]:
-        out.append(story(b.text, f"“{b.text}” Tell me about that.", "Lines from " + (source or "your profile")))
+    for n, b in enumerate(bullets[:MAX_BULLETS]):
+        out.append(story(b.text, f"“{b.text}” {FOLLOW[n % len(FOLLOW)]}", "From " + (source or "your profile")))
     return list({i.id: i for i in out}.values())
 
 
@@ -131,7 +182,7 @@ def example() -> Item:
 
 
 def job_for(con: sqlite3.Connection, job_id: int) -> dict[str, Any] | None:
-    row = con.execute("SELECT j.id, j.title, c.name AS company, a.id AS application_id FROM jobs j "
+    row = con.execute("SELECT j.id, j.title, j.description, j.match_score AS score, c.name AS company, a.id AS application_id FROM jobs j "
                       "LEFT JOIN companies c ON c.id = j.company_id "
                       "LEFT JOIN applications a ON a.job_id = j.id WHERE j.id = ?", (job_id,)).fetchone()
     return dict(row) if row else None

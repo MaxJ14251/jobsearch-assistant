@@ -1,4 +1,4 @@
-"""Best Take: practise an answer out loud (jsa/rehearse.py). Every route here
+"""Best Take: practice an answer out loud (jsa/rehearse.py). Every route here
 is a GET: nothing recorded is ever sent, and nothing is stored on this side."""
 
 from __future__ import annotations

@@ -9,29 +9,40 @@
       <h2 id="ask" tabindex="-1"></h2>
       <p class="cue" id="cue"></p>
     </div>
-    <div class="live"><span class="lamp" id="lamp" aria-hidden="true"></span><canvas id="wave" aria-hidden="true"></canvas><p id="say" role="status"></p></div>
-    <div class="acts"><button type="button" id="rec"></button><button type="button" class="ghost" id="next" hidden></button></div>
-    <p class="note bad" id="trouble" role="alert" hidden></p>
+    <div class="live"><span class="lamp" id="lamp" aria-hidden="true"></span><canvas id="wave" aria-hidden="true"></canvas><i class="wait" id="wait" aria-hidden="true"></i><p id="say" role="status"></p></div>
+    <div class="acts"><button type="button" id="rec" aria-keyshortcuts="Space"></button><button type="button" id="next" hidden></button><button type="button" class="ghost" id="more" hidden>I wasn't finished</button></div>
   </section>
+  <p class="note bad" id="trouble" role="alert" hidden></p>
 
-  <section id="tracks" aria-label="Your takes" hidden><h3>Your takes</h3><div id="rows"></div></section>
+  <section id="tracks" aria-label="Your takes" hidden><h3>{{ 'The takes' if data.example else 'Your takes' }}</h3><div id="rows"></div><p class="undo" id="undo" role="status" hidden></p></section>
 
   <section id="mix" hidden aria-label="Your answer">
     <p class="line" id="line"></p>
-    <canvas id="tape" role="img" aria-label="the parts of the answer, joined"></canvas>
+    <canvas id="tape" role="img" aria-label="the parts of the answer"></canvas>
+    <div class="seg flip" role="group" aria-label="Which to hear"><button type="button" id="v-raw" aria-pressed="false"></button><button type="button" id="v-best" aria-pressed="true"></button></div>
     <p class="sum" id="sum" role="status"></p>
-    <div class="acts"><button type="button" id="play">Play it</button><button type="button" class="ghost" id="raw">As recorded</button>
-      <button type="button" class="ghost" id="fade">Now without the tape</button><button type="button" class="ghost" id="save">Save the sound</button><button type="button" class="ghost" id="back">Back to the takes</button></div>
+    <div class="acts"><button type="button" class="ghost" id="play">Play</button><button type="button" id="fade">Practice saying it</button></div>
+    <p class="small-acts"><button type="button" class="link" id="save">Save the sound</button><button type="button" class="link" id="back">Change the takes</button></p>
   </section>
 
-  <section id="drill" hidden aria-label="Without the tape">
+  <section id="drill" hidden aria-label="Practice">
     <p class="part" id="d-round"></p>
-    <h2 id="d-ask"></h2>
-    <div class="turn"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle id="d-arc" cx="60" cy="60" r="52" pathLength="1"/></svg><b id="d-who" role="status"></b></div>
+    <h2 id="d-ask" tabindex="-1"></h2>
+    <p class="cue" id="d-cue"></p>
+    <div class="turn" id="orb"><i aria-hidden="true"></i><b id="d-who" role="status"></b></div>
     <ol class="dots" id="d-dots" aria-label="Parts"></ol>
-    <div class="acts"><button type="button" id="d-go"></button><button type="button" class="ghost" id="d-more" hidden></button><button type="button" class="ghost" id="d-back">Back to the tape</button></div>
+    <div class="acts"><button type="button" id="d-go"></button><button type="button" id="d-done" aria-keyshortcuts="Space" hidden>I've said it</button><button type="button" class="ghost" id="d-hint" hidden>Remind me</button><button type="button" class="ghost" id="d-more" hidden></button></div>
+    <p class="small-acts"><button type="button" class="link" id="d-back">Hear my answer again</button></p>
   </section>
-  <p class="fine" id="kept">{% if data.example %}This is a computer's voice telling a made-up story. The cutting and joining are the same as for yours.{% else %}Nothing is judged, and nothing leaves this browser. <button type="button" class="link" id="wipe" hidden>Delete these recordings</button>{% endif %}</p>
+
+  <section id="end" hidden aria-label="First try and just now">
+    <h2>That was all you.</h2>
+    <div class="duo"><div><strong id="e-one">First try</strong><canvas id="c-one" aria-hidden="true"></canvas><p class="meta" id="m-one"></p><button type="button" class="ghost" id="p-one">Play</button></div>
+      <div><strong>Just now, on your own</strong><canvas id="c-two" aria-hidden="true"></canvas><p class="meta" id="m-two"></p><button type="button" id="p-two">Play</button></div></div>
+    <p class="sum">Both with the silence cut the same way, so you can hear the words.</p>
+    <p class="small-acts"><button type="button" class="link" id="e-save">Save the sound of this one</button><button type="button" class="link" id="e-again">Do it once more</button><button type="button" class="link" id="e-back">Hear the joined answer</button></p>
+  </section>
+  <p class="fine" id="kept">{% if data.example %}This is a computer's voice telling a made-up story. The cutting and joining are the same as for yours.{% else %}Nothing is scored, and nothing leaves this browser. <button type="button" class="link" id="wipe" hidden>Delete these recordings</button>{% endif %}</p>
 </div>
 <script type="application/json" id="data">{{ data|tojson }}</script>
 <script src="/best-take/file/besttake.js"></script>
@@ -56,8 +67,8 @@
   .hot .lamp{background:#ff4d42;box-shadow:0 0 24px 6px rgba(255,77,66,.7)}
   .studio .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0 6px}
   .studio .acts button{min-height:50px;padding:10px 24px;font-size:16.5px;border-radius:15px}
-  .studio .ghost{color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28)}
-  #rec{background:#c92f26;background-image:linear-gradient(180deg,#e4584e,#c92f26 40%,#a52019)}
+  .studio .ghost{color:#fff;background:rgba(255,255,255,.1);background-image:none;border:1px solid rgba(255,255,255,.28)}
+  #rec.red{background:#c92f26;background-image:linear-gradient(180deg,#e4584e,#c92f26 40%,#a52019)}
   .row{padding:10px 0;border-top:1px solid rgba(255,255,255,.13)}
   .row>strong{display:block;font-size:14px;margin-bottom:6px}
   .take{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin:5px 0}
@@ -71,10 +82,18 @@
   .line{margin:6px 0 14px;text-align:center;font-size:clamp(26px,4vw,44px);font-weight:700;letter-spacing:-.025em;line-height:1.1;min-height:1.1em;text-wrap:balance}
   #tape{display:block;width:100%;height:190px}
   .sum{text-align:center;font-size:16px;color:rgba(255,255,255,.88);margin:10px 0 0;font-variant-numeric:tabular-nums}
-  .turn{position:relative;width:190px;height:190px;margin:20px auto 14px;display:grid;place-items:center}
-  .turn svg{position:absolute;inset:0;transform:rotate(-90deg)}.turn circle{fill:none;stroke:rgba(255,255,255,.15);stroke-width:7}
-  #d-arc{stroke:#e8b04b;stroke-dasharray:1;stroke-dashoffset:1;stroke-linecap:round}.yours #d-arc{stroke:#ff4d42}
-  .turn b{font-size:22px;max-width:7em;line-height:1.2}
+  .turn{position:relative;width:190px;height:190px;margin:18px auto 12px;display:grid;place-items:center}
+  .turn i{position:absolute;inset:18px;border-radius:50%;background:radial-gradient(circle,rgba(232,176,75,.5),rgba(232,176,75,.08) 70%);transform:scale(var(--loud,.72));transition:transform .12s}
+  .yours .turn i{background:radial-gradient(circle,rgba(143,199,255,.55),rgba(143,199,255,.08) 70%)}
+  .turn b{position:relative;font-size:21px;max-width:7em;line-height:1.2}
+  .wait{position:absolute;left:50%;bottom:22px;width:160px;height:4px;margin-left:-80px;border-radius:4px;background:linear-gradient(90deg,#e8b04b var(--p,0%),rgba(255,255,255,.18) 0);opacity:0;transition:opacity .3s}.wait.on{opacity:1}
+  .undo{font-size:14px;color:#fff;margin:8px 0 0}
+  .flip{width:max-content;max-width:100%;margin:12px auto 0;background:rgba(255,255,255,.1)}.flip button{color:rgba(255,255,255,.85);font-size:14.5px;padding:8px 16px}.flip button[aria-pressed=true]{background:#fff;color:#1a1216}
+  .small-acts{display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:center;margin:8px 0 0}
+  #end{text-align:center;padding-top:26px}#end h2{font-size:clamp(30px,5vw,54px)}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:26px 0 6px}.duo>div{padding:18px;border-radius:20px;background:rgba(255,255,255,.07)}.duo>div:last-child{background:rgba(232,176,75,.16);box-shadow:inset 0 0 0 1px rgba(232,176,75,.55)}
+  .duo strong{font-size:18px}.duo canvas{display:block;width:100%;height:96px;margin:10px 0}.duo .meta{color:rgba(255,255,255,.8);margin:0 0 12px}.duo button{min-height:46px;padding:8px 28px;border-radius:14px}
+  @media (max-width:640px){.duo{grid-template-columns:1fr}.take .tools{gap:4px}.take .tools .link{min-height:44px;padding:4px 9px}}
   .fine{color:rgba(255,255,255,.7);font-size:13.5px;text-align:center;margin:16px 0 0}
   @media (max-width:640px){.studio{padding:16px;border-radius:20px}.take{grid-template-columns:minmax(0,1fr) auto}.take canvas{grid-column:1/-1;grid-row:1}.now{min-height:150px}.studio .acts button{flex:1 1 44%}#tape{height:150px}}
 </style>
@@ -84,13 +103,17 @@
   var D = JSON.parse(document.getElementById('data').textContent), B = window.BestTake, N = D.beats.length;
   var $ = function (id) { return document.getElementById(id); }, studio = $('studio');
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // takes[beat] = [{samples, edges}], pick[beat] = which one is used
-  var takes = D.beats.map(function () { return []; }), pick = D.beats.map(function () { return 0; });
-  var rate = 0, ctx = null, beat = 0, mode = 'record', mixed = null;
-  var GOLD = '#e8b04b', COLORS = ['#e8b04b', '#ff8a70', '#8fc7ff', '#b79af0'];
+  // takes[part] = [{id, samples, edges}]; pick[part] is the id of the one used.
+  var takes = D.beats.map(function () { return []; }), pick = D.beats.map(function () { return null; }), first = D.beats.map(function () { return null; });
+  var rate = 0, ctx = null, beat = 0, mode = 'record', mixed = null, locked = false, QUIET = 3.4;
+  var COLORS = ['#e8b04b', '#ff8a70', '#8fc7ff', '#b79af0'];
   function el(tag, cls, text) { var x = document.createElement(tag); if (cls) { x.className = cls; } if (text !== undefined) { x.textContent = text; } return x; }
   function secs(s) { return s.toFixed(1) + ' s'; }
   function paper(cv) { var r = cv.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2); cv.width = Math.max(1, r.width * k); cv.height = Math.max(1, r.height * k); var g = cv.getContext('2d'); g.scale(k, k); return { g: g, w: r.width, h: r.height }; }
+  function trouble(text) { $('trouble').textContent = text; $('trouble').hidden = !text; }
+  // A take never changes, so it is measured once.
+  var known = new WeakMap();
+  function facts(x) { var f = known.get(x); if (!f) { var s = B.speech(x, rate); f = { said: s, gain: B.gain(x, rate, s), facts: B.facts(x, rate) }; known.set(x, f); } return f; }
 
   function sound() {
     // A saved answer opens at the rate it was recorded at, so takes always match.
@@ -100,25 +123,27 @@
 
   /* ---- playing ---- */
   var source = null, ends = null;
-  function hush() { if (source) { source.onended = null; try { source.stop(); } catch (e) { /* already over */ } source = null; } if (ends) { var f = ends; ends = null; f(false); } }
+  function hush() { var f = ends; ends = null; if (source) { source.onended = null; try { source.stop(); } catch (e) { /* already over */ } source = null; } if (f) { f(false); } }
   // Resolves true at the end, false if stopped. tick(seconds) runs as it plays.
   function play(x, tick) {
     hush();
     return sound().then(function () { return new Promise(function (done) {
+      hush();
       var b = ctx.createBuffer(1, Math.max(1, x.length), rate); b.copyToChannel(x, 0);
-      source = ctx.createBufferSource(); source.buffer = b; source.connect(ctx.destination);
-      var t = ctx.currentTime + 0.03, mine = source; ends = done; source.start(t);
+      var mine = source = ctx.createBufferSource(); source.buffer = b; source.connect(ctx.destination);
+      var t = ctx.currentTime + 0.03; ends = done; source.start(t);
       source.onended = function () { source = null; ends = null; done(true); };
       (function step() { if (source !== mine) { return; } if (tick) { tick(Math.max(0, ctx.currentTime - t)); } requestAnimationFrame(step); })();
     }); });
   }
+  function joined(list) { var x = new Float32Array(list.reduce(function (s, a) { return s + a.length; }, 0)), at = 0; list.forEach(function (a) { x.set(a, at); at += a.length; }); return x; }
 
   /* ---- keeping them in this browser ---- */
   var store = null;
   function database() {
     if (store) { return store; }
     store = new Promise(function (ok, no) {
-      if (!window.indexedDB || D.example) { no(new Error('no store')); return; }
+      if (!window.indexedDB) { no(new Error('no store')); return; }
       var r = indexedDB.open('jsa-best-take', 1);
       r.onupgradeneeded = function () { r.result.createObjectStore('answers'); };
       r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); };
@@ -126,151 +151,182 @@
     return store;
   }
   function keepAll() {
-    if (D.example) { return; }
+    if (D.example || locked) { return; }
     var any = takes.some(function (t) { return t.length; }); $('wipe').hidden = !any;
-    database().then(function (db) {
-      var s = db.transaction('answers', 'readwrite').objectStore('answers');
-      if (any) { s.put({ rate: rate, takes: takes, pick: pick, beats: N }, D.id); } else { s.delete(D.id); }
-    }).catch(function () { /* a private window: kept until the page closes */ });
+    database().then(function (db) { return new Promise(function (ok, no) {
+      var t = db.transaction('answers', 'readwrite'), s = t.objectStore('answers');
+      if (any) { s.put({ rate: rate, takes: takes, pick: pick, first: first, beats: N }, D.id); } else { s.delete(D.id); }
+      t.oncomplete = ok; t.onabort = t.onerror = function () { no(t.error); };
+    }); }).catch(function () { trouble('This browser wouldn’t save that take. It works now, and will be gone when you close the page.'); });
   }
   function loadAll() {
     return database().then(function (db) { return new Promise(function (ok) {
       var r = db.transaction('answers').objectStore('answers').get(D.id);
-      r.onsuccess = function () { var v = r.result; if (v && v.beats === N) { rate = v.rate; takes = v.takes; pick = v.pick; } ok(); }; r.onerror = ok;
+      r.onsuccess = function () { var v = r.result; if (v && v.beats === N && v.first) { rate = v.rate; takes = v.takes; pick = v.pick; first = v.first; } ok(); }; r.onerror = ok;
     }); }).catch(function () {});
   }
+  // Two tabs on one question would write over each other: the second only listens.
+  function claim() {
+    if (!navigator.locks) { return Promise.resolve(); }
+    return new Promise(function (ok) { navigator.locks.request('jsa-best-take-' + D.id, { ifAvailable: true }, function (lock) {
+      if (!lock) { locked = true; ok(); return null; } ok(); return new Promise(function () {});
+    }); });
+  }
 
-  /* ---- recording ---- */
-  var stream = null, tap = null, live = null, history = [];
-  var TAP = "registerProcessor('tap',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}process(i){const c=i[0][0];if(c){for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===1024){this.port.postMessage(this.b.slice());this.n=0}}}return true}})";
-  function trouble(text) { $('trouble').textContent = text; $('trouble').hidden = !text; }
-  function microphone() {
-    if (tap) { return sound(); }
+  /* ---- the microphone: on only while something is listened to ---- */
+  var mic = null, ticket = 0;
+  var TAP = "registerProcessor('tap',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}process(i){const c=i[0][0];if(c){for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===1024){this.port.postMessage(this.b.slice());this.n=0}}}return true}})", ready = false;
+  // hear(bit, loudness) runs for each piece. Rejects 'late' if letGo() came first.
+  function listen(hear) {
+    letGo(); var mine = ++ticket;
     if (!navigator.mediaDevices || !window.AudioWorkletNode) { return Promise.reject(new Error('unsupported')); }
     return sound().then(function () {
+      if (ready) { return null; }
+      var url = URL.createObjectURL(new Blob([TAP], { type: 'text/javascript' }));
+      return ctx.audioWorklet.addModule(url).then(function () { ready = true; URL.revokeObjectURL(url); });
+    }).then(function () {
       // No automatic gain: it breathes in every pause, and loudness is evened out later.
       return navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: false } });
-    }).then(function (s) {
-      stream = s; var url = URL.createObjectURL(new Blob([TAP], { type: 'text/javascript' }));
-      return ctx.audioWorklet.addModule(url).then(function () { URL.revokeObjectURL(url); });
-    }).then(function () {
-      var from = ctx.createMediaStreamSource(stream); tap = new AudioWorkletNode(ctx, 'tap', { numberOfOutputs: 0 }); from.connect(tap); tap.from = from;
-      tap.port.onmessage = function (e) { heard(e.data); };
-      stream.getTracks()[0].onended = function () { if (live) { finish(); } letGo(); trouble('The microphone went away. Plug it in and press record.'); };
+    }).then(function (stream) {
+      if (mine !== ticket) { stream.getTracks().forEach(function (t) { t.stop(); }); throw new Error('late'); }
+      var from = ctx.createMediaStreamSource(stream), tap = new AudioWorkletNode(ctx, 'tap', { numberOfOutputs: 0 }); from.connect(tap);
+      mic = { stream: stream, from: from, tap: tap };
+      tap.port.onmessage = function (e) { var sum = 0, b = e.data; for (var i = 0; i < b.length; i++) { sum += b[i] * b[i]; } hear(b, B.db(Math.sqrt(sum / b.length))); };
+      stream.getTracks()[0].onended = function () { if (live) { finish(); } letGo(); trouble('The microphone went away. Plug it in and try again.'); };
     });
   }
-  function letGo() { if (stream) { stream.getTracks().forEach(function (t) { t.onended = null; t.stop(); }); } if (tap) { tap.from.disconnect(); tap.port.onmessage = null; } stream = tap = null; }
-
-  function record() {
-    if (live) { finish(); return; }
-    trouble(''); hush(); $('rec').disabled = true; $('say').textContent = 'Opening the microphone…';
-    microphone().then(function () {
-      live = { chunks: [], length: 0, ear: new B.Listener(1.6), began: false }; history = [];
-      studio.classList.add('hot'); $('say').textContent = 'Go ahead.'; buttons();
-    }).catch(function (e) {
-      letGo(); $('say').textContent = '';
-      trouble(e.name === 'NotAllowedError' ? 'The microphone is blocked for this page. Allow it from the icon in the address bar, then press record.'
-        : e.name === 'NotFoundError' ? 'No microphone found. Plug one in, or hear the example instead.' : 'This browser can’t record here. Try Chrome or Edge.');
-    }).finally(function () { $('rec').disabled = false; });
+  function letGo() { ticket++; if (mic) { mic.tap.port.onmessage = null; mic.from.disconnect(); mic.stream.getTracks().forEach(function (t) { t.onended = null; t.stop(); }); mic = null; } }
+  function why(e) {
+    return e.name === 'NotAllowedError' ? 'The microphone is blocked for this page. Allow it from the icon in the address bar, then try again.'
+      : e.name === 'NotFoundError' ? 'No microphone found. Plug one in, or hear the example instead.'
+        : e.name === 'NotReadableError' || e.name === 'AbortError' ? 'Another app is using the microphone. Close it there, then try again.' : 'This browser can’t record here. Try Chrome or Edge.';
   }
-  function heard(bit) {
-    if (!live) { return; }
-    live.chunks.push(bit); live.length += bit.length;
-    var sum = 0; for (var i = 0; i < bit.length; i++) { sum += bit[i] * bit[i]; }
-    var d = B.db(Math.sqrt(sum / bit.length)), was = live.ear.hear(d, bit.length / rate); history.push(d); wave();
-    if (was !== 'waiting' && !live.began) { live.began = true; $('say').textContent = 'Stop when you’re done. It will notice.'; }
-    if (was === 'done' || live.length > 90 * rate) { finish(); }
-    else if (!live.began && live.length > 9 * rate) { $('say').textContent = 'I can’t hear you yet. Is the right microphone on?'; }
+
+  /* ---- recording a part ---- */
+  var live = null, opening = false, history = [];
+  function record(extend) {
+    if (live) { finish(); return; }
+    if (opening || locked || D.example) { return; }
+    trouble(''); hush(); forget(); opening = true; $('say').textContent = 'Opening the microphone…'; buttons();
+    var l = { chunks: [], length: 0, ear: new B.Listener(QUIET), began: false, extend: extend === true };
+    listen(function (bit, d) { if (live === l) { heard(l, bit, d); } }).then(function () {
+      live = l; history = []; studio.classList.add('hot'); $('say').textContent = l.extend ? 'Carry on.' : 'Go ahead.';
+    }).catch(function (e) { $('say').textContent = ''; if (e.message !== 'late') { letGo(); trouble(why(e)); } })
+      .finally(function () { opening = false; buttons(); });
+  }
+  function heard(l, bit, d) {
+    l.chunks.push(bit); l.length += bit.length; var was = l.ear.hear(d, bit.length / rate); history.push(d); wave();
+    var quiet = l.began && l.ear.hushed > 1.4; $('wait').classList.toggle('on', quiet); $('wait').style.setProperty('--p', Math.min(100, (l.ear.hushed - 1.4) / (QUIET - 1.4) * 100) + '%');
+    if (was !== 'waiting') { l.began = true; $('say').textContent = quiet ? 'Still listening. Take your time.' : 'Just stop talking when you’re finished.'; }
+    if (was === 'done') { finish(); } else if (l.length > 120 * rate) { finish(); $('say').textContent = 'That’s two minutes, so it stopped there. It kept all of it.'; }
+    else if (!l.began && l.length > 9 * rate) { $('say').textContent = 'I can’t hear you yet. Is the right microphone on?'; }
   }
   function finish() {
     if (!live) { return; }
-    var l = live; live = null; studio.classList.remove('hot');
-    var x = new Float32Array(l.length), at = 0; l.chunks.forEach(function (c) { x.set(c, at); at += c.length; });
-    if (!l.began || !B.speech(x, rate)) { $('say').textContent = 'Nothing I could make out. Try again, a little closer.'; buttons(); return; }
-    takes[beat].push({ samples: x, edges: null }); pick[beat] = takes[beat].length - 1; mixed = null; keepAll();
-    $('say').textContent = 'Got it.' + (takes[beat].length > 1 ? ' That’s take ' + takes[beat].length + '.' : ''); buttons(); rows();
+    var l = live; live = null; letGo(); studio.classList.remove('hot'); $('wait').classList.remove('on');
+    var list = takes[beat], last = list.find(function (t) { return t.id === pick[beat]; });
+    if (!l.began) { $('say').textContent = 'Nothing I could make out. Try again, a little closer.'; buttons(); return; }
+    var x = joined(l.chunks);
+    if (l.extend && last) { list.splice(list.indexOf(last), 1, last = { id: last.id, samples: joined([last.samples, x]), edges: null }); }
+    else { last = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), samples: x, edges: null }; list.push(last); if (!first[beat]) { first[beat] = last.samples; } }
+    if (l.extend && list.length === 1) { first[beat] = last.samples; }
+    pick[beat] = last.id; mixed = null; keepAll();
+    $('say').textContent = 'Got it.' + (list.length > 1 ? ' Take ' + list.length + '.' : ''); buttons(true); rows();
   }
   function wave() {
     var p = paper($('wave')), g = p.g, step = 5, n = Math.floor(p.w / step), from = Math.max(0, history.length - n);
     g.fillStyle = '#ff8a70';
     for (var i = from; i < history.length; i++) {
-      var h = Math.max(2, Math.min(1, (history[i] + 62) / 50) * (p.h - 34)), x = p.w / 2 + (i - from - (history.length - from) / 2) * step;
-      g.globalAlpha = 0.35 + 0.65 * (i - from + 1) / (history.length - from); g.beginPath(); g.roundRect(x, (p.h - 22 - h) / 2 + 6, 3, h, 2); g.fill();
+      var h = Math.max(2, Math.min(1, (history[i] + 62) / 50) * (p.h - 40)), x = p.w / 2 + (i - from - (history.length - from) / 2) * step;
+      g.globalAlpha = 0.35 + 0.65 * (i - from + 1) / (history.length - from); g.beginPath(); g.roundRect(x, (p.h - 28 - h) / 2 + 6, 3, h, 2); g.fill();
     }
   }
 
   /* ---- the parts ---- */
   function full() { return takes.every(function (t) { return t.length; }); }
   function go(n) {
-    if (live) { finish(); }
-    beat = n; history = []; $('say').textContent = ''; paper($('wave'));
+    if (live) { finish(); } letGo();
+    beat = n; history = []; $('say').textContent = locked ? '' : n === 0 && !takes[0].length ? 'Ten to twenty seconds is plenty.' : ''; paper($('wave'));
     $('part').textContent = 'Part ' + (n + 1) + ' of ' + N; $('ask').textContent = D.beats[n].ask; $('cue').textContent = D.beats[n].cue; buttons();
   }
-  function buttons() {
+  function buttons(more) {
     var has = takes[beat].length, r = $('rec'), x = $('next');
-    r.textContent = live ? 'Stop' : has ? 'Say it again' : 'Record'; r.hidden = D.example; r.setAttribute('aria-keyshortcuts', 'Space');
-    x.hidden = !has || !!live; x.textContent = full() ? 'Put it together' : 'Next part'; x.className = has ? '' : 'ghost';
-    r.className = has && !live ? 'ghost' : ''; r.style.background = r.className ? '' : null;
-    var d = $('dots'); d.textContent = '';
-    D.beats.forEach(function (b, i) { var li = el('li'), t = el('button', takes[i].length ? 'has' : ''); t.type = 'button'; t.setAttribute('aria-label', 'Part ' + (i + 1) + ': ' + b.ask + (takes[i].length ? ', recorded' : '')); if (i === beat) { t.setAttribute('aria-current', 'step'); } t.addEventListener('click', function () { go(i); }); li.append(t); d.append(li); });
+    r.textContent = live ? 'Stop' : has ? 'Say it again' : 'Record'; r.hidden = D.example || locked; r.disabled = opening;
+    r.className = has && !live ? 'ghost' : 'red'; $('more').hidden = !more || !!live;
+    x.hidden = !has || !!live || opening; x.textContent = full() ? 'Put it together' : 'Next part';
+    var d = $('dots'), focus = d.contains(document.activeElement); d.textContent = '';
+    D.beats.forEach(function (b, i) { var li = el('li'), t = el('button', takes[i].length ? 'has' : ''); t.type = 'button'; t.setAttribute('aria-label', 'Part ' + (i + 1) + ': ' + b.ask + (takes[i].length ? ', recorded' : '')); if (i === beat) { t.setAttribute('aria-current', 'step'); } t.addEventListener('click', function () { go(i); }); li.append(t); d.append(li); if (focus && i === beat) { t.focus(); } });
   }
   function next() { if (full()) { assemble(true); return; } for (var i = 1; i <= N; i++) { var k = (beat + i) % N; if (!takes[k].length) { go(k); $('ask').focus(); return; } } }
 
-  function strip(cv, take, color, longest, used) {
-    var p = paper(cv), x = take.samples, w = Math.max(20, p.w * x.length / longest), per = x.length / (w / 3);
-    var kept = B.keep(x, rate, take.edges), g = p.g;
+  function strip(cv, x, edges, color, longest, used) {
+    var p = paper(cv), f = facts(x), w = Math.max(20, p.w * x.length / longest), per = x.length / (w / 3), kept = B.keep(x, rate, edges, f.said), g = p.g;
     for (var i = 0; i < w / 3; i++) {
       var a = Math.floor(i * per), top = 0; for (var j = a; j < a + per && j < x.length; j += 4) { var v = Math.abs(x[j]); if (v > top) { top = v; } }
-      var on = kept.some(function (r) { return a + per > r[0] && a < r[1]; }), h = Math.max(1.5, Math.pow(top * B.gain(x, rate), 0.7) * p.h);
+      var on = kept.some(function (r) { return a + per > r[0] && a < r[1]; }), h = Math.max(1.5, Math.pow(Math.min(1, top * f.gain), 0.7) * p.h);
       g.fillStyle = on ? color : 'rgba(255,255,255,.28)'; g.globalAlpha = used ? 1 : 0.5; g.fillRect(i * 3, (p.h - h) / 2, 2, h);
     }
   }
+  var paints = [], trimming = null, gone = null;
+  function forget() { gone = null; $('undo').hidden = true; }
   function rows() {
-    var box = $('rows'); box.textContent = ''; $('tracks').hidden = !takes.some(function (t) { return t.length; });
-    var longest = Math.max.apply(null, takes.flat().map(function (t) { return t.samples.length; }).concat(1)), todo = [];
+    var box = $('rows'), held = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
+    box.textContent = ''; paints = []; $('tracks').hidden = mode !== 'record' || !(gone || takes.some(function (t) { return t.length; }));
+    var longest = Math.max.apply(null, takes.flat().map(function (t) { return t.samples.length; }).concat(1));
     takes.forEach(function (list, b) {
       if (!list.length) { return; }
       var row = el('div', 'row'); row.append(el('strong', '', D.beats[b].ask));
       list.forEach(function (t, i) {
-        var line = el('div', 'take'), label = el('label'), radio = el('input'), cv = el('canvas'), f = B.facts(t.samples, rate), tools = el('div', 'tools');
-        radio.type = 'radio'; radio.name = 'b' + b; radio.checked = pick[b] === i; label.append(radio, 'Take ' + (i + 1));
-        radio.addEventListener('change', function () { pick[b] = i; mixed = null; keepAll(); rows(); });
+        var line = el('div', 'take'), label = el('label'), radio = el('input'), cv = el('canvas'), f = facts(t.samples).facts, tools = el('div', 'tools');
+        radio.type = 'radio'; radio.name = 'b' + b; radio.checked = pick[b] === t.id; radio.dataset.k = 'r' + t.id; label.append(radio, 'Take ' + (i + 1));
+        radio.addEventListener('change', function () { pick[b] = t.id; mixed = null; keepAll(); paint(); });
         cv.title = 'Play this take'; cv.addEventListener('click', function () { play(t.samples); });
         tools.append(el('p', 'meta', f ? secs(f.length) + (f.pause > 0.6 ? ', longest pause ' + secs(f.pause) : '') : 'hard to measure'));
-        [['Play', function () { play(t.samples); }], ['Trim', function () { trim(line, t, cv, b, i, longest); }]].concat(D.example ? [] : [['Delete', function () { list.splice(i, 1); pick[b] = Math.max(0, Math.min(pick[b] - (pick[b] > i ? 1 : 0), list.length - 1)); mixed = null; keepAll(); rows(); buttons(); }]])
-          .forEach(function (a) { var k = el('button', 'link', a[0]); k.type = 'button'; k.setAttribute('aria-label', a[0] + ' take ' + (i + 1) + ', ' + D.beats[b].ask); k.addEventListener('click', a[1]); tools.append(k); });
-        line.append(label, cv, tools); row.append(line); todo.push(function () { strip(cv, t, COLORS[b % 4], longest, pick[b] === i); });
+        [['Play', function () { play(t.samples); }], ['Trim', function () { trimming = trimming === t.id ? null : t.id; rows(); }]].concat(D.example || locked ? [] : [['Delete', function () { remove(b, i); }]])
+          .forEach(function (a) { var k = el('button', 'link', a[0]); k.type = 'button'; k.dataset.k = a[0] + t.id; k.setAttribute('aria-label', a[0] + ' take ' + (i + 1) + ', ' + D.beats[b].ask); k.addEventListener('click', a[1]); tools.append(k); });
+        line.append(label, cv, tools); if (trimming === t.id) { line.append(trim(t, b)); } row.append(line);
+        paints.push(function () { strip(cv, t.samples, t.edges, COLORS[b % 4], longest, pick[b] === t.id); });
       });
       box.append(row);
     });
-    todo.forEach(function (f) { f(); });
+    paint(); if (held) { var back = Array.from(box.querySelectorAll('[data-k]')).find(function (x) { return x.dataset.k === held; }); if (back) { back.focus({ preventScroll: true }); } }
   }
-  // Two sliders: where the take starts and ends. It plays what is left.
-  function trim(line, t, cv, b, i, longest) {
-    var open = line.querySelector('.trim'); if (open) { open.remove(); return; }
-    var box = el('div', 'trim'), all = t.samples.length, kept = B.keep(t.samples, rate, t.edges), at = t.edges || [kept[0][0], kept[kept.length - 1][1]];
+  function paint() { if (!$('tracks').hidden) { paints.forEach(function (f) { f(); }); } }
+  function remove(b, i) {
+    var t = takes[b].splice(i, 1)[0], was = pick[b]; if (was === t.id) { pick[b] = takes[b].length ? takes[b][Math.min(i, takes[b].length - 1)].id : null; }
+    gone = true; mixed = null; keepAll(); buttons(); rows();
+    var u = $('undo'), k = el('button', 'link', 'Undo'); k.type = 'button'; u.textContent = 'Take ' + (i + 1) + ' deleted. '; u.append(k); u.hidden = false; $('tracks').hidden = false; k.focus();
+    k.addEventListener('click', function () { takes[b].splice(i, 0, t); pick[b] = was; forget(); keepAll(); buttons(); rows(); });
+  }
+  // Two sliders: where the take starts and ends. It plays what the answer will hold.
+  function trim(t, b) {
+    var box = el('div', 'trim'), kept = B.keep(t.samples, rate, t.edges, facts(t.samples).said), at = t.edges || [kept[0][0], kept[kept.length - 1][1]];
     ['Start', 'End'].forEach(function (name, k) {
-      var l = el('label', '', name + ' '), r = el('input'); r.type = 'range'; r.min = 0; r.max = all; r.step = Math.round(rate / 50); r.value = at[k];
-      r.addEventListener('input', function () { var e = [Number(box.querySelectorAll('input')[0].value), Number(box.querySelectorAll('input')[1].value)]; if (e[1] - e[0] < rate * 0.3) { return; } t.edges = e; mixed = null; strip(cv, t, COLORS[b % 4], longest, pick[b] === i); });
-      r.addEventListener('change', function () { keepAll(); if (t.edges) { play(t.samples.slice(t.edges[0], t.edges[1])); } }); l.append(r); box.append(l);
+      var l = el('label', '', name + ' '), r = el('input'); r.type = 'range'; r.min = 0; r.max = t.samples.length; r.step = Math.round(rate / 50); r.value = at[k]; r.dataset.k = name + 't' + t.id;
+      function read() { r.setAttribute('aria-valuetext', secs(r.value / rate)); } read();
+      r.addEventListener('input', function () { read(); var s = box.querySelectorAll('input'), e = [Number(s[0].value), Number(s[1].value)]; if (e[1] - e[0] >= rate * 0.3) { t.edges = e; mixed = null; paint(); } });
+      r.addEventListener('change', function () { keepAll(); if (t.edges) { play(B.join([t], rate).samples); } }); l.append(r); box.append(l);
     });
-    line.append(box); box.querySelector('input').focus();
+    return box;
   }
 
   /* ---- putting it together ---- */
-  function show(m) { hush(); stopDrill(); mode = m; ['record', 'mix', 'drill'].forEach(function (x) { $(x).hidden = x !== m; }); $('tracks').hidden = m !== 'record' || !takes.some(function (t) { return t.length; }); if (m === 'record') { rows(); } }
-  function chosen() { return takes.map(function (t, b) { return t[pick[b]]; }); }
-  var peaks = null;
+  function show(m) {
+    hush(); stopDrill(); if (live) { finish(); } letGo(); mode = m; trouble('');
+    ['record', 'mix', 'drill', 'end'].forEach(function (x) { $(x).hidden = x !== m; }); rows();
+    if (studio.getBoundingClientRect().top < 0 || innerWidth < 700) { studio.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }); }
+  }
+  function chosen() { return takes.map(function (t, b) { return t.find(function (x) { return x.id === pick[b]; }) || t[t.length - 1]; }); }
+  var cols = null, raw = null, view = 'best';
+  function mix() { mixed = B.join(chosen(), rate); raw = joined(chosen().map(function (t) { return t.samples; })); cols = chosen().map(function (t, k) { return shape(t.samples, mixed.parts[k]); }); }
   function assemble(animate) {
-    if (live) { finish(); } letGo();
-    mixed = B.join(chosen(), rate); peaks = chosen().map(function (t, k) { return shape(t.samples, mixed.parts[k]); });
-    show('mix'); $('line').textContent = '';
-    var raw = chosen().reduce(function (s, t) { return s + t.samples.length; }, 0) / rate, now = mixed.samples.length / rate;
-    var end = function () { tape(1, -1); $('line').textContent = D.example ? 'Every word is what was said.' : 'Every word of this is you.'; $('sum').textContent = secs(raw) + ' recorded, ' + secs(now) + ' kept. Silence cut, loudness evened, nothing else.'; };
+    show('mix'); if (!mixed) { mix(); } view = 'best'; $('line').textContent = ''; $('fade').hidden = true;
+    $('v-raw').textContent = 'As recorded, ' + secs(raw.length / rate); $('v-best').textContent = 'Best take, ' + secs(mixed.samples.length / rate);
+    var end = function () { $('line').textContent = D.example ? 'Every word is what was said.' : 'Every word of this is you.'; $('sum').textContent = 'Silence cut, loudness evened, takes joined. Nothing else.'; $('fade').hidden = false; which('best'); };
     $('sum').textContent = 'Taking out the silence…';
     if (!animate || still) { end(); return; }
-    var t0 = performance.now(), T = 2600, mine = mixed;
-    requestAnimationFrame(function step(t) { if (mode !== 'mix' || mixed !== mine) { return; } var p = Math.min(1, (t - t0) / T); tape(p, -1); if (p < 1) { requestAnimationFrame(step); } else { end(); playMix(); } });
+    var t0 = performance.now(), mine = mixed;
+    requestAnimationFrame(function step(t) { if (mode !== 'mix' || mixed !== mine || source) { return; } var p = Math.min(1, (t - t0) / 2600); tape(p, -1); if (p < 1) { requestAnimationFrame(step); } else { end(); start(0); } });
   }
   // Each take as columns: where it was, whether it stayed, and where it went.
   function shape(x, part) {
@@ -283,15 +339,15 @@
     return out;
   }
   function ease(p) { p = Math.max(0, Math.min(1, p)); return p * p * (3 - 2 * p); }
-  // p: 0 as recorded, 1 joined. head: seconds played, or -1.
+  // p: 0 as recorded, 1 joined. head: seconds played of that one, or -1.
   function tape(p, head) {
-    var c = paper($('tape')), g = c.g, raw = 0, before = [], pad = 6; chosen().forEach(function (t) { before.push(raw); raw += t.samples.length; });
+    var c = paper($('tape')), g = c.g, before = [], sum = 0, pad = 6; chosen().forEach(function (t) { before.push(sum); sum += t.samples.length; });
     var total = mixed.samples.length, fade = ease(p / 0.4), slide = ease((p - 0.32) / 0.6), glow = ease((p - 0.85) / 0.15), wide = c.w - pad * 2;
-    peaks.forEach(function (cols, k) {
-      cols.forEach(function (q) {
-        var was = (before[k] + q[0]) / raw, h = Math.max(2, Math.pow(q[1], 0.75) * (c.h - 40)), x, a = 1;
-        if (q[2] < 0) { a = 1 - fade; if (a <= 0.01) { return; } x = was; g.fillStyle = '#ff4d42'; } else { x = was + (q[2] / total - was) * slide; g.fillStyle = COLORS[k % 4]; }
-        if (head >= 0 && q[2] >= 0) { a = q[2] / rate <= head ? 1 : 0.38; }
+    cols.forEach(function (list, k) {
+      list.forEach(function (q) {
+        var was = (before[k] + q[0]) / sum, h = Math.max(2, Math.pow(q[1], 0.75) * (c.h - 40)), x, a = 1, gone = q[2] < 0;
+        if (gone) { a = 1 - fade; if (a <= 0.01) { return; } x = was; g.fillStyle = '#ff4d42'; } else { x = was + (q[2] / total - was) * slide; g.fillStyle = COLORS[k % 4]; }
+        if (head >= 0) { a *= (p < 0.5 ? before[k] + q[0] : q[2]) / rate <= head ? 1 : 0.38; }
         g.globalAlpha = a; g.beginPath(); g.roundRect(pad + x * wide, (c.h - h) / 2, 2.6, h, 1.3); g.fill();
       });
     });
@@ -299,64 +355,122 @@
       var at = pad + (mixed.parts[k - 1].end + mixed.parts[k].start) / 2 / total * wide, z = g.createRadialGradient(at, c.h / 2, 0, at, c.h / 2, 46);
       g.globalAlpha = glow * (head >= 0 ? 0.35 : 0.8); z.addColorStop(0, 'rgba(255,226,170,.8)'); z.addColorStop(1, 'rgba(255,226,170,0)'); g.fillStyle = z; g.fillRect(at - 46, 0, 92, c.h);
     }
-    g.globalAlpha = 1; if (head >= 0) { g.fillStyle = '#fff'; g.fillRect(pad + Math.min(1, head * rate / total) * wide, 6, 2, c.h - 12); }
+    g.globalAlpha = 1; if (head >= 0) { g.fillStyle = '#fff'; g.fillRect(pad + Math.min(1, head * rate / (p < 0.5 ? sum : total)) * wide, 6, 2, c.h - 12); }
   }
-  function playMix() {
-    $('play').textContent = 'Stop';
-    play(mixed.samples, function (t) { tape(1, t); }).then(function () { $('play').textContent = 'Play it'; if (mode === 'mix' && mixed) { tape(1, -1); } });
+  // Playing either one, and flipping between them at the same part of the answer.
+  var head = 0, run2 = 0;
+  function which(v) { view = v; $('v-raw').setAttribute('aria-pressed', v === 'raw'); $('v-best').setAttribute('aria-pressed', v === 'best'); tape(v === 'raw' ? 0 : 1, -1); }
+  function start(from) {
+    var x = view === 'raw' ? raw : mixed.samples, p = view === 'raw' ? 0 : 1, at = Math.round(from * rate), mine = ++run2; $('play').textContent = 'Stop';
+    play(at ? x.slice(at) : x, function (t) { head = from + t; if (mode === 'mix' && mine === run2) { tape(p, head); } })
+      .then(function () { if (mine !== run2) { return; } head = 0; $('play').textContent = 'Play'; if (mode === 'mix' && mixed) { tape(p, -1); } });
   }
-  $('play').addEventListener('click', function () { if (source) { hush(); } else { playMix(); } });
-  $('raw').addEventListener('click', function () {
-    var list = chosen(), x = new Float32Array(list.reduce(function (s, t) { return s + t.samples.length; }, 0)), at = 0; list.forEach(function (t) { x.set(t.samples, at); at += t.samples.length; });
-    tape(0, -1); play(x).then(function () { if (mode === 'mix' && !source) { tape(1, -1); } });
-  });
-  $('save').addEventListener('click', function () { var a = el('a'); a.href = URL.createObjectURL(new Blob([B.wav(mixed.samples, rate)], { type: 'audio/wav' })); a.download = 'my-best-take.wav'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); });
-  $('back').addEventListener('click', function () { show('record'); go(beat); });
-  $('fade').addEventListener('click', function () { show('drill'); setRound(1); });
+  function flip(v) {
+    if (v === view && source) { return; }
+    var k = 0, starts = [0]; chosen().forEach(function (t) { starts.push(starts[starts.length - 1] + t.samples.length); });
+    if (source) { while (k < N - 1 && head * rate >= (view === 'raw' ? starts[k + 1] : mixed.parts[k + 1].start)) { k++; } }
+    which(v); start((v === 'raw' ? starts[k] : mixed.parts[k].start) / rate);
+  }
+  function keepFile(x, name) { var a = el('a'); a.href = URL.createObjectURL(new Blob([B.wav(x, rate)], { type: 'audio/wav' })); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); }
 
-  /* ---- without the tape: each round, one more part is yours ---- */
-  var round = 1, run = 0, timer = 0;
+  /* ---- saying it: each round, one more part is theirs, at their own pace ---- */
+  var round = 1, run = 0, said = null, hinted = 0;
   // The middle goes first: the start and the end are what hold an answer up.
   var leave = D.beats.map(function (_, i) { return i; }).sort(function (a, b) { return (a === 0) - (b === 0) || (a === N - 1) - (b === N - 1) || a - b; });
   function yours(i) { return leave.indexOf(i) < round; }
-  function marks(at) { var d = $('d-dots'); d.textContent = ''; D.beats.forEach(function (b, i) { var li = el('li'), s = el('span', yours(i) ? 'off' : 'has'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', b.ask + (yours(i) ? ' yours' : ' on tape')); if (i === at) { s.setAttribute('aria-current', 'step'); } li.append(s); d.append(li); }); }
+  function orb(d) { $('orb').style.setProperty('--loud', String(0.72 + 0.5 * Math.max(0, Math.min(1, (d + 58) / 45)))); }
+  function marks(at) { var d = $('d-dots'); d.textContent = ''; D.beats.forEach(function (b, i) { var li = el('li'), s = el('span', yours(i) ? 'off' : 'has'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', b.ask + (yours(i) ? ' you say it' : ' it plays')); if (i === at) { s.setAttribute('aria-current', 'step'); } li.append(s); d.append(li); }); }
   function setRound(n) {
-    stopDrill(); round = Math.min(n, N); marks(-1); $('d-round').textContent = round === N ? 'All of it is yours now' : 'Round ' + round + ' of ' + N + ': ' + round + (round === 1 ? ' part is' : ' parts are') + ' yours';
-    $('d-ask').textContent = 'Say your part out loud when it goes quiet.'; $('d-who').textContent = ''; $('d-arc').style.strokeDashoffset = 1; $('d-go').textContent = 'Start'; $('d-more').hidden = true;
+    stopDrill(); round = Math.min(n, N); marks(-1); $('d-cue').textContent = '';
+    $('d-round').textContent = 'Round ' + round + ' of ' + N;
+    $('d-ask').textContent = round === N ? 'Now say all of it.' : round === 1 ? 'It plays. When it goes quiet, you say the missing part.' : 'Now you say ' + round + ' of the ' + N + ' parts.';
+    $('d-who').textContent = ''; $('d-go').textContent = 'Start'; $('d-go').hidden = false; $('d-go').className = ''; $('d-more').hidden = $('d-done').hidden = $('d-hint').hidden = true; orb(-90);
   }
-  function stopDrill() { run++; clearTimeout(timer); $('drill').classList.remove('yours'); hush(); }
-  function turn(seconds, mine) { return new Promise(function (done) { var t0 = performance.now(); (function step() { if (run !== mine) { done(false); return; } var p = (performance.now() - t0) / 1000 / seconds; $('d-arc').style.strokeDashoffset = Math.max(0, 1 - p); if (p >= 1) { done(true); } else { requestAnimationFrame(step); } })(); }); }
-  function perform() {
-    stopDrill(); var mine = run, i = 0; $('d-go').textContent = 'Start again'; $('d-more').hidden = true;
-    sound().then(function step() {
-      if (run !== mine) { return; }
-      if (i === N) {
-        marks(-1); $('drill').classList.remove('yours'); $('d-who').textContent = 'Done.'; $('d-ask').textContent = round === N ? 'That was all you.' : 'Good. How did that feel?';
-        $('d-more').hidden = round === N; $('d-more').textContent = round === N - 1 ? 'Take the last part away' : 'Take one more part away'; return;
-      }
-      var part = mixed.parts[i], me = yours(i), length = (part.end - part.start) / rate; marks(i); $('d-ask').textContent = D.beats[i].ask;
-      $('drill').classList.toggle('yours', me); $('d-who').textContent = me ? 'Your turn' : 'On tape'; i++;
-      // A little longer than the tape took: nobody hurries to beat a clock.
-      (me ? turn(length * 1.35 + 0.8, mine) : play(mixed.samples.slice(part.start, part.end), function (t) { $('d-arc').style.strokeDashoffset = Math.max(0, 1 - t / length); })).then(function (ok) { if (ok && run === mine) { timer = setTimeout(step, 180); } });
+  var release = null;
+  function stopDrill() { run++; var f = release; release = null; $('drill').classList.remove('yours'); hush(); letGo(); if (f) { f(false); } }
+  // Their turn ends when they say so, or when they've spoken and then been quiet.
+  function turn(i, mine, ear) {
+    return new Promise(function (done) {
+      release = function (ok) { release = null; $('d-done').hidden = $('d-hint').hidden = true; $('d-cue').textContent = ''; done(ok); };
+      hinted = 0; $('d-done').hidden = $('d-hint').hidden = false; if (ear) { ear.now = new B.Listener(QUIET); }
+      $('d-done').textContent = i === N - 1 && round === N ? 'That’s all of it' : 'I’ve said it';
     });
   }
-  $('d-go').addEventListener('click', perform); $('d-more').addEventListener('click', function () { setRound(round + 1); perform(); });
-  $('d-back').addEventListener('click', function () { assemble(false); });
+  function perform() {
+    stopDrill(); var mine = run, i = 0, chunks = [], ear = { now: null, on: false }, last = round === N;
+    $('d-go').hidden = $('d-more').hidden = true; $('d-who').textContent = 'Ready…'; $('d-ask').focus({ preventScroll: true });
+    // The microphone hears when a turn is over. Only the last round is kept,
+    // without the reminder if one plays.
+    var hears = D.example ? Promise.resolve() : listen(function (bit, d) {
+      if (run !== mine) { return; } if (last && i && !source) { chunks.push(bit); } if (!release) { return; } orb(d);
+      if (ear.now && ear.now.hear(d, bit.length / rate) === 'done') { release(true); }
+    }).catch(function (e) { if (e.message !== 'late' && run === mine) { trouble(why(e) + ' You can still practice: press the button when you’ve said your part.'); last = false; } });
+    hears.then(sound).then(function step() {
+      if (run !== mine) { return; }
+      if (i === N) { over(last ? joined(chunks) : null); return; }
+      var part = mixed.parts[i], me = yours(i), b = i; marks(i); $('d-ask').textContent = D.beats[i].ask; i++;
+      $('drill').classList.toggle('yours', me); $('d-who').textContent = me ? 'You' : 'Playing'; orb(-90);
+      (me ? turn(b, mine, ear) : play(mixed.samples.slice(part.start, part.end), function () { orb(-24 + 8 * Math.sin(performance.now() / 90)); }))
+        .then(function (ok) { orb(-90); if (ok && run === mine) { setTimeout(step, 200); } });
+    });
+  }
+  function over(x) {
+    var spoke = x && B.speech(x, rate); letGo(); $('drill').classList.remove('yours'); marks(-1);
+    if (spoke && spoke.length) { said = x; compare(); return; }
+    $('d-who').textContent = ''; $('d-ask').textContent = round === N ? 'That’s the whole answer.' : 'That’s round ' + round + '.';
+    $('d-go').hidden = false; $('d-go').textContent = 'Same again'; $('d-go').className = 'ghost'; $('d-more').hidden = round === N; $('d-more').className = ''; $('d-more').textContent = round === N - 1 ? 'Now all of it' : 'Say one more part';
+    if (round < N) { $('d-more').focus({ preventScroll: true }); }
+  }
+  function hint() {
+    if (!release) { return; } var i = Array.from($('d-dots').children).findIndex(function (li) { return li.firstChild.hasAttribute('aria-current'); }), p = mixed.parts[i];
+    // Their own note first; pressed again, or with no note, the first words.
+    if (D.beats[i].cue && !hinted) { hinted = 1; $('d-cue').textContent = D.beats[i].cue; return; }
+    play(mixed.samples.slice(p.start, Math.min(p.end, p.start + 1.8 * rate)));
+  }
+
+  /* ---- the first try beside this one ---- */
+  var one = null, two = null;
+  function compare() {
+    show('end'); var old = first.every(Boolean) ? first : chosen().map(function (t) { return t.samples; });
+    one = B.join(old.map(function (x) { return { samples: x }; }), rate).samples; two = B.join([{ samples: said }], rate).samples;
+    draw(); $('m-one').textContent = secs(one.length / rate) + ', in ' + N + ' parts'; $('m-two').textContent = secs(two.length / rate) + ', in one go'; $('p-two').focus({ preventScroll: true });
+  }
+  function draw() { var l = Math.max(one.length, two.length); strip($('c-one'), one, [0, one.length], 'rgba(255,255,255,.75)', l, true); strip($('c-two'), two, [0, two.length], '#e8b04b', l, true); }
+  function plays(id, x) { $(id).addEventListener('click', function () { var b = $(id), on = b.textContent === 'Stop'; hush(); if (on) { return; } b.textContent = 'Stop'; play(x()).then(function () { b.textContent = 'Play'; }); }); }
+  plays('p-one', function () { return one; }); plays('p-two', function () { return two; });
+  $('e-save').addEventListener('click', function () { keepFile(two, 'on-my-own.wav'); });
+  $('e-again').addEventListener('click', function () { show('drill'); setRound(N); perform(); }); $('e-back').addEventListener('click', function () { assemble(false); });
 
   /* ---- starting ---- */
-  $('rec').addEventListener('click', record); $('next').addEventListener('click', next);
-  document.addEventListener('keydown', function (e) { if (e.code === 'Space' && !e.repeat && mode === 'record' && !D.example && !/^(BUTTON|INPUT|A|SUMMARY)$/.test(e.target.tagName)) { e.preventDefault(); record(); } });
+  $('rec').addEventListener('click', function () { record(); }); $('more').addEventListener('click', function () { record(true); });
+  $('play').addEventListener('click', function () { if (source) { run2++; hush(); $('play').textContent = 'Play'; tape(view === 'raw' ? 0 : 1, -1); } else { start(0); } });
+  $('v-raw').addEventListener('click', function () { flip('raw'); }); $('v-best').addEventListener('click', function () { flip('best'); });
+  $('save').addEventListener('click', function () { keepFile(mixed.samples, 'my-best-take.wav'); }); $('back').addEventListener('click', function () { show('record'); if (!D.example) { go(beat); } });
+  $('fade').addEventListener('click', function () { show('drill'); setRound(1); $('d-go').focus({ preventScroll: true }); });
+  $('d-go').addEventListener('click', perform); $('d-more').addEventListener('click', function () { setRound(round + 1); perform(); });
+  $('d-done').addEventListener('click', function () { if (release) { release(true); } }); $('d-hint').addEventListener('click', hint); $('d-back').addEventListener('click', function () { assemble(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.code !== 'Space' || e.repeat || /^(BUTTON|INPUT|A|SUMMARY)$/.test(e.target.tagName)) { return; }
+    if (mode === 'record' && !D.example) { e.preventDefault(); record(); } else if (mode === 'drill' && release) { e.preventDefault(); release(true); }
+  });
   addEventListener('pagehide', function () { live = null; letGo(); hush(); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden && live) { finish(); } });
-  addEventListener('resize', function () { if (mode === 'record') { rows(); } else if (mode === 'mix' && mixed && !source) { tape(1, -1); } });
-  if ($('wipe')) { $('wipe').addEventListener('click', function () { if (confirm('Delete these recordings? They can’t be brought back.')) { takes = D.beats.map(function () { return []; }); pick = D.beats.map(function () { return 0; }); mixed = null; keepAll(); show('record'); go(0); } }); }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { if (live) { finish(); } if (mode === 'drill' && !$('d-done').hidden) { setRound(round); } letGo(); } });
+  var width = innerWidth; addEventListener('resize', function () { if (innerWidth === width) { return; } width = innerWidth; paint(); if (mode === 'mix' && mixed && !source) { tape(view === 'raw' ? 0 : 1, -1); } if (mode === 'end') { draw(); } });
+  if ($('wipe')) { $('wipe').addEventListener('click', function () { if (confirm('Delete these recordings? They can’t be brought back.')) { takes = D.beats.map(function () { return []; }); pick = D.beats.map(function () { return null; }); first = pick.slice(); mixed = said = null; forget(); keepAll(); show('record'); go(0); } }); }
 
   if (D.example) {
-    $('say').textContent = 'Loading the example…'; rate = 24000; ctx = new AudioContext({ sampleRate: rate });
+    $('say').textContent = 'Loading the example…'; rate = 24000; ctx = new AudioContext({ sampleRate: rate }); $('fade').textContent = 'See how practice works';
     Promise.all(['1a', '1b', '2a', '2b', '3a', '3b'].map(function (f) { return fetch('/best-take/file/sample/' + f + '.mp3').then(function (r) { return r.arrayBuffer(); }).then(function (b) { return ctx.decodeAudioData(b); }).then(function (b) { return b.getChannelData(0).slice(); }); }))
-      .then(function (x) { takes = [0, 1, 2].map(function (i) { return [{ samples: x[i * 2], edges: null }, { samples: x[i * 2 + 1], edges: null }]; }); pick = [1, 1, 1]; go(0); $('ask').textContent = 'Six takes, some of them bad.'; $('cue').textContent = 'Play a few below. Then put the good ones together.'; $('part').textContent = ''; rows(); $('next').hidden = false; $('next').textContent = 'Put it together'; $('dots').hidden = true; $('wave').parentNode.hidden = true; })
-      .catch(function () { $('say').textContent = ''; trouble('The example couldn’t be loaded.'); });
-  } else { go(0); loadAll().then(function () { go(full() ? 0 : Math.max(0, takes.findIndex(function (t) { return !t.length; }))); rows(); $('wipe').hidden = !takes.some(function (t) { return t.length; }); }); }
+      .then(function (x) {
+        takes = [0, 1, 2].map(function (i) { return [0, 1].map(function (k) { return { id: i + '-' + k, samples: x[i * 2 + k], edges: null }; }); }); pick = ['0-1', '1-1', '2-1']; first = [x[0], x[2], x[4]];
+        $('ask').textContent = 'Six takes. Half of them went wrong.'; $('cue').textContent = 'The good ones are already picked below. Change them if you like.'; $('part').textContent = ''; $('dots').hidden = true; $('wave').parentNode.hidden = true; rows();
+        var n = $('next'), m = $('more'); n.hidden = m.hidden = false; $('rec').hidden = true; n.textContent = 'Hear it go wrong first'; m.textContent = 'Put it together'; m.onclick = function () { assemble(true); };
+        n.onclick = function (e) { e.stopImmediatePropagation(); m.className = ''; n.className = 'ghost'; n.textContent = 'Playing the bad ones…'; play(joined([x[0], x[2]])).then(function (ok) { n.textContent = 'Hear it go wrong again'; if (ok && mode === 'record') { assemble(true); } }); };
+      }).catch(function () { $('say').textContent = ''; trouble('The example couldn’t be loaded.'); });
+  } else {
+    $('next').addEventListener('click', next); go(0);
+    claim().then(loadAll).then(function () { var n = takes.findIndex(function (t) { return !t.length; }); go(n < 0 ? 0 : n); rows(); $('wipe').hidden = locked || !takes.some(function (t) { return t.length; }); if (locked) { trouble('This question is open in another tab. You can listen here; record there.'); } });
+  }
 })();
 </script>
 {% endblock %}

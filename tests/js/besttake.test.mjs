@@ -71,7 +71,10 @@ test('the picture’s map says where every kept piece went', () => {
 
 test('a person’s own trim wins', () => {
   const k = B.keep(make([[0.5, 0], [3, 0.3], [0.5, 0]]), RATE, [RATE, 2 * RATE]);
-  assert.ok(k[0][0] >= RATE && k[k.length - 1][1] <= 2 * RATE);
+  assert.deepEqual(k, [[RATE, 2 * RATE]]);
+  // And it can bring back what the automatic cut took: a soft ending.
+  const w = B.keep(make([[1, 0], [1, 0.3], [2, 0]]), RATE, [0.5 * RATE, 3.5 * RATE]);
+  assert.deepEqual([w[0][0], w.at(-1)[1]], [0.5 * RATE, 3.5 * RATE]);
 });
 
 test('too quiet or too noisy says so and keeps the whole take', () => {
@@ -90,6 +93,14 @@ test('the listener waits for a start, allows a breath, and hears the end', () =>
     assert.notEqual(feed(room, 1), 'done', 'a breath');
     feed(voice, 1); assert.equal(feed(room, 1.8), 'done', `room ${room}`);
   }
+});
+
+test('a hum is not speech, and typing does not keep a take open', () => {
+  const run = (l, d, s, spread = 2) => { let r; for (let t = 0; t < s; t += 0.02) r = l.hear(d + rand() * spread, 0.02); return r; };
+  for (const hum of [-28, -32, -45]) assert.equal(run(new B.Listener(3.4), hum, 12), 'waiting', `hum ${hum}`);
+  const l = new B.Listener(3.4); run(l, -62, 0.5); run(l, -25, 2); let r;
+  for (let i = 0; i < 20 && r !== 'done'; i++) { l.hear(-30, 0.02); r = run(l, -62, 0.2); }
+  assert.equal(r, 'done', 'clicks every 0.2 s');
 });
 
 test('the WAV is a WAV', () => {

@@ -59,9 +59,9 @@
   /* What of a take is kept: [[start, end], ...] in samples. Ends are trimmed
      to the speech, long pauses inside are cut in their middle. `edges` are a
      person's own trims, in samples, and win. */
-  function keep(x, rate, edges) {
+  function keep(x, rate, edges, known) {
     var from = edges ? Math.max(0, edges[0]) : 0, to = edges ? Math.min(x.length, edges[1]) : x.length;
-    var said = speech(x, rate);
+    var said = known === undefined ? speech(x, rate) : known;
     if (!said || !said.length) { return [[from, to]]; }
     said = said.map(function (r) { return [Math.max(from, r[0]), Math.min(to, r[1])]; }).filter(function (r) { return r[1] > r[0]; });
     if (!said.length) { return [[from, to]]; }
@@ -75,12 +75,13 @@
       } else { out[out.length - 1][1] = said[i][1]; }
     }
     out[out.length - 1][1] = Math.min(to, said[said.length - 1][1] + Math.round(TAIL * rate));
+    if (edges) { out[0][0] = from; out[out.length - 1][1] = to; }   // a soft ending the ear hears and the meter doesn't
     return out;
   }
 
   /* How much louder a take should be, as a factor, from its speech alone. */
-  function gain(x, rate) {
-    var said = speech(x, rate); if (!said || !said.length) { return 1; }
+  function gain(x, rate, known) {
+    var said = known === undefined ? speech(x, rate) : known; if (!said || !said.length) { return 1; }
     var sum = 0, n = 0, peak = 0;
     said.forEach(function (r) { for (var i = r[0]; i < r[1]; i++) { sum += x[i] * x[i]; n++; if (Math.abs(x[i]) > peak) { peak = Math.abs(x[i]); } } });
     var want = Math.min(MAX_GAIN, Math.max(-MAX_GAIN, TARGET - db(Math.sqrt(sum / n))));
@@ -160,15 +161,19 @@
   /* Listening live: feed it loudness (dB) every so often; it says when the
      person has begun and when they have been quiet long enough. */
   function Listener(quiet) {
-    var floor = null, top = -140, begun = false, hushed = 0, talked = 0;
+    var floor = null, top = -140, begun = false, talked = 0, clock = 0, self = this;
+    this.hushed = 0;
     this.hear = function (d, seconds) {
       if (d < -120) { d = -120; }
       // Follows the room down at once and up slowly, so a hum isn't speech.
-      floor = floor === null ? Math.min(d, -45) : d < floor ? d : floor + Math.min(d - floor, 1.2 * seconds);
-      top = Math.max(top - 3 * seconds, d);
-      var speaking = d > Math.max(floor + 10, -58) && d > top - 26;
-      if (speaking) { talked += seconds; hushed = 0; if (talked > 0.12) { begun = true; } } else { hushed += seconds; if (!begun) { talked = 0; } }
-      return begun ? (hushed >= quiet ? 'done' : speaking ? 'speaking' : 'pausing') : 'waiting';
+      floor = floor === null || d < floor ? d : floor + Math.min(d - floor, 1.2 * seconds);
+      top = Math.max(top - 3 * seconds, d); clock += seconds;
+      // The first moments only say how loud the room is.
+      var loud = clock > 0.3 && d > Math.max(floor + 10, -58) && d > top - 26;
+      talked = loud ? talked + seconds : 0; self.hushed += seconds;
+      // A key, a cough or a door is over before a word is.
+      if (talked >= 0.08) { self.hushed = 0; } if (talked >= 0.12) { begun = true; }
+      return begun ? (self.hushed >= quiet ? 'done' : loud ? 'speaking' : 'pausing') : 'waiting';
     };
   }
 

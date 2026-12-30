@@ -1,11 +1,11 @@
 {% extends "base" %}{% block body %}
 <section class="booth"><span class="lamp" aria-hidden="true"></span><div>
   <h1>Best take</h1>
-  <p>Say an interview answer in short parts. Fluff one and say it again. The page cuts the silence, joins your best takes, and plays back one clean answer in your own voice. Then it takes the tape away, a part at a time, until you can say it alone.</p>
+  <p>Say an interview answer in short parts. Fluff one and say it again. The page cuts the silence, joins your best takes, and plays back one clean answer in your own voice. Then it goes quiet, one part at a time, until you can say it alone.</p>
   <p class="acts"><a class="btn primary" href="/best-take/example">Hear an example</a><span class="small">A computer's voice, stumbles included. No microphone needed.</span></p></div></section>
 {% if job %}<p class="sub">For {{ job.title }} at {{ job.company }}. <a class="plain" href="/best-take">All questions</a></p>{% endif %}
 {% for name, items in groups.items() %}<h2>{{ name }}</h2>
-<div class="qs glass">{% for i in items %}<a href="/best-take/{{ i.id }}{{ '?job=%s' % job.id if job }}" data-id="{{ i.id }}"><span class="two"><strong>{{ i.question }}</strong>{% if i.beats[0].cue %}<span class="meta">{{ i.beats[0].cue|truncate(150) }}</span>{% endif %}</span><span class="flag ok" hidden>recorded</span></a>{% endfor %}</div>{% endfor %}
+<div class="qs glass">{% for i in items %}<a href="/best-take/{{ i.id }}{{ '?job=%s' % job.id if job }}" data-id="{{ i.id }}"><span class="two"><strong>{{ i.question }}</strong>{% if i.beats[0].cue.startswith('They wrote') or name == 'Things you remembered' %}<span class="meta">{{ i.beats[0].cue|truncate(150) }}</span>{% endif %}</span><span class="flag ok" hidden>recorded</span></a>{% endfor %}</div>{% endfor %}
 <p class="sub fine">Recordings stay in this browser on this computer. They are never sent anywhere, not even to this app. <button type="button" class="link" id="wipe" hidden>Delete all recordings</button></p>
 <style>
   .booth{display:flex;gap:24px;align-items:center;margin:14px 0 10px;padding:28px 30px;border-radius:26px;color:#fff;background:radial-gradient(circle at 8% 40%,#4e1820,#191318 42%,#0d0b0f);box-shadow:var(--glass-shadow)}

@@ -73,3 +73,31 @@ The extension wasn't changed, so its tests weren't run.
 
 **Worth bringing to `main`?** Yes, once you've tried it on two or three people.
 It adds one table and changes no existing behaviour.
+
+## 2026-12-30, evening: Best take, an answer practiced out loud
+**Built.** A page (`/best-take`) for saying an interview answer in short
+parts. It cuts the silence, joins the takes you pick and plays one answer in
+your own voice. Practice then goes quiet for one part, two, then all of it,
+at your pace, and ends with your first try beside the one you just did alone.
+Questions come from the profile, the posting's own requirement lines, the
+"Have you ever...?" answers and a few everyone is asked. Decision and figures:
+ADR 0049.
+
+**Try it.** `python -m jsa demo best-take`, then "Hear an example" (no
+microphone needed). Screenshots: `docs/sandbox/best-take/`.
+
+**Works.** Checked in Chromium with a computer's voice as a pretend
+microphone, at 1280 and 390 px, light and dark: recording, a thinking pause,
+retakes, undo, a second tab, reload, joining, all practice rounds and the
+ending. No request but GETs. Full Python suite and the audio tests (Node)
+pass. Two fresh reviewers used the first version; it was largely rebuilt from
+what they found, and they haven't seen the result.
+
+**Rough or unverified.**
+- **Nobody has listened to it.** No person's voice and no real microphone has
+  been through it. The joins are measured, not heard.
+- Chrome and Edge only as far as is known; Firefox and Safari weren't tried.
+- It can't hear "um" or a wrong word. You choose the takes.
+
+**Worth bringing to `main`?** Listen first. If the joined answer sounds like
+you, yes: it adds no table and changes nothing else.
