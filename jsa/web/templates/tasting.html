@@ -1,0 +1,21 @@
+{% extends "base" %}{% block body %}
+<section class="bt-hero">
+  <div><h1>Blind tasting</h1>
+  <p>Would you still pick the same job if its label were covered?</p>
+  <p class="bt-how">First you choose between jobs by the work alone. Then you choose again from the same pairs, seeing only the title, company, place and pay. Then the covers come off, and you see where you chose differently.</p>
+  {% if ready %}<p><a class="btn primary" href="/blind-tasting/play">Start tasting</a> <span class="bt-time">{{ pairs + 1 }} pairs by the work, then {{ pairs }} by the label. A minute or two.</span></p>{% endif %}</div>
+  {% if ready %}<div class="bt-sample" aria-hidden="true"><b></b>{% for l in sample.lines %}<i>{{ l }}</i>{% endfor %}</div>{% endif %}
+</section>
+{% if not ready %}<div class="card"><p><strong>Not enough open matches yet.</strong> It needs at least six jobs from different employers whose postings say what you'd do in plain lines. Run a search first, or try it on made-up jobs: <code>python -m jsa demo blind-tasting</code></p><p><a class="btn" href="/">See your matches</a></p></div>
+{% else %}<p class="sub">The jobs are your own best open matches, in their own words. Nothing you choose is saved, and it changes no score.</p>{% endif %}
+<style>
+  .bt-hero{display:flex;gap:34px;align-items:center;justify-content:space-between;margin:14px 0 16px;padding:34px;border-radius:26px;color:#fff;background:radial-gradient(circle at 82% 30%,#7a2740,#3a1226 52%,#1c0a16);box-shadow:var(--glass-shadow)}
+  .bt-hero h1{margin:0;color:#fff}.bt-hero p{margin:8px 0 0;max-width:50ch;font-size:20px;line-height:1.35;color:#fff;text-wrap:pretty}
+  .bt-hero .bt-how{font-size:16px;line-height:1.5;color:rgba(255,255,255,.86)}
+  .bt-hero p:last-child{margin-top:20px}.bt-time{font-size:14.5px;color:rgba(255,255,255,.86);margin-left:8px}
+  .bt-sample{flex:0 0 270px;padding:16px 18px 18px;border-radius:14px;background:#FBF6EC;color:#2b1c22;transform:rotate(2.5deg);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  .bt-sample b{display:block;height:44px;margin-bottom:10px;border-radius:6px;background:repeating-linear-gradient(135deg,#2b1420 0 9px,#3a1c2c 9px 18px)}
+  .bt-sample i{display:block;font-style:normal;font-size:14px;line-height:1.35;padding:7px 0;border-top:1px solid #e4d8c4}.bt-sample i:first-of-type{border-top:0}
+  @media (max-width:760px){.bt-hero{flex-direction:column;align-items:stretch;padding:24px 20px}.bt-sample{flex:none;margin:6px 10px 4px}.bt-time{display:block;margin:10px 0 0}}
+</style>
+{% endblock %}

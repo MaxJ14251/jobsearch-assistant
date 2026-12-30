@@ -1,0 +1,136 @@
+{% extends "base" %}{% block body %}
+<h1>Blind tasting</h1>
+<noscript><p>This page needs JavaScript.</p></noscript>
+<dialog class="bt-room" id="room" aria-labelledby="ask">
+  <header><span id="count"></span><span class="bt-dots" id="dots" aria-hidden="true"></span><a href="/blind-tasting">Stop</a></header>
+  <div class="bt-stage" id="stage">
+    <h2 id="ask" tabindex="-1" aria-describedby="count hint"></h2><p id="hint"></p>
+    <div class="bt-pair" id="pair"></div>
+    <footer id="foot"><button type="button" id="back">Back one</button><button type="button" id="skip">Can't choose</button></footer>
+  </div>
+</dialog>
+<script>
+(() => {
+  const data = {{ data|tojson }}, $ = id => document.getElementById(id), work = data.half === "work";
+  const room = $("room"), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  // By the work: the pairs, then the first one again with its sides swapped,
+  // to see how steady a choice is. By the label: shuffled, sides at random.
+  let turns = data.rounds.map((r, i) => ({ i, left: "a", right: "b" }));
+  if (work) turns.push({ i: 0, left: "b", right: "a", again: true });
+  else {
+    for (let i = turns.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [turns[i], turns[j]] = [turns[j], turns[i]]; }
+    if (turns.length > 1 && !turns[0].i) turns.push(turns.shift());   // not the pair they saw a moment ago
+    for (const t of turns) if (Math.random() < .5) [t.left, t.right] = [t.right, t.left];
+  }
+  let picks = [], at = 0, busy = false;
+  // Where they are is kept in the address too, so a refresh loses nothing.
+  const keep = () => history.replaceState(null, "", "#" + encodeURIComponent(JSON.stringify({ turns, picks, at })));
+  const resumed = (() => {
+    try {
+      const was = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+      if (was.turns.length !== turns.length || !was.turns.every(t => data.rounds[t.i] && data.rounds[t.i][t.left] && data.rounds[t.i][t.right]) || !turns[was.at]) return false;
+      ({ turns, picks, at } = was); return true;
+    } catch { return false; }
+  })();
+
+  function finish() {
+    const chosen = i => picks[turns.findIndex(t => t.i === i && !t.again)];
+    let url;
+    if (work) {
+      const r = data.rounds.map((x, i) => chosen(i) && `${x.a.id}-${x.b.id}.${chosen(i).side}${x[chosen(i).side].marks[chosen(i).line]}`).filter(Boolean).join("_");
+      if (!r) return location.replace("/blind-tasting");
+      const twice = turns.at(-1).i, first = chosen(twice), second = picks[turns.length - 1], x = data.rounds[twice];
+      url = "/blind-tasting/labels?r=" + r + (first && second ? `&again=${x[first.side].id}.${x[second.side].id}` : "");
+    } else
+      url = "/blind-tasting/result?r=" + data.rounds.map((x, i) => x.pick + "." + (chosen(i) ? chosen(i).side : "n")).join("_") + (data.again ? "&again=" + data.again : "");
+    location.replace(url);
+  }
+  function choose(pick, card) {
+    if (busy) return;
+    busy = true; picks[at] = pick;
+    if (card) { card.classList.add("chosen"); $("pair").classList.add("done"); }
+    setTimeout(() => { at++; busy = false; at < turns.length ? show() : finish(); }, card ? 420 : 0);
+  }
+  function side(t, which, n) {
+    const job = data.rounds[t.i][which], card = el(work ? "section" : "button", "bt-card");
+    if (work) {
+      card.setAttribute("aria-label", n ? "Second job" : "First job");
+      card.append(el("div", "bt-cover", "Label covered"));
+      job.lines.forEach((line, k) => {
+        const b = el("button", "bt-line"); b.type = "button"; b.dataset.key = n * job.lines.length + k + 1;
+        b.append(el("kbd", "", b.dataset.key), el("span", "", line)); b.onclick = () => { b.classList.add("hit"); choose({ side: which, line: k }, card); };
+        card.append(b);
+      });
+    } else {
+      card.type = "button"; card.dataset.key = n + 1;
+      card.append(el("strong", "", job.title), el("span", "bt-co", job.company), el("span", "", job.where), el("span", "bt-pay", job.pay || "Pay not stated"), el("div", "bt-cover", "Work covered"));
+      card.onclick = () => choose({ side: which }, card);
+    }
+    return card;
+  }
+  function show() {
+    const t = turns[at];
+    if (t.again) { t.i = turns.findIndex((x, i) => !x.again && picks[i]); if (t.i < 0) { t.i = 0; return finish(); } }
+    keep(); busy = true; setTimeout(() => busy = false, 300);   // a double tap isn't a second answer
+    $("count").textContent = `${at + 1} of ${turns.length}`;
+    $("dots").replaceChildren(...turns.map((_, i) => el("i", i < at ? "past" : i === at ? "now" : "")));
+    $("ask").textContent = work ? "Which would you rather do on a Tuesday?" : "Which one would you open first?";
+    $("hint").textContent = work ? (t.again ? "You've seen this pair before. Choose again as if you hadn't." : "Tap the line you'd most like to do. That picks its job.") : "Go with your gut. Tap a label.";
+    $("pair").className = "bt-pair" + (work ? "" : " labels");
+    $("pair").replaceChildren(side(t, t.left, 0), side(t, t.right, 1));
+    $("foot").hidden = false; $("back").disabled = !at;
+    room.scrollTop = 0; $("ask").focus({ preventScroll: true });
+  }
+  $("back").onclick = () => { if (!busy && at) { at--; show(); } };
+  $("skip").onclick = () => choose(null);
+  room.addEventListener("cancel", e => { e.preventDefault(); location.href = "/blind-tasting"; });
+  addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    const b = room.querySelector(`[data-key="${CSS.escape(e.key)}"]`); if (b) b.click();
+  });
+  room.showModal();
+  if (work || resumed) show();
+  else {
+    $("ask").textContent = "Now the labels.";
+    $("hint").textContent = "The pairs you just chose from, shuffled. This time you see the title, the company, the place and the pay, and none of the work.";
+    const go = el("button", "bt-go", "Show me the labels"); go.type = "button"; go.onclick = show;
+    $("pair").replaceChildren(go); $("foot").hidden = true; $("count").textContent = "Halfway"; go.focus();
+  }
+})();
+</script>
+<style>
+  .bt-room{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:auto;color:#fff;background:radial-gradient(circle at 50% 12%,#702338,#341022 55%,#180812)}
+  .bt-room[open]{display:flex;flex-direction:column}
+  .bt-room header{display:flex;align-items:center;gap:18px;padding:18px 26px;font-size:15px}
+  .bt-room header a{margin-left:auto;color:#fff;transition:none;padding:8px 12px;border-radius:10px;font-weight:400}
+  .bt-dots{display:flex;gap:7px}.bt-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25)}.bt-dots .past{background:#E9B872}.bt-dots .now{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+  .bt-stage{width:min(1040px,100%);margin:auto;padding:6px 24px 34px;box-sizing:border-box;text-align:center}
+  .bt-stage h2{margin:0;font-size:34px;line-height:1.15;text-transform:none;letter-spacing:-.02em;color:#fff;outline:0;text-wrap:balance}
+  .bt-stage>p{margin:8px auto 26px;max-width:52ch;font-size:17px;color:rgba(255,255,255,.86);text-wrap:pretty}
+  .bt-pair{display:grid;grid-template-columns:1fr 1fr;gap:26px;text-align:left}
+  .bt-pair:has(.bt-go){display:block;text-align:center}
+  .bt-card{display:flex;flex-direction:column;box-sizing:border-box;padding:18px;border:0;border-radius:16px;background:#FBF6EC;color:#2b1c22;font:inherit;text-align:left;box-shadow:0 20px 44px rgba(0,0,0,.42);transition:transform .3s,opacity .3s}
+  .bt-cover{display:grid;place-items:center;min-height:58px;margin-bottom:10px;border-radius:9px;font-size:13.5px;color:#f1dfe4;background:repeating-linear-gradient(135deg,#2b1420 0 11px,#3a1c2c 11px 22px)}
+  .bt-line{display:flex;gap:12px;align-items:baseline;flex:1 0 auto;padding:14px 12px;border:0;border-top:1px solid #e4d8c4;border-radius:0;background:none;color:inherit;font:inherit;font-size:18px;line-height:1.38;text-align:left;cursor:pointer;box-shadow:none}
+  .bt-cover+.bt-line{border-top-color:transparent}
+  .bt-line kbd{flex:0 0 1.1em;font:inherit;font-size:14px;color:#77606a;background:none;border:0;padding:0;box-shadow:none}
+  .bt-line span{overflow-wrap:anywhere}
+  .bt-line:hover{background:#f3e3c4;border-radius:10px}.bt-line.hit{background:#7a2740;color:#fff;border-radius:10px}.bt-line.hit kbd{color:#fff}
+  .labels .bt-card{cursor:pointer;gap:5px;padding:24px;font-size:16px}.labels .bt-card:hover{transform:translateY(-4px)}
+  .labels strong{font-size:25px;line-height:1.2;letter-spacing:-.015em;overflow-wrap:anywhere}.labels .bt-co{font-size:18px}.labels .bt-pay{font-weight:600;margin-top:6px}
+  .labels .bt-cover{width:100%;min-height:96px;margin:auto 0 0}.labels .bt-pay{margin-bottom:18px}
+  .done .bt-card{opacity:.28;transform:scale(.97)}.done .bt-card.chosen{opacity:1;transform:translateY(-6px)}
+  .bt-room button:focus-visible,.bt-room header a:focus-visible{outline:3px solid #E9B872;outline-offset:2px}
+  .bt-stage footer{display:flex;justify-content:center;gap:12px;margin-top:14px;padding:8px 0;position:sticky;bottom:0;pointer-events:none}.bt-stage footer button{pointer-events:auto;background:#2b0d1b!important}.bt-stage footer[hidden]{display:none}
+  .bt-stage footer button,.bt-go{min-height:44px;padding:10px 18px;border:1px solid rgba(255,255,255,.4);border-radius:12px;background:none;color:#fff;font:inherit;font-size:16px;cursor:pointer;box-shadow:none}
+  .bt-stage footer button:hover:not(:disabled){background:rgba(255,255,255,.1)}.bt-stage footer button:disabled{opacity:.4;cursor:default}
+  .bt-go{padding:14px 26px;font-size:18px;font-weight:600;background:#FBF6EC;color:#4a1628;border:0}
+  @media (max-width:700px){
+    .bt-room header{padding:10px 16px}.bt-stage{margin:0 auto;padding:4px 14px 20px}.bt-stage h2{font-size:23px}.bt-stage>p{margin:4px auto 12px;font-size:15px}
+    .bt-pair{grid-template-columns:1fr;gap:12px}.bt-card{padding:8px 10px;box-shadow:none}.bt-cover{min-height:24px;margin-bottom:2px;font-size:12.5px}
+    .bt-line{padding:9px 6px;font-size:15.5px;line-height:1.32;gap:4px}.bt-line kbd{display:none}
+    .labels .bt-card{padding:16px}.labels strong{font-size:20px}.labels .bt-co{font-size:16px}.labels .bt-cover{min-height:34px}.labels .bt-pay{margin-bottom:10px}
+    .bt-stage footer{margin-top:6px}
+  }
+</style>
+{% endblock %}

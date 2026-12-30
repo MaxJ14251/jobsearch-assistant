@@ -1912,7 +1912,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_demo = sub.add_parser("demo", help="try the dashboard on a fictional person and postings")
     p_demo.add_argument("page", nargs="?", default="questions",
-                        choices=("questions", "seven-seconds", "best-take", "today"), help="the page to open")
+                        choices=("questions", "seven-seconds", "best-take", "blind-tasting", "today"), help="the page to open")
     p_demo.add_argument("--port", type=int, default=8799)
     p_demo.add_argument("--no-open", action="store_true", help="don't open a browser")
     p_demo.set_defaults(func=cmd_demo)

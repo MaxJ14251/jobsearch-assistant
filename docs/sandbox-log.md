@@ -101,3 +101,31 @@ what they found, and they haven't seen the result.
 
 **Worth bringing to `main`?** Listen first. If the joined answer sounds like
 you, yes: it adds no table and changes nothing else.
+
+## 2026-12-30, night: Blind tasting, the work first and the label after
+**Built.** A page (`/blind-tasting`) that deals five pairs of your own open
+matches with the labels covered. You choose by the work, then again by title,
+company, place and pay alone. Then the covers come off the pairs where you
+chose differently. One pair comes round twice, to show how steady a choice is.
+Decision and figures: ADR 0050.
+
+**Try it.** `python -m jsa demo blind-tasting`. A minute or two, no key, no
+profile. Screenshots: `docs/sandbox/blind-tasting/`.
+
+**Works.** Played through in Chromium at 1280 and 390 px, light and dark, by
+mouse and by keys, with refreshes, double taps and skips. Nothing is stored
+and every request is a GET. Two fresh reviewers used the first version; what
+they found was fixed (it blamed the label for a coin-flip pair, a refresh lost
+the round, it claimed too much), but they haven't seen the fixes.
+
+**Rough or unverified.**
+- On 95 real postings it wasn't tuned on, about 7% of the lines shown weren't
+  really duties and 4% hinted at the job. It was tightened after, not measured
+  again.
+- English postings only: others are never dealt.
+- No real person has played it with their own matches. Not tried on Windows.
+- Five pairs is a small sample, and the page says so.
+- The menu now has fourteen entries and fills the top of a phone screen.
+
+**Worth bringing to `main`?** Yes, after one round on your real matches. It
+adds no table and changes nothing else.

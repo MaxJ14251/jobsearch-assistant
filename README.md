@@ -740,6 +740,13 @@ match to a resume you can upload yourself:
   stay in the browser: no route here accepts any. `python -m jsa demo
   best-take` has an example that needs no microphone. See
   [ADR 0049](docs/decisions/0049-best-take.md).
+- **Blind tasting** (`/blind-tasting`, sandbox): five pairs of your own
+  matches with the labels covered. You choose by the work, then again by title,
+  company, place and pay, and the covers come off where the two differ. The
+  words are the postings' own, nothing is saved or scored, and it never says
+  which choice was right. Try it on fictional jobs:
+  `python -m jsa demo blind-tasting`. See
+  [ADR 0050](docs/decisions/0050-blind-tasting.md).
 - **Import your resume** (`/import`, linked from *Add a job*, and from
   Matches when there is no profile yet): drop a .docx or PDF on the page and get the
   same draft and report as `jsa import-resume`. It writes only the draft, and
@@ -1088,7 +1095,7 @@ drafts stay, and discovery will not overwrite the text. See
 
 ## Test coverage
 
-About 3,060 Python tests and 41 extension tests (`node --test extension/test/*.test.mjs`).
+About 3,080 Python tests and 41 extension tests (`node --test extension/test/*.test.mjs`).
 Line coverage **89%**, measured 2026-10-24 with `coverage run --source=jsa -m
 unittest discover -s tests -t .` (80% at the 888-test run before it), reported as
 measured rather than tuned.
@@ -1283,7 +1290,7 @@ jobsearch/
   tools/build_nl_data.py        # rebuilds jsa/resources/data/nl/ (BAG, CBS on PDOK)
   tools/build_au_data.py        # rebuilds jsa/resources/data/au/ (ABS)
   tools/build_role_data.py      # rebuilds the role education data (BLS, O*NET)
-  tests/                        # about 3,060 tests
+  tests/                        # about 3,080 tests
 ```
 
 ## Configure it for yourself

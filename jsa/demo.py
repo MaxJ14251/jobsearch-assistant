@@ -30,7 +30,8 @@ from .config import RESOURCES, ROOT
 DEMO = RESOURCES / "demo"
 PORT = 8799
 START = "/questions"
-PAGES = {"questions": "/questions", "seven-seconds": "/seven-seconds", "best-take": "/best-take", "today": "/today"}
+PAGES = {"questions": "/questions", "seven-seconds": "/seven-seconds", "best-take": "/best-take",
+         "blind-tasting": "/blind-tasting", "today": "/today"}
 # Saved, so Pipeline and Today aren't empty. Never applied: only a person's own
 # action records that, on made-up jobs too.
 SAVED = 5

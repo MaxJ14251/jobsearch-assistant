@@ -8,6 +8,10 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **Blind tasting.** Choose between your own matches by the work alone, then
+  again by the label alone (title, company, place, pay), and see where you
+  chose differently. Nothing is saved or scored. `jsa demo blind-tasting`
+  tries it on fictional jobs.
 - **Best take.** Say an interview answer in short parts; the page cuts the
   silence, joins your best takes and plays back one answer in your own voice,
   then takes the tape away a part at a time. Recordings never leave the

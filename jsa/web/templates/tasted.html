@@ -1,0 +1,50 @@
+{% extends "base" %}{% block body %}
+{% macro glass(r, c, order, close=false) %}{% set work = c.id == r.blind.id %}{% set label = r.label and c.id == r.label.id %}
+<article class="bt-job" style="--n:{{ order }}">
+  <div class="bt-tags">{% if work or close %}<span class="bt-tag work">{{ 'You chose this work once' if close else 'You chose this work' }}</span>{% endif %}{% if label %}<span class="bt-tag label">You chose this label</span>{% endif %}{% if c.closed %}<span class="flag">Closed since</span>{% endif %}</div>
+  <div class="bt-label"><h3>{{ c.title }}</h3><p>{{ c.company }}</p><p class="meta">{{ c.where }}</p><p class="bt-pay">{{ c.pay_label or 'Pay not stated' }}</p><span class="bt-peel" aria-hidden="true"></span></div>
+  <ul>{% for l in c.lines %}<li{% if work and l == r.line %} class="hit"{% endif %}>{{ l }}</li>{% endfor %}</ul>
+  <p class="bt-open"><a class="btn" href="/job/{{ c.id }}">Open this job</a></p>
+</article>{% endmacro %}
+<section class="bt-hero" id="top"><h1>{{ result.headline }}</h1>
+  {% if result.changed %}<p>You'd rather do one job's work, and you'd open the other one first. Pay or place can be a good reason for that; a familiar title might not be. {{ result.pay_sentence }}</p>
+  {% elif result.compared %}<p>The job whose work you liked was also the one you'd open first, in {{ 'the one pair' if result.compared|length == 1 else 'all ' ~ result.compared|length ~ ' pairs' }}.</p>{% endif %}
+  <p class="bt-steady">{% if result.close %}One pair came round twice with the labels covered, and you chose differently the second time. It's too close to call, so it isn't counted.{% elif result.twice %}One pair came round twice with the labels covered, and you chose the same job both times.{% endif %}{% if result.lost %} {{ result.lost|plural('pair') }} left out: the posting changed since.{% endif %} A handful of pairs is a hint, not a verdict.</p>
+</section>
+{% if result.changed %}<h2>Where you chose differently</h2>
+{% for r in result.changed %}<div class="bt-two">{{ glass(r, r.blind, 0) }}{{ glass(r, r.label, 1) }}</div>{% endfor %}{% endif %}
+{% if result.close %}{% set r = result.close %}<h2>Too close to call</h2>
+<div class="bt-two">{{ glass(r, r.a, 0, true) }}{{ glass(r, r.b, 1, true) }}</div>{% endif %}
+{% if result.kept %}<h2>Same choice both times</h2>
+{% if not result.changed %}{% for r in result.kept %}<div class="bt-two">{{ glass(r, r.blind, 0) }}{{ glass(r, r.b if r.blind.id == r.a.id else r.a, 1) }}</div>{% endfor %}
+{% else %}<div class="card bt-kept">{% for r in result.kept %}{% set other = r.b if r.blind.id == r.a.id else r.a %}<div><p><a class="plain" href="/job/{{ r.blind.id }}"><strong>{{ r.blind.title }}</strong></a>, {{ r.blind.company }}</p><p>{{ r.blind.pay_label or 'Pay not stated' }}. You liked “{{ r.line }}”.</p><p>Over <a class="plain" href="/job/{{ other.id }}">{{ other.title }}</a>, {{ other.company }}. {{ other.pay_label or 'Pay not stated' }}.</p></div>{% endfor %}</div>{% endif %}{% endif %}
+<h2>The work you reached for</h2>
+<div class="card bt-lines"><ul>{% for r in result.rounds %}<li>{{ r.line }}</li>{% endfor %}</ul><p class="sub">You tapped these with nothing else to go on. They're the employers' words. If one still sounds good, say why in yours: that's most of an answer to “Why do you want this job?”</p></div>
+<p class="bt-next"><a class="btn primary" href="/blind-tasting/play">Taste another round</a> <a class="btn" href="/">Back to your matches</a></p>
+<script>
+  // On a phone the menu fills the top of the page: start at the answer. Each
+  // pair is uncovered when it's on screen, not before.
+  if (innerWidth <= 860 && !scrollY) document.getElementById("top").scrollIntoView();
+  const seen = new IntersectionObserver(all => { for (const e of all) if (e.isIntersecting) { e.target.classList.add("off"); seen.unobserve(e.target); } }, { threshold: .9 });
+  for (const label of document.querySelectorAll(".bt-label")) { label.classList.add("on"); seen.observe(label); }
+</script>
+<style>
+  .bt-hero{scroll-margin-top:10px;margin:14px 0 8px;padding:32px 34px;border-radius:26px;color:#fff;background:radial-gradient(circle at 82% 20%,#7a2740,#3a1226 52%,#1c0a16);box-shadow:var(--glass-shadow)}
+  .bt-hero h1{margin:0;color:#fff;font-size:36px;line-height:1.12;letter-spacing:-.02em;text-wrap:balance}.bt-hero p{margin:12px 0 0;max-width:64ch;font-size:17px;line-height:1.5;color:#fff;text-wrap:pretty}.bt-hero .bt-steady{font-size:15px;color:rgba(255,255,255,.84)}
+  .bt-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:0 0 26px}
+  .bt-job{display:flex;flex-direction:column;padding:16px 20px 18px;border-radius:18px;background:var(--surface);border:1px solid var(--rule)}
+  .bt-tags{display:flex;flex-wrap:wrap;gap:6px;min-height:28px;margin-bottom:10px}
+  .bt-tag{padding:4px 11px;border-radius:999px;font-size:13.5px;font-weight:600}.bt-tag.work{background:#7a2740;color:#fff}.bt-tag.label{background:#E9B872;color:#33200a}
+  .bt-label{position:relative;padding-bottom:12px;border-bottom:1px solid var(--rule)}.bt-label h3{margin:0;font-size:20px;line-height:1.25;overflow-wrap:anywhere}.bt-label p{margin:3px 0 0}.bt-label .bt-pay{font-weight:600}
+  .bt-peel{position:absolute;inset:-4px -6px 6px;border-radius:9px;visibility:hidden;transform-origin:50% 0;background:repeating-linear-gradient(135deg,#2b1420 0 11px,#3a1c2c 11px 22px);}
+  .on .bt-peel{visibility:visible}.off .bt-peel{animation:bt-peel .6s calc(.45s + var(--n)*.3s) ease-in both}
+  @keyframes bt-peel{from{visibility:visible;transform:none;opacity:1}80%{opacity:1}to{visibility:hidden;transform:perspective(700px) rotateX(-96deg);opacity:0}}
+  .bt-job ul{list-style:none;margin:8px 0 12px;padding:0}.bt-job li{padding:7px 10px;margin:0 -10px;line-height:1.42;color:var(--ink-2);border-radius:9px;overflow-wrap:anywhere}
+  .bt-job li.hit{background:color-mix(in srgb,#a8405f 20%,transparent);color:var(--ink);font-weight:600}
+  .bt-open{margin:auto 0 0}.bt-lines ul{margin:0 0 14px;padding-left:20px}.bt-lines li{margin:6px 0;font-size:17px;line-height:1.45}.bt-lines p{margin:0;max-width:68ch}
+  .bt-kept div{padding:11px 0}.bt-kept div+div{border-top:1px solid var(--rule)}.bt-kept p{margin:0 0 3px}
+  .bt-next{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0}
+  @media (max-width:700px){.bt-two{grid-template-columns:1fr;gap:12px}.bt-hero{padding:24px 20px}.bt-hero h1{font-size:28px}}
+  @media (prefers-reduced-motion:reduce){.bt-label .bt-peel{display:none}}
+</style>
+{% endblock %}
