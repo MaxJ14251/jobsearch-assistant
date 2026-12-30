@@ -1,0 +1,127 @@
+# A fictional person for `jsa demo`. Nobody real, and thin on purpose: the
+# profile of someone who has done more than they wrote down.
+schema_version: 1
+last_updated: 2026-12-30
+source_document: none
+
+identity:
+  full_name: Robin Example
+  preferred_name: Robin
+  pronouns: null
+  location: {street: 1 Example St, city: Columbus, state: OH, postal_code: "00000", country: USA}
+  email: robin@example.com
+  phone: "+1 (555) 555-5555"
+
+links: {linkedin: null, github: null, portfolio: null, website: null}
+
+job_search_preferences:
+  target_titles:
+    - Support Specialist
+    - Customer Support Representative
+    - Technical Support Specialist
+    - Help Desk Technician
+    - Implementation Specialist
+    - Onboarding Specialist
+    - Operations Coordinator
+    - Project Coordinator
+    - Logistics Coordinator
+    - Data Analyst
+    - Reporting Analyst
+    - Office Manager
+    - HR Coordinator
+    - Training Coordinator
+    - QA Analyst
+    - IT Support Technician
+    - Junior Developer
+    - Automation Specialist
+    - Customer Success Associate
+    - Program Coordinator
+  fallback_titles: [Account Coordinator, Sales Development Representative]
+  fallback_weight: 0.8
+  seniority: [entry, junior, associate, mid]
+  work_arrangement: [remote, hybrid, onsite]
+  locations: ["Remote (US)", "Columbus, OH", "Cleveland, OH", "Pittsburgh, PA"]
+  compensation_floor: no_floor
+  work_authorization: "US citizen - no sponsorship required"
+  needs_visa_sponsorship: false
+  willing_to_relocate: true
+  max_years_experience: 5
+  years_filter: rank
+  exclude_keywords: ["PhD required"]
+
+summaries:
+  - id: sum_general
+    family: general
+    text: >-
+      Hotel front desk supervisor moving into support and operations work, with a
+      certificate in data analysis and two small Python projects.
+
+experience:
+  - id: exp_hotel_lead
+    company: Alder Street Hotel
+    title: Front Desk Supervisor
+    location: Columbus, OH
+    start: 2022-04
+    end: null
+    current: true
+    family: customer_facing_technical
+    bullets:
+      - id: b_hotel_desk
+        strength: 1
+        text: Supervised the front desk of a 140-room hotel across day and evening shifts.
+        tags: [supervision, customer-facing, hospitality]
+      - id: b_hotel_book
+        strength: 2
+        text: Took bookings and payments by phone, email and in person.
+        tags: [customer-service, payments, email]
+  - id: exp_hotel_agent
+    company: Alder Street Hotel
+    title: Night Auditor
+    location: Columbus, OH
+    start: 2019-09
+    end: 2022-04
+    current: false
+    family: general
+    bullets:
+      - id: b_audit_close
+        strength: 1
+        text: Closed the day's accounts overnight and had the reports ready by 6 a.m.
+        tags: [reconciliation, reporting, accuracy]
+
+projects:
+  - id: proj_occupancy
+    name: Occupancy Report
+    status: in_development
+    repo: null
+    demo: null
+    stack: [Python, pandas]
+    family: data_ml
+    bullets:
+      - id: b_occ_build
+        strength: 1
+        text: Building a Python script that turns a booking export into a weekly occupancy chart.
+        tags: [python, data-analysis, reporting]
+
+certifications:
+  - id: cert_data
+    name: Data Analysis Certificate
+    issuer: Example Online Institute
+    issued: 2025-05
+    credential_url: null
+
+education:
+  - id: edu_college
+    institution: Example Community College
+    credential: Coursework completed (degree not conferred)
+    field: Business Administration
+    start: 2016
+    end: 2018
+
+skills:
+  tools: [Excel, Google Sheets, Python, pandas]
+  strengths: [Customer Service, Data Analysis, Scheduling]
+  unverified_candidates: [SQL, Jira]
+
+ats_keywords:
+  have: [customer service, Excel, Google Sheets, Python, data analysis, scheduling, front desk]
+  aspirational_do_not_claim: [Salesforce, Kubernetes]

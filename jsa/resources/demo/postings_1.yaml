@@ -1,0 +1,938 @@
+- company: Quillmarrow Software
+  title: Customer Support Specialist
+  location: Columbus, OH
+  remote: hybrid
+  salary_min: 42000
+  salary_max: 50000
+  description: |
+    Quillmarrow makes appointment scheduling software for independent dental and vision offices. About 2,300 practices open us first thing in the morning, so when something is off, they notice before we do.
+
+    What you'll do
+    - Answer 35 to 45 tickets a day in Zendesk, plus the occasional phone call
+    - Walk front desk staff through calendar setup, reminders and insurance fields
+    - Write up bugs so that an engineer can reproduce them without asking you three questions
+    - Flag help articles that are out of date
+
+    What you'll bring
+    - 1+ years answering customers by email or chat, in any industry
+    - Writing that is short, friendly and correct the first time
+    - Calm with an upset customer on the phone, especially at 7:45 am
+    - Able to learn a product with a lot of settings and explain it to someone who never wanted to learn it
+    - Zendesk, Freshdesk or something close to it
+    - Reliable attendance on our two office days (Tuesday and Thursday)
+    - High school diploma or GED
+- company: Quillmarrow Software
+  title: Technical Support Specialist II
+  location: Remote (US)
+  remote: remote
+  salary_min: 56000
+  salary_max: 68000
+  description: |
+    We're a 90-person software company that has been profitable since year four. The support team is eleven people and we'd like it to be twelve. This is the second line: tickets land with you once the first tier has run out of ideas.
+
+    Responsibilities
+    - Own escalated tickets from first reply to fix, including the boring follow-up
+    - Dig through application logs and run read-only SQL to find out what really happened
+    - Help offices troubleshoot HL7 and calendar sync integrations
+    - Pair with engineering in a weekly bug triage
+
+    Requirements
+    - 2-4 years in technical support for a web-based product
+    - Comfortable writing basic SQL (SELECT, JOIN, GROUP BY; nobody will ask for window functions)
+    - Reads a browser console and network tab without panic
+    - Has worked with REST APIs using Postman or curl
+    - Can tell a customer "we don't know yet" in a way that builds trust
+    - Experience with Jira or a comparable issue tracker
+    - Quiet home workspace and a stable internet connection
+
+    Nice to have
+    - Exposure to HIPAA or other healthcare privacy rules
+- company: Quillmarrow Software
+  title: Customer Success Associate
+  location: Columbus, OH
+  remote: hybrid
+  salary_min: 50000
+  salary_max: 60000
+  description: |
+    Most of our customers are small practices with one office manager who does everything. Customer Success exists so that person gets value from Quillmarrow without having to become a software expert.
+
+    The role
+    - Look after roughly 180 small accounts, mostly by email and scheduled video calls
+    - Run onboarding for new practices over their first 60 days
+    - Spot accounts whose usage is dropping and reach out before the renewal date
+    - Keep CRM notes that a teammate could pick up cold
+
+    Who you are
+    - You've spent at least a year in a customer-facing job: retail, front desk, support, account work, all good
+    - Organized enough to keep 20 open conversations straight without being chased
+    - You can lead a 30-minute screen share and leave time for questions
+    - Not shy about asking a customer why they stopped using something
+    - Familiar with HubSpot or Salesforce
+    - Decent with spreadsheets, meaning filters, sorting and a VLOOKUP now and then
+    - A bachelor's degree is welcome but we don't require one
+- company: Quillmarrow Software
+  title: Implementation Coordinator
+  location: Columbus, OH
+  remote: onsite
+  salary_min: null
+  salary_max: null
+  description: |
+    Switching scheduling systems is stressful for a dental office. Our implementation group moves patient calendars from the old tool to ours, usually over a weekend, and tries to make Monday uneventful.
+
+    What you'll do
+    - Build the project timeline for 10-15 go-lives per month and keep everybody on it
+    - Collect data exports from clients, check them for gaps, hand them to the migration analysts
+    - Host kickoff calls and send the recap the same day
+    - Be the first contact during go-live week
+
+    Skills and experience
+    - Two years coordinating projects, events, onboarding or anything else with hard deadlines
+    - Strong Excel: you will be cleaning CSV files that somebody exported wrong
+    - Polite persistence. Clients forget to send things
+    - Experience running meetings with people outside your own company
+    - Smartsheet, Asana or Monday.com
+    - Must be willing to work about one Saturday per month (comp day provided)
+    - Prior time in a dental or medical office is a big plus
+- company: Quillmarrow Software
+  title: Support Team Lead
+  location: Remote (US)
+  remote: remote
+  salary_min: 64000
+  salary_max: 76000
+  description: |
+    Our tier one team has grown from four to nine in eighteen months, and it needs a lead who still likes answering tickets. Expect a split of around 60% queue work, 40% looking after people and process.
+
+    Responsibilities
+    - Run the daily queue: assignments, coverage, breaks, surprises
+    - Review ten tickets per agent each month and give feedback they can use
+    - Handle calls from customers who have asked for "a manager"
+    - Report weekly on response time, backlog and CSAT
+
+    Qualifications
+    - 3+ years in customer support, with some of it spent training or mentoring newer agents
+    - You have given difficult feedback to a coworker and kept the relationship
+    - Knows what first response time and CSAT mean, and also how they can mislead
+    - Has built or cleaned up macros, tags or routing rules in a help desk system
+    - Schedules fairly and plans around time off
+    - Good judgment on when to refund, when to hold firm, when to escalate
+    - Available 8:00-5:00 Eastern
+- company: Tandrop Logistics
+  title: Customer Service Representative
+  location: Memphis, TN
+  remote: onsite
+  salary_min: 37000
+  salary_max: 43000
+  description: |
+    Tandrop moves palletized freight around the Southeast for manufacturers and grocery distributors. We run 210 trucks. Our customer service desk is where all the "where is my load" questions end up.
+
+    Responsibilities:
+    - Take inbound calls and emails about pickups, delays and damaged freight
+    - Update shipment records in our transportation management system (TMS)
+    - Call receivers to rebook missed dock appointments
+    - Start claims paperwork when product arrives damaged
+
+    Requirements:
+    - High school diploma or equivalent
+    - 6 months or more in a call center, dispatch office, or busy front counter
+    - Typing 40 wpm with good accuracy
+    - Speaks clearly on the phone and listens before answering
+    - Must be able to work a rotating shift, 6am-2:30pm or 10am-6:30pm
+    - Handles repeat callers with patience, even the 5th call on the same load
+    - Basic computer skills, Outlook and data entry
+    - Pre-employment background check and drug screen
+- company: Tandrop Logistics
+  title: Customer Service Rep, Bilingual (Spanish)
+  location: Laredo, TX
+  remote: onsite
+  salary_min: 39000
+  salary_max: 46000
+  description: |
+    The Laredo terminal handles cross-border freight that is headed north. Drivers, brokers and warehouse staff call us in both languages, often in the same conversation, and the current team of five can't keep up.
+
+    What you'll do
+    - Help drivers and brokers with check-in, paperwork and gate problems
+    - Translate short messages between the warehouse and carriers
+    - Track customs holds and let customers know what is still missing
+    - Log every call before the end of your shift
+
+    What you need
+    - Fluent spoken and written Spanish and English (we test both)
+    - One year of customer service, shipping & receiving, or admin work
+    - Can stay polite with a driver who has been waiting for four hours
+    - Attention to detail on bills of lading, PO numbers and seal numbers
+    - Comfortable standing at the service window for part of the day
+    - Microsoft Office basics
+    - Some weekend availability during produce season
+
+    Nice to have
+    - Knowledge of customs brokerage terms
+- company: Tandrop Logistics
+  title: Account Coordinator, Key Accounts
+  location: Atlanta, GA
+  remote: hybrid
+  salary_min: 48000
+  salary_max: 57000
+  description: |
+    Six customers make up nearly half of Tandrop's volume. Each of them has an account manager, and every account manager needs a coordinator who knows the details cold. That second job is this one.
+
+    The role
+    - Prepare weekly on-time delivery scorecards for two named customers
+    - Chase down proof of delivery and accessorial charges before invoices go out
+    - Join customer calls, take the notes, then make sure the action items actually happen
+    - Cover for the account manager while they travel
+
+    Qualifications
+    - Associate or Bachelor's degree in business, supply chain or a related field, or equivalent work experience
+    - 1-3 years in account support, order management or logistics
+    - Intermediate Excel skills including pivot tables and lookups
+    - Experience explaining a service failure to a client without blaming another department
+    - Able to juggle competing requests from sales, operations and billing
+    - Professional email etiquette and strong follow through
+    - TMS exposure preferred, we can train on ours
+- company: Tandrop Logistics
+  title: IT Help Desk Technician
+  location: Memphis, TN
+  remote: onsite
+  salary_min: null
+  salary_max: null
+  description: |
+    Our company runs around the clock, and so do its handheld scanners, printers and dispatch PCs. The IT group is small (seven people) and sits right next to the dock, which gets loud.
+
+    What you'll do
+    - Resolve walk-up, phone and ticketed requests from about 600 employees
+    - Image and deploy laptops, replace thermal printers, keep a tidy spare parts shelf
+    - Reset passwords and manage accounts in Active Directory
+    - Document fixes, even the embarrassing ones
+
+    You have
+    - 1-2 years of hands-on help desk or desktop support work
+    - Working knowledge of Windows 10/11 and Microsoft 365 administration
+    - The basics of networking: DHCP, DNS, why the switch light is off
+    - CompTIA A+ (or willing to earn it within six months)
+    - Ability to lift 50 lbs and to crawl under a desk when required
+    - Patience for non-technical users; many of ours wear gloves all day
+    - On-call one week out of every five
+    - Valid driver's license for visits to our second yard
+- company: Brindlewick Benefits
+  title: Member Services Representative
+  location: Omaha, NE
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    Brindlewick administers flexible spending accounts, HSAs and commuter benefits for mid-sized employers. People call because a card was declined at the pharmacy, and they would like a human who can fix it.
+
+    Responsibilities
+    - Take 50-60 inbound calls a day during peak season, fewer in summer
+    - Explain why a claim was denied and what documentation would change that
+    - Order replacement cards and correct member records
+    - Follow the call flow for identity verification every single time
+
+    What you'll bring
+    - At least 1 year of phone-based customer service, ideally in a contact center with handle time goals
+    - Able to explain a confusing rule in plain English without sounding like a script
+    - Empathy, but also the discipline to follow compliance steps
+    - Navigates several windows at once while talking
+    - Discretion with personal health and financial information
+    - Willing to work overtime in January
+    - Experience with benefits, insurance or claims helps a lot, not mandatory
+- company: Brindlewick Benefits
+  title: Employer Account Coordinator
+  location: Omaha, NE
+  remote: hybrid
+  salary_min: 47000
+  salary_max: 55000
+  description: |
+    Employers choose us because their HR people can reach the same person twice. As a coordinator you would support three account executives and about 70 employer groups, from new group setup through annual renewal.
+
+    The role
+    - Load eligibility files, investigate rejected rows and get corrections from the client
+    - Prepare open enrollment materials and check them for errors before printing
+    - Respond to HR contacts within one business day
+    - Track renewals in Salesforce and nudge the executives when dates slip
+
+    Skills and experience
+    - 2+ years in an administrative, account support or HR assistant position
+    - Very careful with data. One shifted column can cut off a family's coverage
+    - Comfortable in Excel with files of 5,000 rows or more
+    - Has managed a shared inbox and kept it under control
+    - Strong proofreading, and willing to say "this is wrong" to an executive
+    - Salesforce or other CRM experience
+    - Bachelor's degree or four additional years of relevant experience
+- company: Brindlewick Benefits
+  title: Customer Experience Quality Analyst
+  location: Remote (US)
+  remote: remote
+  salary_min: 52000
+  salary_max: 62000
+  description: |
+    Last year our contact center took a little over 400,000 calls. Somebody has to listen to a sample, work out what is going wrong and help fix it. We are hiring the second such somebody.
+
+    What you'll do
+    - Score calls and chats against our quality rubric, 12 per day on average
+    - Run calibration sessions with supervisors so that scores mean the same thing
+    - Turn patterns into short coaching notes and training requests
+    - Publish a monthly summary for leadership, two pages at most
+
+    Requirements
+    - 2 years minimum in a contact center, including time on the phones yourself
+    - Previous QA, coaching or training experience
+    - Can defend a low score with evidence and change it when the agent is right
+    - Good with charts in Excel or Google Sheets; Power BI is a bonus
+    - Writes feedback people don't dread reading
+    - Self-directed: your manager will be in another time zone
+    - Understanding of HIPAA basics
+- company: Brindlewick Benefits
+  title: Seasonal Chat Support Agent
+  location: Remote (US)
+  remote: remote
+  salary_min: 36000
+  salary_max: 41000
+  description: |
+    Open enrollment runs from October through January and our chat volume triples. This is a full-time seasonal position. In a typical year around a third of seasonal agents are offered a permanent seat.
+
+    Responsibilities
+    - Manage two or three chats at the same time
+    - Help members register online, upload receipts and check balances
+    - Transfer complicated claims questions with a clean summary, so nobody has to repeat themselves
+    - Suggest new canned replies when you see the same question all week
+
+    What you need
+    - Types 50+ words per minute with proper spelling and punctuation
+    - Some customer service background, paid or volunteer
+    - Able to attend all three weeks of paid training, no exceptions
+    - Can shift tone from cheerful to serious when a member is in a tough spot
+    - Computer literate; you will use a company laptop and your own wired internet
+    - Open to evening shifts until 9pm Central
+    - 18 years or older and authorized to work in the United States
+- company: Fennimoor Health
+  title: Patient Support Coordinator
+  location: Tampa, FL
+  remote: onsite
+  salary_min: 38000
+  salary_max: 45000
+  description: |
+    Fennimoor operates fourteen outpatient physical therapy clinics on the Gulf Coast. We are not a hospital and we don't feel like one. Patients visit two or three times a week, so you get to know them.
+
+    What you'll do
+    - Greet patients, check them in and collect copays
+    - Verify insurance and explain what is and isn't covered
+    - Fill cancellations from the waitlist so therapists are not standing around
+    - Return voicemails before lunch and again before close
+
+    Who you are
+    - Warm in person. Patients are often in pain and sometimes grumpy
+    - One or more years at a medical front desk, hotel desk, bank branch or similar
+    - Comfortable asking for payment without making it weird
+    - Able to protect patient privacy in a crowded waiting room
+    - Handles interruptions and still finishes the thing you started
+    - EMR experience (any system) strongly preferred
+    - Dependable transportation, as you may cover a sister clinic
+- company: Fennimoor Health
+  title: Patient Billing Support Representative
+  location: Tampa, FL
+  remote: hybrid
+  salary_min: 40000
+  salary_max: 48000
+  description: |
+    Nobody enjoys calling about a medical bill. Fennimoor's billing support team of eight tries to make that call short, honest and, whenever possible, final.
+
+    Responsibilities
+    - Explain statements line by line to patients on the phone
+    - Set up payment plans within our guidelines
+    - Contact insurers about denied or stuck claims and document the reference numbers
+    - Post adjustments and refunds, with supervisor sign-off over a set amount
+
+    Qualifications
+    - High school diploma required, some college preferred
+    - 1-2 years of medical billing, collections, or insurance customer service
+    - Understands deductibles, coinsurance and EOBs well enough to teach them
+    - Has de-escalated an angry caller and can tell us how
+    - Accurate with numbers and doesn't guess
+    - Comfortable sitting on hold with an insurance company while doing other work
+    - Knowledge of CPT and ICD-10 codes desirable
+    - Spanish or Haitian Creole a plus
+- company: Fennimoor Health
+  title: Desktop Support Technician
+  location: St. Petersburg, FL
+  remote: onsite
+  salary_min: 46000
+  salary_max: 54000
+  description: |
+    When a treatment room tablet dies, a therapist falls behind for the rest of the day. We need a field-minded technician who can drive to a clinic, get it sorted, and leave the staff feeling better about computers.
+
+    The role
+    - Travel among fourteen clinics (company car available) and handle remote tickets in between
+    - Maintain tablets, workstations, label printers, phones and the Wi-Fi gear
+    - Set up new hires, accounts and badges included
+    - Keep the asset inventory honest
+
+    You have
+    - 2+ years supporting end users face to face
+    - Solid Windows troubleshooting skills plus some iPadOS
+    - Experience with an MDM platform such as Intune or Jamf
+    - Ability to explain a fix to a clinician who has ninety seconds
+    - Good prioritization when three sites call at once
+    - Clean driving record
+    - Associate degree in an IT field, or certifications, or a track record we can verify
+- company: Fennimoor Health
+  title: Contact Center Agent - Scheduling
+  location: Remote (US)
+  remote: remote
+  salary_min: null
+  salary_max: null
+  description: |
+    All new patient referrals for our clinics come through one central scheduling team. You'd be the first voice people hear after their doctor says "you should try physical therapy".
+
+    What you'll do
+    - Call new referrals within four business hours
+    - Match patients to a location, therapist and time that fits their actual life
+    - Capture insurance details accurately and send intake forms
+    - Make reminder calls and handle same-day reschedules
+
+    Requirements
+    - Customer service or scheduling experience, 1 year
+    - Pleasant phone voice and genuine interest in people
+    - Makes outbound calls without needing a pep talk
+    - Multi-line phone or softphone experience (Five9, RingCentral, etc.)
+    - Able to hit a daily goal without rushing somebody who is confused
+    - Must reside in FL, GA, NC, TN or TX for tax reasons
+    - Private room for work; HIPAA applies in your house too
+- company: Copperlatch Energy
+  title: Customer Care Representative
+  location: Tucson, AZ
+  remote: onsite
+  salary_min: 36500
+  salary_max: 42000
+  description: |
+    Copperlatch installs and services rooftop solar on homes across southern Arizona. After the panels go up, customers have questions about bills, apps, birds and hail. The care team picks up from there.
+
+    Responsibilities
+    - Respond to phone calls, texts and portal messages from homeowners
+    - Read a utility bill together with the customer and explain the solar credits
+    - Book service visits and set honest arrival windows
+    - Escalate anything that sounds like a safety issue right away
+
+    What you'll bring
+    - Customer service experience of any kind: restaurant, retail, call center
+    - Willingness to learn how net metering works (we teach it, it takes about a month)
+    - Friendly persistence with people who are hard to reach
+    - Can say no to a customer and still end the call on good terms
+    - Keeps notes while talking, not after
+    - Bilingual English/Spanish earns a pay differential
+    - Fine with a shared, noisy office
+- company: Copperlatch Energy
+  title: Technical Support Representative, Solar Monitoring
+  location: Phoenix, AZ
+  remote: hybrid
+  salary_min: 49000
+  salary_max: 58000
+  description: |
+    Every system we install reports to a monitoring platform. When one goes quiet, it might be a tripped breaker, bad Wi-Fi or a failed inverter. Your job is to find out which, preferably without sending a truck.
+
+    What you'll do
+    - Watch the alert dashboard and open cases for offline systems
+    - Guide homeowners through breaker checks and gateway resets by phone
+    - Decide when a site visit is needed, and tell the field crew which parts to bring
+    - File warranty claims with inverter manufacturers
+
+    Skills and experience
+    - 1-3 years of technical phone support, or field work in electrical, HVAC, cable or solar
+    - Basic understanding of electricity: volts, amps, AC vs DC
+    - Home networking troubleshooting (routers, extenders, forgotten passwords)
+    - Knows when to stop and says "please don't open that panel"
+    - Logical, one-change-at-a-time problem solver
+    - Documents cases in ServiceTitan, Salesforce or similar
+    - Bachelor's not needed; curiosity is
+- company: Copperlatch Energy
+  title: Customer Success Coordinator
+  location: Tucson, AZ
+  remote: hybrid
+  salary_min: 44000
+  salary_max: 52000
+  description: |
+    From signature to switch-on takes 60 to 90 days, and there is a stretch in the middle where nothing visible happens. That's when customers get nervous. The coordinator keeps them informed while permits and utilities do their thing.
+
+    The role
+    - Own communication for 50-70 active installs
+    - Phone each customer at five set milestones, plus whenever something changes
+    - Work with permitting, design and the crews to unblock stuck jobs
+    - Collect reviews and referrals after activation
+
+    Qualifications
+    - 2 years in customer success, project coordination, mortgage processing or another job with lots of moving parts
+    - Proactive communicator who delivers bad news early
+    - Experience tracking dozens of files at different stages in a CRM
+    - Clear written updates that don't need a follow-up question
+    - Can push an internal team without burning the bridge
+    - Google Workspace, especially Sheets
+    - Knowledge of HOAs or city permitting would be handy
+- company: Copperlatch Energy
+  title: Service Dispatcher
+  location: Phoenix, AZ
+  remote: onsite
+  salary_min: null
+  salary_max: null
+  description: |
+    We have nine service trucks and a metro area that takes ninety minutes to cross. A good dispatcher is the difference between six completed jobs and three.
+
+    Responsibilities
+    - Build tomorrow's routes by 4pm and rebuild them at 7am when somebody calls out
+    - Talk to technicians by phone and radio all day long
+    - Let homeowners know when we're running late, before they call us
+    - Check that parts are on the truck prior to departure
+
+    What you need
+    - Experience in dispatch, routing, or fast-paced scheduling, two years or so
+    - Sense of direction and a working memory of the Phoenix freeways
+    - Keeps cool when the plan falls apart at 9:15
+    - Direct without being rude; technicians appreciate short sentences
+    - Reliable early riser, shift starts 6:30am
+    - Field service software (Housecall Pro, ServiceTitan, whatever you've used)
+    - HS diploma/GED
+- company: Juntavale Credit Union
+  title: Member Service Representative
+  location: Albuquerque, NM
+  remote: onsite
+  salary_min: 35500
+  salary_max: 41000
+  description: |
+    Juntavale is a member-owned credit union with seven branches and around 48,000 members. We were started by school employees and still open at 8 so that teachers can stop by before class.
+
+    What you'll do
+    - Process deposits, withdrawals, loan payments and wires accurately
+    - Open accounts and explain the options without pushing
+    - Help older members with the mobile app at the counter
+    - Balance your drawer each night
+
+    Who you are
+    - You have handled cash and been trusted with it
+    - 6-12 months in customer service, banking or retail
+    - You notice when a transaction feels off, such as a member being pressured by a "grandson" on the phone
+    - Neat, on time, and dressed for a branch
+    - Interested in people from every walk of life
+    - Conversational Spanish preferred
+    - Bondable, with acceptable credit history
+    - Rotating Saturdays 9-1
+- company: Juntavale Credit Union
+  title: Digital Banking Support Specialist
+  location: Albuquerque, NM
+  remote: hybrid
+  salary_min: 43000
+  salary_max: 51000
+  description: |
+    Members now log in to our app about eleven times for each branch visit. In March we launched a new mobile platform, and it's better, but not everybody has forgiven us for moving the buttons.
+
+    Responsibilities
+    - Support members with login, mobile deposit, bill pay and card controls over phone and secure message
+    - Investigate failed transfers with our core processor
+    - Test app releases before members see them and report what broke
+    - Teach branch staff what changed
+
+    Qualifications
+    - 2+ years in banking, fintech or software support
+    - Comfortable on both iPhone and Android, including older models
+    - Recognizes common fraud patterns and account takeover signs
+    - Explains technology to a 78-year-old respectfully
+    - Familiarity with Reg E disputes, ACH or debit card processing
+    - Curious tester: you try the odd thing just to see
+    - Two-year degree or comparable experience
+    - Works well with a vendor who is slow to answer
+- company: Juntavale Credit Union
+  title: Help Desk Analyst I
+  location: Rio Rancho, NM
+  remote: onsite
+  salary_min: 45000
+  salary_max: 52500
+  description: |
+    The credit union's IT department supports 160 employees from our operations center in Rio Rancho. This is an entry position. The last two people who held it now work on our network and security teams.
+
+    The role
+    - First point of contact for employee tech issues, phone queue and ticket portal
+    - Provision and remove user access following a checklist that auditors read
+    - Troubleshoot teller printers, cash recyclers, scanners and VPN connections
+    - Escalate suspicious emails to security
+
+    Requirements
+    - Associate's degree in information technology, or one year of related experience
+    - Familiar with Active Directory, Microsoft 365 and remote support tools
+    - Follows written procedures exactly, asks before improvising
+    - Customer-first attitude toward coworkers, who are customers as well
+    - Security+ or Network+ in progress is nice to see
+    - Can explain a phishing email to somebody who just clicked on one, kindly
+    - Occasional after-hours maintenance windows, roughly once monthly
+- company: Pellwick & Thorne Media
+  title: Account Coordinator
+  location: Chicago, IL
+  remote: hybrid
+  salary_min: 45000
+  salary_max: 52000
+  description: |
+    Pellwick & Thorne is a 60-person marketing agency working mostly with regional restaurants, museums and home goods brands. Coordinators are the glue here, and we promote from this seat more than any other.
+
+    What you'll do
+    - Keep project timelines current and tell people when they're about to miss one
+    - Draft client emails, agendas and status reports
+    - Traffic creative requests between account leads and designers
+    - Reconcile media invoices against the plan each month
+
+    What you'll bring
+    - 0-2 years of agency, internship or office experience
+    - Sharp eye for typos, including in the client's own logo
+    - Bachelor's degree in marketing, communications, English, or tell us why yours fits
+    - Able to take a rambling 45-minute call and boil it down to six bullets
+    - Asana (or any project tool) and Google Slides
+    - Doesn't let an unanswered email sit
+    - Sense of humor about last-minute changes
+- company: Pellwick & Thorne Media
+  title: Senior Account Coordinator
+  location: Chicago, IL
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    One of our museum clients has doubled its program for next year, and the account team needs a steadier hand on the day-to-day. You'd be the main contact for routine requests while the director handles strategy.
+
+    Responsibilities
+    - Lead weekly status calls on your own
+    - Write creative briefs that designers don't send back
+    - Monitor budgets and warn us at 75% spent, not 105%
+    - Mentor one junior coordinator
+
+    Skills and experience
+    - 2-4 years at an agency or on an in-house marketing team
+    - Demonstrated ownership of a client relationship, even a small one
+    - Experience building budgets and tracking hours against them
+    - Can push back on scope creep with tact and a written estimate
+    - Presents work with confidence to a room of eight
+    - Working vocabulary of paid social, email and print production
+    - Knows Workamajig or a similar agency management tool, ideally
+    - BA/BS or equivalent
+- company: Pellwick & Thorne Media
+  title: Client Services Assistant
+  location: Milwaukee, WI
+  remote: onsite
+  salary_min: 38000
+  salary_max: 43500
+  description: |
+    Our Milwaukee office is twelve people above a bakery. It handles print and signage for clients across Wisconsin, and we need another pair of hands.
+
+    What you'll do
+    - Answer the phone and direct callers, or solve it yourself
+    - Prepare estimates, purchase orders and shipping labels
+    - Check printed proofs against the approved file
+    - Order supplies and keep the sample room usable
+
+    What you need
+    - Previous office, reception or customer service work
+    - Good phone manner and a proper written thank-you note
+    - Comfortable with Microsoft Word, Excel and learning our estimating software
+    - Can measure things correctly, twice, in inches
+    - Juggles small tasks all day without losing any
+    - Able to carry sample boxes up one flight of stairs (30 lbs)
+    - Associate degree a plus but honestly not important
+- company: Pellwick & Thorne Media
+  title: Community Support Associate, Social Channels
+  location: Remote (US)
+  remote: remote
+  salary_min: null
+  salary_max: null
+  description: |
+    Several of our restaurant clients ask us to answer their customers on social media. That means cold fries at 9pm, a lost jacket, a lovely photo of a birthday dinner, and now and again a real crisis.
+
+    The role
+    - Reply to comments, reviews and direct messages in each client's own voice
+    - Route food safety complaints to the restaurant within fifteen minutes
+    - Hide spam and abuse according to the written policy
+    - Send clients a weekly digest of what guests are saying
+
+    You have
+    - A year or more handling customer messages in public, such as reviews or social replies
+    - The ability to switch voice: playful for the taco place, reserved for the steakhouse
+    - Thick skin with trolls and good instincts about when silence is best
+    - Experience with Sprout Social, Hootsuite or Sprinklr
+    - Flawless grammar at speed
+    - Availability Wednesday through Sunday, 1pm-9pm Central
+    - Former restaurant staff very welcome
+- company: Pellwick & Thorne Media
+  title: Client Onboarding Specialist
+  location: Chicago, IL
+  remote: hybrid
+  salary_min: 50000
+  salary_max: 58000
+  description: |
+    The first month with an agency sets the tone. Ours has been a bit chaotic, to be candid, and a dedicated person should fix that.
+
+    Responsibilities
+    - Gather logins, brand files and billing details from new clients, securely
+    - Schedule and host discovery sessions
+    - Set up shared folders, reporting dashboards and channels
+    - Survey clients at day 30 and share the results without sugarcoating
+
+    Who you are
+    - Someone with 2+ years in onboarding, account management or customer success
+    - A builder of checklists that other people willingly use
+    - Good at getting information out of busy business owners
+    - Technically handy: ad account permissions and DNS records don't scare you
+    - Tactful when sales has promised something we can't do
+    - Able to improve a process while it's running
+    - Degree optional; references from past clients or managers appreciated
+- company: Oxbarrow Managed IT
+  title: Help Desk Technician, Tier 1
+  location: Grand Rapids, MI
+  remote: onsite
+  salary_min: 39000
+  salary_max: 46000
+  description: |
+    Oxbarrow is an IT provider for about 120 small businesses in West Michigan: machine shops, law firms, a couple of churches. No two calls are alike, which is the best and worst thing about the job.
+
+    Responsibilities
+    - Pick up the phone within three rings and log a ticket for every request
+    - Fix printer, email, password and slow-computer issues remotely
+    - Escalate after 30 minutes if you're stuck, no heroics
+    - Track your time in ConnectWise
+
+    Requirements
+    - Some IT experience; a home lab or helping at your school counts
+    - Understanding of Windows, Outlook and common office software
+    - Talks to people at their level, never down to them
+    - Willingness to pass CompTIA A+ in your first year (we pay for the exam)
+    - Able to type notes while you listen
+    - Dependable. We cover the phones 7:30 to 5:30 in shifts
+    - Clean background check since we work with law firms
+- company: Oxbarrow Managed IT
+  title: Help Desk Technician, Tier 2
+  location: Grand Rapids, MI
+  remote: hybrid
+  salary_min: 52000
+  salary_max: 63000
+  description: |
+    We're adding a second-tier technician because our senior engineers keep getting pulled off projects to deal with tickets. You would sit between them and the front line.
+
+    What you'll do
+    - Resolve escalations covering servers, firewalls, backups and Microsoft 365
+    - Visit client sites once or twice weekly
+    - Clean up recurring problems instead of closing the same ticket monthly
+    - Help tier one techs learn
+
+    You have
+    - 3+ years of IT support experience, with MSP background preferred
+    - Entra ID, Exchange Online, Group Policy
+    - Confidence with VLANs, VPNs and at least one firewall brand
+    - PowerShell: can read a script and modify it, doesn't need to write from scratch
+    - Experience restoring from backup when it mattered
+    - Honest communication with a business owner whose server is down
+    - Own vehicle, mileage reimbursed
+    - MS-102, Network+ or similar certs are good, proof you can do the work is better
+- company: Oxbarrow Managed IT
+  title: Service Coordinator
+  location: Grand Rapids, MI
+  remote: onsite
+  salary_min: null
+  salary_max: null
+  description: |
+    Think air traffic control, except for technicians. The Service Coordinator decides who works on which ticket and makes sure nothing ages quietly at the bottom of the board.
+
+    The role
+    - Triage new tickets by urgency and assign them to the right tech
+    - Book onsite visits and confirm them with clients
+    - Chase tickets that are waiting on a vendor or a customer
+    - Send satisfaction surveys and call back anyone unhappy
+
+    What you'll bring
+    - 1-2 years in coordination, dispatch, or front office work at a service business
+    - Enough tech knowledge to tell "email is slow" from "email is down for everybody"
+    - Firm with deadlines, pleasant about it
+    - ConnectWise, Autotask or HaloPSA experience preferred
+    - Makes decisions with half the information
+    - Remembers clients' names, quirks and parking instructions
+    - Comfortable interrupting an engineer
+- company: Oxbarrow Managed IT
+  title: Overnight Support Technician
+  location: Remote (US)
+  remote: remote
+  salary_min: null
+  salary_max: null
+  description: |
+    Some of our manufacturing clients run a third shift, and lately so do we. This is a quiet job most nights. It's a very busy one when it isn't.
+
+    What you'll do
+    - Cover the support line from 10pm to 6am Eastern, four nights a week
+    - Acknowledge monitoring alerts and work through the runbook
+    - Apply patches and reboot servers in agreed windows
+    - Write a handover note for the morning crew
+
+    Qualifications
+    - At least one year of help desk, NOC or data center experience
+    - Proven ability to work alone and stay awake, seriously
+    - Knows when an alert is worth waking the on-call engineer
+    - Windows Server fundamentals and basic Linux commands
+    - Experience with monitoring tools (Datto RMM, NinjaOne, PRTG or others)
+    - Clear handover writing, times and facts first
+    - Technical diploma, military training or equivalent accepted
+    - US work authorization, no sponsorship at this time
+- company: Oxbarrow Managed IT
+  title: Client Success Manager, Small Business
+  location: Lansing, MI
+  remote: hybrid
+  salary_min: 58000
+  salary_max: 70000
+  description: |
+    Oxbarrow is opening a Lansing office and thirty clients come with it through a small acquisition. They're loyal to the old owner. We'd like them to be glad they stayed.
+
+    Responsibilities
+    - Meet each client in person every quarter
+    - Translate their IT reports into something a shop owner cares about
+    - Plan hardware replacements and budgets a year ahead
+    - Bring complaints back to the service team and see them through
+
+    Skills and experience
+    - 3 years in account management, customer success or client-facing IT
+    - Track record of retaining customers through a change they didn't ask for
+    - Can discuss cyber insurance, backups and Microsoft licensing at a working level
+    - Runs a useful quarterly review with slides or without
+    - Comfortable talking about money and contract terms
+    - Bachelor's degree, or the equivalent in years spent doing this
+    - Travel within 60 miles
+    - Basic CRM hygiene
+- company: Zibbenly
+  title: Customer Happiness Agent
+  location: Portland, OR
+  remote: hybrid
+  salary_min: 41500
+  salary_max: 47500
+  description: |
+    Zibbenly sells pet food, toys and prescription diets online to people who are extremely devoted to their animals. Customers send us photos. There is a channel for the photos.
+
+    What you'll do
+    - Help pet parents over email, chat and phone with orders, returns and subscriptions
+    - Make things right, using a refund budget you control yourself
+    - Coordinate with the warehouse on lost and damaged parcels
+    - Tell the product team when a toy falls apart too quickly
+
+    Who you are
+    - Kind. A few contacts each week are from someone whose pet has just died
+    - 1 yr+ customer support experience, e-commerce preferred
+    - Quick, natural writer who doesn't hide behind templates
+    - Able to make a fair decision without asking permission each time
+    - Gorgias, Kustomer, Shopify or similar tools
+    - Flexible for holiday weeks, when volume gets silly
+    - OK around dogs, since the office has several
+- company: Zibbenly
+  title: Pharmacy Support Representative
+  location: Boise, ID
+  remote: onsite
+  salary_min: 40000
+  salary_max: 46500
+  description: |
+    Prescription diets and medications are the fastest growing part of Zibbenly. They're also the most regulated, so this team works from our licensed facility in Boise.
+
+    Responsibilities
+    - Contact vet clinics to confirm prescriptions by phone and fax (yes, fax)
+    - Update customers when an order is waiting on their vet
+    - Enter prescription details precisely, then have a second person check
+    - Hand clinical questions to a pharmacist, always
+
+    Requirements
+    - Pharmacy technician license in Idaho, or eligible to obtain one within 90 days
+    - 1-2 years in a pharmacy, vet clinic or medical office
+    - Zero-shortcut attitude to accuracy
+    - Good at coaxing a call back from an overworked receptionist
+    - Able to explain a delay to a worried owner without giving medical advice
+    - Comfortable with repetitive work at a steady pace
+    - Four 10-hour shifts, Tuesday to Friday
+- company: Zibbenly
+  title: Support Operations Specialist
+  location: Remote (US)
+  remote: remote
+  salary_min: 60000
+  salary_max: 72000
+  description: |
+    Forty agents, three tools that don't talk to each other, and a help center nobody has pruned since 2023. If that sounds like fun, read on.
+
+    The role
+    - Administer our help desk: triggers, forms, tags, user permissions
+    - Build dashboards for volume, reply time and contact reasons
+    - Maintain the chatbot's answers and measure when it fails
+    - Forecast staffing for the holiday peak
+
+    What you'll bring
+    - 2-5 years in support, with at least one in an operations or admin capacity
+    - Admin-level experience in Zendesk, Gorgias or Kustomer
+    - Able to pull your own data with SQL or Looker
+    - Agents' perspective: you remember what a bad macro feels like at 8pm
+    - Change management on a small scale, i.e. telling people before you move their buttons
+    - Experience evaluating an automation or AI tool, skeptically
+    - Clear documentation habits
+    - Bachelor's degree or practical experience, either one
+- company: Zibbenly
+  title: Vendor Account Coordinator
+  location: Portland, OR
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    We buy from more than 300 pet brands, from global manufacturers down to a couple making catnip mice in a garage. The merchandising team needs a coordinator to keep vendor accounts tidy and vendors reasonably happy.
+
+    What you'll do
+    - Set up new vendors and items, chasing missing images, weights and barcodes
+    - Answer vendor questions on purchase orders and payments
+    - Track promotions and confirm that funding was actually received
+    - Log shortages and file chargebacks
+
+    You have
+    - One to three years in purchasing, merchandising, account coordination or wholesale
+    - Excel or Google Sheets skills beyond the basics (XLOOKUP, conditional formatting)
+    - Experience correcting product data in bulk
+    - Diplomacy: the garage couple and the multinational both get a reply
+    - Can spot a pricing error before it goes live
+    - NetSuite or another ERP
+    - Bachelor's in business or related field preferred
+- company: Halverdine University Extension
+  title: Student Support Advisor, Online Programs
+  location: Raleigh, NC
+  remote: hybrid
+  salary_min: 44500
+  salary_max: 51500
+  description: |
+    Halverdine Extension offers evening and online certificates to working adults. Our typical student is 36, has a job and children, and is doing coursework after 9pm.
+
+    Responsibilities
+    - Advise a caseload of 250 students on registration, deadlines and withdrawals
+    - Reach out to students who haven't logged in for ten days
+    - Connect people with tutoring, financial aid and disability services
+    - Record all contacts in the student information system
+
+    Qualifications
+    - Bachelor's degree required; any discipline
+    - One year of experience in advising, admissions, coaching, or customer service
+    - Listens for the problem behind the question
+    - Demonstrated ability to work with adult learners from diverse backgrounds
+    - Knowledge of FERPA or willingness to be trained
+    - Two evenings per week until 8pm
+    - Proficiency with Microsoft Teams, Zoom and a database of some description
+    - Cover letter required, applications without one won't be reviewed
+- company: Halverdine University Extension
+  title: IT Support Specialist, Learning Technology
+  location: Raleigh, NC
+  remote: onsite
+  salary_min: 47000
+  salary_max: 55000
+  description: |
+    The Learning Technology office keeps the online classroom running for 9,000 learners and 340 part-time instructors, a good number of whom teach just one course a year and forget everything in between.
+
+    What you'll do
+    - Staff the help line for the learning management system during posted hours
+    - Troubleshoot login, video, gradebook and quiz problems
+    - Prepare hybrid classrooms, test microphones, and rescue the 6pm class
+    - Produce short how-to guides with screenshots
+
+    Skills and experience
+    - Bachelor's degree, or a combination of education and two years of relevant experience
+    - Supported Canvas, Moodle, Blackboard or another LMS
+    - AV basics such as projectors, HDMI switching and wireless mics
+    - Reassuring presence for an instructor with 25 people staring at them
+    - Familiarity with web accessibility: captions, alt text, screen readers
+    - Can prioritize a live class over an angry email
+    - Single sign-on and browser troubleshooting
+    - State employment screening applies

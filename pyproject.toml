@@ -43,7 +43,8 @@ include-package-data = false
 # What ships with the code: the schema, the map data, the seed companies list,
 # the example profile and .env template, and the dashboard's page templates.
 jsa = ["resources/*.sql", "resources/*.yaml", "resources/.env.example",
-       "resources/data/*/*.gz", "resources/data/*/*.csv"]
+       "resources/data/*/*.gz", "resources/data/*/*.csv",
+       "resources/demo/*.yaml"]
 "jsa.web" = ["templates/*.html"]
 
 [tool.setuptools.dynamic]

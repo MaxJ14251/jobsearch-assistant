@@ -710,6 +710,17 @@ match to a resume you can upload yourself:
   `ranking: {learn_from_swipes: false}` in your profile turns it off. See
   [ADR 0029](docs/decisions/0029-ranking-nudged-by-your-swipes.md).
   says why.
+- **Have you ever…?** (`/questions`): your best open matches as a city at
+  night. Every building is an employer and every window is one requirement
+  sentence; pale windows are the ones your profile already names something
+  in. The page asks "Have you ever …?" questions with the real line that
+  prompted each, and a yes lights the windows it answers in gold. A window
+  is only half lit when the line also asks for years, a degree, a licence or
+  something you haven't answered for. Then you write each thing you
+  remembered as one sentence, and copy it into your profile yourself: the
+  page changes nothing but its own answers. No model call. Try it with no
+  profile and no key: `python -m jsa demo`. See
+  [ADR 0047](docs/decisions/0047-the-postings-interview-you.md).
 - **Import your resume** (`/import`, linked from *Add a job*, and from
   Matches when there is no profile yet): drop a .docx or PDF on the page and get the
   same draft and report as `jsa import-resume`. It writes only the draft, and
