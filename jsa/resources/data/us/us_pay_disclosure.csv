@@ -1,0 +1,6 @@
+country,region,city,from_date,min_employees,source_url,read_date
+US,CA,,,15,https://www.dir.ca.gov/dlse/California_Equal_Pay_Act.htm,2026-12-14
+US,WA,,2023-01-01,15,https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act https://app.leg.wa.gov/RCW/default.aspx?cite=49.58.110,2026-12-14
+US,NY,,2023-09-17,4,https://dol.ny.gov/pay-transparency https://www.nysenate.gov/legislation/laws/LAB/194-B https://dol.ny.gov/pay-transparency-act-frequently-asked-questions,2026-12-14
+US,NY,New York City,2022-11-01,,https://www.nyc.gov/site/cchr/media/pay-transparency.page,2026-12-14
+US,MA,,2025-10-29,25,https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter149/Section105F,2026-12-14

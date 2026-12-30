@@ -3,9 +3,14 @@
 Run: python -m unittest discover -s tests
 """
 
+import csv
 import re
+import tomllib
 import unittest
+from datetime import date
+from pathlib import Path
 
+from jsa import countries
 from jsa.config import Preferences
 from jsa.scoring import (
     dedup_key,
@@ -700,6 +705,48 @@ class TestYearsLabel(unittest.TestCase):
 
     def test_label_is_a_plain_string(self):
         self.assertIs(type(years_label(None, 3)), str)
+
+
+class TestPayDisclosureData(unittest.TestCase):
+    """The places whose law asks for pay in a posting (plan
+    pay-missing-where-required): sourced rows only, and they ship."""
+
+    ROWS = {
+        "US": [("CA", "", "", "15"), ("WA", "", "2023-01-01", "15"),
+               ("NY", "", "2023-09-17", "4"), ("NY", "New York City", "2022-11-01", ""),
+               ("MA", "", "2025-10-29", "25")],
+        "CA": [("BC", "", "2023-11-01", "")],
+    }
+
+    def rows(self, code):
+        path = countries.get(code).DATA / f"{code.lower()}_pay_disclosure.csv"
+        with path.open(encoding="utf-8", newline="") as fh:
+            return list(csv.DictReader(fh))
+
+    def test_exactly_the_sourced_rows(self):
+        for code, expected in self.ROWS.items():
+            rows = self.rows(code)
+            self.assertEqual([(r["region"], r["city"], r["from_date"], r["min_employees"])
+                              for r in rows], expected)
+            for row in rows:
+                self.assertEqual(row["country"], code)
+                for url in row["source_url"].split():
+                    self.assertRegex(url, r"^https://[a-z.]+\.(gov|ca)/")
+                self.assertTrue(row["source_url"], row)
+                date.fromisoformat(row["read_date"])
+
+    def test_regions_are_the_parsers_own_codes(self):
+        for code in self.ROWS:
+            for row in self.rows(code):
+                self.assertIn(row["region"], countries.get(code).SUBDIVISIONS)
+
+    def test_the_files_ship_with_an_installed_copy(self):
+        root = Path(__file__).resolve().parent.parent
+        with (root / "pyproject.toml").open("rb") as fh:
+            globs = tomllib.load(fh)["tool"]["setuptools"]["package-data"]["jsa"]
+        shipped = {p for g in globs for p in (root / "jsa").glob(g)}
+        for code in self.ROWS:
+            self.assertIn(countries.get(code).DATA / f"{code.lower()}_pay_disclosure.csv", shipped)
 
 
 if __name__ == "__main__":
