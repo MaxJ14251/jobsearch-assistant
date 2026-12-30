@@ -5,18 +5,22 @@ Run: python -m unittest discover -s tests
 
 import csv
 import re
+import tempfile
 import tomllib
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest import mock
 
-from jsa import countries
+from jsa import countries, places, scoring
 from jsa.config import Preferences
 from jsa.scoring import (
+    PART_NAMES,
     dedup_key,
     is_non_us,
     required_years,
     score_job,
+    score_parts,
     stated_years,
     years_label,
     title_score,
@@ -747,6 +751,117 @@ class TestPayDisclosureData(unittest.TestCase):
         shipped = {p for g in globs for p in (root / "jsa").glob(g)}
         for code in self.ROWS:
             self.assertIn(countries.get(code).DATA / f"{code.lower()}_pay_disclosure.csv", shipped)
+
+
+class TestPayUsuallyStated(unittest.TestCase):
+    """No pay stated, in a place whose law asks for it: the reason says so
+    and the score does not move (plan pay-missing-where-required)."""
+
+    PLAIN = "pay not stated (scored neutral)"
+    USUAL = "pay not stated (scored neutral); postings here usually must state it"
+
+    def setUp(self):
+        self.addCleanup(countries.activate, countries.active().CODE)
+        self.addCleanup(scoring._pay_law_regions.cache_clear)
+        countries.activate("US")
+        scoring._pay_law_regions.cache_clear()
+
+    def reason(self, location, remote="onsite", country=None, **kw):
+        found = score_parts(job(location=location, remote=remote, **kw), PREFS, country)
+        self.assertGreater(found.score, 0, found.reasons)
+        return found.reasons[PART_NAMES.index("pay")]
+
+    def test_a_covered_place(self):
+        for where in ("Sacramento, CA", "Seattle, WA", "New York City", "Boston, MA (Hybrid)",
+                      "Los Angeles, CA; Seattle, WA", "Ontario, CA"):
+            self.assertEqual(self.reason(where), self.USUAL, where)
+        self.assertEqual(self.reason("Sacramento, CA", "hybrid"), self.USUAL)
+
+    def test_an_uncovered_or_mixed_place(self):
+        for where in ("Austin, TX", "Washington, DC", "Sacramento, CA; Austin, TX",
+                      "Sacramento, CA or Austin, TX", "Sacramento, CA; Nowhere at all"):
+            self.assertEqual(self.reason(where), self.PLAIN, where)
+
+    def test_a_list_the_parser_keeps_only_part_of(self):
+        """places.parse keeps the first town of a comma-only list and drops
+        a note in brackets, so what it kept can't speak for the rest."""
+        for where in ("San Francisco, New York City, Austin", "San Francisco, Oakland, Austin",
+                      "New York, NY, Chicago",
+                      "San Francisco, CA (or Austin, TX)", "San Francisco, CA (Austin, TX)"):
+            self.assertEqual(self.reason(where), self.PLAIN, where)
+        # A note that names no other region changes nothing.
+        self.assertEqual(self.reason("San Francisco, CA (HQ)"), self.USUAL)
+        self.assertEqual(self.reason("San Francisco, California, United States"), self.USUAL)
+
+    def test_remote_and_vague_places(self):
+        for where, remote in (("Remote, US", "remote"), ("Sacramento, CA", "remote"),
+                              ("Sacramento, CA (Remote)", "onsite"), ("Remote (WA)", "unknown"),
+                              ("United States", "onsite"), ("", "unknown"), (None, "unknown")):
+            self.assertEqual(self.reason(where, remote), self.PLAIN, where)
+            self.assertFalse(scoring.pay_rule_applies(where, remote), where)
+
+    def test_no_places_is_not_every_place(self):
+        with mock.patch.object(places, "parse", return_value=places.Placement()):
+            self.assertFalse(scoring.pay_rule_applies("Sacramento, CA", "onsite"))
+
+    def test_stated_pay_keeps_its_own_words(self):
+        pay = {"salary_min": 90000, "salary_max": 120000, "salary_period": "year"}
+        self.assertTrue(self.reason("Sacramento, CA", **pay).startswith("pays $90,000"))
+        # Stated in another currency is unknown to the ranking, not unstated.
+        self.assertEqual(self.reason("Sacramento, CA", salary_currency="CAD", **pay), self.PLAIN)
+
+    def test_another_countrys_posting(self):
+        self.assertEqual(self.reason("Vancouver, BC", country="CA"), self.PLAIN)
+        self.assertFalse(scoring.pay_rule_applies("Vancouver, BC", "onsite"))
+
+    def test_each_country_reads_its_own_list(self):
+        """CA is California in one pack and nothing in the other; the cached
+        list follows the working country."""
+        self.assertTrue(scoring.pay_rule_applies("Sacramento, CA", "onsite"))
+        with countries.using("CA"):
+            self.assertTrue(scoring.pay_rule_applies("Vancouver, BC", "onsite"))
+            for where in ("Sacramento, CA", "Toronto, ON", "Vancouver, BC, Toronto, ON",
+                          "Vancouver, BC, Nowhereville, ON"):
+                self.assertFalse(scoring.pay_rule_applies(where, "onsite"), where)
+        self.assertTrue(scoring.pay_rule_applies("Sacramento, CA", "onsite"))
+        with countries.using("GB"):           # no file for this country
+            self.assertFalse(scoring.pay_rule_applies("London", "onsite"))
+
+    def test_a_missing_or_odd_file_never_raises(self):
+        head = "country,region,city,from_date,min_employees,source_url,read_date\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "us_pay_disclosure.csv"
+            cases = [(None, False), (b"\xef\xbb\xbf" + (head + "US,CA,,,,x,y\n").encode(), True),
+                     (b"\xef\xbb\xbf" + b"region,city\nCA,\n", True),
+                     (b"", False), (b"\xff\xfe\x00bad", False), (b"region\nCA\n", False),
+                     ((head + "US,CA,Los Angeles,,,x,y\n").encode(), False)]
+            with mock.patch.object(countries.get("US"), "DATA", Path(tmp)):
+                for content, expected in cases:
+                    if content is not None:
+                        path.write_bytes(content)
+                    scoring._pay_law_regions.cache_clear()
+                    self.assertIs(scoring.pay_rule_applies("Sacramento, CA", "onsite"),
+                                  expected, content)
+
+    def test_only_the_words_change(self):
+        """The same postings with the helper off and on: every score, every
+        part and the number of reasons are exactly equal."""
+        spread = [job(title=title, location=where, remote=remote, **pay)
+                  for title in ("AI Engineer", "Support Engineer", "Data Analyst", "Senior AI Engineer")
+                  for where in ("Sacramento, CA", "Austin, TX", "Boston, MA", "Remote - US", "",
+                                "San Francisco, New York City, Austin")
+                  for remote in ("onsite", "hybrid", "remote", "unknown")
+                  for pay in ({}, {"salary_min": 90000, "salary_max": 120000,
+                                   "salary_period": "year"})]
+        after = [score_parts(j, PREFS) for j in spread]
+        with mock.patch.object(scoring, "pay_rule_applies", return_value=False):
+            before = [score_parts(j, PREFS) for j in spread]
+        self.assertEqual([(s.score, s.parts, len(s.reasons)) for s in before],
+                         [(s.score, s.parts, len(s.reasons)) for s in after])
+        changed = [(b, a) for old, new in zip(before, after)
+                   for b, a in zip(old.reasons, new.reasons) if b != a]
+        self.assertTrue(changed)
+        self.assertEqual(set(changed), {(self.PLAIN, self.USUAL)})
 
 
 if __name__ == "__main__":
