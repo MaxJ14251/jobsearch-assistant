@@ -312,19 +312,34 @@ def name_on(line: str) -> str | None:
     return head if capitals >= 2 else None
 
 
-def split_identity(lines: list[str], known: list[str] | None = None
+def header_places(profile: dict[str, Any] | None) -> list[str]:
+    """The towns the live profile prints on documents (`show_as`), whole and
+    one by one."""
+    loc = ((profile or {}).get("identity") or {}).get("location") or {}
+    text = loc.get("show_as")
+    if not isinstance(text, str) or not text.strip():
+        return []
+    parts = [p.strip() for p in re.split(r"[/|]", text)]
+    return [text.strip(), *(p for p in parts if len(p) >= 4)]
+
+
+def split_identity(lines: list[str], known: list[str] | None = None,
+                   known_places: list[str] | None = None
                    ) -> tuple[Identity, list[str]]:
     """Find contact details and replace each with [contact]. Nothing is guessed:
     a field that isn't clearly there stays None and the draft marks it TODO.
 
     `known`: identity values already on file (the live profile's), redacted
-    wherever they appear, so a name these patterns miss still never leaves."""
+    wherever they appear, so a name these patterns miss still never leaves.
+    `known_places` (header_places) are redacted in the contact block only: a
+    job can be in the same town, and its location is worth keeping."""
     ident = Identity()
     found: list[str] = [v for v in (known or []) if v]
     head = 0
     while head < len(lines) and not _SECTION.match(lines[head]):
         head += 1
     contact_block = lines[:head]
+    in_header: list[str] = list(known_places or [])
 
     for line in lines:
         for m in _EMAIL.finditer(line):
@@ -355,6 +370,10 @@ def split_identity(lines: list[str], known: list[str] | None = None
             if m and ident.city is None:
                 ident.city, ident.state = m.group(1), m.group(2)
                 found.append(m.group(0))
+                # A header can name two home bases; the first is the draft's.
+                # Same line and pattern only: other countries' looser patterns
+                # match plain words elsewhere in the block.
+                in_header += [x.group(0) for x in rx.city_region.finditer(line)]
         name = None if _SECTION.match(line) else name_on(line)
         if ident.full_name is None and name:
             ident.full_name = name
@@ -362,8 +381,9 @@ def split_identity(lines: list[str], known: list[str] | None = None
 
     redacted = []
     # Longest first, so a URL containing the name is replaced whole.
-    for line in lines:
-        for value in sorted(set(found), key=len, reverse=True):
+    for n, line in enumerate(lines):
+        values = set(found) | (set(in_header) if n < head else set())
+        for value in sorted(values, key=len, reverse=True):
             line = re.sub(re.escape(value), REDACTED, line, flags=re.I)
         redacted.append(line)
     return ident, redacted
@@ -885,7 +905,9 @@ def run(path: Path, *, out: Path, live: Path, force: bool = False,
     lines = read(path)
     on_file = _live_identity(live)
     from .tailor import identity_values
-    ident, redacted = split_identity(lines, identity_values(on_file) if on_file else None)
+    ident, redacted = split_identity(
+        lines, identity_values(on_file) if on_file else None,
+        header_places(on_file))
     verified = verify(extract(redacted, ident, on_file), "\n".join(redacted))
     write_draft(out, ident, verified, source_name or Path(path).name)
 
