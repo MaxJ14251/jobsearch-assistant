@@ -256,7 +256,8 @@ class TestTheCard(Tracker):
         """The added words sit on the pay line, with its points, on the card
         and in `jsa matches` (plan pay-missing-where-required)."""
         words = "pay not stated (scored neutral); postings here usually must state it"
-        job = {**JOBS[1], "location": "Seattle, WA", "remote": "onsite"}
+        job = {**JOBS[1], "location": "Seattle, WA", "remote": "onsite",
+               "description": JOBS[1]["description"] + " and keep the records in order" * 10}
         prefs = replace(PREFS, locations=["Seattle, WA"])
         scored = score_parts(job, prefs)
         db.upsert_job(self.con, {

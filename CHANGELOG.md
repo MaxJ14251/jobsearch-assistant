@@ -13,8 +13,8 @@ version number lives in one place, `jsa/__init__.py`.
   Washington, New York State, Massachusetts; British Columbia for a
   Canadian profile) now reads "pay not stated (scored neutral); postings
   here usually must state it" on the match card and in `jsa matches`.
-  Remote, mixed and vague locations keep today's words, and no score
-  changes. Postings already stored get the words at the next `jsa rescore`.
+  Remote, mixed and vague locations keep today's words, as does a posting
+  with too little saved text to tell. No score changes. Postings already stored get the words at the next `jsa rescore`.
 - **Pick the countries to follow in setup.** The setup page has a
   "Countries to follow" group, one tick box per country the tool covers
   besides your home one. Saving writes `also_countries` into the draft

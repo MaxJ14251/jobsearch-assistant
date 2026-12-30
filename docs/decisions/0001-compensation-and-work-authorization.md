@@ -24,7 +24,11 @@ the rules start at a headcount the tool does not know. Remote postings are
 left out by the owner's decision, and so is a location the parser reads only
 in part. Measured read-only on 4,000 stored postings, old code against new:
 0 scores changed; 99 of 835 open postings with no pay figure get the words;
-0 of the 21 open strong ones (0.8 or more, not acted on) do.
+0 of the 21 open strong ones (0.8 or more, not acted on) do. After review the
+owner limited the words to postings with at least 300 characters of stored
+text: 59 of the 99 had less, 26 of them none, and their pay may be on the
+real page. 40 open postings get the words now, the shortest with 2,677
+characters, and still 0 scores change.
 
 ## Context
 

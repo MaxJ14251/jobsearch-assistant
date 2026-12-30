@@ -282,6 +282,9 @@ Deviations:
 Measured read-only, 4,000 stored postings, old code against new:
 - Scores changed: 0. Parts changed: 0. Reasons per posting changed: 0.
 - Open postings with no pay figure: 835; 99 get the new words.
+- After review, by the owner's decision (2026-12-29): only postings with 300
+  or more characters of stored text get them. 40 open ones do; 0 scores
+  changed on the same 4,000.
 - Open strong ones (0.8 or more, not acted on): 21; 0 get the new words.
 
 Left: stored reasons change only at a rescore, and the owner's tracker was

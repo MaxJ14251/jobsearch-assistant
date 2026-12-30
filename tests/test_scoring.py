@@ -766,7 +766,10 @@ class TestPayUsuallyStated(unittest.TestCase):
         countries.activate("US")
         scoring._pay_law_regions.cache_clear()
 
+    LONG = "You will answer questions and keep the records in order. " * 6
+
     def reason(self, location, remote="onsite", country=None, **kw):
+        kw.setdefault("description", self.LONG)
         found = score_parts(job(location=location, remote=remote, **kw), PREFS, country)
         self.assertGreater(found.score, 0, found.reasons)
         return found.reasons[PART_NAMES.index("pay")]
@@ -776,6 +779,14 @@ class TestPayUsuallyStated(unittest.TestCase):
                       "Los Angeles, CA; Seattle, WA", "Ontario, CA"):
             self.assertEqual(self.reason(where), self.USUAL, where)
         self.assertEqual(self.reason("Sacramento, CA", "hybrid"), self.USUAL)
+
+    def test_a_posting_with_little_or_no_text(self):
+        """The pay may be on the real page: with only a stub stored, the
+        tool can't say the employer left it out."""
+        need = scoring.PAY_RULE_MIN_TEXT
+        for text in ("", None, "   \n" * need, "x" * (need - 1)):
+            self.assertEqual(self.reason("Sacramento, CA", description=text), self.PLAIN)
+        self.assertEqual(self.reason("Sacramento, CA", description="x" * need), self.USUAL)
 
     def test_an_uncovered_or_mixed_place(self):
         for where in ("Austin, TX", "Washington, DC", "Sacramento, CA; Austin, TX",
@@ -846,7 +857,7 @@ class TestPayUsuallyStated(unittest.TestCase):
     def test_only_the_words_change(self):
         """The same postings with the helper off and on: every score, every
         part and the number of reasons are exactly equal."""
-        spread = [job(title=title, location=where, remote=remote, **pay)
+        spread = [job(title=title, location=where, remote=remote, description=self.LONG, **pay)
                   for title in ("AI Engineer", "Support Engineer", "Data Analyst", "Senior AI Engineer")
                   for where in ("Sacramento, CA", "Austin, TX", "Boston, MA", "Remote - US", "",
                                 "San Francisco, New York City, Austin")

@@ -53,6 +53,10 @@ PAY_NOT_STATED = "pay not stated (scored neutral)"
 # because the rules start at a headcount the tool can't see. Words only: the
 # score stays neutral (ADR 0001, note 2026-12-30).
 PAY_USUALLY_STATED = "; postings here usually must state it"
+# With less text than this stored, the pay may be on the real page and the
+# feed just didn't carry it, so the words would blame the employer for the
+# tool's gap (the owner's decision, 2026-12-29).
+PAY_RULE_MIN_TEXT = 300
 
 # "Must be 21 years of age or older" is an age, not experience. Lever keeps it
 # in the requirement lists, and once those were stored it read as "asks for 21
@@ -860,6 +864,7 @@ def score_parts(job: dict[str, Any], prefs: Preferences,
         p_reason = (f"pays {stated} (another currency: scored neutral, "
                     "not compared with your floor)")
     elif (elsewhere is None and pay is None and job.get("salary_min") is None
+            and len(" ".join(description.split())) >= PAY_RULE_MIN_TEXT
             and pay_rule_applies(job.get("location"), job.get("remote"))):
         p_reason += PAY_USUALLY_STATED      # same line: a card pairs parts with reasons
     reasons.append(p_reason)
