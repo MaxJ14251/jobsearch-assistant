@@ -47,7 +47,10 @@ def contact_line(profile: dict[str, Any]) -> str:
     ident = profile.get("identity") or {}
     loc = ident.get("location") or {}
     links = profile.get("links") or {}
-    city = ", ".join(p for p in (loc.get("city"), loc.get("state")) if p)
+    # `show_as` is only for documents (two home bases, 2026-12-29). The
+    # extension fills forms from city and state, so those stay one real place.
+    city = str(loc.get("show_as") or "").strip() or ", ".join(
+        p for p in (loc.get("city"), loc.get("state")) if p)
     parts = [city, ident.get("phone"), ident.get("email")]
     for url in (links.get("linkedin"), links.get("github")):
         if url:
