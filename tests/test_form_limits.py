@@ -127,6 +127,9 @@ class TestTheGuard(Base):
             "/find": {"company": "Acme", "title": "Support Engineer"},
             "/job/1/applied": {"via": "employer", "confirm": "1"},
             "/extension/connect": {}, "/extension/disconnect": {},
+            "/questions/answer": {"experience": "exp_none", "answer": "yes"},
+            "/questions/undo": {}, "/questions/reset": {},
+            "/questions/story": {"experience": "exp_none", "text": "I did it."},
         }
         routes = {r.path.replace("{job_id}", "1").replace("{reply_id}", "1")
                   for r in self.app.routes if "POST" in getattr(r, "methods", set())}

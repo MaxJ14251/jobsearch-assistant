@@ -1,59 +1,113 @@
 {% extends "base" %}{% block body %}
-<h1>{% if items %}You remembered {{ items|length|plural('thing') }}{% else %}Nothing remembered yet{% endif %}</h1>
 {% if not items %}
+<h1>Nothing remembered yet</h1>
+{% if said == 'lost' %}<div class="note bad" role="alert">That answer was taken back in another tab, so this sentence had nowhere to go. Copy it if you want it: “{{ typed }}”</div>{% endif %}
 <p class="sub">Answer “yes” or “a little” to a question and it comes here to be written down.</p>
 <p><a class="btn primary" href="/questions">Answer some questions</a></p>
 {% else %}
-<p class="sub">One true sentence each, in your words. {% if written %}{{ written }} of {{ items|length }} written.{% endif %} This page never changes your profile: when a sentence is right, copy it there yourself.</p>
-<p><a class="plain" href="/questions">Back to the questions</a></p>
-{% for i in items %}
-<article class="card mem" id="{{ i.e.id }}">
-  <div class="mem-head"><h2>{{ i.e.short }}</h2>
-  {% if i.in_profile %}<span class="flag ok">in your profile</span>{% elif i.story %}<span class="flag ok">written</span>{% elif i.answer == 'little' %}<span class="flag">you said “a little”</span>{% endif %}</div>
-  <p class="meta">{{ i.jobs }} of your matches {{ 'asks' if i.jobs == 1 else 'ask' }} for this{% if i.top %}, among them {% for j in i.top %}<a class="plain" href="/job/{{ j.id }}">{{ j.title }} at {{ j.company }}</a>{{ ', ' if not loop.last }}{% endfor %}{% endif %}.</p>
-  <form method="post" action="/questions/story" class="mem-form">
-    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="experience" value="{{ i.e.id }}">
-    <ul class="prompts" id="p-{{ i.e.id }}">{% for p in i.e.prompts %}<li>{{ p }}</li>{% endfor %}</ul>
-    <label for="s-{{ i.e.id }}">What you did</label>
-    <textarea id="s-{{ i.e.id }}" name="text" rows="2" maxlength="{{ max_chars }}" aria-describedby="p-{{ i.e.id }}">{{ i.story }}</textarea>
-    <div class="mem-row">{% if spots %}<label>Where it happened <select name="place"><option value="">Somewhere else</option>{% for id, label in spots %}<option value="{{ id }}"{{ ' selected' if id == i.place }}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
-    <button type="submit"{{ ' class=ghost' if i.story }}>{{ 'Save changes' if i.story else 'Keep this sentence' }}</button></div>
-  </form>
-  {% if i.notes %}<ul class="notes">{% for n in i.notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
-  {% if i.yaml and not i.in_profile %}
-  <div class="copybox"><p>{% if i.place_label %}In <code>profile/master_profile.yaml</code>, paste this under the <code>bullets:</code> of <b>{{ i.place_label }}</b>.{% else %}Add the job, project or volunteering it belongs to in <code>profile/master_profile.yaml</code>, then paste this under its <code>bullets:</code>.{% endif %}</p>
-  <pre id="y-{{ i.e.id }}">{{ i.yaml }}</pre><button type="button" class="ghost copy" data-for="y-{{ i.e.id }}" hidden>Copy</button></div>
-  {% endif %}
+<div class="mem-top"><h1>Write it down</h1><a class="plain" href="/questions">Back to the city</a></div>
+<p class="sub">{{ written }} of {{ items|length }} written. One true sentence each, in your own words.</p>
+{% if said == 'lost' %}<div class="note bad" role="alert">That answer was taken back in another tab, so this sentence had nowhere to go. Copy it if you want it: “{{ typed }}”</div>{% endif %}
+<article class="mem glass" id="now">
+  <div class="row-lit{{ ' on' if now.story }}{{ ' new' if said == 'kept' }}" role="img" aria-label="{{ now.lines|plural('line') }} across {{ now.jobs|plural('job') }} {{ 'asks' if now.lines == 1 else 'ask' }} for this">
+    {% for _ in range([now.lines, 60]|min) %}<i style="--i:{{ loop.index0 }}"></i>{% endfor %}
+    <span>{{ now.lines|plural('line') }} in {{ now.jobs|plural('match', 'matches') }} {{ 'asks' if now.lines == 1 else 'ask' }} for this</span>
+  </div>
+  <div class="mem-in">
+    <p class="meta">{{ now.n }} of {{ items|length }}{% if now.answer == 'little' %} · you said “a little”{% endif %}</p>
+    <h2>{{ now.short }}</h2>
+    <form method="post" action="/questions/story" id="write">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="experience" value="{{ now.id }}">
+      <ul class="prompts" id="prompts">{% for p in now.prompts %}<li>{{ p }}</li>{% endfor %}</ul>
+      <label for="text">What you did</label>
+      <textarea id="text" name="text" rows="3" maxlength="{{ max_chars }}" aria-describedby="prompts">{{ now.story }}</textarea>
+      <div class="mem-row">{% if spots %}<label>Where it happened <select name="place"><option value="">Somewhere else</option>{% for id, label in spots %}<option value="{{ id }}"{{ ' selected' if id == now.place }}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
+      <span class="go"><button type="submit"{{ ' class=ghost' if now.story }}>{{ 'Save changes' if now.story else 'Keep this sentence' }}</button>
+      {% if now.next %}<a class="btn{{ ' primary' if now.story }}" href="/questions/remembered?at={{ now.next }}">{{ 'Next one' if now.story else 'Later' }}</a>{% endif %}</span></div>
+    </form>
+    {% if now.claims %}<div class="note bad"><b>Check this before you use it.</b><ul>{% for c in now.claims %}<li>{{ c }}</li>{% endfor %}</ul></div>{% endif %}
+    {% if now.tips %}<ul class="tips">{% for t in now.tips %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+    {% if now.story and not now.claims %}
+    <h3>Lines that ask for this</h3>
+    <ul class="speaks">{% for a in now.answers %}<li>“{{ a.text }}”<br><a class="plain" href="/job/{{ a.id }}">{{ a.title }}, {{ a.company }}</a></li>{% endfor %}</ul>
+    {% if now.in_profile %}<p class="flag ok">This one is in your profile</p>
+    {% else %}<div class="take"><button type="button" class="ghost copy" data-copy="{{ now.story }}" hidden>Copy the sentence</button>
+    <details><summary>Add it to your profile</summary>
+      <p>Resumes and letters draw only on your profile, and this page never changes it. {% if now.place_label %}In <code>profile/master_profile.yaml</code>, paste this under the <code>bullets:</code> of <b>{{ now.place_label }}</b>.{% else %}Add the job, project or volunteering it belongs to in <code>profile/master_profile.yaml</code>, then paste this under its <code>bullets:</code>.{% endif %}</p>
+      <pre>{{ now.yaml }}</pre><button type="button" class="ghost copy" data-copy="{{ now.yaml }}" hidden>Copy for the profile</button></details></div>{% endif %}
+    {% endif %}
+  </div>
 </article>
-{% endfor %}
+<h2>All {{ items|length }}</h2>
+<ol class="all glass">{% for i in items %}<li><a href="/questions/remembered?at={{ i.id }}"{{ ' aria-current="true"'|safe if i.id == now.id }}><i class="{{ 'lit' if i.story }}" aria-hidden="true"></i><span class="two"><strong>{{ i.short }}</strong>{% if i.story %}<span class="meta">{{ i.story }}</span>{% endif %}</span><span class="meta n">{{ i.jobs|plural('match', 'matches') }}</span></a></li>{% endfor %}</ol>
 {% endif %}
-{% if noes %}<h2>What they asked for most that you haven't done</h2>
-<div class="card"><ul class="noes">{% for n in noes %}<li><span>{{ n.short[0]|upper }}{{ n.short[1:] }}</span><b>{{ n.jobs }}</b></li>{% endfor %}</ul>
-<p class="meta">Matches asking for it, out of {{ tally.jobs }}. Just the count.</p></div>{% endif %}
+{% if noes %}<details class="noes"><summary>What they asked for most that you said no to</summary>
+<ul>{% for n in noes %}<li><span>{{ n.short[0]|upper }}{{ n.short[1:] }}</span><b>{{ n.jobs }}</b></li>{% endfor %}</ul>
+<p class="meta">Matches asking for it, out of {{ tally.jobs }}. Just the count.</p></details>{% endif %}
 <style>
-  .mem-head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-  .mem h2{margin:0;font-size:19px;letter-spacing:-.01em;text-transform:none;color:var(--ink)}
-  .mem-form{margin-top:12px;display:grid;gap:6px}
-  .mem-form>label,.mem-row label{font-size:13px;color:var(--ink-2)}
-  .mem-form textarea{min-height:68px;font-size:15.5px;width:100%}
-  .mem-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}
+  .mem-top{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between}
+  .mem{border-radius:24px;overflow:hidden}
+  .row-lit{display:flex;flex-wrap:wrap;gap:6px 7px;align-items:center;padding:18px 24px 14px;color:#fff;background:linear-gradient(#14265C,#4b417f 70%,#8a5288)}
+  [data-theme=dark] .row-lit{background:linear-gradient(#030818,#0b2348 70%,#16456a)}
+  .row-lit i{width:12px;height:15px;border-radius:2px;background:rgba(255,212,124,.16);box-shadow:inset 0 0 0 1px rgba(255,212,124,.5)}
+  .row-lit.on i{background:#FFD47C;box-shadow:0 0 12px rgba(255,190,84,.75)}
+  .row-lit.new i{animation:lit .7s both;animation-delay:calc(var(--i)*35ms + .15s)}
+  @keyframes lit{from{background:rgba(255,212,124,.16);box-shadow:inset 0 0 0 1px rgba(255,212,124,.5)}45%{background:#fff3d6;box-shadow:0 0 26px 5px rgba(255,200,100,.9)}}
+  @media (prefers-reduced-motion:reduce){.row-lit.new i{animation:none}}
+  .row-lit span{flex-basis:100%;font-size:13.5px;margin-top:4px}
+  .mem-in{padding:16px 24px 22px}
+  .mem-in .meta{margin:0}
+  .mem-in h2{margin:2px 0 12px;font-size:26px;line-height:1.2;letter-spacing:-.015em;text-transform:none;color:var(--ink);text-wrap:balance}
+  .mem-in h3{margin:20px 0 8px;font-size:15px;color:var(--ink)}
+  #write{display:grid;gap:6px}
+  #write>label,.mem-row label{font-size:13px;color:var(--ink-2)}
+  #write textarea{min-height:92px;font-size:16px;width:100%}
+  .mem-row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-top:4px}
   .mem-row label{display:grid;gap:4px;min-width:0}.mem-row select{max-width:min(380px,76vw)}
-  .prompts{margin:0 0 4px;padding-left:18px;color:var(--ink-2);font-size:14.5px}
-  .notes{margin:12px 0 0;padding:10px 14px 10px 30px;border-radius:14px;background:var(--amber-soft);color:var(--amber);font-size:14px}
-  .copybox{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--surface-2)}
-  .copybox p{margin:0 0 8px;font-size:13.5px;color:var(--ink-2)}
-  .copybox pre{margin:0 0 10px;font:12.5px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-  .noes{list-style:none;margin:0;padding:0}.noes li{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--rule)}
+  .go{display:flex;gap:8px;flex-wrap:wrap}
+  .go .btn.primary{border-radius:12px;min-height:36px;padding:8px 16px}
+  .prompts{margin:0 0 6px;padding-left:18px;color:var(--ink-2);font-size:15px}
+  .note.bad ul,.tips{margin:6px 0 0;padding-left:18px}
+  .tips{margin-top:12px;color:var(--mute);font-size:14px}
+  .speaks{list-style:none;margin:0;padding:0;font-size:15px}
+  .speaks li{padding:8px 0 8px 14px;border-left:3px solid #E9B24A;margin-bottom:8px;overflow-wrap:anywhere}
+  .speaks a{font-size:13px}
+  .take{margin-top:14px}.take summary{margin-top:10px}
+  .take details p{font-size:14px;color:var(--ink-2)}
+  .take pre{margin:0 0 10px;padding:12px;border-radius:12px;background:var(--surface-2);font:12.5px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+  .all{list-style:none;margin:0;padding:0;border-radius:18px;overflow:hidden}
+  .all a{display:flex;gap:14px;align-items:center;padding:11px 18px;color:var(--ink);font-weight:400;text-decoration:none}
+  .all li+li a{border-top:1px solid var(--rule)}
+  .all a:hover,.all a[aria-current]{background:color-mix(in srgb,var(--copper) 8%,transparent)}
+  .all a:focus-visible{outline-offset:-3px}
+  .all i{width:11px;height:14px;border-radius:2px;box-shadow:inset 0 0 0 1.5px var(--mute);flex-shrink:0}
+  .all i.lit{background:#F2B63C;box-shadow:none}
+  .all .two{flex:1;min-width:0;display:flex;flex-direction:column}
+  .all .two .meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .all .n{margin:0;white-space:nowrap}
+  details.noes{margin-top:22px}
+  .noes ul{list-style:none;margin:8px 0;padding:0;max-width:640px}.noes li{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--rule)}
   .noes b{font-variant-numeric:tabular-nums}
+  @media (max-width:700px){.mem-in{padding:14px 18px 18px}.row-lit{padding:14px 18px 12px;gap:5px}.row-lit i{width:10px;height:13px}.mem-in h2{font-size:22px}}
 </style>
 <script>
+(function () {
   document.querySelectorAll('button.copy').forEach(function (b) {
     if (!navigator.clipboard) { return; }
     b.hidden = false;
+    var was = b.textContent;
     b.addEventListener('click', function () {
-      navigator.clipboard.writeText(document.getElementById(b.dataset.for).textContent)
-        .then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Select the text and copy it'; });
+      navigator.clipboard.writeText(b.dataset.copy)
+        .then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = was; }, 2000); },
+              function () { b.textContent = 'Couldn’t copy: select the text instead'; });
     });
   });
+  // Moving on with unsaved words asks first.
+  var box = document.getElementById('text'), form = document.getElementById('write');
+  if (!box) { return; }
+  var first = box.value, leaving = false;
+  form.addEventListener('submit', function () { leaving = true; });
+  window.addEventListener('beforeunload', function (e) { if (!leaving && box.value !== first) { e.preventDefault(); e.returnValue = ''; } });
+})();
 </script>
 {% endblock %}

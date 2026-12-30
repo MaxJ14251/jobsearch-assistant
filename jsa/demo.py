@@ -1,8 +1,10 @@
 """`jsa demo`: the dashboard on a fictional person and fictional postings.
 
 Everything is made in a throwaway folder and served from there, on its own
-port, by a separate process whose environment holds no key and no path to
-your files. Your tracker, profile and .env are never opened.
+port, by a separate process that is handed only the few system variables it
+needs, so no key and no path to your files. Your tracker and profile are
+never opened. (Importing jsa reads your .env, as every command does; nothing
+from it is passed on.)
 """
 
 from __future__ import annotations
@@ -10,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import os
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -27,8 +30,9 @@ from .config import RESOURCES, ROOT
 DEMO = RESOURCES / "demo"
 PORT = 8799
 START = "/questions"
-# Titles saved or applied to, so Pipeline and Today aren't empty.
-STAGES = ("saved", "saved", "applied", "applied", "phone_screen")
+# Saved, so Pipeline and Today aren't empty. Never applied: only a person's own
+# action records that, on made-up jobs too.
+SAVED = 5
 
 
 def postings() -> list[dict]:
@@ -72,12 +76,8 @@ def fill(con, profile: dict, now: datetime | None = None) -> int:
             "match_score": score, "match_reasons": reasons, "match_parts": parts})
         kept.append((score, job_id))
     kept.sort(reverse=True)
-    for (_, job_id), stage in zip(kept[3:3 + 4 * len(STAGES):4], STAGES):
+    for _, job_id in kept[3:3 + 4 * SAVED:4]:
         approvals.save_application(con, job_id)
-        if stage != "saved":
-            approvals.set_stage(con, job_id, "applied")
-        if stage == "phone_screen":
-            approvals.set_stage(con, job_id, stage)
     con.commit()
     return len(kept)
 
@@ -97,10 +97,12 @@ def make_home(folder: Path) -> int:
 
 
 def clean_env(home: Path) -> dict[str, str]:
-    """This environment without any key or path of the app's own."""
-    drop = ("JSA_", "NVIDIA_", "MUSE_", "USAJOBS_", "ADZUNA_", "REED_", "GMAIL_", "IMAP_")
-    env = {k: v for k, v in os.environ.items()
-           if not k.upper().startswith(drop) and "API_KEY" not in k.upper()}
+    """Only what a Python process needs to start: an allowlist, so a key can't
+    slip through under a name nobody thought of."""
+    keep = {"PATH", "HOME", "USERPROFILE", "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "TEMP", "TMP",
+            "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "APPDATA", "LOCALAPPDATA", "PYTHONPATH",
+            "PYTHONIOENCODING", "PYTHONUTF8", "VIRTUAL_ENV", "NUMBER_OF_PROCESSORS"}
+    env = {k: v for k, v in os.environ.items() if k.upper() in keep}
     env["JSA_HOME"] = str(home)
     env["PYTHONPATH"] = os.pathsep.join(
         x for x in (str(ROOT), env.get("PYTHONPATH", "")) if x)
@@ -140,11 +142,19 @@ def run(port: int = PORT, open_browser: bool = True) -> int:
               f"Open {url}  (ctrl-c to stop; the demo's folder is then removed)", flush=True)
         if open_browser:
             threading.Thread(target=_open_when_up, args=(url, port), daemon=True).start()
+        # A closed terminal or a plain kill stops the server too.
+        def stop(*_):
+            raise KeyboardInterrupt
+        for name in ("SIGTERM", "SIGBREAK", "SIGHUP"):
+            if hasattr(signal, name) and threading.current_thread() is threading.main_thread():
+                signal.signal(getattr(signal, name), stop)
         child = subprocess.Popen([sys.executable, "-m", "jsa", "serve", "--port", str(port)],
                                  env=clean_env(Path(tmp)), cwd=tmp)
         try:
             return child.wait()
         except KeyboardInterrupt:
-            child.terminate()
-            child.wait()
             return 0
+        finally:
+            if child.poll() is None:
+                child.terminate()
+            child.wait()

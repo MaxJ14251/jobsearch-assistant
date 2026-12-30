@@ -618,6 +618,7 @@ CREATE TABLE IF NOT EXISTS experience_answers (
     story           TEXT,                          -- one sentence, as they typed it
     place           TEXT,                          -- the job or project it belongs to
     answered_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+    replaces        INTEGER,                       -- the row this answer took the place of
     archived_at     TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS ix_experience_live ON experience_answers(experience_id)

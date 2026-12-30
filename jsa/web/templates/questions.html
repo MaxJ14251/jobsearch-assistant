@@ -7,7 +7,7 @@
   <p><a class="btn" href="/setup">Set up a search</a> <a class="btn" href="/add">Add a job</a></p>
   <p class="meta">To see it on a made-up person and made-up postings, run <code>python -m jsa demo</code>.</p></div>
 {% else %}
-  <section class="night" id="city" aria-labelledby="ask-title">
+  <section class="night{{ ' begun' if count }}" id="city" aria-labelledby="ask-title">
     <canvas id="sky" aria-hidden="true"></canvas>
     <div class="night-top">
       <div class="night-title">
@@ -15,8 +15,8 @@
         <p>Every window is one thing an employer asks for, from your {{ tally.jobs }} best open matches.</p>
       </div>
       <dl class="night-count" id="counts">
-        <div><dt><i class="k cool"></i>In your profile</dt><dd id="c-before">{{ '{:,}'.format(tally.before) }}</dd></div>
-        <div class="gold"><dt><i class="k warm"></i>Remembered</dt><dd id="c-gain">{{ '{:,}'.format(tally.gained) }}</dd></div>
+        <div><dt><i class="k cool"></i>Named in your profile</dt><dd id="c-before">{{ '{:,}'.format(tally.pale) }}</dd></div>
+        <div class="gold"><dt><i class="k warm"></i>Lit by you</dt><dd id="c-gain">{{ '{:,}'.format(tally.gained) }}</dd></div>
         <div><dt><i class="k off"></i>Still dark</dt><dd id="c-dark">{{ '{:,}'.format(tally.windows - tally.now) }}</dd></div>
       </dl>
     </div>
@@ -25,18 +25,18 @@
   </section>
 
   <section class="qcard" id="qcard" aria-live="polite">
-    <p class="landed" id="landed" hidden></p>
+    <p class="landed" id="landed">{% if count %}{{ remembered|plural('thing') }} remembered so far.{% else %}Answer the way you'd say it to a friend. A no costs nothing.{% endif %}</p>
     <div id="qmain"{% if not q %} hidden{% endif %}>
-      <p class="qmeta"><span id="q-count">Question {{ count + 1 }}{% if count < round %} of {{ round }}{% endif %}</span><span id="q-jobs">{% if q %}{{ q.jobs }} of your matches {{ 'asks' if q.jobs == 1 else 'ask' }} for this{% endif %}</span></p>
-      <h2 id="q-ask">Have you ever {{ q.ask if q }}?</h2>
+      <p class="qmeta"><span id="q-count">{% if count >= round %}Round {{ count // round + 1 }} ·{% else %}Question{% endif %} {{ count % round + 1 }} of {{ round }}</span><span id="q-jobs">{% if q %}{{ q.jobs }} of your matches {{ 'asks' if q.jobs == 1 else 'ask' }} for this{% endif %}</span></p>
+      <div class="qtext"><h2 id="q-ask">Have you ever {{ q.ask if q }}?</h2>
       <blockquote id="q-quote">“{{ q.quote if q }}”</blockquote>
-      <p class="qsrc">From a real line in one of them. You'll see whose after you answer.</p>
+      <p class="qsrc">From a real line in one of them. You'll see whose after you answer.</p></div>
       <form method="post" action="/questions/answer" id="qform" class="answers">
-        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="experience" id="q-id" value="{{ q.id if q }}">
-        <button name="answer" value="yes" type="submit"><span>Yes, I have</span><kbd>Y</kbd></button>
-        <button name="answer" value="little" type="submit" class="ghost"><span>A little</span><kbd>L</kbd></button>
-        <button name="answer" value="no" type="submit" class="ghost"><span>No</span><kbd>N</kbd></button>
-        <button name="answer" value="skip" type="submit" class="ghost quiet"><span>Skip</span><kbd>S</kbd></button>
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="experience" id="q-id" value="{{ q.id if q }}"><input type="hidden" name="key" id="q-key">
+        <button name="answer" value="yes" type="submit" aria-keyshortcuts="Y"><span>Yes, I have</span><kbd aria-hidden="true">Y</kbd></button>
+        <button name="answer" value="little" type="submit" class="ghost" aria-keyshortcuts="L"><span>A little</span><kbd aria-hidden="true">L</kbd></button>
+        <button name="answer" value="no" type="submit" class="ghost" aria-keyshortcuts="N"><span>No</span><kbd aria-hidden="true">N</kbd></button>
+        <button name="answer" value="skip" type="submit" class="ghost quiet" aria-keyshortcuts="S"><span>Skip</span><kbd aria-hidden="true">S</kbd></button>
       </form>
     </div>
     <div id="qpause" hidden>
@@ -51,16 +51,16 @@
     </div>
     <div class="qfoot">
       <a class="plain" href="/questions/remembered" id="f-write"{% if not remembered %} hidden{% endif %}>Write down <b id="f-n">{{ remembered }}</b> remembered</a>
-      <form method="post" action="/questions/undo" id="undo"{% if not count %} hidden{% endif %}><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="link">Undo last answer <kbd>Z</kbd></button></form>
+      <form method="post" action="/questions/undo" id="undo"{% if not count %} hidden{% endif %}><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="link">Undo last answer <kbd aria-hidden="true">Z</kbd></button></form>
       <form method="post" action="/questions/reset" id="reset"{% if not count %} hidden{% endif %}><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="link">Start over</button></form>
     </div>
   </section>
-  <p class="fine">A lit window means you have something to say to that line. It doesn't mean you qualify. A window stays half lit when the line also asks for years, a degree, or something you haven't answered for. Your answers stay on this page: nothing goes in your profile or on a resume unless you write it there.{% if unread %} {{ unread|plural('match', 'matches') }} had no requirements section this can read, so {{ 'it is' if unread == 1 else 'they are' }} not drawn.{% endif %}</p>
+  <p class="fine">A lit window means you have something to say to that line. It doesn't mean you qualify. A window stays half lit when the line also asks for years, a degree, or anything else you haven't answered for. Your answers stay on this page: nothing goes in your profile or on a resume unless you write it there.{% if unread %} {{ unread|plural('match', 'matches') }} had no requirements section this can read, so {{ 'it is' if unread == 1 else 'they are' }} not drawn.{% endif %} Click any building to look inside.</p>
 
   <section id="moved"{% if not movers %} hidden{% endif %} aria-labelledby="moved-h">
     <h2 id="moved-h">Jobs you have more to say to now</h2>
     <ol class="moved glass" id="moved-list">{% for m in movers %}
-      <li><a href="/job/{{ m.id }}"><span class="two"><strong>{{ m.title }}</strong><span class="meta">{{ m.company }}{% if m.location %} · {{ m.location }}{% endif %}</span></span><span class="gain">+{{ m.gained }}</span><span class="meta of">{{ m.have }} of {{ m.total }} lines</span></a></li>{% endfor %}
+      <li><a href="/job/{{ m.id }}"><span class="two"><strong>{{ m.title }}</strong><span class="meta">{{ m.company }}{% if m.location %} · {{ m.location }}{% endif %}</span></span><span class="gain">+{{ m.gained }}</span><span class="meta of">{{ m.have }} of {{ m.total }} lines</span></a><button type="button" class="ghost peek" data-job="{{ m.id }}" hidden>Look inside</button></li>{% endfor %}
     </ol>
   </section>
 
@@ -88,15 +88,20 @@
   .wtag{position:absolute;z-index:3;transform:translate(-50%,-100%);max-width:min(290px,80%);pointer-events:none;
     padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.35;color:#0E2233;background:rgba(255,255,255,.95);
     box-shadow:0 8px 24px rgba(0,0,0,.35)}
-  .wtag b{display:block}
+  .wtag b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wtag{width:max-content;overflow-wrap:anywhere}
+  .wtag em{display:block;font-style:normal;margin-top:3px}
+  @media (prefers-reduced-motion:reduce){.wtag.show{animation:none}}
   .wtag.show{animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
   @keyframes pop{from{opacity:0;transform:translate(-50%,-80%) scale(.92)}}
-  button.hold{position:absolute;right:18px;bottom:16px;z-index:2;min-height:0;padding:7px 14px;font-size:13px;border-radius:999px;
+  button.hold{position:absolute;right:10px;bottom:14px;z-index:2;min-height:0;padding:6px 11px;font-size:12.5px;border-radius:999px;
     color:#fff;background:rgba(10,20,45,.62);background-image:none;border:1px solid rgba(255,255,255,.35);box-shadow:none}
   button.hold[aria-pressed=true]{background:#fff;color:#0E2233}
   .qcard{position:relative;z-index:2;width:min(760px,calc(100% - 24px));margin:-58px auto 0;padding:22px 28px 14px;border-radius:26px;
     background:var(--surface);border:1px solid var(--glass-edge);box-shadow:0 24px 60px -18px rgba(6,24,48,.45)}
   .qcard h2{margin:6px 0 10px;font-size:clamp(23px,3.1vw,33px);line-height:1.16;letter-spacing:-.02em;text-transform:none;color:var(--ink);text-wrap:balance}
+  .landed{min-height:64px;display:flow-root}
+  .qtext{min-height:170px}
   .qmeta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0;font-size:13.5px;color:var(--mute)}
   .qcard blockquote{margin:0;padding:0;font-size:16px;color:var(--ink-2);text-wrap:pretty;overflow-wrap:anywhere}
   .qsrc{margin:3px 0 0;font-size:13px;color:var(--mute)}
@@ -105,7 +110,7 @@
   .answers button[value=yes]{flex:2 1 180px}.answers button{flex:1 1 110px}
   .answers #p-more{flex:0 0 auto}
   .answers button.quiet{background:transparent;border-color:transparent;color:var(--mute)}
-  kbd{font:600 11px/1 inherit;font-family:inherit;padding:3px 6px;border-radius:5px;border:1px solid currentColor;opacity:.65}
+  kbd{font:600 11px/1 inherit;font-family:inherit;padding:3px 6px;border-radius:5px;border:1px solid currentColor;opacity:.8}
   @media (hover:none){kbd{display:none!important}}
   .landed{margin:-4px 0 14px;padding:10px 14px;border-radius:14px;font-size:14.5px;background:var(--surface-2);color:var(--ink-2);overflow-wrap:anywhere}
   .landed.gold{background:var(--amber-soft);color:var(--amber)}
@@ -117,7 +122,9 @@
   .fine{max-width:760px;margin:14px auto 0;padding:0 12px;font-size:13px;color:var(--mute);text-wrap:pretty}
   #moved{max-width:760px;margin:0 auto}
   .moved{list-style:none;margin:0;padding:0;border-radius:18px;overflow:hidden}
-  .moved a{display:flex;align-items:center;gap:14px;padding:12px 18px;color:var(--ink);text-decoration:none;font-weight:400}
+  .moved li{display:flex;align-items:center}
+  .moved .peek{min-height:0;padding:6px 12px;font-size:13px;margin-right:14px;white-space:nowrap}
+  .moved a{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:12px 18px;color:var(--ink);text-decoration:none;font-weight:400}
   .moved li+li a{border-top:1px solid var(--rule)}
   .moved a:hover{background:color-mix(in srgb,var(--copper) 6%,transparent)}
   .moved a:focus-visible{outline-offset:-3px}
@@ -134,7 +141,7 @@
   #look li.s2 i{background:#F2B63C;box-shadow:none}#look li.s1 i{background:linear-gradient(0deg,#F2B63C 50%,transparent 50%);box-shadow:inset 0 0 0 1.5px #C48A14}
   #look small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
   @media (max-width:700px){
-    .night{height:310px;border-radius:20px}
+    .night{height:290px;border-radius:20px}
     .night-top{padding:14px 16px;gap:8px}
     .night-title h1{font-size:23px}.night-title p{font-size:12.5px}
     .night-count{gap:18px}.night-count dd{font-size:20px}.night-count dt{font-size:11.5px}
@@ -144,6 +151,10 @@
     button.hold{bottom:38px;right:10px;padding:5px 11px;font-size:12px}
     .night-title p{max-width:none}.qmeta{flex-wrap:nowrap;font-size:12.5px}.qsrc{font-size:12.5px}.qcard blockquote{font-size:15px}
     .moved .of{display:none}
+    .qtext{min-height:0}.landed{min-height:0;margin:0 0 8px;padding:7px 12px;font-size:13.5px}
+    .begun .night-title p,.qsrc{display:none}
+    .night{height:270px}
+    #qform{position:sticky;bottom:0;margin:12px -18px 0;padding:10px 18px;background:var(--surface);z-index:2}
   }
 </style>
 {% if tally.windows %}<script>
@@ -153,6 +164,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var box = $('city'), cv = $('sky'), g = cv.getContext('2d'), tag = $('tag');
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  $('q-key').value = D.key;
   var N = D.of.length, before = Array.from(D.before, Number), now = Array.from(D.now, Number);
   var W = 0, H = 0, U = 6, water = 0, blds = [], at = new Array(N), peek = false;
   // Each window: what it shows, what it is going to, and when it starts.
@@ -217,7 +229,7 @@
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     var top = box.querySelector('.night-top').offsetHeight + 2, found = null;
     water = H - (W < 700 ? 46 : 78);
-    for (var u = 16; u >= 1.5 && !found; u -= u > 6 ? 0.25 : 0.1) {
+    for (var u = 16; u >= 0.3 && !found; u -= u > 6 ? 0.25 : u > 1.5 ? 0.1 : 0.05) {
       for (var a = 0; a < 3 && !found; a++) { found = pack(u, top, a); U = u; }
     }
     blds = found || []; at = new Array(N);
@@ -379,7 +391,8 @@
   }
 
   /* ---- answering ---- */
-  var form = $('qform'), sending = false, pausedAt = D.count >= D.round ? D.round : 0;
+  var form = $('qform'), sending = false, goneOn = 0;
+  try { goneOn = Number(sessionStorage.getItem('jsa.city.on')) || 0; } catch (e) { /* private window */ }
   function n(v) { return Number(v).toLocaleString('en-US'); }
   function few(v, one, many) { return n(v) + ' ' + (v === 1 ? one : many); }
   function put(q) {
@@ -389,7 +402,8 @@
     $('q-ask').textContent = 'Have you ever ' + q.ask + '?';
     $('q-quote').textContent = '“' + q.quote + '”';
     $('q-jobs').textContent = n(q.jobs) + ' of your matches ' + (q.jobs === 1 ? 'asks' : 'ask') + ' for this';
-    $('q-count').textContent = 'Question ' + (D.count + 1) + (D.count < D.round ? ' of ' + D.round : '');
+    var round = Math.floor(D.count / D.round) + 1;
+    $('q-count').textContent = (round > 1 ? 'Round ' + round + ' · ' : 'Question ') + (D.count % D.round + 1) + ' of ' + D.round;
   }
   function roll(el, end) {
     var start = Number(el.textContent.replace(/\D/g, '')), t = performance.now();
@@ -407,11 +421,13 @@
     fetch(form.action, { method: 'POST', body: body, headers: { Accept: 'application/json' } })
       .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
       .then(function (r) {
+        if (r.reload) { location.reload(); return; }
         now = Array.from(r.now, Number); D.count = r.count; D.tally = r.tally; D.remembered = r.remembered; D.question = r.question;
-        var v = r.reveal, said = $('landed'); said.hidden = false; said.textContent = ''; said.classList.toggle('gold', v.changed > 0);
+        var v = r.reveal, said = $('landed'); said.textContent = ''; said.classList.toggle('gold', v.changed > 0);
         var bold = document.createElement('b');
         if (v.changed) {
-          bold.textContent = few(v.changed, 'window', 'windows') + ' lit';
+          var half = v.changed - v.lit;
+          bold.textContent = (v.lit ? few(v.lit, 'window', 'windows') + ' lit' : '') + (v.lit && half ? ', ' : '') + (half ? n(half) + (v.lit ? '' : half === 1 ? ' window' : ' windows') + ' half lit' : '');
           said.append(bold, ' across ' + few(v.jobs, 'job', 'jobs') + '. The line was from ' + v.company + ', ' + v.title + '.');
         } else {
           bold.textContent = v.company;
@@ -419,30 +435,47 @@
         }
         // On a phone the city is above the buttons: bring it back into view.
         if (W < 700 && box.getBoundingClientRect().top < -40) { box.scrollIntoView({ block: 'start', behavior: still.matches ? 'auto' : 'smooth' }); }
-        point(v.window, v.company, v.title, 3200);
+        if (W >= 700) { point(v.window, v.company, v.title, 3200); }
         show(now, v.window);
-        roll($('c-gain'), r.tally.gained); roll($('c-dark'), r.tally.windows - r.tally.now);
+        D.movers = r.movers; counts(false); box.classList.add('begun');
         $('f-n').textContent = r.remembered; $('f-write').hidden = !r.remembered;
         $('undo').hidden = $('reset').hidden = false; hold.hidden = !r.tally.gained;
         put(r.question); moved(r.movers);
-        if (r.question && D.count >= D.round && pausedAt < D.round) { pausedAt = D.round; pause(); }
+        if (r.question && D.count % D.round === 0) { pause(true); }
       })
       // The plain form does the same thing with a page load.
       .catch(function () { var i = document.createElement('input'); i.type = 'hidden'; i.name = 'answer'; i.value = value; form.append(i); form.submit(); })
       .finally(function () { sending = false; });
   }
-  function pause() {
+  function counts(old) {
+    roll($('c-before'), old ? D.tally.before : D.tally.pale); roll($('c-gain'), old ? 0 : D.tally.gained);
+    roll($('c-dark'), D.tally.windows - (old ? D.tally.before : D.tally.now));
+  }
+  // The end of a round: the city as it was, then everything they lit.
+  function pause(play) {
     $('qmain').hidden = true; $('qpause').hidden = false;
+    if (play && D.tally.gained && !still.matches) {
+      setTimeout(function () { setPeek(true); setTimeout(function () { setPeek(false); }, 1700); }, 1500);
+    }
     var r = D.remembered;
-    $('p-head').textContent = r ? 'You remembered ' + few(r, 'thing', 'things') + ' your profile doesn’t say.' : 'That’s ' + D.round + ' questions.';
-    $('p-body').textContent = r ? few(D.tally.gained, 'line', 'lines') + ' in ' + few(D.tally.moved, 'posting', 'postings') + ' now have something of yours to answer them. None of it counts for a resume until you write it down, one true sentence each.'
+    var m = D.movers && D.movers[0];
+    $('p-head').textContent = r ? 'You remembered ' + few(r, 'thing', 'things') + '.' : 'That’s ' + D.round + ' questions.';
+    $('p-body').textContent = r ? 'You now have something to say to ' + few(D.tally.gained, 'line', 'lines') + ' in ' + few(D.tally.moved, 'posting', 'postings') + '.' + (m ? ' Most of all ' + m.title + ' at ' + m.company + ': ' + m.had + ' of its ' + m.total + ' lines before, ' + m.have + ' now.' : '') + ' None of it can reach a resume until you write it down, one true sentence each, and add it to your profile.'
       : 'Nothing new yet, and that is an honest answer. There are more questions if you want them.';
     $('p-write').hidden = !r;
   }
-  $('p-more').addEventListener('click', function () { put(D.question); });
+  $('p-more').addEventListener('click', function () {
+    goneOn = D.count; try { sessionStorage.setItem('jsa.city.on', String(D.count)); } catch (e) { /* private window */ }
+    put(D.question);
+  });
+  if (D.question && D.count && D.count % D.round === 0 && goneOn !== D.count) { pause(false); }
+  $('reset').addEventListener('submit', function (e) {
+    if (!window.confirm('Clear ' + few(D.count, 'answer', 'answers') + (D.written ? ' and ' + few(D.written, 'sentence', 'sentences') + ' you wrote' : '') + '?')) { e.preventDefault(); }
+  });
   form.addEventListener('submit', function (e) { if (!e.submitter) { return; } e.preventDefault(); answer(e.submitter.value); });
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $('look').open || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { return; }
+    if (!$('qpause').hidden) { return; }
     var v = { y: 'yes', l: 'little', n: 'no', s: 'skip' }[e.key.toLowerCase()];
     if (v) { e.preventDefault(); answer(v); }
     if (e.key.toLowerCase() === 'z' && !$('undo').hidden && !sending) { $('undo').requestSubmit(); }
@@ -455,23 +488,24 @@
       a.href = '/job/' + m.id; two.className = 'two';
       two.append(el('strong', '', m.title), el('span', 'meta', m.company + (m.location ? ' · ' + m.location : '')));
       a.append(two, el('span', 'gain', '+' + m.gained), el('span', 'meta of', m.have + ' of ' + m.total + ' lines'));
-      li.append(a); ol.append(li);
+      var look = el('button', 'ghost peek', 'Look inside'); look.type = 'button'; look.dataset.job = m.id;
+      li.append(a, look); ol.append(li);
     });
   }
   function el(name, cls, text) { var x = document.createElement(name); if (cls) { x.className = cls; } x.textContent = text; return x; }
 
   /* ---- before and after ---- */
   var hold = $('hold');
-  function setPeek(on) { if (on === peek) { return; } peek = on; hold.setAttribute('aria-pressed', String(on)); hold.textContent = on ? 'Show now' : 'Show before'; show(on ? before : now); }
+  function setPeek(on) { if (on === peek) { return; } peek = on; hold.setAttribute('aria-pressed', String(on)); hold.textContent = on ? 'Show now' : 'Show before'; show(on ? before : now); counts(on); }
   hold.hidden = !D.tally.gained;
   hold.addEventListener('click', function () { setPeek(!peek); });
 
   /* ---- looking in a window ---- */
   var tagTimer = 0;
-  function point(i, head, text, ms) {
+  function point(i, head, text, ms, line) {
     var a = at[i]; if (!a) { return; }
-    clearTimeout(tagTimer); tag.textContent = ''; tag.append(el('b', '', head), document.createTextNode(text));
-    tag.hidden = false; tag.classList.remove('show'); void tag.offsetWidth; tag.classList.toggle('show', !!ms);
+    clearTimeout(tagTimer); tag.textContent = ''; tag.append(el('b', '', head), document.createTextNode(text)); if (line) { tag.append(el('em', '', '“' + line + '”')); }
+    tag.style.left = tag.style.top = '0'; tag.hidden = false; tag.classList.remove('show'); void tag.offsetWidth; tag.classList.toggle('show', !!ms);
     var half = tag.offsetWidth / 2 + 8, y = a[1] - U;
     tag.style.left = Math.max(half, Math.min(W - half, a[0] + U / 2)) + 'px';
     tag.style.top = (y - tag.offsetHeight < 6 ? a[1] + U * 2 + tag.offsetHeight : y) + 'px';
@@ -493,13 +527,17 @@
     over = i;
     if (i < 0) { tag.hidden = true; return; }
     var j = D.jobs[D.of[i]], s = (peek ? before : now)[i];
-    point(i, j[1], j[2] + (s === 2 ? ' · lit' : s === 1 ? ' · half lit' : ' · dark'), 0);
+    point(i, j[1], j[2] + (s === 2 ? ' · lit' : s === 1 ? ' · half lit' : ' · dark'), 0, D.text[i].length > 170 ? D.text[i].slice(0, 168) + '…' : D.text[i]);
   });
   cv.addEventListener('pointerleave', function () { if (over >= 0) { tag.hidden = true; } over = -1; });
   cv.addEventListener('click', function (e) {
     var i = hit(e); if (i < 0) { return; }
-    var j = D.jobs[D.of[i]];
-    fetch('/questions/job/' + j[0]).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (r) {
+    look(D.jobs[D.of[i]][0]);
+  });
+  document.querySelectorAll('.peek').forEach(function (b) { b.hidden = false; });
+  $('moved-list').addEventListener('click', function (e) { var b = e.target.closest('.peek'); if (b) { look(b.dataset.job); } });
+  function look(id) {
+    fetch('/questions/job/' + id).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (r) {
       $('look-t').textContent = r.title; $('look-c').textContent = [r.company, r.location].filter(Boolean).join(' · ');
       $('look-a').href = '/job/' + r.id; var ul = $('look-l'); ul.textContent = '';
       r.lines.forEach(function (l) {
@@ -507,12 +545,12 @@
         li.className = 's' + l.state; m.setAttribute('role', 'img'); m.setAttribute('aria-label', ['dark', 'half lit', 'lit'][l.state]);
         d.append(document.createTextNode(l.text));
         if (l.why.length) { var w = l.why.join('; '); d.append(el('small', '', w[0].toUpperCase() + w.slice(1) + '.')); }
-        if (l.still.length) { d.append(el('small', '', 'It also asks for ' + l.still.join(' and ') + '.')); }
+        if (l.still.length) { d.append(el('small', '', 'Still open: ' + l.still.join('; ') + '.')); }
         li.append(m, d); ul.append(li);
       });
       tag.hidden = true; $('look').showModal();
-    }).catch(function () { location.href = '/job/' + j[0]; });
-  });
+    }).catch(function () { location.href = '/job/' + id; });
+  }
 
   lay(); first();
   var last = W, lastH = H;

@@ -1,6 +1,6 @@
 """What the "Have you ever ...?" bank matches in the fictional postings.
 
-The postings were written by people who had not seen the bank, and are split
+The postings were written by agents that had not seen the bank, and are split
 in two: patterns may be improved by reading the `dev` half; the `held` half is
 only for measuring, so the figure isn't flattered by the tuning.
 

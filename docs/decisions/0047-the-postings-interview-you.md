@@ -28,9 +28,13 @@ to add. This asks the person first, and never offers a word to claim.
 
 - An answer changes only this page (`experience_answers`). Not the profile, a
   document, a score, the order of Matches, or a stage. Tested.
-- A line is only half lit when the answer was "a little", or when it also
-  states years, a degree, a licence or a clearance, names a product the
-  answer didn't cover, or asks for a second thing not confirmed.
+- A line is fully lit only when every part of it is answered. It stays half
+  lit when the answer was "a little"; when the line also states years, an
+  amount, a level, a degree, a licence or a clearance; when it names a product
+  the question didn't name (a yes to "SAP, Oracle or NetSuite" vouches for
+  none of them); or when some clause of it is touched by no answer. The panel
+  says which.
+- The person's own "no" stands, whatever the profile names.
 - Do-not-claim terms are never asked about, and a line naming one is never
   fully lit. Unverified skills are asked about: that is what they are.
 - The page says "lit" means something to say to that line, not qualified.
@@ -43,15 +47,23 @@ to add. This asks the person first, and never offers a word to claim.
 240 postings were written by agents that had not seen the question bank, and
 the bank by agents that had not seen the postings.
 
-| | tuned-on half | other half |
+| | half read while tuning | other half |
 |---|---|---|
 | first version, 210 questions | 31% of lines | 30% |
 | after tuning, 296 questions | 77% | 51% |
+| after review, 352 questions | 76% | 51% |
 
-Only the right-hand figure says anything about new postings, and the agents
+Only the right-hand column says anything about new postings, and the agents
 could see that percentage while tuning, though never its sentences. Real
 postings were not measured: there is no tracker in the sandbox. Run
 `python -m tools.question_report` for the current figures.
+
+A fresh reviewer wrote 159 requirement lines before opening the code. With
+every question answered yes, 72 lit fully and 23 of those (32%) asked for more
+than had been answered. That led to the stricter rule above. The same lines
+then lit 47, with a handful still too generous ("Knowledge of ICD-10 and CPT
+coding"). The bank's fixes were made knowing some of those lines, so the
+second figure is not an independent measure.
 
 Reading 1,779 lines takes about a second, once per change of postings or
 profile.

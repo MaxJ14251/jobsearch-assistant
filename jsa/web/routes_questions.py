@@ -23,8 +23,9 @@ def register(app, ctx) -> None:
     held: dict = {"key": None, "city": None}
     lock = threading.Lock()
 
-    def city_for(con, prof) -> xp.City:
-        """The city, rebuilt only when the postings or the profile change."""
+    def city_for(con, prof) -> tuple[xp.City, str]:
+        """The city and its key, rebuilt only when the postings or the
+        profile change."""
         jobs = xp.open_jobs(con)
         digest = hashlib.sha256(json.dumps(prof, sort_keys=True, default=str).encode())
         for j in jobs:
@@ -33,15 +34,15 @@ def register(app, ctx) -> None:
         with lock:
             if held["key"] != key:
                 held["city"], held["key"] = xp.build(jobs, prof), key
-            return held["city"]
+            return held["city"], key
 
     def state(con, prof) -> dict:
-        city = city_for(con, prof)
+        city, key = city_for(con, prof)
         rows = xp.stored(con)
         answers = xp.as_map(rows)
         before, now = xp.lights(city, {}), xp.lights(city, answers)
         asked = [r["experience_id"] for r in rows]
-        return {"city": city, "rows": rows, "answers": answers, "before": before, "now": now,
+        return {"city": city, "key": key, "rows": rows, "answers": answers, "before": before, "now": now,
                 "tally": xp.tally(city, now, before), "count": len(asked),
                 "remembered": sum(1 for r in rows if r["answer"] in ("yes", "little")),
                 "next": xp.next_question(city, answers, asked, now)}
@@ -59,7 +60,9 @@ def register(app, ctx) -> None:
         city = s["city"]
         data = {"jobs": [[j["id"], j["company"] or "", j["title"] or "", j["location"] or ""]
                          for j in city.jobs],
-                "of": [w.job for w in city.windows],
+                "of": [w.job for w in city.windows], "text": [w.text for w in city.windows],
+                "key": s["key"], "movers": xp.movers(city, s["now"], s["before"], 1),
+                "written": sum(1 for r in s["rows"] if r["story"]),
                 "before": digits(s["before"]), "now": digits(s["now"]),
                 "question": s["next"], "count": s["count"], "round": xp.ROUND,
                 "tally": s["tally"], "remembered": s["remembered"]}
@@ -69,7 +72,8 @@ def register(app, ctx) -> None:
                       movers=xp.movers(city, s["now"], s["before"]))
 
     @app.post("/questions/answer")
-    def answer(request: Request, experience: str = Form(""), answer: str = Form("")):
+    def answer(request: Request, experience: str = Form(""), answer: str = Form(""),
+               key: str = Form("")):
         wants_json = "application/json" in request.headers.get("accept", "")
         con = connect()
         try:
@@ -90,6 +94,10 @@ def register(app, ctx) -> None:
         if not wants_json:
             return RedirectResponse("/questions", status_code=303)
         city = s["city"]
+        if key != s["key"] or was["key"] != s["key"]:
+            # The postings or the profile changed under the page: its windows
+            # aren't these any more. The answer is kept; the page starts again.
+            return JSONResponse({"reload": True})
         asked = xp.question(city, experience)
         window = city.windows[asked["from"]]
         job = city.jobs[window.job]
@@ -128,7 +136,7 @@ def register(app, ctx) -> None:
     def job_windows(job_id: int):
         con = connect()
         try:
-            found = xp.job_lines(city_for(con, profile()), job_id, xp.as_map(xp.stored(con)))
+            found = xp.job_lines(city_for(con, profile())[0], job_id, xp.as_map(xp.stored(con)))
         finally:
             con.close()
         if found is None:
@@ -136,7 +144,11 @@ def register(app, ctx) -> None:
         return JSONResponse(found, headers={"Cache-Control": "no-store"})
 
     @app.get("/questions/remembered")
-    def remembered(kept: str = ""):
+    def remembered(at: str = "", kept: str = ""):
+        return page(at, "kept" if kept else "")
+
+    def page(at: str, said: str, typed: str = ""):
+        """One memory at a time, the most asked for first; the rest in a list."""
         con = connect()
         try:
             prof = profile()
@@ -144,27 +156,32 @@ def register(app, ctx) -> None:
         finally:
             con.close()
         entries, city = xp.bank(), s["city"]
-        spots = xp.places(prof)
-        labels = dict(spots)
         items = []
         for r in s["rows"]:
-            if r["answer"] not in ("yes", "little"):
-                continue
-            e = entries[r["experience_id"]]
-            where = city.asked_in.get(e.id, [])
-            jobs = list(dict.fromkeys(city.windows[i].job for i in where))
-            items.append({
-                "e": e, "answer": r["answer"], "story": r["story"] or "", "place": r["place"] or "",
-                "place_label": labels.get(r["place"] or ""), "jobs": len(jobs),
-                "top": [city.jobs[j] for j in jobs[:3]],
-                "in_profile": e.id in city.held,
-                "notes": xp.check_story(r["story"] or "", prof),
-                "yaml": xp.as_yaml(e.id, r["story"]) if r["story"] else ""})
+            if r["answer"] in ("yes", "little"):
+                x = r["experience_id"]
+                where = city.asked_in.get(x, [])
+                items.append({"id": x, "short": entries[x].short, "answer": r["answer"],
+                              "story": r["story"] or "", "place": r["place"] or "",
+                              "lines": len(where), "in_profile": x in city.held,
+                              "jobs": len({city.windows[i].job for i in where})})
+        items.sort(key=lambda i: (-i["jobs"], i["id"]))
+        ids = [i["id"] for i in items]
+        todo = [i["id"] for i in items if not i["story"]]
+        now = items[ids.index(at)] if at in ids else (
+            items[ids.index(todo[0])] if todo else items[0] if items else None)
+        spots = xp.places(prof)
+        if now:
+            claims, tips = xp.check_story(now["story"], prof)
+            later = [x for x in ids[ids.index(now["id"]) + 1:] + ids if x in todo and x != now["id"]]
+            now = {**now, "prompts": entries[now["id"]].prompts, "claims": claims, "tips": tips,
+                   "n": ids.index(now["id"]) + 1, "answers": xp.answered_lines(city, now["id"]),
+                   "place_label": dict(spots).get(now["place"]), "next": later[0] if later else "",
+                   "yaml": xp.as_yaml(now["id"], now["story"]) if now["story"] else ""}
         return render("remembered", page="questions", title="What you remembered",
-                      items=items, spots=spots, kept=kept, tally=s["tally"],
+                      items=items, now=now, spots=spots, said=said, typed=typed, tally=s["tally"],
                       written=sum(1 for i in items if i["story"]),
-                      noes=xp.most_asked_noes(city, s["answers"]),
-                      max_chars=xp.MAX_STORY_CHARS)
+                      noes=xp.most_asked_noes(city, s["answers"]), max_chars=xp.MAX_STORY_CHARS)
 
     @app.post("/questions/story")
     def story(experience: str = Form(""), text: str = Form(""), place: str = Form("")):
@@ -174,9 +191,12 @@ def register(app, ctx) -> None:
         try:
             if place not in dict(xp.places(profile())):
                 place = ""
-            xp.keep_story(con, experience, text, place)
+            saved = xp.keep_story(con, experience, text, place)
             con.commit()
         finally:
             con.close()
-        return RedirectResponse("/questions/remembered?" + urlencode({"kept": experience})
-                                + f"#{experience}", status_code=303)
+        if not saved:
+            # Undone or changed in another tab: hand the words back.
+            return page("", "lost", typed=text[:xp.MAX_STORY_CHARS])
+        return RedirectResponse("/questions/remembered?" + urlencode({"at": experience, "kept": 1}),
+                                status_code=303)

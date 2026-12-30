@@ -34,7 +34,7 @@ def make_bank(*entries):
     return {e["id"]: xp.Experience(
         e["id"], e["ask"], e["short"], tuple(e["prompts"]), tuple(e["tags"]), e["spark"],
         tuple(e["names"]), tuple(re.compile(p, re.I) for p in e["any"]),
-        tuple(re.compile(p, re.I) for p in e["not"])) for e in entries}
+        tuple(re.compile(p, re.I) for p in e["not"]), (), e.get("like", "")) for e in entries}
 
 
 def job(jid, *wants, company="Acme Test", score=0.8, title="Clerk"):
@@ -51,14 +51,18 @@ class WithBank(unittest.TestCase):
                entry(id="exp_excel", ask="used Excel", short="Used Excel", names=["Excel"],
                      tags=["tool"], any=[r"\bexcel\b"]),
                entry(id="exp_jira", ask="used Jira", short="Used Jira", names=["Jira"],
-                     tags=["tool"], any=[r"\bjira\b"]))
+                     tags=["tool"], any=[r"\bjira\b"]),
+               entry(id="exp_macro", ask="written an Excel macro", short="Wrote a macro",
+                     names=["Excel"], tags=["tool"], any=[r"\bmacros?\b"]),
+               entry(id="exp_suite", ask="done accounts in SAP, Oracle or NetSuite", short="Did accounts",
+                     names=["SAP", "Oracle", "NetSuite"], tags=["tool"], any=[r"\bnetsuite\b"]))
 
     def setUp(self):
         self.bank = make_bank(*self.ENTRIES)
         patch = mock.patch.object(xp, "bank", return_value=self.bank)
         patch.start()
         self.addCleanup(patch.stop)
-        for cached in (xp._SENTENCES.clear, xp._filter.cache_clear):
+        for cached in (xp._SENTENCES.clear, xp._filter.cache_clear, xp._known.cache_clear):
             cached()
             self.addCleanup(cached)
 
@@ -94,15 +98,59 @@ class TestLight(WithBank):
         self.assertEqual(self.one("Able to do x in tools such as Workfront", x="yes"), xp.LIT)
         self.assertEqual(self.one("Able to do x (Workfront, Asana or similar)", x="yes"), xp.LIT)
 
+    def test_more_than_was_answered_stays_half(self):
+        """Wordings the honesty and bug reviews found fully lit (2026-12-30)."""
+        for line in (
+                "A year or more where you do x", "You've spent at least a year in roles that do x",
+                "Several years in roles that do x", "Two (2) years where you do x",
+                "A minimum of eleven years: do x", "At least a decade where you do x",
+                "College graduate who can do x", "Registered nurse who can do x", "BA and can do x",
+                "Holds a permit and can do x", "Can do x for a team of 10", "Can do x at 60 words per minute",
+                "Can do x with budgets of $900", "Can do x up to 50% of the time",
+                "Expert who can do x", "Can do x, recruit and interview", "Recruit and do x",
+                "Can do x in workday and marketo", "Must speak spanish and do x",
+                "Marketo user who can do x"):
+            self.assertEqual(self.one(line, x="yes"), xp.HALF, line)
+
+    def test_what_is_not_a_condition(self):
+        for line in ("Can do x with a high degree of accuracy", "Can do x at 7:45 am", "Can do x on Windows 11",
+                     "Can do x 24/7", "Can do x on the clearance rack", "Able to do x comfortably and calmly"):
+            self.assertFalse(xp.conditions(line), line)
+
+    def test_not_required_asks_for_nothing(self):
+        for line in ("Being able to do x is not required", "No need to do x: no experience necessary",
+                     "We'll teach you to do x"):
+            self.assertEqual(self.one(line, x="yes"), xp.DARK, line)
+
+    def test_a_no_stands_whatever_the_profile_names(self):
+        self.assertEqual(self.one("Has written Excel macros"), xp.HALF)
+        self.assertEqual(self.one("Has written Excel macros", macro="no", excel="yes"), xp.HALF)
+
+    def test_a_yes_to_one_of_several_products_vouches_for_none_of_them(self):
+        self.assertEqual(self.one("Familiar with NetSuite", suite="yes"), xp.HALF)
+
+    def test_every_half_lit_line_says_why(self):
+        for line, answers in (("Can do x in Workfront", {"exp_x": "yes"}), ("do x and do y", {"exp_x": "yes"}),
+                              ("do x", {"exp_x": "little"}), ("do x, recruit", {"exp_x": "yes"}),
+                              ("3 years where you do x", {"exp_x": "yes"})):
+            city = xp.build([job(1, line)], PROFILE)
+            state, still = xp.reading(city, 0, answers)
+            self.assertEqual(state, xp.HALF, line)
+            self.assertTrue(still, line)
+
     def test_a_term_in_the_profile_lights_it_before_any_answer(self):
-        self.assertEqual(self.one("Comfortable in Excel"), xp.LIT)
-        self.assertEqual(self.one("5 years of Excel"), xp.HALF)
+        self.assertEqual(self.one("Comfortable in Excel"), xp.HALF)
+        self.assertEqual(self.one("Comfortable in Excel", excel="yes"), xp.LIT)
+        self.assertEqual(self.one("5 years of Excel", excel="yes"), xp.HALF)
 
     def test_do_not_claim_terms_are_never_asked_about_or_fully_lit(self):
-        city = xp.build([job(1, "Has used Zendesk", "Can do x in Zendesk")], PROFILE)
+        city = xp.build([job(1, "Has used Zendesk", "Can do x in Zendesk", "Can do x")], PROFILE)
         self.assertIn("exp_ticket", city.barred)
         q = xp.next_question(city, {}, [])
-        self.assertEqual(q["id"], "exp_x")
+        self.assertEqual((q["id"], q["quote"]), ("exp_x", "Can do x"))
+        for value in ("Zendesk", ["Zendesk", None, {}]):
+            odd = xp.build([job(1, "Has used Zendesk")], {"ats_keywords": {"aspirational_do_not_claim": value}})
+            self.assertIsNone(xp.next_question(odd, {}, []), value)
         self.assertEqual(xp.light(city, 1, {"exp_x": "yes", "exp_ticket": "yes"}), xp.HALF)
 
     def test_an_unverified_skill_is_worth_asking_about(self):
@@ -117,7 +165,8 @@ class TestLight(WithBank):
         self.assertIsNone(xp.next_question(city, {}, []))
 
     def test_no_profile_at_all_still_works(self):
-        for prof in (None, {}, {"experience": "junk", "skills": ["junk"]}):
+        for prof in (None, {}, {"experience": "junk", "skills": ["junk"]},
+                     {"ats_keywords": ["x"]}, {"ats_keywords": {"aspirational_do_not_claim": 5}}):
             city = xp.build([job(1, "You can do x")], prof)
             self.assertEqual(xp.lights(city, {"exp_x": "yes"}), [xp.LIT], prof)
 
@@ -132,6 +181,14 @@ class TestChoosing(WithBank):
     def test_never_asked_twice_even_when_skipped(self):
         city = xp.build([job(1, "do x")], PROFILE)
         self.assertIsNone(xp.next_question(city, {}, ["exp_x"]))
+
+    def test_two_of_a_kind_do_not_share_a_round_while_there_is_another(self):
+        with mock.patch.object(xp, "bank", return_value=make_bank(
+                entry(like="g"), entry(id="exp_y", any=[r"do y"], tags=["y"], like="g"),
+                entry(id="exp_z", any=[r"do z"], tags=["z"]))):
+            xp._filter.cache_clear()
+            city = xp.build([job(1, "do x"), job(2, "do y"), job(3, "do y"), job(4, "do z")], PROFILE)
+            self.assertEqual(xp.next_question(city, {"exp_x": "yes"}, ["exp_x"])["id"], "exp_z")
 
     def test_the_quote_is_a_real_line_and_prefers_a_plain_one(self):
         city = xp.build([job(1, "3 years where you do x and do y", score=0.9),
@@ -180,6 +237,18 @@ class TestAnswers(WithBank):
         self.assertIsNone(xp.undo(self.con))
         self.assertEqual(self.con.execute("SELECT COUNT(*) FROM experience_answers").fetchone()[0], 3)
 
+    def test_a_sentence_survives_a_changed_answer_and_its_undo(self):
+        xp.record(self.con, "exp_x", "yes")
+        self.assertTrue(xp.keep_story(self.con, "exp_x", "I did it.", "exp_a"))
+        xp.record(self.con, "exp_x", "yes")
+        self.assertEqual(xp.stored(self.con)[0]["story"], "I did it.")
+        xp.record(self.con, "exp_x", "no")
+        xp.undo(self.con)
+        got = xp.stored(self.con)
+        self.assertEqual([(g["answer"], g["story"]) for g in got], [("yes", "I did it.")])
+        xp.undo(self.con)
+        self.assertFalse(xp.keep_story(self.con, "exp_x", "Lost?", ""))
+
     def test_bad_input_is_refused(self):
         for x, a in (("exp_nope", "yes"), ("exp_x", "maybe"), ("", "")):
             with self.assertRaises(ValueError):
@@ -199,12 +268,14 @@ class TestAnswers(WithBank):
         self.assertEqual(got, [{"id": "b_x", "strength": 2, "text": story, "tags": ["x"]}])
 
     def test_a_story_that_claims_a_degree_or_a_barred_tool_is_flagged(self):
-        notes = " ".join(xp.check_story("I have a bachelor's degree and used Zendesk daily.", PROFILE))
-        self.assertIn("degree", notes)
-        self.assertIn("Zendesk", notes)
-        self.assertIn("No number", notes)
-        self.assertIn("Which part was yours", " ".join(xp.check_story("We moved 3 offices.", PROFILE)))
-        self.assertEqual(xp.check_story("I moved 3 offices over one weekend.", PROFILE), [])
+        claims, tips = xp.check_story("I have a bachelor's degree and used Zendesk daily.", PROFILE)
+        self.assertIn("degree", " ".join(claims))
+        self.assertIn("Zendesk", " ".join(claims))
+        self.assertIn("no number", " ".join(tips))
+        self.assertIn("Which part was yours", " ".join(xp.check_story("We moved 3 offices.", PROFILE)[1]))
+        self.assertEqual(xp.check_story("I moved 3 offices over one weekend.", PROFILE), ([], []))
+        for junk in (None, {"education": "BS"}, {"experience": "x"}):
+            xp.check_story("I moved 3 offices.", junk)
 
 
 class TestTheRealBank(unittest.TestCase):
@@ -234,6 +305,11 @@ class TestTheRealBank(unittest.TestCase):
             self.assertEqual(xp._asks(line), tuple(e.id for e in xp.bank().values()
                                                    if e.asked_by(line)), line)
         self.assertLess(len(xp._filter()[1]), 30)
+
+    def test_a_yes_vouches_only_for_names_in_the_question(self):
+        for e in xp.bank().values():
+            for name in e.names:
+                self.assertIn(name.lower(), e.ask.lower(), e.id)
 
     def test_shape_and_wording(self):
         for e in self.raw:
@@ -294,7 +370,9 @@ class TestPagesOnTheDemo(unittest.TestCase):
         self.assertGreater(len(d["jobs"]), 150)
         self.assertEqual(len(d["of"]), len(d["now"]))
         self.assertEqual(d["tally"]["windows"], len(d["now"]))
-        self.assertEqual(d["tally"]["now"], sum(c != "0" for c in d["now"]))
+        t = d["tally"]
+        self.assertEqual(t["now"], sum(c != "0" for c in d["now"]))
+        self.assertEqual(t["pale"] + t["gained"] + t["windows"] - t["now"], t["windows"])
         self.assertLess(d["tally"]["before"] / d["tally"]["windows"], 0.3)
 
     def test_a_yes_lights_windows_and_changes_nothing_else(self):
@@ -306,14 +384,35 @@ class TestPagesOnTheDemo(unittest.TestCase):
             finally:
                 con.close()
         before, profile = rest(), json.dumps(self.profile, default=str)
-        q = self.data()["question"]
+        d = self.data()
+        q = d["question"]
         r = self.post("/questions/answer", {"accept": "application/json"},
-                      experience=q["id"], answer="yes").json()
+                      experience=q["id"], answer="yes", key=d["key"]).json()
         self.assertGreater(r["reveal"]["changed"], 0)
         self.assertEqual(r["tally"]["gained"], r["reveal"]["changed"])
         self.assertNotEqual(r["question"]["id"], q["id"])
         self.assertEqual(rest(), before)
         self.assertEqual(json.dumps(self.profile, default=str), profile)
+
+    def test_a_page_from_before_the_postings_changed_is_told_to_reload(self):
+        q = self.data()["question"]
+        r = self.post("/questions/answer", {"accept": "application/json"},
+                      experience=q["id"], answer="yes", key="old").json()
+        self.assertEqual(r, {"reload": True})
+        self.assertEqual(self.data()["count"], 1, "the answer is kept")
+
+    def test_a_sentence_with_nowhere_to_go_is_handed_back(self):
+        q = self.data()["question"]
+        r = self.post("/questions/story", experience=q["id"], text="I did <this> once.")
+        self.assertIn("I did &lt;this&gt; once.", r.text)
+
+    def test_a_degree_claim_holds_back_the_copy(self):
+        q = self.data()["question"]
+        self.post("/questions/answer", experience=q["id"], answer="yes")
+        self.post("/questions/story", experience=q["id"], text="I have a bachelor's degree in 3 fields.")
+        page = self.client.get(f"/questions/remembered?at={q['id']}").text
+        self.assertIn("Check this before you use it", page)
+        self.assertNotIn("Copy the sentence", page)
 
     def test_without_the_script_the_form_works(self):
         q = self.data()["question"]
@@ -341,7 +440,7 @@ class TestPagesOnTheDemo(unittest.TestCase):
         self.post("/questions/answer", experience=q["id"], answer="yes")
         self.post("/questions/story", experience=q["id"], place="exp_hotel_lead",
                   text="I <b>handled</b> 12 of these a week.")
-        page = self.client.get("/questions/remembered").text
+        page = self.client.get(f"/questions/remembered?at={q['id']}").text
         self.assertIn("I &lt;b&gt;handled&lt;/b&gt; 12 of these a week.", page)
         self.assertIn("Front Desk Supervisor at Alder Street Hotel", page)
         self.assertIn(f"id: {xp.bullet_id(q['id'])}", page)
@@ -351,8 +450,7 @@ class TestPagesOnTheDemo(unittest.TestCase):
 
     def test_a_whole_round_moves_the_city(self):
         for _ in range(xp.ROUND):
-            q = self.data()["question"]
-            self.post("/questions/answer", experience=q["id"], answer="yes")
+            self.post("/questions/answer", experience=self.data()["question"]["id"], answer="yes")
         t = self.data()["tally"]
         self.assertGreater(t["now"], t["before"] * 2)
         self.assertLess(t["now"], t["windows"])
@@ -373,7 +471,8 @@ class TestPagesOnTheDemo(unittest.TestCase):
 class TestDemo(unittest.TestCase):
     def test_the_demo_process_gets_no_key_and_no_path_of_yours(self):
         dirty = {"NVIDIA_API_KEY": "k", "JSA_DB": "/mine.db", "JSA_LLM_API_KEY": "k",
-                 "MUSE_API_KEY": "k", "PATH": "/bin", "SOME_API_KEY": "k"}
+                 "MUSE_API_KEY": "k", "PATH": "/bin", "SOME_API_KEY": "k",
+                 "GH_TOKEN": "k", "MY_SECRET": "k"}
         with mock.patch.dict("os.environ", dirty, clear=True):
             env = demo.clean_env(Path("/scratch"))
         self.assertEqual(set(env), {"PATH", "JSA_HOME", "PYTHONPATH"})
