@@ -23,6 +23,7 @@ import json
 import math
 import re
 import sqlite3
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -39,7 +40,9 @@ MAX_CHARS = 200              # of one memory
 KEEP = ("yes", "maybe", "no")
 
 HEADINGS = frozenset({"SUMMARY", "EXPERIENCE", "PROJECTS", "SKILLS", "CERTIFICATIONS", "EDUCATION"})
-_CONTACT = re.compile(r"@|https?://|www\.|linkedin|github|\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}", re.I)
+# What gives an address line away when it stands where the name should: the
+# separator render.contact_line puts between its parts, seven digits, a link.
+_CONTACT = re.compile(r"@|https?://|www\.|linkedin|github|  \|  |(?:\d\D{0,3}){7}|,\s*[A-Z]{2}\b", re.I)
 
 
 @dataclass
@@ -73,13 +76,18 @@ class Page:
 
 def from_layout(sheet: dict[str, Any], title: str, company: str = "") -> Page:
     """A page from review.layout(): the .docx as it would print."""
-    lines, seen_heading = [], False
-    for n, p in enumerate(sheet["paragraphs"]):
-        text = "".join(r["text"] for r in p["runs"]).strip()
+    lines = []
+    texts = ["".join(r["text"] for r in p["runs"]).strip() for p in sheet["paragraphs"]]
+    # render_resume writes the name first and the address second, always. All
+    # that comes before the first heading, but the name, is covered: by place,
+    # so a phone number in a shape nobody listed is covered too.
+    body = next((i for i, t in enumerate(texts) if t.upper() in HEADINGS), 2)
+    for n, (p, text) in enumerate(zip(sheet["paragraphs"], texts)):
+        p = {**p, "runs": _trimmed(p["runs"])}
         if text.upper() in HEADINGS:
-            kind, seen_heading = "heading", True
-        elif not seen_heading and text:
-            kind = "contact" if any(x.kind == "name" for x in lines) or _CONTACT.search(text) else "name"
+            kind = "heading"
+        elif n < body:
+            kind = "name" if n == 0 and not _CONTACT.search(text) else "contact"
         elif p["bullet"]:
             kind = "bullet"
         elif p["runs"] and all(r["bold"] for r in p["runs"] if r["text"].strip()):
@@ -91,6 +99,17 @@ def from_layout(sheet: dict[str, Any], title: str, company: str = "") -> Page:
         lines.append(Line(n, kind, text, p))
     return Page(lines, title, company, [], {k: v for k, v in sheet.items() if k != "paragraphs"},
                 [x.n for x in lines])
+
+
+def _trimmed(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The runs without the space before the first letter, so a place in the
+    line's text is the same place in what is drawn."""
+    runs = [dict(r) for r in runs]
+    while runs and not runs[0]["text"].strip():
+        runs.pop(0)
+    if runs:
+        runs[0]["text"] = runs[0]["text"].lstrip()
+    return runs
 
 
 @lru_cache(maxsize=1)
@@ -171,21 +190,21 @@ they them their he she his her him who what where when i my me we you your some 
 thing things like maybe think thought guess probably sort kind type lot lots bit really very quite about around
 over under more than less most also too just only not no yes there then but if so because into out up down
 person guy woman man candidate resume cv page job jobs work worked working works experience experienced background
-used using use uses did doing made make good great nice looked look looks seemed seems remember saw mentioned
+used using use uses did doing made make good great nice number high low wants want wanted knows know knew likes liked helps go goes funny weird looked look looks seemed seems remember saw mentioned
 said says name named called wrote written lists listed section etc again big small many much few several
 different various other others new old one's s t re ve ll d
-year years month months time times place company percent pct per speaks speak spoke speaking people store shop office stars star minutes minute hours hour
+year years month months time times place company percent pct per speaks speak spoke speaking people store shop stars star minutes minute hours hour
 """.split())
 
 # Words people swap for each other. Stems of any one stand for all.
 _SAME = [g.split() for g in """
 heating cooling hvac boiler furnace ac air-conditioning|sold sales sell selling salesperson seller
-boss manager managed manage managing management supervisor supervised supervise lead leads led leading leader head charge ran run running
+boss manager managed manage managing management supervisor supervised supervise lead leads led leading leader charge
 taught teach teaching show showed showing explained trained train training trainer onboarded coached mentored|built build building created create made developed develop designed
 fixed fix fixing repaired repair repairs repairing maintained maintenance mechanic|customers customer clients client guests guest people-facing service
 nurse nursing nurses|patient patients resident residents|hospital hospitals|clinic clinics|doctor doctors physician|medical healthcare health
 register till drawer|receptionist reception desk front-desk greeted|wifi wi-fi wireless network internet router|electric ebike ebikes e-bikes|scan scanned scanning digitized digitised|file files filing charts records paperwork|elderly seniors senior old|warehouse stock inventory stockroom depot
-cook cooking chef kitchen restaurant food|driver drove driving drive|delivery deliveries delivered deliver|late delay delays delayed|hired hiring hire hires recruited recruiting|won award awards
+cook cooks cooking chef kitchen restaurant|driver drove driving drive|delivery deliveries delivered deliver|late delay delays delayed|hired hiring hire hires recruited recruiting|won award awards
 computer computers it tech technical technology helpdesk|code coding programming programmer developer software script scripts python
 data analyst analysis analytics analysed analyzed numbers|spreadsheet spreadsheets excel sheets|dashboard dashboards charts chart graphs report reports reporting
 school|college university degree|course courses coursework class classes|certificate certification certified cert
@@ -199,11 +218,12 @@ _NUMBERS = {w: i for i, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
     "seventeen eighteen nineteen twenty".split())} | {"thirty": 30, "forty": 40, "fifty": 50, "sixty": 60,
     "seventy": 70, "eighty": 80, "ninety": 90, "hundred": 100, "dozen": 12, "thousand": 1000}
-_WORD = re.compile(r"[A-Za-z][A-Za-z+#'’]*(?:-[A-Za-z]+)*|\$?\d[\d,]*(?:\.\d+)?[kK%]?")
+_WORD = re.compile(r"[^\W\d_](?:[^\W\d_]|[+#'’])*(?:-[^\W\d_]+)*|\d[\d,]*(?:\.\d+)?[kK%]?")
 
 
 def _root(word: str) -> str:
-    w = word.lower().replace("’", "'").removesuffix("'s").strip("'")
+    w = "".join(c for c in unicodedata.normalize("NFKD", word.lower()) if not unicodedata.combining(c))
+    w = w.replace("’", "'").replace("ß", "ss").removesuffix("'s").strip("'")
     for end in ("ings", "ing", "ers", "er", "ied", "ies", "ed", "es", "s", "ly"):
         if len(w) - len(end) >= 4 and w.endswith(end):
             w = w[:-len(end)] + ("y" if end in ("ied", "ies") else "")
@@ -220,7 +240,7 @@ for _i, _g in enumerate(_SAME):
 
 
 def _number(word: str) -> float | None:
-    w = word.lower().strip("$%").replace(",", "")
+    w = word.lower().strip("%").replace(",", "")
     if w in _NUMBERS:
         return float(_NUMBERS[w])
     m = re.fullmatch(r"(\d+(?:\.\d+)?)(k?)", w)
@@ -270,6 +290,7 @@ def _same(said: str, there: str) -> float:
 
 
 MAYBE = 0.22             # enough to ask "this line?", not to say so
+MOST = 2                 # lines one memory may light
 PLACED = 0.51            # of a memory's weight that one line must carry
 CLOSE = 0.85             # lines this near the best are lit as well
 
@@ -281,7 +302,8 @@ def _tokens(text: str) -> list[tuple[str, int, int]]:
         if "-" in m.group():                 # "front-desk" is also "front" and "desk"
             at = m.start()
             for part in m.group().split("-"):
-                out.append((part, at, at + len(part)))
+                if _number(part) is None:    # but "ten-minute" isn't a ten
+                    out.append((part, at, at + len(part)))
                 at += len(part) + 1
     return out
 
@@ -322,22 +344,42 @@ def guess(said: str, page: Page) -> tuple[dict[int, list[tuple[int, int]]], bool
     for word in dict.fromkeys(w.lower() for w in words):
         found = {}
         for n, tokens in lines:
-            best = max(((_same(word, t), s, e) for t, s, e in tokens if t.lower() not in _FILLER
-                        or t.lower() == word), default=(0.0, 0, 0))
-            if best[0]:
-                found[n] = best
+            each = [(_same(word, t), s, e) for t, s, e in tokens if t.lower() not in _FILLER
+                    or t.lower() == word]
+            best = max((x[0] for x in each), default=0.0)
+            if best:
+                found[n] = (best, [(s, e) for how, s, e in each if how >= best - 0.05])
         rare = math.log(1 + total / max(1, len(found)))
         weight += rare
-        for n, (how, s, e) in found.items():
+        for n, (how, where) in found.items():
             hits[n] += rare * how
-            spans[n].append((s, e))
+            spans[n] += where
     top = max(hits.values(), default=0.0)
     if not weight or top / weight < MAYBE:
         return {}, True
-    best = {n: sorted(set(spans[n])) for n, h in hits.items() if h >= CLOSE * top}
-    sure = top / weight >= PLACED
-    # A guess that points everywhere is no help.
-    return ({}, True) if not sure and len(best) > 2 else (best, sure)
+    # One memory is of one place, two at the most: the closest, and among
+    # equals what an eye lands on first (a job's line, then the summary).
+    first = {"entry": 0, "name": 0, "text": 1}
+    near = sorted((n for n, h in hits.items() if h >= CLOSE * top),
+                  key=lambda n: (-round(hits[n], 6), first.get(page.lines[n].kind, 2), n))[:MOST]
+    return {n: _whole(spans[n]) for n in sorted(near)}, top / weight >= PLACED
+
+
+def _whole(spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Spans in order, those that touch or overlap as one."""
+    out: list[tuple[int, int]] = []
+    for s, e in sorted(set(spans)):
+        if out and s < out[-1][1]:
+            out[-1] = (out[-1][0], max(e, out[-1][1]))
+        else:
+            out.append((s, e))
+    return out
+
+
+def in_browser(text: str, spans: list[tuple[int, int]]) -> list[list[int]]:
+    """Spans counted the way a browser counts letters (an emoji is two)."""
+    size = lambda k: len(text[:k].encode("utf-16-le")) // 2  # noqa: E731
+    return [[size(s), size(e)] for s, e in spans]
 
 
 def split_said(text: str) -> list[str]:
@@ -357,13 +399,14 @@ def _where(document_id: int | None, stranger: str) -> tuple[str, tuple]:
 
 
 def save(con: sqlite3.Connection, *, document_id: int | None = None, stranger: str = "", seconds: int = 7,
-         moved: int | None = None, role: str = "", keep: str = "", said: str = "") -> int:
+         moved: int | None = None, role: str = "", keep: str = "", said: str = "",
+         unseen: list[int] | None = None) -> int:
     return int(con.execute(
-        "INSERT INTO glances (document_id, stranger, seconds, moved, role, keep_reading, said) "
-        "VALUES (?,?,?,?,?,?,?)",
+        "INSERT INTO glances (document_id, stranger, seconds, moved, role, keep_reading, said, unseen) "
+        "VALUES (?,?,?,?,?,?,?,?)",
         (document_id, stranger or None, seconds if seconds in SECONDS else SECONDS[0], moved,
          " ".join(role.split())[:MAX_CHARS] or None, keep if keep in KEEP else None,
-         json.dumps(split_said(said), ensure_ascii=False))).lastrowid)
+         json.dumps(split_said(said), ensure_ascii=False), json.dumps(unseen) if unseen else None)).lastrowid)
 
 
 def looks(con: sqlite3.Connection, page: Page, document_id: int | None = None,
@@ -386,8 +429,17 @@ def looks(con: sqlite3.Connection, page: Page, document_id: int | None = None,
             memories.append({"said": said, "lines": lines, "maybe": maybe, "by_hand": hand is not None and bool(lines)})
         out.append({"id": r["id"], "seconds": r["seconds"], "moved": r["moved"], "role": r["role"] or "",
                     "keep": r["keep_reading"] or "", "memories": memories, "at": r["looked_at"],
+                    "unseen": set(json.loads(r["unseen"] or "[]")),
                     "lines": sorted({n for m in memories for n in m["lines"]})})
     return out
+
+
+def owns(con: sqlite3.Connection, look_id: int, document_id: int | None, stranger: str) -> bool:
+    """Whether this look was at this resume."""
+    clause, args = _where(document_id, stranger)
+    return 0 < look_id < 2 ** 63 and con.execute(
+        f"SELECT 1 FROM glances WHERE id = ? AND {clause} AND archived_at IS NULL",
+        (look_id, *args)).fetchone() is not None
 
 
 def place(con: sqlite3.Connection, look_id: int, memory: int, line: int | None) -> bool:
@@ -413,15 +465,30 @@ def summary(page: Page, seen: list[dict[str, Any]]) -> dict[str, Any]:
     """Counts of what readers did: how many caught each line, and what the job
     asks for that is on the page and nobody mentioned."""
     caught = Counter(n for look in seen for n in look["lines"])
-    missed, landed = [], []
+    missed, landed, below = [], [], []
+    skills = _section(page, "SKILLS")
     for text, on, words in page.wants:
         got = sum(1 for look in seen if _caught(look, on, words))
         row = {"text": text, "line": on[0], "on": on, "got": got,
                "row": 1 + [x.n for x in page.shown() if x.text].index(on[0]),
                "can_move": can_move(page, on[0]), "trials": _trials(seen, on, words)}
-        (landed if got else missed).append(row)
+        row["only_listed"] = set(on) <= skills
+        # Nobody can miss what was never on their screen.
+        shown = [x for x in seen if not set(on) <= x["unseen"]]
+        row["shown"] = len(shown)
+        (landed if got else missed if shown else below).append(row)
     return {"readers": len(seen), "caught": dict(caught), "lines": len(page.content),
-            "missed": missed, "landed": landed, "rows": sum(1 for x in page.lines if x.text)}
+            "missed": missed, "landed": landed, "below": below, "rows": sum(1 for x in page.lines if x.text)}
+
+
+def _section(page: Page, heading: str) -> set[int]:
+    out, inside = set(), False
+    for x in page.lines:
+        if x.kind == "heading":
+            inside = x.text.upper() == heading
+        elif inside:
+            out.add(x.n)
+    return out
 
 
 def _caught(look: dict[str, Any], on: list[int], words: dict[int, tuple[int, int]] | None) -> bool:

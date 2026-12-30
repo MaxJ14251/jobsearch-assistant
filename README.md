@@ -721,6 +721,16 @@ match to a resume you can upload yourself:
   page changes nothing but its own answers. No model call. Try it with no
   profile and no key: `python -m jsa demo`. See
   [ADR 0047](docs/decisions/0047-the-postings-interview-you.md).
+- **Seven seconds** (`/seven-seconds`, and "Test it on someone" beside each
+  resume): hand someone your laptop. The resume shows for seven seconds, goes
+  dark, and they type what they remember; only the lines they kept light back
+  up. Beside it: what the job asks for that is on the page and nobody
+  mentioned, with its line number, and "Try it higher up", which moves that
+  line on the test page only so the next reader can show whether its place was
+  the problem. Your address line is covered, no reader's name is asked for,
+  and it gives no score. Four fictional strangers' resumes are there to try
+  cold: `python -m jsa demo seven-seconds`. See
+  [ADR 0048](docs/decisions/0048-seven-seconds.md).
 - **Import your resume** (`/import`, linked from *Add a job*, and from
   Matches when there is no profile yet): drop a .docx or PDF on the page and get the
   same draft and report as `jsa import-resume`. It writes only the draft, and
@@ -1069,7 +1079,7 @@ drafts stay, and discovery will not overwrite the text. See
 
 ## Test coverage
 
-About 2,850 Python tests and 41 extension tests (`node --test extension/test/*.test.mjs`).
+About 3,020 Python tests and 41 extension tests (`node --test extension/test/*.test.mjs`).
 Line coverage **89%**, measured 2026-10-24 with `coverage run --source=jsa -m
 unittest discover -s tests -t .` (80% at the 888-test run before it), reported as
 measured rather than tuned.
@@ -1264,7 +1274,7 @@ jobsearch/
   tools/build_nl_data.py        # rebuilds jsa/resources/data/nl/ (BAG, CBS on PDOK)
   tools/build_au_data.py        # rebuilds jsa/resources/data/au/ (ABS)
   tools/build_role_data.py      # rebuilds the role education data (BLS, O*NET)
-  tests/                        # about 2,850 tests
+  tests/                        # about 3,020 tests
 ```
 
 ## Configure it for yourself

@@ -10,7 +10,7 @@
   <a class="pick glass" href="/seven-seconds/stranger/{{ s.id }}{{ '/seen' if s.id in tried }}"><span class="thumb" aria-hidden="true">{% for p in s.paragraphs[:16] %}<i class="{{ p.kind }}" style="width:{{ [[p.text|length, 90]|min, 18]|max }}%"></i>{% endfor %}</span>
   <strong>Stranger {{ loop.index }}</strong><span class="meta">You're hiring: {{ s.hiring_for }}</span>{% if s.id in tried %}<span class="flag ok">tried</span>{% endif %}</a>{% endfor %}
 </div>
-<h2>Your resumes</h2>
+<h2 id="yours">Your resumes</h2>
 {% if docs %}<div class="group glass">{% for d in docs %}
   <div class="row"><span class="two"><strong>{{ d.title }}</strong><span class="meta">{{ d.company }} · resume v{{ d.version }}</span></span>
   {% if d.readers %}<a class="plain" href="/seven-seconds/resume/{{ d.id }}/seen">{{ d.readers|plural('reader') }} so far</a>{% endif %}

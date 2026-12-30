@@ -4,6 +4,8 @@ comes back with only what they remembered lit (jsa/glance.py). Writes only
 
 from __future__ import annotations
 
+import re
+
 from fastapi import Form
 from fastapi.responses import HTMLResponse, RedirectResponse
 
@@ -61,23 +63,25 @@ def register(app, ctx) -> None:
 
     @app.post(HOME + "/{which}/{ident}")
     def looked(which: str, ident: str, said: str = Form(""), role: str = Form(""), keep: str = Form(""),
-               seconds: str = Form(""), up: str = Form("")):
+               seconds: str = Form(""), up: str = Form(""), unseen: str = Form("")):
         con = connect()
         try:
             found = subject(con, which, ident)
             if found is None:
                 return not_found("resume to look at")
             page, document_id, stranger = found
+            lines = {x.n for x in page.content}
+            missing = sorted({int(n) for n in unseen.split(",") if n.isdecimal() and len(n) < 6} & lines)
             glance.save(con, document_id=document_id, stranger=stranger, said=said, role=role, keep=keep,
                         seconds=int(seconds) if seconds in map(str, glance.SECONDS) else glance.SECONDS[0],
-                        moved=line_number(up, page))
+                        moved=line_number(up, page), unseen=missing)
             con.commit()
         finally:
             con.close()
         return RedirectResponse(f"{HOME}/{which}/{ident}/seen?new=1", status_code=303)
 
     @app.get(HOME + "/{which}/{ident}/seen", response_class=HTMLResponse)
-    def seen(which: str, ident: str, new: str = ""):
+    def seen(which: str, ident: str, new: str = "", look: str = "", everyone: str = ""):
         con = connect()
         try:
             found = subject(con, which, ident)
@@ -89,37 +93,55 @@ def register(app, ctx) -> None:
             con.close()
         if not rows:
             return RedirectResponse(f"{HOME}/{which}/{ident}", status_code=303)
-        last = rows[-1]
-        if last["moved"] is not None:
-            glance.move_up(page, last["moved"])
+        # A stranger's resume is tried by one person again and again: only the
+        # look at hand means anything, never a tally.
+        everyone = bool(everyone) and len(rows) > 1 and which == "resume"
+        at = next((i for i, r in enumerate(rows) if str(r["id"]) == look), len(rows) - 1)
+        one = rows[at]
+        if one["moved"] is not None and not everyone:
+            glance.move_up(page, one["moved"])
+        s = glance.summary(page, rows if everyone else [one])
+        if which == "resume":            # trials need every reader, whichever is shown
+            trials = {w["text"]: w["trials"] for part in ("missed", "landed", "below")
+                      for w in glance.summary(page, rows)[part]}
+            for w in s["missed"] + s["landed"]:
+                w["trials"] = trials.get(w["text"])
+        data = {"everyone": everyone, "readers": len(rows), "caught": s["caught"], "total": s["lines"],
+                "memories": [] if everyone else [
+                    {"lines": {n: glance.in_browser(page.lines[n].text, spans)
+                               for n, spans in m["lines"].items()}} for m in one["memories"]]}
         return render("glanced", page="glance", title="What got through", p=page, which=which, ident=ident,
-                      looks=rows, last=last, s=glance.summary(page, rows), fresh=bool(new),
-                      data={"lines": {n: {"count": c} for n, c in glance.summary(page, rows)["caught"].items()},
-                            "memories": [{"lines": {n: [list(x) for x in spans] for n, spans in m["lines"].items()}}
-                                         for m in last["memories"]], "readers": len(rows)})
+                      looks=rows, one=one, at=at, everyone=everyone, s=s, fresh=bool(new) and not everyone, data=data)
 
-    @app.post(HOME + "/{which}/{ident}/place")
-    def place(which: str, ident: str, look: int = Form(...), memory: int = Form(...), line: str = Form("")):
+    def change(which: str, ident: str, look: str, act):
+        """Run act(con, page, look number) if that look was at this resume."""
         con = connect()
         try:
             found = subject(con, which, ident)
             if found is None:
-                return not_found("resume to look at")
-            lines = {x.n for x in found[0].content}
-            n = int(line) if line.lstrip("-").isdecimal() and len(line) < 6 else None
-            if n is None or n == -1 or n in lines:
-                glance.place(con, look, memory, n)
+                return False
+            n = int(look) if look.isdecimal() and len(look) < 19 else 0
+            if glance.owns(con, n, found[1], found[2]):
+                act(con, found[0], n)
                 con.commit()
+            return True
         finally:
             con.close()
-        return RedirectResponse(f"{HOME}/{which}/{ident}/seen", status_code=303)
+
+    @app.post(HOME + "/{which}/{ident}/place")
+    def place(which: str, ident: str, look: str = Form(""), memory: str = Form(""), line: str = Form("")):
+        def act(con, page, n):
+            to = int(line) if re.fullmatch(r"-?\d{1,5}", line) else None
+            if memory.isdecimal() and len(memory) < 4 and (to in (None, -1) or to in {x.n for x in page.content}):
+                glance.place(con, n, int(memory), to)
+        if not change(which, ident, look, act):
+            return not_found("resume to look at")
+        spot = f"#m-{memory}" if memory.isdecimal() and len(memory) < 4 else ""
+        keep = f"?look={look}" if look.isdecimal() else ""
+        return RedirectResponse(f"{HOME}/{which}/{ident}/seen{keep}{spot}", status_code=303)
 
     @app.post(HOME + "/{which}/{ident}/forget")
-    def forget(which: str, ident: str, look: int = Form(...)):
-        con = connect()
-        try:
-            glance.forget(con, look)
-            con.commit()
-        finally:
-            con.close()
+    def forget(which: str, ident: str, look: str = Form("")):
+        if not change(which, ident, look, lambda con, page, n: glance.forget(con, n)):
+            return not_found("resume to look at")
         return RedirectResponse(f"{HOME}/{which}/{ident}/seen", status_code=303)

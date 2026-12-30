@@ -640,6 +640,7 @@ CREATE TABLE IF NOT EXISTS glances (
     keep_reading    TEXT CHECK (keep_reading IN ('yes','maybe','no')),
     said            TEXT NOT NULL,                 -- JSON list, one memory each, as typed
     placed          TEXT,                          -- JSON {memory index: line}, set by hand
+    unseen          TEXT,                          -- JSON list: lines that never reached their screen
     looked_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
     archived_at     TEXT
 );

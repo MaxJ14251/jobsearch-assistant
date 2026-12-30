@@ -11,10 +11,11 @@
     <form method="get" class="len"><label>Time <select name="seconds" onchange="this.form.submit()">{% for c in choices %}<option value="{{ c }}"{{ ' selected' if c == seconds }}>{{ c }} seconds</option>{% endfor %}</select></label>{% if moved is not none %}<input type="hidden" name="up" value="{{ moved }}">{% endif %}</form>
   </section>
   <section id="count" hidden><b id="n">3</b></section>
-  <section id="view" hidden><div class="fit" id="fit">{{ sheet(p) }}</div>
+  <section id="view" tabindex="0" aria-label="the resume" hidden><div class="fit" id="fit">{{ sheet(p) }}</div>
     <svg class="clock" viewBox="0 0 64 64" role="timer" aria-label="time left"><circle cx="32" cy="32" r="28"/><circle id="arc" cx="32" cy="32" r="28" pathLength="1"/><text x="32" y="33" id="left"></text></svg></section>
   <section id="ask" hidden>
-    <form method="post" action="/seven-seconds/{{ which }}/{{ ident }}" id="told">
+    <form method="post" action="/seven-seconds/{{ which }}/{{ ident }}" id="told" autocomplete="off">
+      <input type="hidden" name="unseen" id="unseen">
       <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="seconds" value="{{ seconds }}">{% if moved is not none %}<input type="hidden" name="up" value="{{ moved }}">{% endif %}
       <h2>What do you remember?</h2>
       <label for="said">One thing per line. Half a word, a number, a feeling for it: anything counts.</label>
@@ -41,14 +42,14 @@
   #go,#told button{font-size:19px;min-height:56px;padding:12px 40px;border-radius:16px;margin-top:14px}
   .len{margin-top:26px;font-size:14px;color:rgba(255,255,255,.72)}
   #count b{font-size:min(42vh,300px);line-height:1;color:#FFD47C;font-variant-numeric:tabular-nums}
-  #view{height:100%;position:relative;overflow:hidden}
-  .fit{position:absolute;left:50%;top:14px;transform-origin:0 0}
-  .clock{position:absolute;right:26px;top:22px;width:76px;height:76px}
+  #view{height:100%;position:relative;overflow:auto;outline:none}
+  .fit{position:absolute;left:0;top:14px;transform-origin:0 0}
+  .clock{position:fixed;right:26px;top:22px;width:76px;height:76px}
   .clock circle{fill:rgba(11,14,20,.7);stroke:rgba(255,255,255,.18);stroke-width:5}
   #arc{fill:none;stroke:#FFD47C;stroke-linecap:round;stroke-dasharray:1;transform:rotate(-90deg);transform-origin:50% 50%}
   .clock text{fill:#fff;font:700 22px -apple-system,"Segoe UI",sans-serif;text-anchor:middle;dominant-baseline:middle}
   @media (max-width:700px){.clock{top:auto;bottom:26px;right:50%;transform:translateX(50%)}}
-  #view.shut::after{content:"";position:absolute;inset:0;background:#0b0e14;animation:shut .22s ease-in both}
+  #view.shut::after{content:"";position:fixed;inset:0;background:#0b0e14;animation:shut .22s ease-in both}
   @keyframes shut{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
   @media (prefers-reduced-motion:reduce){ #view.shut::after{animation:none}}
   #told{display:grid;gap:8px;text-align:left;width:min(560px,100%)}
@@ -71,8 +72,15 @@
   function only(id) { ['ready', 'count', 'view', 'ask'].forEach(function (x) { $(x).hidden = x !== id; }); state = id; }
   function fit() {
     var sheet = $('sheet'), box = $('view').getBoundingClientRect();
-    var k = Math.min((box.width - 24) / sheet.offsetWidth, Math.max((box.height - 28) / sheet.offsetHeight, box.width < 700 ? 0 : 0.5), 1.15);
-    $('fit').style.transform = 'scale(' + k + ') translateX(-50%)';
+    // The whole page if it stays readable; a longer one scrolls, as it would anywhere.
+    var k = box.width < 700 ? 1 : Math.min((box.width - 24) / sheet.offsetWidth, Math.max((box.height - 28) / sheet.offsetHeight, 0.72), 1.15);
+    $('fit').style.transform = 'translateX(' + (box.width - sheet.offsetWidth * k) / 2 + 'px) scale(' + k + ')';
+  }
+  // Lines that never reached the screen can't be called missed.
+  var reached = {};
+  function note() {
+    var low = $('view').getBoundingClientRect().bottom;
+    document.querySelectorAll('#sheet .gl').forEach(function (el) { if (el.getBoundingClientRect().bottom <= low + 2) { reached[el.dataset.n] = 1; } });
   }
   function start() {
     if (state !== 'ready') { return; }
@@ -80,7 +88,7 @@
     var t = setInterval(function () { n -= 1; if (n) { $('n').textContent = n; } else { clearInterval(t); show(); } }, 700);
   }
   function show() {
-    only('view'); fit(); $('go').blur();
+    only('view'); fit(); note(); $('view').focus(); $('view').addEventListener('scroll', note);
     var began = null;
     requestAnimationFrame(function step(t) {
       // Time spent in another tab doesn't count as looking, and can't be used to look longer.
@@ -89,6 +97,7 @@
       $('left').textContent = Math.max(0, Math.ceil(left)); $('arc').style.strokeDashoffset = String(1 - Math.max(0, left) / SECONDS);
       if (left > 0) { requestAnimationFrame(step); return; }
       $('view').classList.add('shut');
+      $('unseen').value = Array.from(document.querySelectorAll('#sheet .gl')).map(function (el) { return el.dataset.n; }).filter(function (n) { return !reached[n]; }).join(',');
       setTimeout(function () { $('fit').remove(); only('ask'); $('said').focus(); }, 320);
     });
   }

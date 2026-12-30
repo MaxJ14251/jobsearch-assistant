@@ -15,5 +15,9 @@
   .gl.bullet{padding-left:18px}.gl.bullet::before{content:"•";position:absolute;left:4px}
   .gl.heading{border-bottom:1px solid #999}
   .gsheet .blank{height:1em}
+  /* A phone can't show a printed page at a readable size: same words, same
+     order, the phone's own width, and it scrolls. */
+  @media (max-width:700px){.gsheet{width:calc(100vw - 28px)!important;min-height:0;padding:22px 16px!important;font-size:13.5px!important}
+    .gsheet .tx span{font-size:13.5px!important}.gsheet .name .tx span{font-size:19px!important}}
   .cover{display:inline-block;width:300px;max-width:70%;height:.8em;border-radius:3px;background:#d5d9de}
 {% endmacro %}

@@ -88,10 +88,14 @@ def draft_resume(con, profile: dict, output: Path) -> int | None:
     the way drafting chooses them, with no model. It waits in Review like any
     draft: only a person approves."""
     from . import approvals, render, tailor
+    from .listing import coverage
     job = con.execute("SELECT j.*, c.name AS company FROM applications a JOIN jobs j ON j.id = a.job_id "
-                      "JOIN companies c ON c.id = j.company_id ORDER BY a.id LIMIT 1").fetchone()
-    if job is None:
+                      "JOIN companies c ON c.id = j.company_id ORDER BY a.id").fetchall()
+    if not job:
         return None
+    # The saved job that names the most of this profile shows the most.
+    claimed, blocking = tailor.profile_terms(profile)
+    job = max(job, key=lambda r: len({t for x in coverage(r["description"], claimed, blocking) for t in x.terms}))
     picked = tailor.select_bullets(profile, job["description"], job["track"], title=job["title"])
     draft = tailor.TailoredDraft(
         job_id=job["id"], summary=" ".join(profile["summaries"][0]["text"].split()),

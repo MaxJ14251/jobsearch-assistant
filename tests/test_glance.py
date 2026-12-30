@@ -60,7 +60,8 @@ class TestFinding(unittest.TestCase):
         self.assertEqual(n["wrong"], 0)
         self.assertGreaterEqual(n["right"], 56)
         self.assertGreaterEqual(n["right"] + n["asked, rightly"], 78)
-        self.assertLessEqual(n["invented"] + n["asked, wrongly"], 8)
+        self.assertLessEqual(n["invented"], 2)
+        self.assertLessEqual(n["asked, wrongly"], 9)
 
     def test_a_long_page_and_a_long_answer_are_quick(self):
         import time
@@ -68,6 +69,48 @@ class TestFinding(unittest.TestCase):
         start = time.perf_counter()
         glance.guess("some words " * 18, p)
         self.assertLess(time.perf_counter() - start, 3)
+
+
+    def test_one_memory_lights_two_lines_at_most(self):
+        p = page("Ran a hotel desk", "Cleaned the hotel", "Booked hotel rooms", "Hotel night audit")
+        self.assertEqual(len(glance.find("hotel", p)), glance.MOST)
+
+    def test_reviewers_phrases(self):
+        w, c = glance.stranger_page("warehouse_lead"), glance.stranger_page("cook_to_analyst")
+        self.assertEqual(list(glance.find("over 10 years", w)), [3])
+        self.assertEqual(list(glance.find("some really high on-time number like 98", w)), [7])
+        self.assertTrue(all(c.lines[n].kind == "entry" for n in glance.find("used to be a chef", c)))
+
+    def test_accents_and_other_alphabets(self):
+        p = page("Vertriebsleiter bei Müller GmbH", "Wrote my résumé", "Lernte 日本語 in Kyoto")
+        self.assertEqual((list(glance.find("Muller", p)), list(glance.find("résumé", p)),
+                          list(glance.find("日本語", p))), ([4], [5], [6]))
+        self.assertEqual([p.lines[5].text[s:e] for s, e in glance.find("résumé", p)[5]], ["résumé"])
+
+    def test_spans_count_letters_as_a_browser_does(self):
+        self.assertEqual(glance.in_browser("🚀🚀 telescope", [(3, 12)]), [[5, 14]])
+
+
+class TestTheAddressStaysCovered(unittest.TestCase):
+    def kinds(self, *texts):
+        run = lambda t: {"runs": [{"text": t, "bold": False, "italic": False, "size": 10}] if t else [],  # noqa: E731
+                         "bullet": False, "align": "left", "before": 0, "after": 0, "empty": not t}
+        p = glance.from_layout({"paragraphs": [run(t) for t in texts], "font": "x", "size": 10}, "Clerk")
+        return [x.kind for x in p.lines]
+
+    def test_by_place_whatever_shape_it_has(self):
+        for address in ("Columbus, OH", "Leeds  |  +44 20 7946 0958", "München", "555 0100 200"):
+            self.assertEqual(self.kinds("Pat Example", address, "SUMMARY", "Hi")[:2], ["name", "contact"], address)
+            self.assertEqual(self.kinds("", address, "SUMMARY", "Hi")[1], "contact", address)
+        for address in ("Columbus, OH", "Leeds  |  +44 20 7946 0958", "+44 20 7946 0958"):
+            self.assertEqual(self.kinds(address, "EXPERIENCE", "Hi")[0], "contact", address)
+
+    def test_leading_space_does_not_shift_the_light(self):
+        p = glance.from_layout({"paragraphs": [{"runs": [{"text": "   ", "bold": 0, "italic": 0, "size": 9},
+                                                         {"text": "  Telephone rota", "bold": 0, "italic": 0, "size": 9}],
+                                                "bullet": True}] * 4, "font": "x", "size": 10}, "Clerk")
+        line = p.lines[3]
+        self.assertEqual("".join(r["text"] for r in line.look["runs"]), line.text)
 
 
 class TestMoving(unittest.TestCase):
@@ -136,10 +179,10 @@ class TestPages(unittest.TestCase):
         def rest():
             return [self.sql(f"SELECT * FROM {t}") for t in ("documents", "approvals", "applications", "jobs")]
         before, file = rest(), (self.home / "output" / "demo-resume-v1.docx").read_bytes()
-        r = self.post("/resume/1", said="hotel front desk\nran a circus", role="hotel person", keep="yes", seconds="7")
+        r = self.post("/resume/1", said="hotel front desk\njuggled in a circus", role="hotel person", keep="yes", seconds="7")
         self.assertEqual(r.status_code, 303)
         html = self.client.get(r.headers["location"]).text
-        self.assertIn("ran a circus", html)
+        self.assertIn("juggled in a circus", html)
         self.assertIn("not on the page", html)
         self.assertEqual(rest(), before)
         self.assertEqual((self.home / "output" / "demo-resume-v1.docx").read_bytes(), file)
@@ -163,16 +206,55 @@ class TestPages(unittest.TestCase):
         self.assertEqual(self.sql("SELECT COUNT(*) FROM glances"), [(1,)])
 
     def test_moved_up_is_compared_with_where_it_was(self):
-        self.post("/stranger/warehouse_lead", said="forklift")
         r = self.get("/stranger/warehouse_lead?up=10").text
         self.assertLess(r.index('data-n="10"'), r.index('data-n="6"'))
+        p = page("a", "b", "Built the schedule", wants=[("schedule", [6], None)])
+        look = {"unseen": set(), "lines": [], "memories": [], "moved": None}
+        hit = {**look, "moved": 6, "memories": [{"lines": {6: []}, "by_hand": True}]}
+        self.assertEqual(glance.summary(p, [look, hit])["landed"][0]["trials"],
+                         {"up": 1, "up_caught": 1, "still": 1, "still_caught": 0})
+
+    def test_a_stranger_is_never_tallied(self):
+        """One person looks at a stranger again and again, told the answer."""
+        self.post("/stranger/warehouse_lead", said="forklift")
         self.post("/stranger/warehouse_lead", said="staffing schedule", up="10")
+        for query in ("", "?everyone=1"):
+            html = self.get("/stranger/warehouse_lead/seen" + query).text
+            for words in ("Moved up", "Reader 2", "Try it higher up", "2 readers"):
+                self.assertNotIn(words, html)
+            self.assertIn("look 2", html)
+
+    def test_everyone_side_by_side_and_each_reader_alone(self):
+        for role, said in (("hotel manager", "python"), ("hotel clerk", "hotel"), ("admin person", "python")):
+            self.post("/resume/1", said=said, role=role)
+        html = self.get("/resume/1/seen?everyone=1").text
+        for role in ("hotel manager", "hotel clerk", "admin person", "3 readers."):
+            self.assertIn(role, html)
+        first = self.sql("SELECT MIN(id) FROM glances")[0][0]
+        one = self.get(f"/resume/1/seen?look={first}").text
+        self.assertIn("hotel manager", one)
+        self.assertNotIn("admin person", one)
+
+    def test_a_line_that_never_reached_the_screen_is_not_missed(self):
+        self.post("/stranger/warehouse_lead", said="forklift", unseen="18,20,21,22,x,99999999,1")
         html = self.get("/stranger/warehouse_lead/seen").text
-        self.assertIn("Where it is: 0 of 1 caught it. Moved up: 1 of 1.", html)
+        below = html.split("never got far enough down")[1]
+        self.assertIn("dealing with freight carriers", below)
+        self.assertNotIn("dealing with freight carriers", html.split("never got far enough down")[0].split('class="told"')[1])
+
+    def test_a_look_can_only_be_changed_from_its_own_resume(self):
+        self.post("/resume/1", said="juggling")
+        look = self.sql("SELECT id FROM glances")[0][0]
+        self.post("/stranger/warehouse_lead/forget", look=look)
+        self.post("/stranger/warehouse_lead/place", look=look, memory=0, line="8")
+        self.assertEqual(self.sql("SELECT placed, archived_at FROM glances"), [(None, None)])
+        for junk in ("9" * 25, "", "x", "-1"):
+            self.assertEqual(self.post("/resume/1/forget", look=junk).status_code, 303)
+            self.assertEqual(self.post("/resume/1/place", look=look, memory=junk, line="--5").status_code, 303)
 
     def test_remembering_one_skill_is_not_remembering_its_neighbour(self):
         p = page("Tools: Excel, Python, pandas", wants=[("Excel", [4], {4: (7, 12)})])
-        look = {"memories": [{"lines": glance.find("python", p), "by_hand": False}], "lines": [4], "moved": None}
+        look = {"memories": [{"lines": glance.find("python", p), "by_hand": False}], "lines": [4], "moved": None, "unseen": set()}
         self.assertEqual([w["text"] for w in glance.summary(p, [look])["missed"]], ["Excel"])
 
     def test_refusals(self):

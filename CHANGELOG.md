@@ -8,6 +8,11 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **Seven seconds.** Show a drafted resume to someone for seven seconds, let
+  them type what they remember, and see only those lines light back up, beside
+  what the job asks for that they didn't mention. No model, no score, no
+  reader's name; the document is never changed. `jsa demo seven-seconds` opens
+  it on fictional resumes.
 - **When unstated pay is unusual.** A posting with no pay whose location is
   clearly in a place whose law asks for pay in job postings (California,
   Washington, New York State, Massachusetts; British Columbia for a

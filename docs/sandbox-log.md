@@ -46,3 +46,30 @@ behaviour. `jsa demo` is worth having by itself.
 - *Seven Seconds*: show a friend your resume for seven seconds, then see only
   what they remembered. Needs a second person.
 - *Blind Tasting*: choose between job duties with the titles hidden.
+
+## 2026-12-30, later: Seven seconds, a resume tested on a real person
+**Built.** A page (`/seven-seconds`) that shows a resume to someone for seven
+seconds, goes dark, asks what they remember, and lights only those lines.
+Beside it: what the job asks for that is on the page and wasn't mentioned.
+With several readers, what each would say you do, side by side, and how many
+kept each line. "Try it higher up" moves a line on the test page only. Four
+fictional strangers to try cold. No model call. Decision and figures: ADR 0048.
+`main` was merged into `sandbox` first, taking its versions.
+
+**Try it.** `python -m jsa demo seven-seconds`. Screenshots:
+`docs/sandbox/seven-seconds/`.
+
+**Works.** Checked in Chromium at 1366, 1280 and 390 px wide, light and dark,
+with the look, the reveal, three readers and placing by hand. Two fresh
+reviewers used it; what they found was fixed, but they haven't seen the fixes.
+The extension wasn't changed, so its tests weren't run.
+
+**Rough or unverified.**
+- No real person has been timed. Every recall it was tuned and measured on was
+  written by an agent. On the held set it placed 59 of 100 rightly by itself
+  and asked about 23 more; the rest need placing by hand.
+- The demo person's resume is short, so it shows little that was missed.
+- Not tried on Windows.
+
+**Worth bringing to `main`?** Yes, once you've tried it on two or three people.
+It adds one table and changes no existing behaviour.
