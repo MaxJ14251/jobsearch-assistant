@@ -1,0 +1,561 @@
+{% extends "base" %}{% block body %}
+<div class="ask-page" id="ask">
+{% if not tally.windows %}
+  <h1>Have you ever…?</h1>
+  <p class="sub">Your postings ask for things you may have done and never written down. This page finds them.</p>
+  <div class="card"><p>There is nothing to ask from yet. It needs open matches whose postings have a requirements section{% if unread %}; {{ unread|plural('posting') }} here had none it could read{% endif %}.</p>
+  <p><a class="btn" href="/setup">Set up a search</a> <a class="btn" href="/add">Add a job</a></p>
+  <p class="meta">To see it on a made-up person and made-up postings, run <code>python -m jsa demo</code>.</p></div>
+{% else %}
+  <section class="night{{ ' begun' if count }}" id="city" aria-labelledby="ask-title">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div class="night-top">
+      <div class="night-title">
+        <h1 id="ask-title">Have you ever…?</h1>
+        <p>Every window is one thing an employer asks for, from your {{ tally.jobs }} best open matches.</p>
+      </div>
+      <dl class="night-count" id="counts">
+        <div><dt><i class="k cool"></i>Named in your profile</dt><dd id="c-before">{{ '{:,}'.format(tally.pale) }}</dd></div>
+        <div class="gold"><dt><i class="k warm"></i>Lit by you</dt><dd id="c-gain">{{ '{:,}'.format(tally.gained) }}</dd></div>
+        <div><dt><i class="k off"></i>Still dark</dt><dd id="c-dark">{{ '{:,}'.format(tally.windows - tally.now) }}</dd></div>
+      </dl>
+    </div>
+    <div class="wtag" id="tag" hidden></div>
+    <button type="button" class="hold" id="hold" aria-pressed="false" hidden>Show before</button>
+  </section>
+
+  <section class="qcard" id="qcard" aria-live="polite">
+    <p class="landed" id="landed">{% if count %}{{ remembered|plural('thing') }} remembered so far.{% else %}Answer the way you'd say it to a friend. A no costs nothing.{% endif %}</p>
+    <div id="qmain"{% if not q %} hidden{% endif %}>
+      <p class="qmeta"><span id="q-count">{% if count >= round %}Round {{ count // round + 1 }} ·{% else %}Question{% endif %} {{ count % round + 1 }} of {{ round }}</span><span id="q-jobs">{% if q %}{{ q.jobs }} of your matches {{ 'asks' if q.jobs == 1 else 'ask' }} for this{% endif %}</span></p>
+      <div class="qtext"><h2 id="q-ask">Have you ever {{ q.ask if q }}?</h2>
+      <blockquote id="q-quote">“{{ q.quote if q }}”</blockquote>
+      <p class="qsrc">From a real line in one of them. You'll see whose after you answer.</p></div>
+      <form method="post" action="/questions/answer" id="qform" class="answers">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="experience" id="q-id" value="{{ q.id if q }}"><input type="hidden" name="key" id="q-key">
+        <button name="answer" value="yes" type="submit" aria-keyshortcuts="Y"><span>Yes, I have</span><kbd aria-hidden="true">Y</kbd></button>
+        <button name="answer" value="little" type="submit" class="ghost" aria-keyshortcuts="L"><span>A little</span><kbd aria-hidden="true">L</kbd></button>
+        <button name="answer" value="no" type="submit" class="ghost" aria-keyshortcuts="N"><span>No</span><kbd aria-hidden="true">N</kbd></button>
+        <button name="answer" value="skip" type="submit" class="ghost quiet" aria-keyshortcuts="S"><span>Skip</span><kbd aria-hidden="true">S</kbd></button>
+      </form>
+    </div>
+    <div id="qpause" hidden>
+      <h2 id="p-head"></h2><p id="p-body"></p>
+      <p class="answers"><a class="btn primary" href="/questions/remembered" id="p-write">Write them down</a>
+      <button type="button" class="ghost" id="p-more">Keep going</button></p>
+    </div>
+    <div id="qdone"{% if q %} hidden{% endif %}>
+      <h2>No questions left.</h2>
+      <p>You've answered everything these postings can ask about. New matches bring new questions.</p>
+      <p class="answers"><a class="btn primary" href="/questions/remembered">Write them down</a></p>
+    </div>
+    <div class="qfoot">
+      <a class="plain" href="/questions/remembered" id="f-write"{% if not remembered %} hidden{% endif %}>Write down <b id="f-n">{{ remembered }}</b> remembered</a>
+      <form method="post" action="/questions/undo" id="undo"{% if not count %} hidden{% endif %}><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="link">Undo last answer <kbd aria-hidden="true">Z</kbd></button></form>
+      <form method="post" action="/questions/reset" id="reset"{% if not count %} hidden{% endif %}><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="link">Start over</button></form>
+    </div>
+  </section>
+  <p class="fine">A lit window means you have something to say to that line. It doesn't mean you qualify. A window stays half lit when the line also asks for years, a degree, or anything else you haven't answered for. Your answers stay on this page: nothing goes in your profile or on a resume unless you write it there.{% if unread %} {{ unread|plural('match', 'matches') }} had no requirements section this can read, so {{ 'it is' if unread == 1 else 'they are' }} not drawn.{% endif %} Click any building to look inside.</p>
+
+  <section id="moved"{% if not movers %} hidden{% endif %} aria-labelledby="moved-h">
+    <h2 id="moved-h">Jobs you have more to say to now</h2>
+    <ol class="moved glass" id="moved-list">{% for m in movers %}
+      <li><a href="/job/{{ m.id }}"><span class="two"><strong>{{ m.title }}</strong><span class="meta">{{ m.company }}{% if m.location %} · {{ m.location }}{% endif %}</span></span><span class="gain">+{{ m.gained }}</span><span class="meta of">{{ m.have }} of {{ m.total }} lines</span></a><button type="button" class="ghost peek" data-job="{{ m.id }}" hidden>Look inside</button></li>{% endfor %}
+    </ol>
+  </section>
+
+  <dialog id="look" aria-labelledby="look-t"><form method="dialog"><button class="ghost" aria-label="Close">Close</button></form>
+    <h2 id="look-t"></h2><p class="meta" id="look-c"></p><ul id="look-l"></ul><p><a class="btn" id="look-a" href="#">Open the job page</a></p></dialog>
+  <script type="application/json" id="data">{{ data|safe }}</script>
+{% endif %}
+</div>
+<style>
+  .ask-page{max-width:1240px;margin:0 auto}
+  .night{position:relative;height:clamp(350px,60vh,640px);border-radius:26px;overflow:hidden;color:#fff;
+    background:linear-gradient(#17285a,#6b4a86 60%,#e39a78);box-shadow:var(--glass-shadow)}
+  [data-theme=dark] .night{background:linear-gradient(#040a1c,#0c1f40 60%,#1c3a5c)}
+  #sky{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .night-top{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;padding:20px 24px;pointer-events:none}
+  .night-title h1{margin:0;font-size:30px;color:#fff}
+  .night-title p{margin:4px 0 0;font-size:14px;color:rgba(255,255,255,.86);max-width:44ch;text-wrap:pretty}
+  .night-count{display:flex;gap:20px;margin:0}
+  .night-count div{display:flex;flex-direction:column-reverse}
+  .night-count dt{font-size:12.5px;color:rgba(255,255,255,.86);display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .night-count dd{margin:0;font-size:26px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+  .night-count .gold dd{color:#FFD98A}
+  .k{width:8px;height:10px;border-radius:2px;display:inline-block}
+  .k.cool{background:#C4ECFF}.k.warm{background:#FFCF70}.k.off{background:rgba(190,210,240,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+  .wtag{position:absolute;z-index:3;transform:translate(-50%,-100%);max-width:min(290px,80%);pointer-events:none;
+    padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.35;color:#0E2233;background:rgba(255,255,255,.95);
+    box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .wtag b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wtag{width:max-content;overflow-wrap:anywhere}
+  .wtag em{display:block;font-style:normal;margin-top:3px}
+  @media (prefers-reduced-motion:reduce){.wtag.show{animation:none}}
+  .wtag.show{animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{opacity:0;transform:translate(-50%,-80%) scale(.92)}}
+  button.hold{position:absolute;right:10px;bottom:14px;z-index:2;min-height:0;padding:6px 11px;font-size:12.5px;border-radius:999px;
+    color:#fff;background:rgba(10,20,45,.62);background-image:none;border:1px solid rgba(255,255,255,.35);box-shadow:none}
+  button.hold[aria-pressed=true]{background:#fff;color:#0E2233}
+  .qcard{position:relative;z-index:2;width:min(760px,calc(100% - 24px));margin:-58px auto 0;padding:22px 28px 14px;border-radius:26px;
+    background:var(--surface);border:1px solid var(--glass-edge);box-shadow:0 24px 60px -18px rgba(6,24,48,.45)}
+  .qcard h2{margin:6px 0 10px;font-size:clamp(23px,3.1vw,33px);line-height:1.16;letter-spacing:-.02em;text-transform:none;color:var(--ink);text-wrap:balance}
+  .landed{min-height:64px;display:flow-root}
+  .qtext{min-height:170px}
+  .qmeta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0;font-size:13.5px;color:var(--mute)}
+  .qcard blockquote{margin:0;padding:0;font-size:16px;color:var(--ink-2);text-wrap:pretty;overflow-wrap:anywhere}
+  .qsrc{margin:3px 0 0;font-size:13px;color:var(--mute)}
+  .answers{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 4px;align-items:center}
+  .answers button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 20px;font-size:16px;border-radius:14px}
+  .answers button[value=yes]{flex:2 1 180px}.answers button{flex:1 1 110px}
+  .answers #p-more{flex:0 0 auto}
+  .answers button.quiet{background:transparent;border-color:transparent;color:var(--mute)}
+  kbd{font:600 11px/1 inherit;font-family:inherit;padding:3px 6px;border-radius:5px;border:1px solid currentColor;opacity:.8}
+  @media (hover:none){kbd{display:none!important}}
+  .landed{margin:-4px 0 14px;padding:10px 14px;border-radius:14px;font-size:14.5px;background:var(--surface-2);color:var(--ink-2);overflow-wrap:anywhere}
+  .landed.gold{background:var(--amber-soft);color:var(--amber)}
+  .landed b{font-weight:700}
+  .qfoot{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;border-top:1px solid var(--rule);margin-top:14px;padding-top:10px;font-size:13.5px;min-height:20px}
+  .qfoot form{margin:0}.qfoot #undo{margin-left:auto}
+  button.link{background:none;box-shadow:none;color:var(--mute);padding:4px 0;min-height:32px;font-size:13.5px;font-weight:500;border-radius:4px}
+  button.link:hover{color:var(--ink)}
+  .fine{max-width:760px;margin:14px auto 0;padding:0 12px;font-size:13px;color:var(--mute);text-wrap:pretty}
+  #moved{max-width:760px;margin:0 auto}
+  .moved{list-style:none;margin:0;padding:0;border-radius:18px;overflow:hidden}
+  .moved li{display:flex;align-items:center}
+  .moved .peek{min-height:0;padding:6px 12px;font-size:13px;margin-right:14px;white-space:nowrap}
+  .moved a{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:12px 18px;color:var(--ink);text-decoration:none;font-weight:400}
+  .moved li+li a{border-top:1px solid var(--rule)}
+  .moved a:hover{background:color-mix(in srgb,var(--copper) 6%,transparent)}
+  .moved a:focus-visible{outline-offset:-3px}
+  .moved .two{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+  .moved .gain{font-weight:700;color:var(--amber);font-variant-numeric:tabular-nums}
+  .moved .of{white-space:nowrap;margin:0;min-width:7.2em;text-align:right;font-variant-numeric:tabular-nums}
+  #look{width:min(600px,calc(100vw - 24px));max-height:82vh;border:1px solid var(--glass-edge);border-radius:22px;padding:20px 24px;color:var(--ink);background:var(--surface);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  #look::backdrop{background:rgba(3,10,25,.5)}
+  #look form{float:right;margin:0 0 6px 12px}
+  #look h2{margin:0;font-size:21px;line-height:1.25;letter-spacing:-.01em;text-transform:none;color:var(--ink)}
+  #look ul{list-style:none;margin:14px 0;padding:0}
+  #look li{display:grid;grid-template-columns:14px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--rule);font-size:14.5px;overflow-wrap:anywhere}
+  #look li i{width:12px;height:16px;border-radius:3px;margin-top:3px;box-shadow:inset 0 0 0 1.5px var(--mute)}
+  #look li.s2 i{background:#F2B63C;box-shadow:none}#look li.s1 i{background:linear-gradient(0deg,#F2B63C 50%,transparent 50%);box-shadow:inset 0 0 0 1.5px #C48A14}
+  #look small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+  @media (max-width:700px){
+    .night{height:290px;border-radius:20px}
+    .night-top{padding:14px 16px;gap:8px}
+    .night-title h1{font-size:23px}.night-title p{font-size:12.5px}
+    .night-count{gap:18px}.night-count dd{font-size:20px}.night-count dt{font-size:11.5px}
+    .qcard{margin-top:-30px;padding:16px 18px 10px;border-radius:22px}
+    .answers{gap:8px;margin-top:12px}.answers button{flex:1 1 28%;padding:10px 8px}.answers button[value=yes]{flex:1 1 100%}
+    .answers .btn,.answers #p-more{flex:1 1 100%;justify-content:center}
+    button.hold{bottom:38px;right:10px;padding:5px 11px;font-size:12px}
+    .night-title p{max-width:none}.qmeta{flex-wrap:nowrap;font-size:12.5px}.qsrc{font-size:12.5px}.qcard blockquote{font-size:15px}
+    .moved .of{display:none}
+    .qtext{min-height:0}.landed{min-height:0;margin:0 0 8px;padding:7px 12px;font-size:13.5px}
+    .begun .night-title p,.qsrc{display:none}
+    .night{height:270px}
+    #qform{position:sticky;bottom:0;margin:12px -18px 0;padding:10px 18px;background:var(--surface);z-index:2}
+  }
+</style>
+{% if tally.windows %}<script>
+(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var $ = function (id) { return document.getElementById(id); };
+  var box = $('city'), cv = $('sky'), g = cv.getContext('2d'), tag = $('tag');
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  $('q-key').value = D.key;
+  var N = D.of.length, before = Array.from(D.before, Number), now = Array.from(D.now, Number);
+  var W = 0, H = 0, U = 6, water = 0, blds = [], at = new Array(N), peek = false;
+  // Each window: what it shows, what it is going to, and when it starts.
+  var from = new Float32Array(N), to = new Float32Array(N), t0 = new Float64Array(N), warm = new Uint8Array(N);
+  var DUR = 850, raf = 0, wave = null;
+
+  function rnd(n) { n = Math.sin(n * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n); }
+  function level(s) { return s === 2 ? 1 : s === 1 ? 0.5 : 0; }
+
+  /* ---- the city plan: an employer is a building, and nothing hides a window ---- */
+  var groups = [], byName = {};
+  D.of.forEach(function (j, i) {
+    var name = D.jobs[j][1];
+    if (!byName['$' + name]) { groups.push(byName['$' + name] = { name: name, win: [] }); }
+    byName['$' + name].win.push(i);
+  });
+  groups.sort(function (a, b) { return b.win.length - a.win.length || (a.name < b.name ? -1 : 1); });
+
+  // Each building has its own proportions, the same every time.
+  groups.forEach(function (b, k) {
+    var n = b.win.length, slim = 1.5 + 3.6 * rnd(k + 17);          // rows to a column
+    b.cols = Math.max(2, Math.min(9, Math.round(Math.sqrt(n / slim))));
+    b.rows = Math.ceil(n / b.cols); b.k = k; b.roof = Math.floor(rnd(k + 40) * 5);
+  });
+  // How high the city may reach at x: up between the title and the counts.
+  function ceiling(x, top) {
+    if (W < 900) { return top; }
+    var c = $('counts').offsetLeft, t = box.querySelector('.night-title').offsetLeft + box.querySelector('.night-title').offsetWidth;
+    return x > t + 14 && x < c - 14 ? 34 : top;
+  }
+  // Packed from the water up: each building stands behind the roofs in front
+  // of it, so it rises above them and none of its windows is hidden.
+  function pack(u, top, try_) {
+    var step = 2, n = Math.floor((W - 20) / step), sky = new Float32Array(n).fill(water), out = [], x, i;
+    var lim = new Float32Array(n);
+    for (i = 0; i < n; i++) { lim[i] = ceiling(10 + i * step, top); }
+    var line = groups.slice().sort(function (a, b) { return (b.rows * (0.75 + 0.5 * rnd(b.k + try_ * 31))) - (a.rows * (0.75 + 0.5 * rnd(a.k + try_ * 31))); });
+    for (var q = 0; q < line.length; q++) {
+      var b = line[q], w = (b.cols * 1.3 + 0.95) * u, h = (b.rows * 1.42 + 0.95) * u, span = Math.ceil(w / step), best = null;
+      if (span > n) { return null; }
+      for (x = 0; x + span <= n; x += 2) {
+        var base = water, roof = 0;
+        for (i = x; i < x + span; i++) { if (sky[i] < base) { base = sky[i]; } if (lim[i] > roof) { roof = lim[i]; } }
+        if (base < water) { base -= u * 0.55; }
+        if (base - h < roof + u) { continue; }
+        // Low first, a little towards the middle, so the city has a hill.
+        var off = Math.abs(x + span / 2 - n / 2) / n, cost = (water - base) + off * 150 + rnd(b.k * 3 + x) * 14;
+        if (!best || cost < best.cost) { best = { cost: cost, x: x, base: base }; }
+      }
+      if (!best) { return null; }
+      for (i = best.x; i < Math.min(n, best.x + span + 1); i++) { sky[i] = best.base - h; }
+      out.push({ name: b.name, k: b.k, roof: b.roof, cols: b.cols, win: b.win, x: 10 + best.x * step, w: w, y: best.base - h, h: h, base: best.base, order: q });
+    }
+    return out;
+  }
+
+  function lay() {
+    var r = box.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (r.width < 40 || r.height < 40) { return; }
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var top = box.querySelector('.night-top').offsetHeight + 2, found = null;
+    water = H - (W < 700 ? 46 : 78);
+    for (var u = 16; u >= 0.3 && !found; u -= u > 6 ? 0.25 : u > 1.5 ? 0.1 : 0.05) {
+      for (var a = 0; a < 3 && !found; a++) { found = pack(u, top, a); U = u; }
+    }
+    blds = found || []; at = new Array(N);
+    blds.forEach(function (b) {
+      b.win.forEach(function (id, m) { at[id] = [b.x + U * 0.7 + (m % b.cols) * U * 1.3, b.y + U * 0.8 + Math.floor(m / b.cols) * U * 1.42, b]; });
+    });
+    if (!found) { for (var i = 0; i < N; i++) { at[i] = [-99, -99, null]; } }
+    // Furthest back first: a wall runs down behind whatever stands in front.
+    blds.sort(function (a, b) { return a.base - b.base; });
+    paintBack(); draw(performance.now());
+  }
+
+  /* ---- what doesn't move: sky, hills and the walls ---- */
+  var back = document.createElement('canvas'), dusk = false;
+  function paintBack() {
+    dusk = document.documentElement.dataset.theme !== 'dark';
+    back.width = cv.width; back.height = cv.height;
+    var b = back.getContext('2d'), s = cv.width / W, i, x;
+    b.setTransform(s, 0, 0, s, 0, 0);
+    var sky = b.createLinearGradient(0, 0, 0, water);
+    (dusk ? [[0, '#101F54'], [0.3, '#3A3A7C'], [0.55, '#8A5288'], [0.78, '#DB7F70'], [1, '#FFBE84']]
+          : [[0, '#02061A'], [0.4, '#071640'], [0.75, '#123862'], [1, '#1E6076']]).forEach(function (c) { sky.addColorStop(c[0], c[1]); });
+    b.fillStyle = sky; b.fillRect(0, 0, W, H);
+    if (!dusk) {
+      [[0.22, '80,230,190', 0.16], [0.7, '110,120,240', 0.2]].forEach(function (a) {
+        var z = b.createRadialGradient(W * a[0], H * 0.12, 0, W * a[0], H * 0.12, W * 0.36);
+        z.addColorStop(0, 'rgba(' + a[1] + ',' + a[2] + ')'); z.addColorStop(1, 'rgba(' + a[1] + ',0)');
+        b.fillStyle = z; b.fillRect(0, 0, W, water);
+      });
+    }
+    for (i = 0; i < 190; i++) {
+      b.globalAlpha = (dusk ? 0.5 : 0.95) * (0.2 + 0.8 * rnd(i + 5)) * (1 - rnd(i * 3) * 0.9);
+      b.fillStyle = '#fff'; var q = rnd(i * 7 + 1) > 0.92 ? 1.8 : 1;
+      b.fillRect(rnd(i) * W, rnd(i * 3) * water * (dusk ? 0.42 : 0.7), q, q);
+    }
+    b.globalAlpha = 1;
+    // Far hills.
+    [0.42, 0.26].forEach(function (up, k) {
+      b.fillStyle = dusk ? ['rgba(96,60,112,.75)', 'rgba(62,46,98,.9)'][k] : ['rgba(18,52,86,.8)', 'rgba(11,32,62,.95)'][k];
+      b.beginPath(); b.moveTo(0, H);
+      for (x = 0; x <= W + 8; x += 8) { b.lineTo(x, water - (water * up) * (0.55 + 0.3 * Math.sin(x / W * 5 + k * 2.1) + 0.12 * Math.sin(x / W * 13 + k) + 0.06 * Math.sin(x / W * 31))); }
+      b.lineTo(W, H); b.fill();
+    });
+    var hi = Math.min.apply(null, blds.map(function (d) { return d.base; }).concat(water - 1));
+    blds.forEach(function (d) {
+      var f = (d.base - hi) / (water - hi || 1), t = rnd(d.k + 2) * 0.3;
+      var c0 = dusk ? mix([104, 74, 128], [44, 44, 92], f - t) : mix([34, 74, 116], [17, 36, 70], f - t);
+      var c1 = dusk ? mix([70, 52, 104], [22, 24, 58], f) : mix([18, 45, 80], [7, 17, 40], f);
+      var wall = b.createLinearGradient(d.x, 0, d.x + d.w, 0); wall.addColorStop(0, c0); wall.addColorStop(1, c1);
+      b.fillStyle = wall;
+      b.fillRect(d.x, d.y, d.w, water - d.y);
+      var m = d.x + d.w * (0.25 + 0.4 * rnd(d.k + 9)), u = U;
+      if (d.roof === 0) { b.fillRect(d.x + d.w * 0.2, d.y - u * 0.5, d.w * 0.6, u * 0.6); }
+      if (d.roof === 1) { b.fillRect(d.x + d.w * 0.3, d.y - u * 0.4, d.w * 0.4, u * 0.5); b.fillRect(m, d.y - u * 1.7, Math.max(1, u * 0.13), u * 1.5); }
+      if (d.roof === 2) { b.fillRect(m, d.y - u * 0.5, u * 1.1, u * 0.55); }
+      if (d.roof === 3) { b.beginPath(); b.moveTo(d.x, d.y); b.lineTo(d.x + d.w / 2, d.y - u * 0.9); b.lineTo(d.x + d.w, d.y); b.fill(); }
+      b.fillStyle = dusk ? 'rgba(255,196,160,.42)' : 'rgba(160,222,255,.3)';
+      if (d.roof !== 3) { b.fillRect(d.x, d.y, d.w, 1); }
+      b.fillRect(d.x, d.y, 1, d.h);
+      // Mist gathers where a building goes behind the roofs in front.
+      if (d.base < water - 1) {
+        var fog = b.createLinearGradient(0, d.base - u, 0, d.base + u * 2);
+        fog.addColorStop(0, 'rgba(0,0,0,0)'); fog.addColorStop(1, dusk ? 'rgba(150,90,130,.35)' : 'rgba(40,110,150,.3)');
+        b.fillStyle = fog; b.fillRect(d.x, d.base - u, d.w, water - d.base + u);
+      }
+    });
+  }
+  function mix(a, b, f) { f = Math.max(0, Math.min(1, f)); return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * f); }).join(',') + ')'; }
+
+  /* ---- light ---- */
+  function halo(rgb) {
+    var c = document.createElement('canvas'); c.width = c.height = 64;
+    var x = c.getContext('2d'), r = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(' + rgb + ',.55)'); r.addColorStop(0.35, 'rgba(' + rgb + ',.2)'); r.addColorStop(1, 'rgba(' + rgb + ',0)');
+    x.fillStyle = r; x.fillRect(0, 0, 64, 64); return c;
+  }
+  var GOLD = halo('255,190,84'), COOL = halo('140,215,255');
+
+  function draw(t) {
+    raf = 0; if (!cv.width || !back.width) { return; }
+    var i, busy = false, w = U * 0.88, h = U * 1.02, lit = [];
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(back, 0, 0); g.restore();
+    g.fillStyle = dusk ? 'rgba(16,16,48,.42)' : 'rgba(2,8,26,.42)';
+    for (i = 0; i < N; i++) { g.fillRect(at[i][0], at[i][1], w, h); }
+    for (i = 0; i < N; i++) {
+      var p = t0[i] ? (t - t0[i]) / DUR : 1, v = to[i], flare = 0;
+      if (p < 1) {
+        busy = true;
+        if (p < 0) { v = from[i]; } else {
+          v = from[i] + (to[i] - from[i]) * Math.min(1, p * 3.2);
+          if (to[i] > from[i]) { flare = Math.sin(Math.PI * Math.min(1, p * 1.15)) * 1.1; }
+        }
+      }
+      if (v > 0.01) { lit.push(i, v, Math.max(0, flare)); }
+    }
+    for (i = 0; i < lit.length; i += 3) {
+      var a = at[lit[i]], gold = warm[lit[i]];
+      g.globalAlpha = Math.min(1, 0.22 + lit[i + 1] * 0.78);
+      g.fillStyle = gold ? '#FFD47C' : '#BFE8FC';
+      if (lit[i + 1] < 0.75 && lit[i + 2] < 0.05) { g.fillRect(a[0], a[1] + h * 0.5, w, h * 0.5); g.globalAlpha *= 0.35; }
+      g.fillRect(a[0], a[1], w, h);
+    }
+    g.globalCompositeOperation = 'lighter';
+    for (i = 0; i < lit.length; i += 3) {
+      var a2 = at[lit[i]], z = U * (4.2 + lit[i + 2] * 6);
+      g.globalAlpha = Math.min(1, lit[i + 1] * (warm[lit[i]] ? 0.7 : 0.36) + lit[i + 2] * 0.6);
+      g.drawImage(warm[lit[i]] ? GOLD : COOL, a2[0] + w / 2 - z / 2, a2[1] + h / 2 - z / 2, z, z);
+    }
+    if (wave) {
+      var e = Math.max(0, (t - wave.t) / 1100);
+      if (e < 1) {
+        busy = true; g.globalAlpha = (1 - e) * 0.4; g.strokeStyle = '#FFE2A6'; g.lineWidth = 1.5;
+        g.beginPath(); g.arc(wave.x, wave.y, 6 + e * W * 0.75, 0, 7); g.stroke();
+      } else { wave = null; }
+    }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    // The water: the front of the city, upside down and rippling.
+    var s = cv.width / W, deep = H - water;
+    g.save(); g.beginPath(); g.rect(0, water, W, deep); g.clip();
+    g.fillStyle = dusk ? '#2A2A5E' : '#040D20'; g.fillRect(0, water, W, deep);
+    for (var y = 0; y < deep; y += 2) {
+      var d = y / deep, src = water - 2 - y * 1.7;
+      if (src < 0) { break; }
+      g.globalAlpha = 0.62 * (1 - d * 0.65);
+      g.drawImage(cv, 0, Math.round(src * s), cv.width, Math.max(1, Math.round(2 * s)),
+        Math.sin(y * 0.55 + (still.matches ? 0 : t / 420)) * (0.6 + d * 3.5), water + y, W, 2);
+    }
+    g.restore();
+    g.fillStyle = 'rgba(255,235,205,.22)'; g.fillRect(0, water, W, 1);
+    raf = busy ? requestAnimationFrame(draw) : 0;
+  }
+  function kick() { if (!raf) { raf = requestAnimationFrame(draw); } }
+
+  function show(states, origin) {
+    var t = performance.now(), o = origin == null ? null : at[origin];
+    for (var i = 0; i < N; i++) {
+      var next = level(states[i]), p = t0[i] ? (t - t0[i]) / DUR : 1;
+      var cur = p >= 1 ? to[i] : p < 0 ? from[i] : from[i] + (to[i] - from[i]) * Math.min(1, p * 3.2);
+      if (next === to[i] && p >= 1) { continue; }
+      from[i] = cur; to[i] = next;
+      if (next) { warm[i] = states[i] > before[i] ? 1 : 0; }
+      if (still.matches) { t0[i] = 0; continue; }
+      t0[i] = t + (o ? Math.hypot(at[i][0] - o[0], at[i][1] - o[1]) / W * 1050 : 0) + rnd(i + 3) * (o ? 160 : 420);
+    }
+    if (o && !still.matches) { wave = { x: o[0], y: o[1], t: t }; }
+    kick();
+  }
+
+  /* ---- first look: what the profile already lights, then what was remembered ---- */
+  function first() {
+    var seen; try { seen = sessionStorage.getItem('jsa.city'); sessionStorage.setItem('jsa.city', '1'); } catch (e) { seen = null; }
+    if (seen || still.matches) {
+      for (var i = 0; i < N; i++) { to[i] = from[i] = level(now[i]); warm[i] = now[i] > before[i] ? 1 : 0; }
+      kick(); return;
+    }
+    show(before);
+    if (D.tally.gained) { setTimeout(function () { if (!peek) { show(now); } }, 1100); }
+  }
+
+  /* ---- answering ---- */
+  var form = $('qform'), sending = false, goneOn = 0;
+  try { goneOn = Number(sessionStorage.getItem('jsa.city.on')) || 0; } catch (e) { /* private window */ }
+  function n(v) { return Number(v).toLocaleString('en-US'); }
+  function few(v, one, many) { return n(v) + ' ' + (v === 1 ? one : many); }
+  function put(q) {
+    $('qmain').hidden = !q; $('qdone').hidden = !!q; $('qpause').hidden = true;
+    if (!q) { return; }
+    $('q-id').value = q.id;
+    $('q-ask').textContent = 'Have you ever ' + q.ask + '?';
+    $('q-quote').textContent = '“' + q.quote + '”';
+    $('q-jobs').textContent = n(q.jobs) + ' of your matches ' + (q.jobs === 1 ? 'asks' : 'ask') + ' for this';
+    var round = Math.floor(D.count / D.round) + 1;
+    $('q-count').textContent = (round > 1 ? 'Round ' + round + ' · ' : 'Question ') + (D.count % D.round + 1) + ' of ' + D.round;
+  }
+  function roll(el, end) {
+    var start = Number(el.textContent.replace(/\D/g, '')), t = performance.now();
+    if (still.matches || start === end) { el.textContent = n(end); return; }
+    (function step(x) {
+      var p = Math.min(1, (x - t) / 900); p = 1 - Math.pow(1 - p, 3);
+      el.textContent = n(Math.round(start + (end - start) * p));
+      if (p < 1) { requestAnimationFrame(step); }
+    })(t);
+  }
+  function answer(value) {
+    if (sending || $('qmain').hidden) { return; }
+    sending = true; setPeek(false);
+    var body = new URLSearchParams(new FormData(form)); body.set('answer', value);
+    fetch(form.action, { method: 'POST', body: body, headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+      .then(function (r) {
+        if (r.reload) { location.reload(); return; }
+        now = Array.from(r.now, Number); D.count = r.count; D.tally = r.tally; D.remembered = r.remembered; D.question = r.question;
+        var v = r.reveal, said = $('landed'); said.textContent = ''; said.classList.toggle('gold', v.changed > 0);
+        var bold = document.createElement('b');
+        if (v.changed) {
+          var half = v.changed - v.lit;
+          bold.textContent = (v.lit ? few(v.lit, 'window', 'windows') + ' lit' : '') + (v.lit && half ? ', ' : '') + (half ? n(half) + (v.lit ? '' : half === 1 ? ' window' : ' windows') + ' half lit' : '');
+          said.append(bold, ' across ' + few(v.jobs, 'job', 'jobs') + '. The line was from ' + v.company + ', ' + v.title + '.');
+        } else {
+          bold.textContent = v.company;
+          said.append('That line was from ', bold, ', ' + v.title + '.');
+        }
+        // On a phone the city is above the buttons: bring it back into view.
+        if (W < 700 && box.getBoundingClientRect().top < -40) { box.scrollIntoView({ block: 'start', behavior: still.matches ? 'auto' : 'smooth' }); }
+        if (W >= 700) { point(v.window, v.company, v.title, 3200); }
+        show(now, v.window);
+        D.movers = r.movers; counts(false); box.classList.add('begun');
+        $('f-n').textContent = r.remembered; $('f-write').hidden = !r.remembered;
+        $('undo').hidden = $('reset').hidden = false; hold.hidden = !r.tally.gained;
+        put(r.question); moved(r.movers);
+        if (r.question && D.count % D.round === 0) { pause(true); }
+      })
+      // The plain form does the same thing with a page load.
+      .catch(function () { var i = document.createElement('input'); i.type = 'hidden'; i.name = 'answer'; i.value = value; form.append(i); form.submit(); })
+      .finally(function () { sending = false; });
+  }
+  function counts(old) {
+    roll($('c-before'), old ? D.tally.before : D.tally.pale); roll($('c-gain'), old ? 0 : D.tally.gained);
+    roll($('c-dark'), D.tally.windows - (old ? D.tally.before : D.tally.now));
+  }
+  // The end of a round: the city as it was, then everything they lit.
+  function pause(play) {
+    $('qmain').hidden = true; $('qpause').hidden = false;
+    if (play && D.tally.gained && !still.matches) {
+      setTimeout(function () { setPeek(true); setTimeout(function () { setPeek(false); }, 1700); }, 1500);
+    }
+    var r = D.remembered;
+    var m = D.movers && D.movers[0];
+    $('p-head').textContent = r ? 'You remembered ' + few(r, 'thing', 'things') + '.' : 'That’s ' + D.round + ' questions.';
+    $('p-body').textContent = r ? 'You now have something to say to ' + few(D.tally.gained, 'line', 'lines') + ' in ' + few(D.tally.moved, 'posting', 'postings') + '.' + (m ? ' Most of all ' + m.title + ' at ' + m.company + ': ' + m.had + ' of its ' + m.total + ' lines before, ' + m.have + ' now.' : '') + ' None of it can reach a resume until you write it down, one true sentence each, and add it to your profile.'
+      : 'Nothing new yet, and that is an honest answer. There are more questions if you want them.';
+    $('p-write').hidden = !r;
+  }
+  $('p-more').addEventListener('click', function () {
+    goneOn = D.count; try { sessionStorage.setItem('jsa.city.on', String(D.count)); } catch (e) { /* private window */ }
+    put(D.question);
+  });
+  if (D.question && D.count && D.count % D.round === 0 && goneOn !== D.count) { pause(false); }
+  $('reset').addEventListener('submit', function (e) {
+    if (!window.confirm('Clear ' + few(D.count, 'answer', 'answers') + (D.written ? ' and ' + few(D.written, 'sentence', 'sentences') + ' you wrote' : '') + '?')) { e.preventDefault(); }
+  });
+  form.addEventListener('submit', function (e) { if (!e.submitter) { return; } e.preventDefault(); answer(e.submitter.value); });
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $('look').open || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { return; }
+    if (!$('qpause').hidden) { return; }
+    var v = { y: 'yes', l: 'little', n: 'no', s: 'skip' }[e.key.toLowerCase()];
+    if (v) { e.preventDefault(); answer(v); }
+    if (e.key.toLowerCase() === 'z' && !$('undo').hidden && !sending) { $('undo').requestSubmit(); }
+  });
+
+  function moved(list) {
+    var ol = $('moved-list'); ol.textContent = ''; $('moved').hidden = !list.length;
+    list.forEach(function (m) {
+      var li = document.createElement('li'), a = document.createElement('a'), two = document.createElement('span');
+      a.href = '/job/' + m.id; two.className = 'two';
+      two.append(el('strong', '', m.title), el('span', 'meta', m.company + (m.location ? ' · ' + m.location : '')));
+      a.append(two, el('span', 'gain', '+' + m.gained), el('span', 'meta of', m.have + ' of ' + m.total + ' lines'));
+      var look = el('button', 'ghost peek', 'Look inside'); look.type = 'button'; look.dataset.job = m.id;
+      li.append(a, look); ol.append(li);
+    });
+  }
+  function el(name, cls, text) { var x = document.createElement(name); if (cls) { x.className = cls; } x.textContent = text; return x; }
+
+  /* ---- before and after ---- */
+  var hold = $('hold');
+  function setPeek(on) { if (on === peek) { return; } peek = on; hold.setAttribute('aria-pressed', String(on)); hold.textContent = on ? 'Show now' : 'Show before'; show(on ? before : now); counts(on); }
+  hold.hidden = !D.tally.gained;
+  hold.addEventListener('click', function () { setPeek(!peek); });
+
+  /* ---- looking in a window ---- */
+  var tagTimer = 0;
+  function point(i, head, text, ms, line) {
+    var a = at[i]; if (!a) { return; }
+    clearTimeout(tagTimer); tag.textContent = ''; tag.append(el('b', '', head), document.createTextNode(text)); if (line) { tag.append(el('em', '', '“' + line + '”')); }
+    tag.style.left = tag.style.top = '0'; tag.hidden = false; tag.classList.remove('show'); void tag.offsetWidth; tag.classList.toggle('show', !!ms);
+    var half = tag.offsetWidth / 2 + 8, y = a[1] - U;
+    tag.style.left = Math.max(half, Math.min(W - half, a[0] + U / 2)) + 'px';
+    tag.style.top = (y - tag.offsetHeight < 6 ? a[1] + U * 2 + tag.offsetHeight : y) + 'px';
+    if (ms) { tagTimer = setTimeout(function () { tag.hidden = true; }, ms); }
+  }
+  function hit(e) {
+    var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, slack = e.pointerType === 'touch' ? 10 : 2;
+    var b = blds.find(function (d) { return x >= d.x - slack && x <= d.x + d.w + slack && y >= d.y - slack && y <= d.base + 1; });
+    if (!b) { return -1; }
+    var best = -1, far = 1e9;
+    b.win.forEach(function (i) { var q = Math.hypot(at[i][0] + U * 0.43 - x, at[i][1] + U * 0.5 - y); if (q < far) { far = q; best = i; } });
+    return best;
+  }
+  var over = -1;
+  cv.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') { return; }
+    var i = hit(e); cv.style.cursor = i < 0 ? '' : 'pointer';
+    if (i === over) { return; }
+    over = i;
+    if (i < 0) { tag.hidden = true; return; }
+    var j = D.jobs[D.of[i]], s = (peek ? before : now)[i];
+    point(i, j[1], j[2] + (s === 2 ? ' · lit' : s === 1 ? ' · half lit' : ' · dark'), 0, D.text[i].length > 170 ? D.text[i].slice(0, 168) + '…' : D.text[i]);
+  });
+  cv.addEventListener('pointerleave', function () { if (over >= 0) { tag.hidden = true; } over = -1; });
+  cv.addEventListener('click', function (e) {
+    var i = hit(e); if (i < 0) { return; }
+    look(D.jobs[D.of[i]][0]);
+  });
+  document.querySelectorAll('.peek').forEach(function (b) { b.hidden = false; });
+  $('moved-list').addEventListener('click', function (e) { var b = e.target.closest('.peek'); if (b) { look(b.dataset.job); } });
+  function look(id) {
+    fetch('/questions/job/' + id).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (r) {
+      $('look-t').textContent = r.title; $('look-c').textContent = [r.company, r.location].filter(Boolean).join(' · ');
+      $('look-a').href = '/job/' + r.id; var ul = $('look-l'); ul.textContent = '';
+      r.lines.forEach(function (l) {
+        var li = document.createElement('li'), d = document.createElement('div'), m = document.createElement('i');
+        li.className = 's' + l.state; m.setAttribute('role', 'img'); m.setAttribute('aria-label', ['dark', 'half lit', 'lit'][l.state]);
+        d.append(document.createTextNode(l.text));
+        if (l.why.length) { var w = l.why.join('; '); d.append(el('small', '', w[0].toUpperCase() + w.slice(1) + '.')); }
+        if (l.still.length) { d.append(el('small', '', 'Still open: ' + l.still.join('; ') + '.')); }
+        li.append(m, d); ul.append(li);
+      });
+      tag.hidden = true; $('look').showModal();
+    }).catch(function () { location.href = '/job/' + id; });
+  }
+
+  lay(); first();
+  var last = W, lastH = H;
+  new ResizeObserver(function () { var r = box.getBoundingClientRect(); if (r.width !== last || r.height !== lastH) { last = r.width; lastH = r.height; lay(); } }).observe(box);
+  document.addEventListener('jsa-theme', lay);
+})();
+</script>{% endif %}
+{% endblock %}

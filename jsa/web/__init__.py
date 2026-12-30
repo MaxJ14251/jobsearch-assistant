@@ -969,6 +969,7 @@ def create_app(db_path: Path | None = None, output_dir: Path | None = None,
         routes_ext,
         routes_companies,
         routes_today,
+        routes_questions,
     )
     routes_matches.register(app, ctx)
     routes_turbo.register(app, ctx)
@@ -982,6 +983,7 @@ def create_app(db_path: Path | None = None, output_dir: Path | None = None,
     routes_ext.register(app, ctx)
     routes_companies.register(app, ctx)
     routes_today.register(app, ctx)
+    routes_questions.register(app, ctx)
     return app
 
 

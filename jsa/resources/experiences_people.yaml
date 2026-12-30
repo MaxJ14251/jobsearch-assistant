@@ -1,0 +1,3505 @@
+# Questions about experience people forget to write down: people, service, sales,
+# teaching, leading, conflict, hospitality, retail, care and volunteering.
+# `any` and `not` are matched on one requirement sentence, ignoring case.
+# Only a yes to the exact question counts, so an everyday question must not
+# carry a pattern for a trade, a product or a credential: those have their own.
+# `names`: product names the question itself says, word for word, which a yes
+# vouches for. `products`: others its patterns know, only to recognize them.
+# `like`: questions with the same word feel like one, so a round asks only one.
+# "No experience required" and "we'll train you" are canceled by the app.
+
+- id: exp_calmed_angry_customer
+  ask: 'calmed down an angry customer'
+  short: 'Calmed down an angry customer'
+  prompts:
+    - 'What were they angry about?'
+    - 'What did you say or do first?'
+    - 'How did it end, and how did you know?'
+  tags: [de-escalation, customer-service, conflict-resolution]
+  spark: 2
+  like: customer_problem
+  names: []
+  any:
+    - '\bde-?escalat\w*'
+    - '\b(?:angry|upset|irate|frustrated|dissatisfied|unhappy|difficult|challenging|demanding|hostile)(?:(?:,|\s+(?:and|or|and/or))?\s+\w+)?\s+(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|people|individuals|situations with (?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?))\b'
+    - '\b(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)\b(?:\W+\w+){0,4}\W+(?:who|that) (?:are|is|may be) (?:\w+ )?(?:angry|upset|irate|frustrated)\b'
+    - '\b(?:difficult|tense|heated|challenging)\s+(?:customer|client|guest|patron|member)\s+(?:interactions?|situations?|conversations?|calls?)\b'
+    - '\b(?:customer|client|guest)\s+escalations?\b|\bescalat(?:ed|ing)\s+(?:\w+\s+){0,1}(?:customers?|clients?|guests?|callers?|calls)\b'
+    - '\b(?:angry|upset|irate|frustrated|annoyed|unhappy|impatient|shouting|yelling)\s+(?:[\w-]+\s+){0,2}(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|parents?|tenants?|residents?|drivers?|patients?|employees?|managers?|owners?)\b'
+    - '\b(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|parents?|tenants?|residents?|drivers?|patients?|employees?|managers?|owners?)\s+(?:is|are|who (?:is|are|has|have))\s+(?:[\w-]+\s+){0,2}(?:shouting|yelling|screaming|angry|upset|annoyed|frustrated|waiting|waited|already called)\b'
+    - '\b(?:sooth|calm|placat|defus)(?:e|es|ing|s)?\s+(?:down\s+)?(?:an?\s+|the\s+)?(?:[\w-]+\s+){0,2}(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|parents?|tenants?|residents?|drivers?|patients?|employees?|managers?|owners?)\b'
+    - '\bescalations?\s+from\s+(?:[\w-]+\s+){0,2}(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\bescalation path'
+    - '\bfrustrated with\b'
+  hits:
+    - 'Ability to de-escalate tense situations with professionalism'
+    - 'Comfortable dealing with angry or upset customers over the phone'
+    - 'Proven track record of handling difficult client situations calmly'
+    - 'You stay patient with guests who are frustrated'
+  misses:
+    - 'Our customers are frustrated with legacy tools, and we fix that'
+    - 'Experience solving difficult engineering problems for clients'
+    - 'Escalate unresolved tickets to engineering when customers wait'
+
+- id: exp_fixed_customer_problem
+  ask: 'fixed a customer''s problem yourself instead of passing it on'
+  short: 'Fixed a customer''s problem without passing it on'
+  prompts:
+    - 'What was wrong?'
+    - 'What did you do that others would have passed on?'
+    - 'What happened for the customer?'
+  tags: [customer-service, issue-resolution, problem-solving]
+  spark: 2
+  like: customer_problem
+  names: []
+  any:
+    - '\b(?:resolv\w+|troubleshoot\w*|solv(?:e|es|ing)|address(?:es|ing)?|handl(?:e|es|ing)|investigat(?:e|es|ing))(?:\W+\w+){0,4}\W+(?:customer|client|guest|member|patron|buyer|shopper)s?''?s?(?:\W+\w+){0,1}\W+(?:issues?|problems?|complaints?|concerns?|inquir\w+|enquir\w+|questions?|requests?|tickets?)\b'
+    - '\b(?:issues?|problems?|complaints?|concerns?|inquir\w+|enquir\w+)\s+(?:from|raised by)\s+(?:our |the )?(?:customers?|clients?|guests?|patrons?|shoppers?)\b'
+    - '\b(?:customer|client|guest)\s+(?:issue|problem|complaint|query)s?[ -](?:resolution|handling|management)\b'
+    - '\b(?:customer|client|guest)\s+complaints?\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:machine learning|algorithm|escalate)\b'
+  hits:
+    - 'Resolve customer issues promptly and professionally'
+    - 'Experience handling guest complaints with empathy'
+    - 'Respond to questions and concerns from customers in store'
+    - 'Strong customer issue resolution skills'
+  misses:
+    - 'We use machine learning to solve customer problems at scale'
+    - 'Resolve merge conflicts and production issues'
+    - 'Escalate customer issues to the duty manager'
+
+- id: exp_got_back_to_someone
+  ask: 'said "let me find out" and actually got back to them'
+  short: 'Promised an answer and came back with it'
+  prompts:
+    - 'What did they ask?'
+    - 'Where did you find the answer?'
+    - 'How did they react when you came back?'
+  tags: [follow-through, reliability, customer-service]
+  spark: 3
+  names: []
+  any:
+    - '\bI[''''’]?ll\s+find\s+out\b|\bfollow[ -]through\b|\bfollow(?:s|ing)?\s+through\b'
+    - '\bkeep(?:s|ing)?\s+(?:your\s+|their\s+)?(?:promises|commitments|word)\b|\bwhen\s+(?:they|you)\s+sa(?:id|y)\s+(?:they|you)\b|\bdo(?:es)?\s+what\s+(?:you|they)\s+say\b'
+    - '\bunanswered\s+(?:e-?mails?|messages?|questions?|calls?)\b|\breturn(?:s|ing)?\s+(?:[\w-]+\s+){0,3}(?:phone calls|calls|voicemails?|messages)\b(?=.*\b(?:prompt\w*|quick\w*|same|within|customers?|clients?|patients?))|\b(?:timely|prompt)\s+follow[ -]?up\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:function|api)\b'
+  hits:
+    - 'Strong follow-through'
+    - 'Follows through on commitments'
+    - 'Return calls promptly, same day where possible'
+    - 'Provide timely follow-up to residents'
+  misses:
+    - 'The function returns calls within the same thread'
+    - 'Follow the steps through the manual'
+    - 'Unanswered applications close after 60 days'
+
+- id: exp_handle_it_or_pass_it_up
+  ask: 'decided on the spot whether to handle a problem or call the boss'
+  short: 'Judged when to handle it or escalate'
+  prompts:
+    - 'What was the problem?'
+    - 'How did you decide?'
+    - 'Would you make the same call again?'
+  tags: [judgment, issue-resolution, decision-making]
+  spark: 2
+  like: customer_problem
+  names: []
+  any:
+    - '\b(?:what|when|whether|how)\s+to\s+(?:[\w-]+\W+){0,6}escalate\b|\bescalat\w+\s+(?:[\w-]+\W+){0,6}(?:when|as)\s+(?:needed|necessary|appropriate|required)\b|\b(?:appropriately|properly)\s+escalat\w+\b|\bescalate\w*\s+appropriately\b'
+    - '\b(?:good|sound|excellent|strong|professional|independent|solid)\s+(?:[\w-]+\s+)?judge?ment\b'
+    - '\b(?:mak(?:e|es|ing)|made)\s+(?:[\w-]+\s+){0,3}decisions?\s+(?:[\w-]+\s+){0,2}(?:without|independently|on\s+(?:your|their)\s+own|quickly|in the moment)\b|\bindependent\s+decision[ -]?mak\w+\b|\bworth\s+waking\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:court|legal judgment|summary judgment|privilege escalation)\b'
+  hits:
+    - 'Sound judgment about when to escalate'
+    - 'Good judgment and common sense'
+    - 'Resolve issues or escalate as needed'
+    - 'Makes decisions independently'
+  misses:
+    - 'Prevent privilege escalation attacks'
+    - 'Draft motions for summary judgment'
+    - 'Decide together as a group'
+
+- id: exp_apologized_and_fixed_it
+  ask: 'apologized for a mistake that wasn''t yours and put it right'
+  short: 'Apologized for someone else''s mistake'
+  prompts:
+    - 'What had gone wrong?'
+    - 'What did you say?'
+    - 'What did you do to put it right?'
+  tags: [service-recovery, customer-service, empathy]
+  spark: 3
+  like: customer_problem
+  names: []
+  any:
+    - '\bapolog(?:y|ies|i[sz]e|i[sz]ing)\b(?!\s+for\s+it\b)|\bservice\s+recovery\b'
+    - '\bmak(?:e|es|ing)\s+(?:it|things)\s+right\b(?=.*\b(?:customers?|guests?|clients?|members?|wrong|mistakes?))|\b(?:company|we)\s+got\s+it\s+wrong\b|\bwhen\s+(?:something|things)\s+(?:goes|go|went)\s+wrong\s+(?:for|with)\s+(?:an?\s+|the\s+|our\s+)?(?:customers?|guests?|clients?|orders?)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:unapologetic\w*|without apolog\w+)\b'
+  hits:
+    - 'Knows when an apology is enough'
+    - 'Service recovery experience in hotels'
+    - 'Make it right when a guest is let down'
+    - 'Steps up when something goes wrong with an order'
+  misses:
+    - 'We are unapologetic about quality'
+    - 'Discuss price without apologizing for it'
+    - 'Recovery service for lost data'
+
+- id: exp_owned_a_mistake
+  ask: 'owned up to a mistake you made at work or school'
+  short: 'Owned up to my own mistake'
+  prompts:
+    - 'What happened, briefly?'
+    - 'Who did you tell, and how?'
+    - 'What did you change so it wouldn''t happen again?'
+  tags: [accountability, integrity, self-awareness]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:own|owns|owning|admit|admits|admitting|acknowledge|acknowledges)\s+(?:up\s+to\s+)?(?:[\w-]+\s+){0,3}(?:mistakes?|errors?|wrong)\b'
+    - '\b(?:tak\w*|accept\w*|assum\w*)\s+(?:full\s+|personal\s+)?(?:accountability|responsibility)\s+for\s+(?:your|their|own|one''?s|actions|mistakes|results|outcomes)\b|\b(?:personal|strong|sense of)\s+(?:[\w-]+\s+)?accountability\b'
+    - '\b(?:incident|mistake|outage|error|failure)\s+you\s+(?:[\w-]+\s+)?(?:caused?|made)\b|\b(?:honesty|honest)\s+(?:and|&)\s+(?:integrity|accountability)\b|\b(?:high|strong|personal)\s+(?:[\w-]+\s+)?integrity\b'
+    - '\bintegrity\s+and\s+(?:accountability|honesty|ownership)\b|\baccountability\s+and\s+(?:integrity|honesty)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:data integrity|structural integrity|signal integrity|referential)\b'
+  hits:
+    - 'Owns mistakes and learns from them'
+    - 'Takes responsibility for their own work'
+    - 'Strong sense of accountability'
+    - 'Personal integrity'
+  misses:
+    - 'Ensure strong data integrity in reports'
+    - 'Inspect structural integrity of bridges'
+    - 'Report errors in the log'
+
+- id: exp_helped_customers_all_day
+  ask: 'had a job where helping customers was most of your day'
+  short: 'Helped customers for most of my day'
+  prompts:
+    - 'Where was it, and who came to you?'
+    - 'How many people on a busy day?'
+    - 'What did they mostly need?'
+  tags: [customer-service, customer-facing, front-line]
+  spark: 2
+  names: []
+  any:
+    - '\bcustomer[ -](?:service|care)\s+(?:\w+\s+){0,3}(?:experience|background|skills?|roles?|positions?|environment)\b'
+    - '\b(?:experience|background|worked|skills?|passion)(?:\W+\w+){0,4}\W+(?:customer|guest|client)[ -](?:service|care)\b'
+    - '\b(?:provid|deliver|offer|giv)\w*\s+(?:(?!our\b)[\w-]+\W+){0,4}(?:customer|guest|client)[ -](?:service|care)\b'
+    - '\b(?:excellent|exceptional|outstanding|great|friendly|superior)\s+(?:(?:customer|guest|client)[ -](?:service|care)|service)\b'
+    - '\b(?:dealing|interact\w*|working|work)\s+(?:directly\s+)?with\s+(?:the\s+)?(?:general\s+)?public\b|\binteract(?:ing)?\s+with\s+(?:[\w-]+\W+){0,2}(?:customers|guests|shoppers)\b'
+    - '\b(?:customer|guest|public)[ -]facing\s+(?:\w+\s+){0,2}(?:roles?|positions?|experience|jobs?|environments?|settings?|work|skills)\b'
+    - '\b(?:\d\+?|years?|yrs?|months?|previous|prior|some|experience)\b(?:\W+[\w-]+){0,8}\W+(?:customer|guest) (?:service|care)\b(?!\s+(?:software|platforms?|tools?|teams?|managers?))'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:call|contact)[ -]?cent(?:er|re)|\b(?:software|tools?|platform) for\b'
+    - '\bpublic (?:sector|cloud|api|company|compan|health|polic|affairs|relations|safety)'
+    - '\b(?:purchasing|procurement)\b'
+  hits:
+    - 'At least one year of experience in a customer-facing role'
+    - 'Prior customer service experience preferred'
+    - 'Provide friendly, efficient customer service to every visitor'
+    - 'You enjoy interacting with the public'
+  misses:
+    - 'Build customer service software for large banks'
+    - 'Experience working with the public sector on infrastructure'
+    - 'Design customer-facing APIs and dashboards'
+
+- id: exp_kept_the_line_moving
+  ask: 'kept a long line of waiting people moving'
+  short: 'Kept a long line moving'
+  prompts:
+    - 'Where was it, and what were they waiting for?'
+    - 'How long did it get?'
+    - 'What did you do to speed it up?'
+  tags: [customer-service, multitasking, front-line]
+  spark: 2
+  like: busy
+  names: []
+  any:
+    - '\b(?:busy|fast-?paced|high-?volume|crowded)\s+(?:[\w-]+\s+){0,2}(?:restaurants?|retail|stores?|shops?|counters?|front desks?|clinics?|hotels?|cafes?|kitchens?|bars?|receptions?|lobb(?:y|ies)|box office|phone lines?)\b'
+    - '\b(?:line|queue)\s+(?:at|out)\s+(?:of\s+)?the\s+(?:[\w-]+\s+)?(?:stand|door|counter|desk|window)\b|\b(?:manag|handl|keep)\w*\s+(?:[\w-]+\s+){0,2}(?:long\s+lines|customer flow|wait times|waitlists?|the line moving)\b'
+    - '\b(?:walk-?ups?|walk-?ins?)\b(?=.*\b(?:phones?|tickets?|appointments?|customers?|guests?|patients?|calls?|juggl\w*|handl\w*|help\w*))'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:e-?commerce|walk-in (?:closets?|coolers?|freezers?|interviews?)|assembly line)\b'
+  hits:
+    - 'Experience in a busy restaurant or bar'
+    - 'Works well in a fast-paced retail setting'
+    - 'Handle walk-ins and scheduled appointments'
+    - 'Manage customer flow at peak times'
+  misses:
+    - 'Clean the walk-in cooler and handle deliveries'
+    - 'Busy season runs from May to July'
+    - 'High-volume data processing'
+
+- id: exp_answered_phones
+  ask: 'been the voice people heard when they called a business'
+  short: 'Answered the phone for a business'
+  prompts:
+    - 'Who was calling, and about what?'
+    - 'Roughly how many calls a day?'
+    - 'Which call did you handle especially well?'
+  tags: [phone-etiquette, reception, customer-service]
+  spark: 2
+  like: phones
+  names: []
+  any:
+    - '\b(?:answer|field|screen|tak|direct|rout|rout\w|transfer)(?:e|s|es|r?ing)?\s+(?:[\w-]+\W+){0,4}(?:phones?|phone calls|telephones?|telephone calls|incoming calls|inbound calls|calls)\b'
+    - '\b(?:phone|telephone)\s+(?:etiquette|manners?|skills?|manner|presence|experience)\b'
+    - '\b(?:comfortable|confident|professional|clear)\s+(?:[\w-]+\W+){0,4}(?:on|over)\s+the\s+(?:tele)?phone\b'
+    - '\bmulti-?line\s+(?:tele)?phone\b'
+    - '\b(?:friendly|pleasant|warm|clear|professional|polite|good|great)\s+(?:[\w-]+\s+)?(?:(?:tele)?phone\s+)?voice\b'
+    - '\b(?:friendly|pleasant|gentle|unhurried|fast|polite|courteous|patient|good|great|calm)\s+(?:[\w-]+\s+){0,3}(?:on|over)\s+the\s+(?:tele)?phone\b'
+    - '\b(?:busy|ringing)\s+(?:[\w-]+\s+){0,3}(?:tele)?phones?(?:\s+lines?)?\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:on-call|api|function|system|video|phone screen|mobile phone|cold)\b'
+    - '\b(?:brand voice|tone of voice|voice of)\b'
+  hits:
+    - 'Answer incoming calls and take messages'
+    - 'Professional phone etiquette is required'
+    - 'Comfortable speaking with people over the phone'
+    - 'Experience with a busy multi-line phone'
+  misses:
+    - 'Take part in the on-call rotation'
+    - 'Our process starts with a phone screen'
+    - 'Build apps for mobile phones and tablets'
+
+- id: exp_worked_support_queue
+  ask: 'worked through a queue of customer calls, chats or tickets every day'
+  short: 'Worked a daily queue of calls or tickets'
+  prompts:
+    - 'How many did you handle a day?'
+    - 'What were most of them about?'
+    - 'How did you keep up when the queue grew?'
+  tags: [call-center, help-desk, ticketing, customer-support]
+  spark: 2
+  like: tickets
+  names: []
+  any:
+    - '\b(?:call|contact)[ -]?cent(?:er|re)s?\s+(?:\w+\s+){0,3}(?:experience|background|environment|setting|role|position|work)\b'
+    - '\b(?:experience|worked|working|background)(?:\W+\w+){0,6}\W+(?:call|contact)[ -]?cent(?:er|re)\b'
+    - '\bhigh[ -](?:call[ -])?volumes?\s+(?:of\s+)?(?:[\w-]+\W+){0,3}(?:calls?|tickets?|chats?|inquiries|enquiries|phone|emails?|contacts?)\b'
+    - '\b(?:manag|handl|work|triag|clos|priorit)\w*\s+(?:[\w-]+\W+){0,4}(?:ticket|support|case|call)s?\s+queues?\b'
+    - '\b(?:manag|handl|resolv|answer|respond)\w*\s+(?:to\s+)?(?:[\w-]+\W+){0,4}(?:support|service|help ?desk)\s+tickets?\b'
+    - '\bcustomer support\s+(?:\w+\s+){0,2}(?:experience|role|background)\b'
+    - '\b(?:call|contact)[ -]?cent(?:er|re)s?\s+(?:[\w-]+\s+){0,4}(?:experience|background|agents?|representatives?)\b'
+    - '\b(?:years?|yrs?|months?|experience|background)\b(?:\W+[\w-]+){0,8}\W+customer support\b(?!\s+(?:software|platforms?|tools?|teams?))'
+    - '\b(?:years?|yrs?)\s+(?:of\s+|in\s+)(?:technical\s+|product\s+|member\s+|developer\s+)?support\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:technolog\w*|genesys)\b'
+    - '\b(?:software|platform|ai|infrastructure|jira|parking)\b'
+    - '\b(?:call|contact)[ -]?cent(?:er|re)\s+(?:supervisor|manager)\b'
+  hits:
+    - '1+ years of call center experience'
+    - 'Handle a high volume of inbound calls each day'
+    - 'Manage your own ticket queue and meet response times'
+    - 'Respond to support tickets within agreed timeframes'
+  misses:
+    - 'Our platform powers contact center work for insurers'
+    - 'Process a high volume of data in real time'
+    - 'Implement message queues such as Kafka'
+
+- id: exp_welcomed_visitors
+  ask: 'been the first person people saw when they walked in'
+  short: 'Was the first person visitors saw'
+  prompts:
+    - 'Where was the desk or door?'
+    - 'What did people need when they arrived?'
+    - 'What did you handle besides saying hello?'
+  tags: [front-desk, reception, hospitality]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:greet|welcom)(?:s|e|es|ing)?\s+(?!to\b|applica|candid|all\b)(?:[\w-]+\W+){0,5}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|visitors?|patients?|families|people|students)\b'
+    - '\b(?:front[ -]?desk|reception|receptionist|front[ -]of[ -]house|concierge)\s+(?:[\w-]+\s+){0,2}(?:experience|duties|coverage|operations|role|work|background|area|support)\b'
+    - '\b(?:experience|worked|working|cover\w*|staff\w*|manag\w*)(?:\W+\w+){0,4}\W+(?:front[ -]?desk|reception|receptionist|front[ -]of[ -]house|concierge)\b'
+    - '\bfirst point of contact for\s+(?:[\w-]+\W+){0,3}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|visitors?|patients?)\b'
+    - '\b(?:years?|months?|more|previous|prior|office|some)\b(?:\W+[\w-]+){0,4}\W+(?:reception|front[ -]?desk|front office)\b(?!\s+(?:software|systems?))'
+    - '\b(?:at|cover\w*|run\w*|work\w*|staff\w*|help\w*)\s+(?:out\s+)?(?:at\s+|on\s+)?(?:the|a|our)\s+(?:[\w-]+\s+)?(?:front[ -]?desk|front counter|host stand|reception desk|service window)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:we|office has|warm) welcome'
+  hits:
+    - 'Greet visitors and direct them to the right person'
+    - 'Front desk experience in a hotel or clinic'
+    - 'Be the first point of contact for patients'
+    - 'Previous experience as a receptionist is an asset'
+  misses:
+    - 'We welcome people from all backgrounds to apply'
+    - 'Attend the welcome reception at our annual conference'
+    - 'Work on front-end features at your desk'
+
+- id: exp_handled_cash
+  ask: 'been trusted with a cash register or a cash box'
+  short: 'Was trusted with a cash register'
+  prompts:
+    - 'Where was it?'
+    - 'How much passed through your hands on a busy day?'
+    - 'How close was your count at the end?'
+  tags: [cash-handling, point-of-sale, accuracy]
+  spark: 2
+  like: cash
+  names: []
+  any:
+    - '\bcash[ -]handling\b'
+    - '\b(?:handl|count|balanc|manag|reconcil|process)\w*\s+(?:[\w-]+\W+){0,3}(?:cash|tills?|cash drawers?|cash registers?)\b(?!\s*flow)'
+    - '\b(?:operat|us|run|work)\w*\s+(?:[\w-]+\W+){0,3}(?:cash registers?|tills?|(?:the|a) registers?|point[ -]of[ -]sale|pos)\b'
+    - '\b(?:cashier|till|point[ -]of[ -]sale|pos system|pos)\s+(?:[\w-]+\s+){0,2}experience\b'
+    - '\b(?:process|handl|tak|accept)\w*\s+(?:customer |guest |cash |card |in-store )(?:and \w+ )?(?:payments?|transactions?)\b'
+    - '\bcashiers?\b'
+    - '\b(?:trust\w*|honest)\s+(?:[\w-]+\s+){0,3}(?:cash|money)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:integrations?|developers?|stripe)\b'
+    - '\b(?:cash flow|cash management|treasury|cash equity|engineer\w*|risk register|shift registers?)\b'
+    - '\b(?:cashier''?s checks?|storytellers?|cashierless)\b'
+  hits:
+    - 'Cash handling experience is a plus'
+    - 'Operate the cash register accurately'
+    - 'Balance the till at the end of each shift'
+    - 'Process customer payments and issue receipts'
+  misses:
+    - 'Manage cash flow forecasts for the finance team'
+    - 'Handle hardware registers in embedded C'
+    - 'Cash bonus and stock options available'
+
+- id: exp_bank_teller
+  ask: 'worked the teller window at a bank or credit union'
+  short: 'Worked as a bank teller'
+  prompts:
+    - 'Where was it, and how many people on a busy day?'
+    - 'How did you check that your drawer balanced?'
+    - 'What did you spot or fix for a customer?'
+  tags: [bank-teller, cash-handling, banking]
+  spark: 1
+  like: cash
+  names: []
+  any:
+    - '\b(?:bank\s+)?tellers?\b(?=\W|$)'
+  not:
+    - '\bstory\s?tellers?\b|\bfortune tellers?\b'
+  hits:
+    - 'Previous bank teller experience preferred'
+    - 'Experience as a teller'
+    - 'Teller or cashier experience'
+    - 'One year as a bank teller or in cash handling'
+  misses:
+    - 'We are a trusted storyteller for brands'
+    - 'Handle cash and card payments'
+    - 'Tell us about yourself'
+
+- id: exp_opened_or_closed_up
+  ask: 'opened up or locked up a place on your own'
+  short: 'Opened or locked up a place alone'
+  prompts:
+    - 'What place was it?'
+    - 'What was on the list before you could leave or open?'
+    - 'When did something go wrong, and what did you do?'
+  tags: [key-holder, opening-closing, reliability]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:open|clos)(?:e|es|ing)?\s*(?:,|/|and|&|or)\s*(?:open|clos)(?:e|es|ing)?\s+(?:[\w-]+\W+){0,3}(?:store|shop|restaurant|building|facility|branch|location|duties|procedures?|shifts?|site|cafe|premises|checklists?)\b'
+    - '\bkey[ -]?holders?\b(?!\s+of)'
+    - '\b(?:store|shop|restaurant|cafe|kitchen)\s+(?:opening|closing)s?\b(?=.*\b(?:dut|procedure|respons|task|shift))'
+    - '\block(?:s|ing)?\s+up\s+(?:[\w-]+\W+){0,2}(?:store|shop|building|premises|restaurant|facility)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:financial|month-end|encryption|deals?|new store openings)\b'
+  hits:
+    - 'Assist with opening and closing the store'
+    - 'Key holder experience preferred'
+    - 'Complete open/close duties without supervision'
+    - 'Handle store opening tasks before the first customers arrive'
+  misses:
+    - 'Own open and close dates for each financial period'
+    - 'Support the opening of new markets'
+    - 'Open source contributions are a plus'
+
+- id: exp_always_on_time
+  ask: 'been someone people could count on to show up on time'
+  short: 'Showed up on time, reliably'
+  prompts:
+    - 'Where did people count on you to be?'
+    - 'What was the start time, and how long did you keep it up?'
+    - 'What did it take to get there?'
+  tags: [reliability, punctuality, work-ethic]
+  spark: 2
+  like: hours
+  names: []
+  any:
+    - '\bpunctual(?:ity|ly)?\b|\bshow(?:s|ing)?\s+up\s+(?:on\s+time|every)\b|\b(?:arriv\w+|be|being)\s+on\s+time\b'
+    - '\b(?:reliable|dependable|regular|consistent|good|excellent|strong|steady|solid)\s+(?:[\w-]+\s+){0,2}attendance\b|\battendance\s+(?:record|history)\b|\breliable\s+early\s+riser\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:tak\w+ attendance|event attendance|student attendance)\b'
+  hits:
+    - 'Punctual and dependable'
+    - 'Reliable attendance is a must'
+    - 'Shows up on time'
+    - 'A good attendance record'
+  misses:
+    - 'Take attendance and record grades'
+    - 'On-time delivery metrics for freight'
+    - 'Grow event attendance each year'
+
+- id: exp_stocked_and_displayed
+  ask: 'restocked shelves or set up a display in a store'
+  short: 'Restocked shelves or set up store displays'
+  prompts:
+    - 'What did you stock or set up?'
+    - 'How often, or how much of the store?'
+    - 'What changed after you did it?'
+  tags: [merchandising, stocking, retail]
+  spark: 2
+  like: stock
+  names: []
+  any:
+    - '\b(?:re-?stock|stock|replenish)(?:s|ing)?\s+(?:[\w-]+\W+){0,3}(?:shelves|shelf|merchandise|products?|displays?|sales floor|coolers?|racks?)\b'
+    - '\b(?:visual\s+)?merchandising\s+(?:[\w-]+\s+){0,2}(?:standards?|experience|skills|displays?|duties)\b'
+    - '\b(?:experience|build\w*|maintain\w*|assist\w*|support\w*|creat\w*|set\w*)(?:\W+\w+){0,4}\W+(?:visual merchandising|merchandise displays?|product displays?|store displays?|in-store displays?|window displays?)\b'
+    - '\bshelf[ -](?:stocking|stacking)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:analytics|website|e-?commerce)\b'
+    - '\b(?:stock (?:options?|market|price)|led|oled|equity|software|e-?commerce engineer)\b'
+  hits:
+    - 'Restock coolers and racks through the day'
+    - 'Stock shelves and rotate products by date'
+    - 'Maintain visual merchandising standards'
+    - 'Build product displays for seasonal promotions'
+  misses:
+    - 'You will receive stock options and product discounts'
+    - 'Design LED displays for retail signage'
+    - 'Forecast stock market products'
+
+- id: exp_worked_in_a_shop
+  ask: 'worked behind the counter or on the floor of a store'
+  short: 'Worked the counter or floor of a store'
+  prompts:
+    - 'What did the store sell?'
+    - 'What did a busy day look like?'
+    - 'What did people ask you for most?'
+  tags: [retail, customer-service, sales-floor]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:retail|(?:hardware|grocery|department|clothing|convenience|book|book ?)\s?store|shop floor|sales floor|parts counter)\s+(?:sales\s+|store\s+)?(?:[\w-]+\s+)?(?:experience|background|environment|setting|jobs?|work)\b'
+    - '\b(?:experience|background|worked|years?|months?|job)\b(?:\W+[\w-]+){0,7}\W+(?:retail|grocery|parts counter|hardware store|retail store|retail stores|busy counter)\b(?!\s+(?:clients|banking|media|analytics|tech\w*|software|industry data))'
+    - '\bstore associate\s+(?:experience|background)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:software|engineer\w*|analytics|e-?commerce|receiving|warehouse automation|real estate|retail partners|platform|pharmaceutical)\b'
+  hits:
+    - 'Six months of retail experience required'
+    - 'Background in a hardware store or lumber yard'
+    - 'At least one year in retail or grocery'
+    - 'Experience working a parts counter'
+  misses:
+    - 'Build analytics software for the retail industry'
+    - 'Our retail partners span forty states'
+    - 'Commercial real estate and retail background'
+
+- id: exp_processed_returns
+  ask: 'handled a return, refund or exchange for a customer'
+  short: 'Handled returns, refunds or exchanges'
+  prompts:
+    - 'What was the customer bringing back, and why?'
+    - 'How did you decide what to offer?'
+    - 'How often did you do this?'
+  tags: [returns, refunds, retail, customer-service]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:process|handl|issu|manag|approv|assist)\w*\s+(?:with\s+)?(?:[\w-]+\W+){0,4}(?:refunds?|exchanges|returns)\b(?!\s+(?:on|for investors))'
+    - '\b(?:returns?|refunds?)\s*(?:,|and|&|or|/)\s*(?:\w+\s+(?:and|or)\s+)?(?:exchanges?|refunds?|returns?|warranty)\b'
+    - '\b(?:years?|experience|worked|background)\s+(?:in|with)\s+(?:[\w-]+\W+){0,3}returns\b'
+    - '\bwhen to (?:give a |offer a |issue a )?refund\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:tax|investment|portfolio|stock exchange|microsoft exchange|foreign|investor|api|functions?)\b'
+  hits:
+    - 'Process returns and exchanges at the counter'
+    - 'Issue refunds in line with store policy'
+    - 'Handle sales, returns and warranty claims'
+    - 'Assist customers with refunds or replacements'
+  misses:
+    - 'Prepare and process corporate tax returns'
+    - 'Manage investment portfolios to maximize returns'
+    - 'Administer Microsoft Exchange and process mail'
+
+- id: exp_upsold_someone
+  ask: 'talked a customer into an add-on or a better version'
+  short: 'Talked a customer into an upgrade'
+  prompts:
+    - 'What did you suggest, and to whom?'
+    - 'How did you bring it up?'
+    - 'How often did people say yes?'
+  tags: [upselling, cross-selling, sales]
+  spark: 2
+  like: selling
+  names: []
+  any:
+    - '\b(?:up|cross)-?\s?sell(?:s|ing)?\b'
+    - '\bsuggestive\s+sell\w*'
+    - '\b(?:promot|offer|recommend|suggest)\w*\s+(?:[\w-]+\W+){0,3}(?:add-ons?|upgrades|additional (?:products|services)|loyalty (?:program\w*|cards?)|store credit cards?|memberships?)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:recommendation (?:engine|model)|benefits|software upgrades|employees?)\b'
+  hits:
+    - 'Identify upsell opportunities within existing accounts'
+    - 'Use suggestive selling to grow the average check'
+    - 'Cross-selling experience in retail or banking'
+    - 'Recommend additional products based on customer needs'
+  misses:
+    - 'Plan and perform software upgrades'
+    - 'We offer employees gym memberships and lunch'
+    - 'You sell our vision to candidates across the business'
+
+- id: exp_recommended_the_right_thing
+  ask: 'helped a stranger choose the right thing to buy'
+  short: 'Helped a stranger choose what to buy'
+  prompts:
+    - 'What were they choosing between?'
+    - 'What did you ask them?'
+    - 'How did you know you got it right?'
+  tags: [product-knowledge, retail-sales, customer-service]
+  spark: 3
+  like: selling
+  names: []
+  any:
+    - '\b(?:help|assist|guid|advis)\w*\s+(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?))\s+(?:[\w-]+\W+){0,5}(?:select\w*|choos\w*|find\w*|purchas\w*|product selection|buying)\b'
+    - '\b(?:recommend|suggest)\w*\s+(?:[\w-]+\W+){0,2}(?:products?|items?|menu items|solutions?|merchandise)\s+(?:[\w-]+\W+){0,5}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|needs|preferences)\b'
+    - '\b(?:retail|in-store|showroom)\s+sales\b(?=.*\b(?:experience|background|role|associate|floor))'
+    - '\b(?:learn|develop|maintain|demonstrat|us|shar)\w*\s+(?:[\w-]+\W+){0,3}product knowledge\b'
+    - '\b(?:experience|years?|background)\s+(?:in\s+)?selling\s+(?:[\w-]+\W+){0,5}(?:products?|parts|goods|equipment|furniture|appliances|electronics|clothing|tools)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:additional|algorithm|engine|system|model|machine learning)\b'
+  hits:
+    - 'Assist customers in finding products that fit their needs'
+    - 'Recommend products to guests based on their preferences'
+    - 'Maintain strong product knowledge of all current lines'
+    - 'Retail sales experience, ideally in electronics'
+  misses:
+    - 'Build a recommendation engine that suggests products to customers'
+    - 'Help clients find product-market fit using our model'
+    - 'Knowledge of product analytics tools'
+
+- id: exp_hit_a_sales_target
+  ask: 'hit a sales target or quota someone set for you'
+  short: 'Hit a sales target or quota'
+  prompts:
+    - 'What was the target, and over how long?'
+    - 'How far over or under were you?'
+    - 'What did you do that made the difference?'
+  tags: [sales, quota, target-driven]
+  spark: 2
+  like: target
+  names: []
+  any:
+    - '\b(?:meet|exceed|achiev|hit|attain|surpass|beat|deliver|carr|own)\w*\s+(?:[\w-]+\W+){0,6}(?:quotas?|(?:sales|revenue|booking|bookings|individual|kpi)\s+(?:targets?|goals?|quotas?|objectives?))\b'
+    - '\b(?:sales|revenue)\s+(?:targets?|goals?|quotas?)\s+(?:[\w-]+\W+){0,3}(?:met|exceeded|achieved|attainment)\b'
+    - '\bquota[ -](?:carrying|attainment|bearing)\b'
+    - '\b(?:target|quota|commission|goal)[ -](?:driven|based)\s+(?:\w+\s+){0,2}(?:sales|environment|role)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:disk|storage|api|rate limit|diversity) quotas?\b'
+  hits:
+    - 'Consistently meet or exceed monthly sales targets'
+    - 'Track record of quota attainment in B2B SaaS'
+    - 'Experience in a target-driven sales environment'
+    - 'You have carried and hit an annual quota'
+  misses:
+    - 'Manage storage quotas and hit latency goals'
+    - 'Support the sales team with reports on goals'
+    - 'Meet project deadlines and quality targets'
+
+- id: exp_contacted_strangers_to_sell
+  ask: 'contacted strangers out of the blue, by phone, by email or at their door'
+  short: 'Reached out cold to strangers'
+  prompts:
+    - 'What did you want from them?'
+    - 'How many people did you try in a day or week?'
+    - 'What got people to stay and listen?'
+  tags: [cold-calling, prospecting, outbound-sales, lead-generation]
+  spark: 2
+  like: persistence
+  names: []
+  any:
+    - '\bcold[ -](?:call|email|outreach|canvass)\w*'
+    - '\bprospecting\b'
+    - '\bdoor[ -]to[ -]door\b(?!\s+(?:delivery|transport|shuttle))'
+    - '\boutbound\s+(?:[\w-]+\s+){0,2}(?:sales|calls?|calling|prospect\w*|outreach|campaigns?)\b'
+    - '\b(?:generat|sourc|identif|find|qualif)\w*\s+(?:[\w-]+\W+){0,4}(?:leads|prospects|prospective (?:customers|clients)|new business)\b'
+    - '\b(?:make|makes|making|place|placing)\s+(?:[\w-]+\s+){0,3}outbound\s+(?:phone\s+)?calls\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\bfor the (?:engineering|research) \w+'
+    - '\b(?:tech(?:nical)? leads|team leads|mineral|gold|geolog\w*|network traffic)\b'
+  hits:
+    - 'Make cold calls to prospective business customers'
+    - 'Generate new leads through outbound email and events'
+    - 'Door-to-door or field sales experience is a plus'
+    - 'Comfortable prospecting for new clients'
+  misses:
+    - 'Identify risks early and raise them with technical leads'
+    - 'Control inbound and outbound network traffic'
+    - 'Mineral prospecting experience in northern regions'
+
+- id: exp_kept_going_after_no
+  ask: 'been told no over and over and still kept going'
+  short: 'Kept going after many no''s'
+  prompts:
+    - 'What were you trying to do?'
+    - 'How many times did you hear no?'
+    - 'What made you try again, and what happened?'
+  tags: [resilience, persistence, sales]
+  spark: 3
+  like: persistence
+  names: []
+  any:
+    - '\bresilien(?:t|ce|cy)\b|\b(?:handl|hear|tak|accept|fac|deal)\w*\s+(?:with\s+)?(?:[\w-]+\s+){0,2}(?:rejection|objections?|being hung up on|[\"“]no[\"”])\b|\bobjection[ -]handling\b|\bthick\s+skin(?:ned)?\b'
+    - '\b(?:tenac(?:ity|ious)|perseveran\w+|persever(?:e|es)|grit|slow\s+to\s+give\s+up|(?:don[''''’]t|doesn[''''’]t|never|won[''''’]t)\s+gives?\s+up)\b|\bpersisten(?:t|ce)\b(?!\s+(?:layer|storage|volumes?|data|memory|without|on\s+hold|with\s+other))'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:(?:network|system|cyber|supply chain|infrastructure|operational|business|climate|data|service|fault|platform|cloud|application)s?[ -]resilien\w+|resilient (?:systems?|services?|infrastructure|architectures?|software|applications?|platforms?|networks?|distributed)|polite\w*|sandpaper|\d+[ -]grit|persistence layer|hibernate|calls?)\b'
+  hits:
+    - 'Resilient in the face of rejection'
+    - 'Comfortable handling objections'
+    - 'Tenacity and a sense of humor'
+    - 'Persistence when the first answer is no'
+  misses:
+    - 'Build resilient systems at scale'
+    - 'Smooth with 120-grit sandpaper'
+    - 'Mount persistent volumes in the cluster'
+
+- id: exp_followed_up_leads
+  ask: 'kept in touch with a possible buyer until they said yes or no'
+  short: 'Followed a possible sale to the end'
+  prompts:
+    - 'Who was it, and what were they thinking of buying?'
+    - 'How did you keep track?'
+    - 'What finally happened?'
+  tags: [sales-pipeline, follow-up, crm]
+  spark: 2
+  like: selling
+  names: []
+  any:
+    - '\b(?:manag|build|maintain|own|develop|grow|track)\w*\s+(?:[\w-]+\W+){0,4}(?:sales|opportunity|deal|lead|prospect|revenue)s?\s+(?:pipelines?|funnels?)\b'
+    - '\bfollow(?:s|ing)?[ -]?up\s+(?:[\w-]+\W+){0,4}(?:leads|prospects?|inquiries|enquiries|quotes|proposals|estimates)\b'
+    - '\b(?:nurtur)\w*\s+(?:[\w-]+\W+){0,4}(?:leads|prospects|relationships)\b'
+    - '\bpipeline\s+(?:generation|management)\b(?=.*\b(?:sales|crm|deal|lead|revenue|account|salesforce))'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:ci/cd|data pipeline|etl)\b'
+  hits:
+    - 'Manage your own sales pipeline from first call to close'
+    - 'Follow up with leads quickly and persistently'
+    - 'Nurture inbound leads until they are ready to buy'
+    - 'Pipeline management experience using Salesforce or another CRM'
+  misses:
+    - 'Build and maintain data pipelines for the sales team'
+    - 'Pipeline management with Jenkins and Terraform'
+    - 'Follow up on code review comments'
+
+- id: exp_chased_people
+  ask: 'politely chased someone again and again until they sent what you needed'
+  short: 'Politely chased people for what I needed'
+  prompts:
+    - 'What did you need, and who had it?'
+    - 'How many times did you have to ask?'
+    - 'What finally worked?'
+  tags: [follow-up, persistence, coordination]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:polite|politely|professional|friendly|gentle|quiet)\s+persisten(?:t|ce|tly)\b|\bpersisten(?:t|ce)\s+(?:without|but|and|yet)\s+(?:[\w-]+\s+){0,3}(?:polite|pest|pushy|friendly|professional|tactful|annoying)\b'
+    - '\b(?:chas|pester|nudg|remind)(?:e|es|s|ing)\s+(?:down\s+)?(?:[\w-]+\W+){0,8}(?:documents?|documentation|paperwork|forms?|information|approvals?|signatures?|responses?|answers?|timesheets?|deadlines?)\b|\bpesters\b'
+    - '\b(?:ask|asks|asking)\s+(?:[\w-]+\s+){0,5}for\s+(?:the\s+)?same\b'
+    - '\bfollow(?:s|ing)?[ -]?up\s+(?:[\w-]+\W+){0,8}(?:missing|outstanding|incomplete|until|documents?|documentation|paperwork)\b'
+    - '\b(?:get|gets|getting|collect|collects|collecting|obtain|obtains|obtaining)\s+(?:[\w-]+\s+){0,2}(?:timesheets?|documents?|documentation|paperwork|signatures|approvals|missing information)\s+(?:out of|from)\b'
+    - '\b(?:get|gets|getting)\s+(?:the\s+)?(?:information|answers)\s+(?:out of|from)\s+(?:[\w-]+\s+)?(?:people|owners|clients|customers|managers|staff|departments|busy)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:payments?|invoices?|bugs?|leads|engine|data store|persistence layer)\b'
+  hits:
+    - 'Follow up with vendors until all paperwork is complete'
+    - 'Polite but persistent, never pushy; politely persistent'
+    - 'Chase department heads for missing information'
+    - 'Collect documents from applicants before each deadline'
+  misses:
+    - 'Follow up on past due invoices'
+    - 'Experience with a persistence layer such as Hibernate'
+    - 'Collect sensor data from the field'
+
+- id: exp_demoed_a_product
+  ask: 'shown a product to someone and answered their questions on the spot'
+  short: 'Demoed a product and took questions live'
+  prompts:
+    - 'What did you show, and to whom?'
+    - 'What was the hardest question?'
+    - 'What did they do afterwards?'
+  tags: [product-demo, presentation, sales-engineering]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:product|software|technical|live|sales|customer|client|in-store)\s+(?:demo|demonstration)s?\b'
+    - '\b(?:deliver|giv|run|conduct|lead|perform|present|prepar)\w*\s+(?:[\w-]+\W+){0,4}(?:demos?|demonstrations?)\b'
+    - '\bdemo(?:s|ing|nstrat\w+)?\s+(?:[\w-]+\W+){0,4}(?:products?|platform|software|solutions?)\s+(?:[\w-]+\W+){0,2}(?:to|for)\s+(?:[\w-]+\W+){0,2}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|prospects|buyers|users|shoppers)\b'
+    - '\b(?:present|demo)(?:s|ing)?\s+(?:[\w-]+\s+){0,3}live\b'
+    - '\b(?:lead|leads|run|runs|give|gives|host|hosts|leading|running|hosting)\s+(?:[\w-]+\s+){0,3}screen[ -]?shares?\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:sprint demos?|demo environments?|teaching demonstration|link to)\b'
+  hits:
+    - 'Deliver compelling product demos to prospects'
+    - 'Conduct live demonstrations at trade events'
+    - 'Demonstrate our platform to potential customers'
+    - 'Experience giving technical demos to engineers'
+  misses:
+    - 'Take part in sprint demos and retrospectives'
+    - 'Demonstrated experience with software platforms'
+    - 'Maintain the demo environments'
+
+- id: exp_closed_a_deal
+  ask: 'closed a sale from the first conversation to the signature'
+  short: 'Closed a sale from first talk to signature'
+  prompts:
+    - 'What did you sell, and who bought it?'
+    - 'How long did it take?'
+    - 'What nearly stopped it, and what did you do?'
+  tags: [closing, sales-cycle, account-executive]
+  spark: 1
+  like: selling
+  names: []
+  any:
+    - '\bclos(?:e|es|ing|ed)\s+(?:[\w-]+\W+){0,4}(?:deals?|sales?|new business|contracts|accounts|new logos)\b'
+    - '\b(?:full|entire|complete|end[ -]to[ -]end|complex|long|enterprise)\s+(?:[\w-]+\s+){0,2}sales\s+(?:cycles?|process(?:es)?)\b'
+    - '\bsales\s+(?:cycle|process)\s+from\b'
+    - '\b(?:direct|outside|field|inside)\s+(?:[\w-]+\s+){0,2}sales\s+(?:experience|background|role)\b'
+    - '\bexperience\s+(?:in|with)\s+(?:[\w-]+\W+){0,3}(?:direct|outside|field|inside)\s+(?:\w+\s+)?(?:sales|selling)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:sales orders?|accounts? payable|the books)\b'
+    - '\b(?:close to|closely|work(?:ing)? with (?:the )?sales|month[ -]end)\b'
+  hits:
+    - 'Proven ability to close new business'
+    - 'Manage the full sales cycle independently'
+    - 'Outside sales experience preferred'
+    - 'Experience in inside sales or a similar role'
+  misses:
+    - 'Work closely with sales and account teams'
+    - 'Close accounts at month end and post journals'
+    - 'Sales tax experience across several states'
+
+- id: exp_sold_to_business
+  ask: 'sold something to a business rather than to a person'
+  short: 'Sold something to a business'
+  prompts:
+    - 'What did you sell, and to what kind of business?'
+    - 'Who had to say yes?'
+    - 'How long did it take, and how did it end?'
+  tags: [b2b-sales, sales]
+  spark: 2
+  like: selling
+  names: []
+  any:
+    - '\b(?:b2b|business[- ]to[- ]business|saas|enterprise|software|consultative)\s+(?:[\w-]+\s+){0,2}(?:sales|selling)\b(?!\s+(?:teams?|tools?|software))'
+    - '\bsell(?:ing)?\s+(?:[\w-]+\s+){0,4}(?:to|into)\s+(?:[\w-]+\s+){0,3}(?:businesses|companies|enterprises?|mid-market|smbs?|small businesses)\b'
+  not:
+    - '\bwith\s+(?:the\s+|our\s+)?(?:[\w-]+\s+){0,2}sales\s+teams?\b'
+  hits:
+    - 'B2B sales experience preferred'
+    - 'Experience in SaaS sales'
+    - 'Consultative selling skills'
+    - 'Track record of selling software to small businesses'
+  misses:
+    - 'Work with the enterprise sales team'
+    - 'Retail sales associate experience'
+    - 'Sell add-ons to shoppers at checkout'
+
+- id: exp_negotiated
+  ask: 'negotiated a better price, deadline or deal at work or for a group'
+  short: 'Negotiated a better price or deal'
+  prompts:
+    - 'What were you offered first?'
+    - 'What did you say that moved them?'
+    - 'How much better was the result?'
+  tags: [negotiation, persuasion, contracts]
+  spark: 2
+  names: []
+  any:
+    - '\bnegotiat(?:e|es|ing|ed)\b'
+    - '\bnegotiat(?:ion|ions|or|ors)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:salary (?:is )?negotiable|protocol|collective(?:ly)? (?:agreement|bargain)|tls|auto-?negotiation|non-negotiable|will be negotiated|is negotiated|are negotiated)\b'
+  hits:
+    - 'Strong negotiation skills'
+    - 'Negotiate contracts and pricing with vendors'
+    - 'Experience negotiating with landlords or suppliers'
+    - 'You are a confident communicator and skilled negotiator'
+  misses:
+    - 'Safety is non-negotiable here'
+    - 'Understanding of TLS negotiation and handshakes'
+    - 'Salary is negotiated under the union agreement'
+
+- id: exp_had_regulars
+  ask: 'had regulars or clients who asked for you by name'
+  short: 'Had clients who asked for me by name'
+  prompts:
+    - 'Who kept coming back?'
+    - 'What did you do that they remembered?'
+    - 'How long did it last, or what did it lead to?'
+  tags: [relationship-building, account-management, client-relations]
+  spark: 3
+  like: clients
+  names: []
+  any:
+    - '\b(?:build|develop|maintain|foster|establish|cultivat|manag|grow|strengthen|creat|form)\w*\s+(?:[\w-]+\W+){0,6}(?:client|customer|guest|account|donor|member|patron)\s+(?:relationships?|relations|rapport|loyalty)\b'
+    - '\b(?:relationships?|rapport|trust)\s+with\s+(?:[\w-]+\W+){0,5}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|accounts|donors|buyers)\b'
+    - '\baccount\s+manag\w+\s+(?:[\w-]+\s+){0,2}(?:experience|skills|background|role)\b|\bexperience\s+(?:in|with)\s+(?:[\w-]+\W+){0,3}account\s+management\b'
+    - '\b(?:client|customer)\s+relationship\s+(?:management\s+)?(?:skills|experience)\b'
+    - '\bmanag\w*\s+(?:[\w-]+\W+){0,4}(?:client|customer|key)\s+(?:accounts?|portfolios?)\b'
+    - '\b(?:build|develop|maintain|foster|establish|cultivat)\w*\s+(?:[\w-]+\W+){0,4}relationships\b(?!\s+(?:between|among))'
+    - '\bbook\s+of\s+(?:business|accounts|clients)\b|\btrusted\s+advis[oe]r\s+(?:to|for)\b'
+    - '\bregulars\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:databases?|data model)\b'
+    - '\bcrm\b|\b(?:universit\w+|suppliers?|vendors?|media|community|local|schools)\b|\bour (?:close )?relationships?\b'
+    - '\bexpressions?\b'
+  hits:
+    - 'Build lasting relationships with customers'
+    - 'Develop and maintain strong client relationships'
+    - 'Account management experience in an agency'
+    - 'Able to build rapport with clients quickly'
+  misses:
+    - 'Administer the customer relationship management (CRM) database'
+    - 'Model relationships between tables in PostgreSQL'
+    - 'Our relationships with clients go back forty years'
+
+- id: exp_client_contact
+  ask: 'been the person a client called whenever they needed something'
+  short: 'Was a client''s go-to person'
+  prompts:
+    - 'Who was the client?'
+    - 'What did they usually call about?'
+    - 'What did you sort out that they still remember?'
+  tags: [account-management, client-relations, customer-success]
+  spark: 2
+  like: clients
+  names: []
+  any:
+    - '\bclient[ -]facing\b(?!\s+(?:apps?|applications?|software|products?|apis?|dashboards?|reports?|documents?|materials|deliverables))'
+    - '\b(?:main|primary|single|key|first|day-to-day|dedicated)\s+(?:point\s+of\s+contact|contact|liaison)\s+(?:for|to|with|between)\s+(?:[\w-]+\W+){0,4}(?:clients?|customers?|accounts?|partners?|vendors?)\b'
+    - '\bfacing\s+(?:customers|clients)\b'
+    - '\b(?:client|account)\s+(?:services?|servicing)\s+(?:[\w-]+\s+){0,3}(?:experience|background|roles?|positions?)\b'
+    - '\b(?:handl|manag|support|own|serv)\w*\s+(?:[\w-]+\W+){0,4}(?:volume|portfolio|book|number|range|set)\s+of\s+(?:[\w-]+\s+){0,2}(?:accounts|clients)\b'
+    - '\b(?:years?|experience|background)\b(?:\W+[\w-]+){0,5}\W+account management\b'
+    - '\bliaison\s+(?:between|for|to|with)\b'
+    - '\b(?:handl|manag|support|servic)\w*\s+(?:[\w-]+\s+){0,2}(?:client|customer)\s+accounts\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:front-?end|server)\b'
+  hits:
+    - 'Two years in a client-facing role'
+    - 'Act as the main point of contact for key accounts'
+    - 'Manage a portfolio of 40 clients'
+    - 'Client services experience at an agency'
+  misses:
+    - 'Design client-facing dashboards'
+    - 'Debug client and server code'
+    - 'Primary contact details are required'
+
+- id: exp_kept_buyers_happy
+  ask: 'looked after customers for months after they bought, so they stayed happy'
+  short: 'Looked after customers after they bought'
+  prompts:
+    - 'Who were the customers, and what had they bought?'
+    - 'What did you check in about?'
+    - 'What changed for them because of you?'
+  tags: [customer-success, account-management]
+  spark: 2
+  like: clients
+  names: []
+  any:
+    - '\bcustomer\s+success\b(?!\s+(?:software|platforms?|stories|story|teams?|tools?))'
+    - '\bpost[- ]sales?\s+(?:support|relationships?|experience|account)\b'
+  not: []
+  hits:
+    - 'Customer success experience in a software company'
+    - '2+ years in customer success'
+    - 'Post-sale support experience'
+    - 'Background in customer success or account management'
+  misses:
+    - 'Share issues with the customer success team'
+    - 'Read our customer success stories'
+    - 'Close new deals each quarter'
+
+- id: exp_saved_a_leaving_customer
+  ask: 'talked someone out of canceling or leaving'
+  short: 'Talked someone out of canceling'
+  prompts:
+    - 'Why did they want to leave?'
+    - 'What did you offer or change?'
+    - 'Did they stay, and how long?'
+  tags: [customer-retention, renewals, customer-success]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:customer|client|member|subscriber|account|donor|guest)\s+(?:retention|renewals?|churn)\b'
+    - '\b(?:reduc|prevent|lower|minimi[sz]|mitigat)\w*\s+(?:[\w-]+\W+){0,3}churn\b'
+    - '\b(?:driv|manag|secur|own|support|increas)\w*\s+(?:[\w-]+\W+){0,4}(?:renewals|retention)\b(?=.*\b(?:customer|client|account|contract|subscri|member|revenue|expansion|upsell|adoption))'
+    - '\bretain\w*\s+(?:[\w-]+\W+){0,3}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|accounts)\b'
+    - '\brenewals?\s+(?:process|cycle|conversations?|rates?)\b|\bnet\s+(?:revenue\s+|dollar\s+)?retention\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:statistical|analy[st]\w*|models?)\b'
+    - '\b(?:data retention|employee retention|staff retention|talent|churn (?:model|prediction)|predict\w*)\b'
+    - '\bmetrics\b'
+  hits:
+    - 'Own customer retention for a book of 50 accounts'
+    - 'Reduce churn by spotting at-risk customers early'
+    - 'Drive renewals and expansion across existing accounts'
+    - 'Attract and retain members through great service'
+  misses:
+    - 'Build churn prediction models for customer data'
+    - 'Set data retention policies for client records'
+    - 'Retain talent through strong account of career growth'
+
+- id: exp_set_up_new_customer
+  ask: 'walked a new customer through getting started'
+  short: 'Walked new customers through getting started'
+  prompts:
+    - 'What were they setting up?'
+    - 'Where did people usually get stuck?'
+    - 'How did you know they could manage alone?'
+  tags: [customer-onboarding, customer-success, implementation]
+  spark: 2
+  names: []
+  any:
+    - '\bonboard(?:s|ing)?\s+(?:[\w-]+\W+){0,3}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|accounts|users|merchants|partners)\b'
+    - '\b(?:customer|client|user|merchant|member|partner)\s+onboarding\b'
+    - '\b(?:train|educat|coach|guid|teach)(?:e|s|es|ing)?\s+(?:[\w-]+\W+){0,3}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|end[ -]users|users)\s+(?:on|in|to|about|through|how)\b'
+    - '\b(?:technical|customer|client|product)?\s*onboarding\s+(?:projects?|calls|experience)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:team members|new members of|staff members|onboarding flows?|train(?:ing)? models|active directory)\b'
+    - '\b(?:vendor|employee|hr|staff) onboarding\b'
+  hits:
+    - 'Onboard new clients and guide them through setup'
+    - 'Experience with customer onboarding or implementation'
+    - 'Train end users on the new system'
+    - 'Lead onboarding calls with each new account'
+  misses:
+    - 'Onboard new team members and share knowledge'
+    - 'Improve the user onboarding flow in our mobile app'
+    - 'Train models on customer data to find patterns'
+
+- id: exp_wrote_to_customers
+  ask: 'answered customers in writing, by email, chat or social media'
+  short: 'Answered customers by email or chat'
+  prompts:
+    - 'Which channel, and who was writing in?'
+    - 'How many a day?'
+    - 'Which reply are you proud of?'
+  tags: [written-communication, live-chat, email-support]
+  spark: 2
+  like: phones
+  names: []
+  any:
+    - '\b(?:respond|repl|answer|communicat|assist|support|correspond)\w*\s+(?:[\w-]+\W+){0,8}(?:via|by|through|over|using)\s+(?:[\w-]+\W+){0,3}(?:email|e-mail|chat|live chat|social media)\b'
+    - '\b(?:email|chat|live chat)(?:\s*(?:,|and|or|/|&)\s*(?:\w+)){0,2}\s+(?:customer\s+)?support\b'
+    - '\b(?:customer|client)\s+(?:e-?mails?|correspondence|messages)\b'
+    - '\blive\s+chat\s+(?:\w+\s+){0,2}experience\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:apply|resume|cv|recruiter|chatbots?|build\w*|campaigns?|slack)\b'
+  hits:
+    - 'Respond to customers via email and live chat'
+    - 'Draft clear replies to client correspondence'
+    - 'Experience providing chat and email support'
+    - 'Assist members by phone, by email or in person'
+  misses:
+    - 'Our recruiter will respond to you by email'
+    - 'Build chatbots that answer questions over chat'
+    - 'Run email campaigns for customer support software'
+
+- id: exp_wrote_a_clear_message
+  ask: 'written an email or letter that made an important point clearly'
+  short: 'Wrote an email or letter that was clear'
+  prompts:
+    - 'What did you have to say, and to whom?'
+    - 'How did you keep it short?'
+    - 'What happened because it was clear?'
+  tags: [written-communication, communication, clarity]
+  spark: 2
+  names: []
+  any:
+    - '\bwritten\s+(?:and\s+(?:verbal|oral|spoken|interpersonal)\s+|english\s+)?(?:communicat\w+|updates?|skills)\b|\b(?:verbal|oral|spoken)\s*(?:,|and|&|/|or)\s*(?:and\s+)?written\b'
+    - '\b(?:strong|excellent|clear|good|solid|great|concise|quick|precise|natural|confident)\s+(?:[\w-]+\W+){0,2}(?:writer|writing)\b|\bwriting\s+(?:skills?|abilit\w+|that is (?:short|clear))\b'
+    - '\b(?:writ|draft|compos)(?:e|es|s|ing)?\s+(?:[\w-]+\W+){0,4}(?:e-?mails?|messages?|letters?|memos?|correspondence|updates)\b'
+    - '\b(?:professional|good|clear)\s+(?:e-?mail|letters?|texting)(?:\s+(?:tone|etiquette|manner|skills))?\b|\bletters\s+that\s+are\s+clear\b|\b(?:clear|short|warm|concise)(?:\W+[\w-]+)?\W+(?:[\w-]+\s+)?(?:e-?mails?|messages|written updates)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:code|unit tests|sql|scripts?|technical writer|grant writ\w+|software|cover letter|email (?:campaigns?|marketing)|clear cache)\b'
+    - '\b(?:fluen\w+|bilingual)\b'
+  hits:
+    - 'Strong written communication skills'
+    - 'Excellent verbal and written communication'
+    - 'Draft professional emails to clients'
+    - 'A clear, concise writer'
+  misses:
+    - 'Write clear, tested code'
+    - 'Written offer sent within a week'
+    - 'Email campaigns and marketing experience'
+
+- id: exp_fixed_over_the_phone
+  ask: 'talked someone through fixing a tech problem you couldn''t see'
+  short: 'Talked someone through a fix remotely'
+  prompts:
+    - 'What was broken, and who was on the other end?'
+    - 'What did you ask them to try?'
+    - 'How did you know it worked?'
+  tags: [technical-support, help-desk, troubleshooting]
+  spark: 3
+  like: fixer
+  names: []
+  any:
+    - '\b(?:technical|it|tech|desktop|end[ -]?user|user|remote)\s+support\s+(?:[\w-]+\W+){0,4}(?:to\s+(?:[\w-]+\W+){0,3}(?:users|staff|employees|(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)))\b'
+    - '\b(?:provid|deliver|offer)\w*\s+(?:[\w-]+\W+){0,4}(?:technical|it|tech|desktop|help ?desk|end[ -]?user|remote)\s+(?:support|assistance)\b'
+    - '\btroubleshoot\w*\s+(?:[\w-]+\W+){0,6}(?:for|with)\s+(?:[\w-]+\W+){0,2}(?:users|end[ -]users|staff|employees|(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?))\b'
+    - '\b(?:walk|guid|talk)\w*\s+(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|users|people|callers)\s+through\s+(?:[\w-]+\W+){0,4}(?:fix\w*|troubleshoot\w*|solutions?|steps?|technical|problems?)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\bsoftware administration\b'
+    - '\b(?:sales support|our it support|contact (?:our )?it)\b'
+  hits:
+    - 'Provide technical support to staff in three offices'
+    - 'Provide remote support to staff in five offices'
+    - 'Troubleshoot hardware and software problems for end users'
+    - 'Walk users through troubleshooting steps in plain language'
+  misses:
+    - 'Troubleshoot distributed systems in production'
+    - 'You will get technical mentorship and support as you learn'
+    - 'Work a standing desk and help shape the service'
+
+- id: exp_asked_what_they_needed
+  ask: 'asked questions until you knew what someone really needed'
+  short: 'Found out what someone really needed'
+  prompts:
+    - 'What did they ask for at first?'
+    - 'What question showed the real need?'
+    - 'What did you give them instead?'
+  tags: [needs-analysis, active-listening, consultative-selling]
+  spark: 2
+  like: needs
+  names: []
+  any:
+    - '\b(?:understand|identif|assess|determin|uncover|discover|anticipat|analy[sz]|clarif|learn)\w*\s+(?:[\w-]+\W+){0,4}(?:customer|client|guest|member|user|donor|buyer|prospect|patron)s?(?:''s?|’s?)?\s+(?:\w+\s+){0,2}(?:needs|requirements|goals|pain points|objectives)\b'
+    - '\b(?:understand|identif|assess|determin|uncover|discover|anticipat)\w*\s+(?:the\s+)?needs\s+of\s+(?:[\w-]+\W+){0,3}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|users|families|patients|students)\b'
+    - '\bactive(?:ly)?\s+listen\w*'
+    - '\b(?:discovery\s+calls?|consultative\s+(?:\w+\s+)?(?:selling|approach))\b'
+    - '\b(?:good|great|strong|excellent)\s+listen(?:er|ing)\b'
+    - '\bwith\s+(?:customers|clients|users|guests)\s+to\s+(?:[\w-]+\W+){0,2}(?:understand|identify|determine|define|learn)\b'
+    - '\b(?:problem|question|need|issue)s?\s+behind\s+the\b'
+    - '^\W*(?:you\s+)?listens?\b|\blistens?\s+(?:well|first|closely|carefully|actively|before)\b|\bhear\w*\s+(?:[\w-]+\s+){0,2}out\b'
+    - '\blistening\s+(?:and\s+\w+\s+)?skills\b'
+    - '\b(?:gather\w*|collect\w*|elicit\w*|defin\w*|document\w*|captur\w*|translat\w*|analy[sz]\w*|clarify\w*)(?:\W+\w+){0,4}\W+(?:requirements|user needs|business needs|customer needs)\b'
+    - '\brequirements\W+(?:gathering|elicitation|analysis|definition|documentation)\b'
+    - '\bneeds\W+analys[ie]s\b|\b(?:scop\w*)\W+(?:\w+\W+){0,2}(?:projects?|requirements)\b'
+    - '\b(?:identify\w*|understand\w*|assess\w*|determin\w*)(?:\W+\w+){0,2}\W+(?:customers?|clients?|users?|business|stakeholders?)\W+(?:needs|requirements)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:model|algorithm|telemetry|our ai)\b'
+    - '\b(?:socket|port|events? on|podcasts?|music)\b'
+    - '\b(?:event|message)s? bus\b'
+    - '\b(?:regulatory|legal|compliance|code|statutory|safety) requirements\b'
+  hits:
+    - 'Identify customer needs and suggest suitable options'
+    - 'Strong active listening skills'
+    - 'Run discovery calls to uncover pain points'
+    - 'Understand the needs of our guests before they ask'
+  misses:
+    - 'Our AI helps retailers understand customer needs'
+    - 'Listen for events on a message bus'
+    - 'Determine memory requirements for client applications'
+
+- id: exp_intake_interview
+  ask: 'sat down with a new client or patient and gone through their intake questions'
+  short: 'Did intake interviews with new clients'
+  prompts:
+    - 'Who was coming in, and what for?'
+    - 'How did you make the questions easier to answer?'
+    - 'What did you do with what you learned?'
+    - 'Leave out names and anything private.'
+  tags: [intake, assessments, case-management]
+  spark: 2
+  like: needs
+  names: []
+  any:
+    - '\bintakes?\s+(?:assessments?|interviews?|process\w*|forms?|paperwork|questions?|calls?|appointments?|coordination|coordinator|specialist)\b|\b(?:client|patient|new[- ]patient)\s+intakes?\b'
+    - '\bneeds\s+assessments?\b'
+  not:
+    - '\b(?:air|calorie|calories|water|fuel|food)\s+intake\b'
+  hits:
+    - 'Conduct intake assessments and maintain case notes'
+    - 'Handle client intake by phone'
+    - 'Complete intake interviews with families'
+    - 'Perform needs assessments for new clients'
+  misses:
+    - 'Monitor calorie intake for athletes'
+    - 'Check air intake filters'
+    - 'Ask customers what they want'
+
+- id: exp_interviewed_users
+  ask: 'sat down with someone to learn how they really do something'
+  short: 'Interviewed someone about how they work'
+  prompts:
+    - 'Who did you talk to, and about what?'
+    - 'What surprised you?'
+    - 'What changed because of it?'
+  tags: [user-research, user-interviews, customer-discovery]
+  spark: 2
+  like: user_research
+  names: []
+  any:
+    - '\b(?:user|customer|stakeholder|qualitative|participant)\s+(?:research\s+)?(?:interviews?|interviewing)\b'
+    - '\b(?:interview|observ)(?:s|ing|e|es)?\s+(?:[\w-]+\W+){0,2}(?:users|customers|stakeholders|participants|residents)\b'
+    - '\b(?:conduct|run|lead|plan|do)\w*\s+(?:[\w-]+\W+){0,4}(?:user|customer|ux)\s+(?:research|studies|discovery)\b'
+    - '\bexperience\s+(?:in|with)\s+(?:\w+\s+){0,2}(?:user|ux)\s+research\b'
+    - '\b(?:talk|speak)(?:s|ing)?\s+(?:directly\s+)?(?:to|with)\s+(?:users|customers)\s+(?:[\w-]+\W+){0,3}(?:to\s+(?:understand|learn)|about)\b'
+    - '\binterviewing\s+(?:people|users|customers|staff|experts?|teams?)\s+(?:about|on|to (?:learn|understand))\b'
+    - '\b(?:ask|asks|asking|learn|learns|learning|understand|understanding|observe|observing)\s+(?:[\w-]+\s+){0,2}(?:people|users|customers|teams|staff|others)\s+(?:how|why)\s+they\b'
+    - '\b(?:subject matter experts?|smes?)\b(?=.*\binterview)|\binterview\w*\s+(?:[\w-]+\W+){0,3}(?:subject matter experts?|smes?)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:user acceptance|interview process|hiring)\b'
+  hits:
+    - 'Conduct user interviews and share what you learn'
+    - 'Experience with user research'
+    - 'Talk directly to customers to understand how they work'
+    - 'Plan and run user research studies'
+  misses:
+    - 'Our interview process includes a stakeholder interview'
+    - 'Support user acceptance testing for new releases'
+    - 'Observe system metrics and customer traffic'
+
+- id: exp_usability_test
+  ask: 'watched someone try a website, app or product to see where they got stuck'
+  short: 'Watched people try something to improve it'
+  prompts:
+    - 'What were they trying out, and how many people?'
+    - 'Where did they get stuck?'
+    - 'What changed because of it?'
+  tags: [usability-testing, user-research]
+  spark: 2
+  like: user_research
+  names: []
+  any:
+    - '\busability\s+(?:test\w*|studies|study|sessions?|research|interviews?)\b'
+    - '\buser\s+test(?:s|ing)\b'
+  not: []
+  hits:
+    - 'Conduct user interviews and usability testing'
+    - 'Plan and run usability studies'
+    - 'Experience with user testing'
+    - 'Run usability tests on prototypes'
+  misses:
+    - 'User acceptance testing before release'
+    - 'Test the app for bugs'
+    - 'Interview customers about their work'
+
+- id: exp_turned_complaints_into_change
+  ask: 'noticed customers complaining about the same thing and got it changed'
+  short: 'Got a common customer complaint fixed'
+  prompts:
+    - 'What kept coming up?'
+    - 'Who did you tell, and how?'
+    - 'What changed?'
+  tags: [customer-feedback, voice-of-customer, continuous-improvement]
+  spark: 2
+  like: user_research
+  names: []
+  any:
+    - '\b(?:gather|collect|captur|relay|shar|channel|translat|synthesi[sz]|communicat|report|bring|feed|document|act)\w*\s+(?:[\w-]+\W+){0,3}(?:customer|client|guest|user|market|field)\s+(?:feedback|insights?)\b'
+    - '\bvoice of (?:the )?(?:customer|user)\b'
+    - '\b(?:customer|client|guest|user)\s+feedback\s+(?:[\w-]+\W+){0,4}(?:to|into)\s+(?:[\w-]+\W+){0,3}(?:product|engineering|management|team|improve\w*|action\w*|roadmap)\b'
+    - '\bfeedback\s+from\s+(?:our\s+)?(?:customers|clients|guests|users)\b'
+    - '\b(?:advocate|advocat\w+)\s+(?:for|on behalf of)\s+(?:the\s+|our\s+)?(?:customers?|clients?|users?)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:models?|analytics|visuali[sz]ations?)\b'
+    - '\b(?:feedback loops? in control|we give feedback)\b'
+  hits:
+    - 'Share customer feedback with the product team'
+    - 'Act as the voice of the customer internally'
+    - 'Collect feedback from guests and suggest improvements'
+    - 'Advocate for customers when priorities are set'
+  misses:
+    - 'You will get regular feedback from your manager'
+    - 'Customer facing teams share an office'
+    - 'Give feedback on technical designs'
+
+- id: exp_good_customer_scores
+  ask: 'gotten a good rating, review or survey score from a customer'
+  short: 'Earned a good customer rating or review'
+  prompts:
+    - 'Where did the score or review come from?'
+    - 'What was the number, or what did it say?'
+    - 'What did you do to earn it?'
+  tags: [customer-satisfaction, csat, nps, service-quality]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:customer|client|guest|member|patient)\s+satisfaction\s+(?:\w+\s+){0,1}(?:scores?|ratings?|targets?|goals?|metrics|surveys?|levels?|results|standards)\b'
+    - '\b(?:csat|nps|net promoter)\b'
+    - '\b(?:ensur|maintain|achiev|improv|increas|driv|deliver|maximi[sz]|commit\w*|focus\w*)\w*\s+(?:to\s+|on\s+)?(?:[\w-]+\W+){0,4}(?:customer|client|guest|member)\s+satisfaction\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:sql|dashboards?|pipelines?|we have|our nps|of \d+)\b'
+    - '\bmislead\w*|\bmeans?\b'
+  hits:
+    - 'Maintain high customer satisfaction scores'
+    - 'Track record of strong CSAT results'
+    - 'Ensure guest satisfaction during every stay'
+    - 'Meet targets for response time and NPS'
+  misses:
+    - 'We have an NPS of 72 and growing'
+    - 'Build dashboards showing customer satisfaction metrics'
+    - 'Employee satisfaction is measured every year'
+
+- id: exp_worked_in_homes_or_sites
+  ask: 'done a job inside a customer''s home or workplace'
+  short: 'Worked in customers'' homes or workplaces'
+  prompts:
+    - 'What were you there to do?'
+    - 'How many visits in a typical day?'
+    - 'What did you do when things weren''t as expected?'
+  tags: [field-service, on-site-service, customer-visits]
+  spark: 2
+  like: site_calls
+  names: []
+  any:
+    - '\b(?:customer|client|resident)s?(?:''s?|’s?)?\s+(?:homes?|sites?|premises|residences?|locations)\b'
+    - '\bfield\s+(?:service|technician)\s+(?:[\w-]+\s+){0,3}(?:experience|role|background|work)\b'
+    - '\b(?:home|site|client|customer|field)\s+visits\b'
+    - '\bin-home\s+(?:service|support|installation|care|appointments?|consultations?|sales)\b'
+    - '\bon-?\s?site\s+(?:with|at)\s+(?:[\w-]+\W+){0,2}(?:customers|clients)\b|\bwith\s+(?:customers|clients)\s+on-?\s?site\b'
+    - '\b(?:years?|experience|background)\s+(?:in|with)\s+(?:[\w-]+\W+){0,2}field service\b(?!\s+(?:software|management|customers))'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:website|web site|site reliability|visits to our (?:web)?site|work from home|hosted|deployed)\b'
+  hits:
+    - 'Travel to customer sites to install equipment'
+    - 'Field service experience with HVAC or appliances'
+    - 'Carry out home visits across the region'
+    - 'Provide in-home installation and training'
+  misses:
+    - 'Software is deployed at customer sites through our cloud'
+    - 'Work from home two days a week'
+    - 'Increase client website visits through SEO'
+
+- id: exp_trained_someone_new
+  ask: 'trained someone new to do a job'
+  short: 'Trained someone new on the job'
+  prompts:
+    - 'Who did you train, and on what?'
+    - 'How did you teach it?'
+    - 'How long until they didn''t need you?'
+  tags: [training, onboarding, staff-development]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:train|onboard)(?:s|ing)?\s+(?:[\w-]+\W+){0,4}(?:new\s+(?:\w+\s+)?(?:hires?|employees?|staff|members?|starters?|associates?|joiners?|colleagues)|team members|employees|staff|associates|colleagues|coworkers|co-workers|volunteers|crew|junior \w+)\b'
+    - '\b(?:training|onboarding)\s+(?:and\s+\w+\s+)?(?:of|for)\s+(?:[\w-]+\W+){0,2}(?:new\s+)?(?:hires?|employees?|staff|team members|starters?|associates|colleagues)\b'
+    - '\b(?:staff|employee|new[ -]hire)\s+(?:training|onboarding)\b'
+    - '\b(?:show|teach)(?:s|es|ing)?\s+new\s+(?:[\w-]+\s+)?(?:hires?|staff|employees|starters|colleagues)\b'
+    - '\btrain(?:ed|ing)?\s+others\b'
+    - '\b(?:train|onboard)ed\s+(?:[\w-]+\W+){0,4}(?:new\s+(?:\w+\s+)?(?:people|hires?|employees?|staff|members?)|others|coworkers|teammates)\b'
+    - '\b(?:as|been)\s+(?:an?\s+|the\s+)?(?:[\w-]+\s+)?(?:(?:lead|supervisor|mentor)\s+or\s+)?trainer\b'
+    - '\bteach(?:es|ing)?\s+by\s+(?:doing|showing|example)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\bbudgets?\b'
+    - '\b(?:you will be trained|we (?:provide|offer|train)|receive|train(?:ing)? (?:models?|programs? for all)|benefits)\b'
+  hits:
+    - 'Train new team members on store procedures'
+    - 'Assist with the onboarding of new employees'
+    - 'Experience training others in a workplace setting'
+    - 'Deliver new hire training each month'
+  misses:
+    - 'We offer paid staff training from day one'
+    - 'Train machine learning models with new data'
+    - 'You will receive onboarding as a new hire'
+
+- id: exp_answered_coworker_questions
+  ask: 'helped a coworker sort out a question about pay or time off'
+  short: 'Helped a coworker with a pay question'
+  prompts:
+    - 'What was the question?'
+    - 'Where did you find the answer?'
+    - 'How did you explain it?'
+  tags: [human-resources, employee-relations, customer-service]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:answer|respond|resolv|address|assist|handl|support|field|help)\w*\s+(?:[\w-]+\W+){0,4}(?:employees?|staff)(?:[''''’]s?)?\s+(?:[\w-]+\W+){0,3}(?:questions?|inquir\w+|concerns|issues|requests)\b'
+    - '\bemployee[''''’]?s?[''''’]?s?\s+(?:pay)?checks?\s+(?:is|are)\s+(?:wrong|late|short)\b'
+    - '\b(?:first|main|primary)\s+(?:point\s+of\s+)?contact\s+for\s+(?:[\w-]+\s+)?(?:employees|staff)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:it support|technical|laptop|software)\b'
+  hits:
+    - 'Answer employee questions about payroll and leave'
+    - 'Respond to staff inquiries within a day'
+    - 'Be the first contact for employees with payroll questions'
+    - 'First point of contact for employees'
+  misses:
+    - 'Resolve software issues for staff'
+    - 'Benefits for every employee'
+    - 'Employee stock purchase plan'
+
+- id: exp_helped_someone_improve
+  ask: 'helped someone get steadily better at something over weeks or months'
+  short: 'Coached someone who got better over time'
+  prompts:
+    - 'Who was it, and what were they working on?'
+    - 'What did you do each week?'
+    - 'What could they do at the end?'
+  tags: [mentoring, coaching, people-development]
+  spark: 2
+  like: feedback
+  names: []
+  any:
+    - '\b(?:mentor|coach)(?:s|ing|ed)?\s+(?:and\s+\w+\s+|or\s+\w+\s+)?(?:[\w-]+\W+){0,4}(?:engineers?|developers?|analysts?|staff|employees?|team members?|members|others|colleagues|interns?|peers|people|associates|teammates|reports|students|juniors?|representatives|agents|designers?|scientists?|individuals)\b'
+    - '\b(?:experience|passion|skills?|enjoy|ability|willing\w*)(?:\W+\w+){0,4}\W+(?:mentor(?:ing|ship)?|coaching)\b(?!\s+from)'
+    - '\b(?:provid|offer|giv)\w*\s+(?:[\w-]+\W+){0,3}(?:mentorship|mentoring|coaching)\s+(?:and\s+\w+\s+)?(?:to|for)\b'
+    - '\b(?:develop|grow)(?:s|ing)?\s+(?:the\s+)?(?:junior|talent|people|direct reports|team members)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:you will be mentored|receive|mentorship from|we (?:offer|provide)|a mentor|your mentor|benefits|sports?|athlet\w*|youth|children)\b'
+  hits:
+    - 'Mentor junior engineers through pairing and reviews'
+    - 'Experience coaching sales representatives'
+    - 'Provide mentorship to interns each summer'
+    - 'You enjoy developing people and sharing what you know'
+  misses:
+    - 'You will receive mentorship from senior staff'
+    - 'We offer coaching for all employees as a benefit'
+    - 'You will have a mentor among your colleagues'
+
+- id: exp_taught_a_class
+  ask: 'stood in front of a class and taught a lesson'
+  short: 'Taught a lesson to a class'
+  prompts:
+    - 'Who was in the class, and what was the subject?'
+    - 'How did you plan it?'
+    - 'How could you tell they had learned it?'
+  tags: [teaching, instruction, lesson-planning]
+  spark: 2
+  like: audience
+  names: []
+  any:
+    - '\bteaching\s+(?:[\w-]+\s+){0,2}(?:experience|background|assistant experience|skills|role)\b'
+    - '\b(?:experience|passion|background)\s+(?:in|for|with|of)?\s*(?:[\w-]+\W+){0,3}(?:teaching|classroom instruction)\b'
+    - '\b(?:plan|prepar|deliver|creat|develop|write|design)\w*\s+(?:[\w-]+\W+){0,4}(?:lessons?|lesson plans?|curricul(?:um|a)|coursework|classes)\b'
+    - '\bteach(?:es|ing)?\s+(?:[\w-]+\W+){0,5}(?:courses?|class(?:es)?|students|lessons|children|adults|learners|pupils|undergraduates?)\b'
+    - '\b(?:classroom|adult education|instructor)\s+(?:[\w-]+\s+){0,1}experience\b'
+    - '\bhold(?:s|ing)?\s+(?:the\s+)?attention\s+of\b'
+    - '\b(?:former|previous|ex-?)\s*(?:teacher|instructor|educator)s?\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:interfaces|object-oriented|modules)\b|c#'
+    - '\b(?:java|python|lessons learned|css|c\+\+|equivalent|teaching hospital)\b'
+  hits:
+    - 'Prior teaching experience at any level'
+    - 'Prepare engaging lesson plans for grades 6 to 8'
+    - 'Teach introductory courses to adult learners'
+    - 'Classroom experience with diverse learners'
+  misses:
+    - 'Relevant coursework in biology or equivalent'
+    - 'Write lessons learned after each incident'
+    - 'Design Python classes and modules'
+
+- id: exp_tutored_someone
+  ask: 'helped someone with a class or test they were struggling with'
+  short: 'Tutored someone in a hard class'
+  prompts:
+    - 'What subject, and who was it?'
+    - 'What did you do differently from their teacher?'
+    - 'How did they do afterwards?'
+  tags: [tutoring, one-on-one-instruction, education]
+  spark: 3
+  names: []
+  any:
+    - '\btutor(?:ing|s|ed)?\b'
+    - '\b(?:one[ -]on[ -]one|1:1|small[ -]group|individual(?:ized)?)\s+(?:[\w-]+\W+){0,2}(?:instruction|teaching|lessons|academic support|tuition)\b'
+    - '\b(?:help|support|assist)\w*\s+(?:[\w-]+\W+){0,3}(?:students?|learners?|pupils?)\s+(?:[\w-]+\W+){0,5}(?:homework|assignments|coursework|subjects?|reading|math|exams?|academic\w*|concepts?)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:tuition reimbursement|tutorials?|free tutoring|ai tutor|tutoring (?:platform|company|app|software))\b'
+  hits:
+    - 'Tutoring experience in math or science'
+    - 'Provide one-on-one instruction to struggling readers'
+    - 'Help students with homework and exam preparation'
+    - 'Must have tutored high school or college students'
+  misses:
+    - 'Write tutorials and sample code for developers'
+    - 'We are building the AI tutor every student deserves'
+    - 'Tuition reimbursement and small group benefits'
+
+- id: exp_ran_a_workshop
+  ask: 'led a group through a workshop, a training or a discussion'
+  short: 'Ran a workshop for a group'
+  prompts:
+    - 'What was it about, and how many came?'
+    - 'What did you have people do?'
+    - 'What did they say or do after?'
+  tags: [facilitation, workshops, training-delivery]
+  spark: 2
+  like: audience
+  names: []
+  any:
+    - '\b(?:facilitat|run|lead|deliver|host|conduct|present|teach|organi[sz])\w*\s+(?:[\w-]+\W+){0,5}(?:workshops?|training sessions?|trainings?|webinars?|seminars?|group sessions?|group discussions)\b'
+    - '\b(?:workshop|group|training|meeting)\s+facilitat\w+\b'
+    - '\b(?:facilitation|training delivery)\s+(?:skills?|experience)\b'
+    - '\bstrong facilitat(?:or|ion)\b'
+    - '\bfacilitat\w*\s+(?:an?\s+|small\s+|large\s+)?(?:[\w-]+\s+)?groups?\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:attend|complete|participate in|mandatory|training runs?|model training|distributed training|leading (?:ai|provider)|run(?:ning)? training (?:jobs|workloads))\b'
+    - '\bfacilitat\w*\s+group (?:insurance|benefits)'
+  hits:
+    - 'Facilitate workshops with clients and partners'
+    - 'Excellent facilitation skills'
+    - 'Deliver training sessions to staff at all levels'
+    - 'Host monthly webinars for new customers'
+  misses:
+    - 'Complete mandatory training sessions each year'
+    - 'Run distributed training jobs on GPU clusters'
+    - 'Attend and present findings from industry seminars'
+
+- id: exp_explained_it_simply
+  ask: 'explained something complicated in words a beginner could follow'
+  short: 'Explained something complicated in plain words'
+  prompts:
+    - 'What was it, and who needed to understand it?'
+    - 'What comparison or picture did you use?'
+    - 'What could they do once they understood?'
+  tags: [communication, plain-language, technical-communication]
+  spark: 3
+  like: explaining
+  names: []
+  any:
+    - '\b(?:explain|communicat|translat|present|convey|articulat|break\w*|distil|simplif|describ)\w*\s+(?:[\w-]+\W+){0,6}(?:technical|complex|complicated|scientific|analytical|difficult)\s+(?:[\w-]+\W+){0,4}(?:concepts?|information|ideas?|topics?|findings|issues|details|data|subjects?|material|terms|matters|results|insights|problems)\b'
+    - '\b(?:non|less)-?\s?technical\s+(?:[\w-]+\W+){0,3}(?:audiences?|stakeholders?|people|users?|colleagues|partners|teams?|customers|clients|staff|members|readers|leaders)\b'
+    - '\bplain\s+(?:language|english)\b'
+    - '\btechnical\s+communication\s+skills\b'
+    - '\bexplain(?:s|ed|ing)?\s+(?:[\w-]+\W+){1,9}?(?:to|for)\s+(?:an?|the|someone|somebody|people|anyone|others|customers|clients|patients|new|staff)\b'
+    - '\b(?:reading|grade)[ -]level\b|\bfirst language (?:isn|is not)|\b(?:in|using)\s+(?:plain|ordinary|simple|everyday)\s+(?:words|terms|english|language)\b|\bwithout\s+(?:acronyms|jargon|talking down)\b'
+    - '\bwell enough to (?:teach|explain)\b'
+    - '\bexplain(?:s|ing)?\s+to\s+(?:an?|the)\b'
+    - '\bexplaining\s+(?:something|things)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:pull requests?|tickets)\b'
+    - '\b(?:data structures|microservices|make complex data (?:easy|simple)|our (?:platform|product))\b'
+    - '\b(?:margin of|error handling)\b'
+    - '\bsenior\b'
+  hits:
+    - 'Able to explain complex concepts in simple terms'
+    - 'Communicate findings to non-technical stakeholders'
+    - 'Translate technical information for customers'
+    - 'You can put tax rules into plain English'
+  misses:
+    - 'Our platform makes complex data simple'
+    - 'Write technical specifications for internal use'
+    - 'Communicate with technical teams daily'
+
+- id: exp_boiled_it_down
+  ask: 'boiled something long and messy down to a few clear points'
+  short: 'Boiled a long mess down to clear points'
+  prompts:
+    - 'What was it, a call, a meeting, a document?'
+    - 'What did you leave out?'
+    - 'Who used your version?'
+  tags: [communication, synthesis, active-listening]
+  spark: 2
+  like: explaining
+  names: []
+  any:
+    - '\bsummari[sz](?:e|es|ing)\b|\b(?:good|clear|concise|short)\s+(?:[\w-]+\s+)?summar(?:y|ies)\b|\bboil(?:s|ing)?\s+(?:it\s+|[\w-]+\s+){0,4}down\b'
+    - '\b(?:distil|synthesi[sz]|condens)\w*\s+(?:[\w-]+\W+){0,6}(?:information|ideas|findings|research|data|feedback|inputs?|notes|insights|documents|interviews|messages?|points|summar\w+)\b'
+    - '\brambling\b|\bmessy\s+(?:calls?|meetings?|conversations?|notes)\b|\btake\w*\s+(?:clear|good|detailed|accurate)\s+notes\b'
+    - '\bnotes\s+while\s+(?:[\w-]+\s+){0,3}(?:talk|speak|listen)\w*\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:synthesi[sz]\w* (?:peptides?|compounds?|molecules|dna|rna)|vapou?r|summary plan)\b'
+  hits:
+    - 'Summarize long calls for the rest of the group'
+    - 'Synthesize research into clear findings'
+    - 'Distill complex information into key points'
+    - 'Take clear notes during client calls'
+  misses:
+    - 'Synthesize compounds and collect data'
+    - 'See the summary plan document for details'
+    - 'Condenser and boiler maintenance'
+
+- id: exp_spoke_to_a_crowd
+  ask: 'stood up and talked to a room full of people'
+  short: 'Gave a talk to a room of people'
+  prompts:
+    - 'What was it about, and how many were there?'
+    - 'How did you prepare?'
+    - 'What happened in the room or afterwards?'
+  tags: [public-speaking, presentations, communication]
+  spark: 2
+  like: audience
+  names: []
+  any:
+    - '\bpublic\s+speak\w+'
+    - '\bpresentation(?:al)?\s+(?:and\s+\w+\s+)?(?:skills?|abilities|experience)\b'
+    - '\b(?:giv|deliver|mak|creat|prepar|lead)\w*\s+(?:[\w-]+\W+){0,4}(?:presentations?|talks|speeches|briefings)\b'
+    - '\b(?:verbal|written|communication|speaking|interpersonal)(?:\W+\w+){0,4}\W+(?:and|&)\s+presentation\b'
+    - '\b(?:comfortable|confident|experience|ability to|able to|skilled)(?:\W+\w+){0,3}\W+(?:present(?:ing)?|speak(?:ing)?)\s+(?:to|in front of|at)\s+(?:[\w-]+\W+){0,3}(?:groups?|audiences?|crowds?|conferences?|large|people)\b'
+    - '\b(?:speak|speaking|present|presents|presenting|talk|talking)\s+(?:to|in front of)\s+(?:an?\s+)?(?:[\w-]+\s+){0,2}(?:rooms?|groups?|crowds?|audiences?|class(?:es)?)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:executives?|c-suite|c-level|senior leadership|board|presentation layer|bring your)\b'
+  hits:
+    - 'Comfortable with public speaking'
+    - 'Strong presentation skills'
+    - 'Deliver presentations to community groups'
+    - 'Confident presenting to large audiences'
+  misses:
+    - 'Work on the presentation layer of our web app'
+    - 'Present a valid ID on your first day'
+    - 'Our founders speak at conferences worldwide'
+
+- id: exp_presented_to_bosses
+  ask: 'presented your work to senior managers or executives'
+  short: 'Presented my work to senior leaders'
+  prompts:
+    - 'Who was in the room?'
+    - 'What did you want them to decide or know?'
+    - 'What did they do with it?'
+  tags: [executive-communication, presentations, leadership]
+  spark: 2
+  like: audience
+  names: []
+  any:
+    - '\b(?:present|communicat|report|brief|influenc|advis|interact|engag)\w*\s+(?:[\w-]+\W+){0,8}(?:executives?|c-suite|c-level|senior leadership|senior leaders|senior stakeholders|senior management|board of directors|executive (?:team|leadership|audiences?|stakeholders?)|upper management)\b'
+    - '\b(?:executive|c-level|c-suite|board)[ -](?:level\s+)?(?:presentations?|communications?|presence|briefings?|audiences?)\b'
+    - '\b(?:present|explain|report|brief)\w*\s+(?:[\w-]+\W+){0,4}(?:to|for)\s+(?:[\w-]+\s+)?(?:senior managers?|senior leaders?|somebody senior|someone senior|directors|a superintendent|executives?)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:reports? (?:directly )?to (?:the|our)|reporting (?:directly )?to|executive assistant)\b'
+  hits:
+    - 'Present findings to senior leadership'
+    - 'Executive presence and clear communication'
+    - 'Experience preparing board presentations'
+    - 'Communicate risks clearly to executives'
+  misses:
+    - 'This role reports to the senior management team'
+    - 'Our executives come from leading banks'
+    - 'Reporting to the board of directors secretary'
+
+- id: exp_talked_to_all_levels
+  ask: 'talked as easily with the newest person as with the big boss'
+  short: 'Talked easily with newcomers and bosses'
+  prompts:
+    - 'Who did you deal with, from top to bottom?'
+    - 'What did you change about how you spoke?'
+    - 'When did that make a difference?'
+  tags: [communication, interpersonal, collaboration]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:all|every|multiple|various|different)\s+levels?\s+(?:of|within|in|across)\s+(?:the\s+|an\s+|our\s+)?(?:[\w-]+\s+)?(?:organi[sz]ation|company|management|staff|employees|leadership|business|seniority|people)\b|\b(?:people|staff|employees|colleagues|individuals|personnel)\s+at\s+(?:all|every)\s+levels?\b'
+    - '\b(?:floor|field|dock|shop)\s+and\s+(?:[\w-]+\s+){0,5}(?:directors|executives|boardroom|board room|leadership|office)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:hiring|openings|benefits)\b'
+  hits:
+    - 'Communicate with people at all levels'
+    - 'Work with all levels of management'
+    - 'Interact with every level of the organization'
+    - 'Comfortable on the shop floor and in the boardroom'
+  misses:
+    - 'We are hiring at all levels of the organization'
+    - 'Build multiple levels in our game'
+    - 'Monitor noise levels in the shop'
+
+- id: exp_ran_a_meeting
+  ask: 'run a meeting that ended with clear next steps'
+  short: 'Ran a meeting with clear next steps'
+  prompts:
+    - 'Who was there, and what was it for?'
+    - 'How did you keep it moving?'
+    - 'What got decided?'
+  tags: [facilitation, coordination, leadership]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:run|lead|chair|facilitat|host|conduct)(?:s|ning|ing|e|es)?\s+(?:[\w-]+\W+){0,5}(?:meetings?|stand-?ups?|huddles?|check-?ins|retrospectives?|status calls|kick-?offs?)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:lead time|leads? to|attend)\b'
+  hits:
+    - 'Lead weekly project meetings with vendors'
+    - 'Run daily standups for the crew'
+    - 'Facilitate kickoff meetings with new clients'
+    - 'Chair monthly tenant meetings'
+  misses:
+    - 'Attend team meetings as needed'
+    - 'Our leadership hosts all-hands talks'
+    - 'Schedule meetings and book travel'
+
+- id: exp_led_a_team
+  ask: 'been responsible for other people''s work, not just your own'
+  short: 'Was responsible for other people''s work'
+  prompts:
+    - 'How many people, doing what?'
+    - 'What did you decide for them?'
+    - 'What did the group get done?'
+  tags: [team-leadership, supervision, people-management]
+  spark: 2
+  like: leading
+  names: []
+  any:
+    - '\b(?:manag(?:e|es|ing)|supervis(?:e|es|ing)|leads?|leading|oversee(?:s|ing)?|directs|directing|direct(?=\s+(?:a|an|the)\b))\W+(?:(?!with\b|sales\b|across\b|for\b|from\b|between\b|by\b|to\b|in\b|on\b|the\s+way)[\w-]+\W+){0,5}(?:teams?|staff|crews?|employees|direct reports|people|associates|personnel|technicians|engineers|workers)\b'
+    - '\b(?:supervisory|people[ -]management|team[ -]management|team[ -]lead(?:er(?:ship)?)?|people[ -]leadership|staff management|line management)\s+(?:[\w-]+\s+){0,2}(?:experience|skills|background|role)\b'
+    - '(?:^|\b(?:prior|previous|proven|some|and|or|years?|store|restaurant|retail)\W+(?:of\s+)?)management\s+experience\b'
+    - '\bexperience\s+(?:in|with|as)\s+(?:an?\s+)?(?:[\w-]+\s+){0,2}(?:supervis\w+|people management|team lead\w*|team leadership|line management)\b'
+    - '\b(?:as|in|been)\s+(?:an?\s+|the\s+)?(?:[\w-]+\s+)?(?:lead|supervisor|team leader|foreman|crew chief|assistant manager)\b(?!\s+(?:gen|poison|time|engineer|developer|designer))'
+    - '\b(?:lead|supervisor|supervisory|management)\s+(?:or\s+\w+\s+)?(?:roles?|duties|positions?|responsibilities)\b'
+    - '\b(?:store|assistant|restaurant|hotel|office|branch|retail store)\s+(?:or\s+\w+\s+)?management\b'
+    - '\bmanaged\s+people\b'
+    - '(?<!thought )\bleadership\s+experience\b|\bexperience\s+(?:in|with)\s+(?:[\w-]+\s+){0,2}leadership\b(?!\s+(?:team|development|program))'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:engineering leads|leads and|lead generation|deadlines|by example)\b'
+    - '\b(?:leadership team|pipeline|classroom|community|reports? to|work(?:ing)? with|collaborat\w*|join|leading (?:ai|provider|company|companies|global|technology|firm)|industry-leading|(?:project|product|time|program|data|change|account|risk|event|relationship|inventory|stakeholder|configuration|database|property|self|money|wealth|vendor|task|supply chain|process|document|content|facilit\w+|hiring) manage\w*|directly with|direct(?:ly)? (?:support|help)|volunteers?|shift|without authority)\b'
+    - '\b(?:rest assured|management (?:system|software|platform)s?|assistant to)\b'
+  hits:
+    - 'Supervise a team of five technicians'
+    - 'Previous supervisory experience required'
+    - 'Two years of people management experience'
+    - 'Lead and motivate staff across two sites'
+  misses:
+    - 'Join a leading team of engineers in fintech'
+    - 'Project management experience with cross-functional teams'
+    - 'You report to the engineering manager and support staff'
+
+- id: exp_let_go_of_a_task
+  ask: 'handed over a job you wanted to do yourself, and let them do it'
+  short: 'Delegated a job and let go'
+  prompts:
+    - 'What was the job, and who got it?'
+    - 'Why was it hard to hand over?'
+    - 'How did they do?'
+  tags: [delegation, people-management, leadership]
+  spark: 2
+  like: leading
+  names: []
+  any:
+    - '\bdelegat(?:e|es|ing|ion)\b'
+    - '\b(?:assign|allocat|distribut)\w*\s+(?:[\w-]+\W+){0,3}(?:work|tasks|jobs|duties)\s+(?:to|among|across|between)\s+(?:[\w-]+\s+){0,3}(?:staff|team|crew|employees|people|technicians|members|associates)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:access|oauth|permissions?|authority matrix|visiting delegations?|event delegation|javascript|admin)\b'
+  hits:
+    - 'Able to delegate and follow up'
+    - 'Assign tasks to crew members each morning'
+    - 'Strong delegation skills'
+    - 'Distribute work across the team fairly'
+  misses:
+    - 'Use event delegation in JavaScript'
+    - 'Configure delegated admin access'
+    - 'Assign IP addresses to devices'
+
+- id: exp_ran_a_shift
+  ask: 'been the one in charge of a shift'
+  short: 'Was in charge of a shift'
+  prompts:
+    - 'Where, and how many people were on?'
+    - 'What did you decide during it?'
+    - 'What did you handle when it got busy?'
+  tags: [shift-lead, supervision, operations]
+  spark: 2
+  like: leading
+  names: []
+  any:
+    - '\bshift\s+(?:lead(?:er)?s?|supervis\w+|manager|management|captain)\b'
+    - '\b(?:lead|run|manag|supervis|oversee|direct|coordinat)\w*\s+(?:[\w-]+\W+){0,3}(?:shifts?|daily floor operations|sales floor|dining room floor)\b'
+    - '\b(?:in charge of|responsible for)\s+(?:[\w-]+\W+){0,2}shifts?\b'
+    - '\b(?:floor|duty)\s+(?:supervis\w+|manager|lead)\s+(?:\w+\s+)?(?:experience|role|background)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:report\w* to|paradigm|night shift bonus|shift-left|shift left|shift in|shift scheduling software|assigned by|direction of)\b'
+  hits:
+    - 'Shift lead experience in food service'
+    - 'Run evening shifts without a manager present'
+    - 'Oversee the sales floor during peak hours'
+    - 'Floor supervisor experience in a hotel'
+  misses:
+    - 'Lead the shift in how banks use data'
+    - 'Report to the shift supervisor at the start of work'
+    - 'Rotating shifts with overtime available'
+
+- id: exp_led_when_nobody_did
+  ask: 'been the one who took over when nobody was in charge'
+  short: 'Took over when nobody was in charge'
+  prompts:
+    - 'What was happening, and why was nobody leading?'
+    - 'What did you do first?'
+    - 'How did it turn out?'
+  tags: [leadership, initiative, ownership]
+  spark: 3
+  like: initiative
+  names: []
+  any:
+    - '\b(?:demonstrat|prov|show|display|exhibit)\w*\s+(?:[\w-]+\W+){0,3}leadership\b'
+    - '\b(?:strong|excellent|natural|proven|informal|effective|good)\s+(?:[\w-]+\W+){0,2}(?:leadership\s+(?:skills?|abilit\w+|qualities|potential)|leader\b(?!s?\s+in\b))'
+    - '\bleadership\s+(?:skills?|abilit\w+|qualities|potential)\b'
+    - '\blead(?:s|ing)?\s+by\s+example\b'
+    - '\b(?:take|takes|taking)\s+(?:charge|the lead)\b|\btook\s+charge\b|\bthe one in charge when\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:thought leadership|(?:people|team|senior|supervis\w+)[ -]leadership|leadership (?:team|development program)|take charge of|charge (?:a )?batter)\b'
+  hits:
+    - 'Demonstrated leadership in work, school or community'
+    - 'Strong leadership skills'
+    - 'You take charge when needed and lead by example'
+    - 'Leadership potential matters more than titles'
+  misses:
+    - 'Our leadership team has decades of experience'
+    - 'Produce thought leadership showing our expertise'
+    - 'We are a proven leader in cloud security'
+
+- id: exp_started_it_unasked
+  ask: 'seen something that needed doing and done it before anyone asked'
+  short: 'Did what needed doing before being asked'
+  prompts:
+    - 'What did you notice?'
+    - 'What did you do about it?'
+    - 'Who noticed, and what happened after?'
+  tags: [initiative, ownership, self-direction]
+  spark: 3
+  like: initiative
+  names: []
+  any:
+    - '\bself-?\s?(?:starters?|starting|motivated|directed|driven)\b'
+    - '\b(?:take|takes|taking|show|shows|showing|demonstrat\w*|strong|sense of|own|personal)\s+(?:[\w-]+\s+){0,3}initiative\b(?!\s+to\s+(?:reduce|launch))'
+    - '\bproactive(?:ly)?\b|\bbias\s+(?:for|toward|towards|to)\s+action\b'
+    - '\b(?:without\s+being\s+(?:asked|told|prompted|chased|reminded)|before\s+(?:anyone|anybody|someone|you''?re?)\s+(?:asks?|asked)|anticipat\w+\s+(?:[\w-]+\s+){0,3}(?:needs?|meeting)|nobody\s+(?:will\s+)?(?:remind|ask|told)\w*)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:self-driven (?:car|vehicle)s?|proactive monitoring|customer needs)\b'
+  hits:
+    - 'A self-starter who sees what needs doing'
+    - 'You take initiative'
+    - 'Proactive and organized'
+    - 'Gets things done without being asked'
+  misses:
+    - 'We are proactive about employee wellbeing'
+    - 'Develop self-driven vehicles'
+    - 'Lead the initiative to launch in Texas'
+
+- id: exp_got_people_on_board
+  ask: 'got people to go along with your idea when you weren''t their boss'
+  short: 'Won people over without being their boss'
+  prompts:
+    - 'What did you want them to do?'
+    - 'Why didn''t they want to at first?'
+    - 'What changed their minds?'
+  tags: [influence, persuasion, stakeholder-management]
+  spark: 3
+  names: []
+  any:
+    - '\binfluenc(?:e|es|ing)\s+(?:[\w-]+\W+){0,6}(?:without\s+(?:\w+\s+)?authority|stakeholders?|others|decisions?|decision[ -]makers?|peers|teams?|partners|leaders|outcomes)\b'
+    - '\bwithout\s+(?:direct|formal|positional)?\s*authority\b'
+    - '\b(?:persua(?:de|sion|sive)|influencing)\s+(?:[\w-]+\W+){0,2}(?:skills?|communicat\w+|others|people|stakeholders|abilit\w+)\b'
+    - '\b(?:gain|build|get|driv|creat|secur|win)\w*\s+(?:[\w-]+\W+){0,3}(?:buy-in|consensus|alignment)\b'
+    - '\bw[io]n(?:s|ning)?\s+(?:[\w-]+\s+){0,3}over\b'
+    - '\bpersuasive\b'
+    - '\b(?:no|little|zero)\s+(?:\w+\s+)?authority\s+over\b'
+    - '\b(?:skeptical|sceptical|reluctant|resistant)\s+(?:people|colleagues|staff|users|teams?|stakeholders|customers|coworkers)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:influencer|blockchain|raft|consensus (?:algorithm|protocol)s?|authority to (?:work|operate))\b'
+  hits:
+    - 'Influence stakeholders without direct authority'
+    - 'Strong persuasion skills and a confident manner'
+    - 'Able to build consensus among people with strong views'
+    - 'Gain buy-in for new ways of working'
+  misses:
+    - 'Build influencer campaigns with partners'
+    - 'Implement consensus protocols such as Raft'
+    - 'You cannot begin without authority to work'
+
+- id: exp_joined_two_groups
+  ask: 'worked with a department that wanted something different from yours'
+  short: 'Worked with a department that wanted something else'
+  prompts:
+    - 'Which groups, and what did each want?'
+    - 'How did you get to one plan?'
+    - 'What came out of it?'
+  tags: [cross-functional, collaboration, stakeholder-management]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:collaborat|work|partner|coordinat|liais|cooperat|communicat|experience|lead|align)\w*\s+(?:[\w-]+\W+){0,6}(?:cross-?\s?functional(?:ly)?|cross-?\s?team|cross-?\s?departmental(?:ly)?|other departments|multiple departments|different departments|across (?:teams|departments|functions))\b'
+    - '\bcross-?\s?(?:functional|departmental|team)\s+(?:[\w-]+\s+){0,2}(?:collaborat\w+|communication|coordination|experience|partnership\w*|work|projects?)\b'
+    - '\b(?:competing|conflicting|differing|different)\s+(?:stakeholder\s+)?(?:priorities|interests|viewpoints|agendas)\s+(?:of|among|across|between|from)\b'
+    - '\bstakeholder\s+(?:management|engagement|relations?hips?|communication)\b'
+    - '\b(?:manag|engag|align|coordinat|collaborat|work|partner)\w*\s+(?:[\w-]+\W+){0,4}(?:internal|external|key|multiple|various|business)\s+(?:and\s+\w+\s+)?(?:stakeholders|partners)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:we are a cross-functional|influenc\w*|join a)\b'
+  hits:
+    - 'Collaborate with cross-functional teams to launch features'
+    - 'Coordinate with other departments to solve shared problems'
+    - 'Proven stakeholder management skills'
+    - 'Partner with internal and external stakeholders'
+  misses:
+    - 'Join a small cross-functional squad with great perks'
+    - 'Balance different priorities during your day'
+    - 'Our stakeholders include pension funds and banks'
+
+- id: exp_settled_a_dispute
+  ask: 'helped two people who weren''t getting along work it out'
+  short: 'Helped two people work out a conflict'
+  prompts:
+    - 'Who was it, and what was it about?'
+    - 'What did you say to each side?'
+    - 'How did they work together after?'
+    - 'Leave out names and anything private.'
+  tags: [conflict-resolution, mediation, interpersonal]
+  spark: 3
+  like: conflict
+  names: []
+  any:
+    - '\bconflict[ -](?:resolution|management|mediation)\b'
+    - '\b(?:resolv|handl|manag|mediat|navigat|address|settl|defus)\w*\s+(?:[\w-]+\W+){0,3}(?:conflicts?|disputes?|disagreements?)\b'
+    - '\bmediat(?:e|es|ing|ion|or)\s+(?:[\w-]+\W+){0,3}(?:skills?|experience|between|conflicts?|disputes?|parties)\b'
+    - '\b(?:two|both)\s+(?:[\w-]+\s+){0,2}(?:want|disagree|argue|are fighting)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\bresource\b'
+    - '\b(?:merge|git|scheduling conflicts?|calendar|version|dependency|conflicts? of interest|armed|legal|litigation|billing|payment|chargeback|contract|invoice|labou?r)\b'
+    - '\b(?:systems?|reports?|sources|datasets|records|numbers)\b'
+  hits:
+    - 'Conflict resolution skills'
+    - 'Handle conflicts between staff fairly'
+    - 'Experience mediating between residents and landlords'
+    - 'Able to navigate disagreements respectfully'
+  misses:
+    - 'Resolve merge conflicts in Git'
+    - 'Disclose any conflicts of interest and manage them'
+    - 'Resolve scheduling conflicts for three executives'
+
+- id: exp_difficult_coworker
+  ask: 'worked well with someone other people found difficult'
+  short: 'Worked well with a difficult coworker'
+  prompts:
+    - 'What were you working on together?'
+    - 'What did you do differently?'
+    - 'What did the two of you get done?'
+    - 'Leave out names and anything private.'
+  tags: [interpersonal, collaboration, emotional-intelligence]
+  spark: 2
+  like: conflict
+  names: []
+  any:
+    - '\binterpersonal\s+(?:[\w-]+\s+){0,3}(?:skills?|abilit\w+|savvy)\b|\binterpersonal\s*(?:,|and|&)\s'
+    - '\bget(?:s|ting)?\s+along\s+(?:well\s+)?with\b(?!\s+(?:[\w-]+-year-olds|children|kids))'
+    - '\b(?:variety|range|types?|kinds?|mix|different)\s+(?:of\s+)?(?:people\s+and\s+)?personalit(?:y|ies)\b|\bpeople\s+skills\b|\bemotional(?:ly)?\s+intelligen(?:ce|t)\b'
+    - '\bworking\s+(?:around|alongside|beside)\s+(?:other|different)\s+(?:trades|crews|contractors|departments|people|teams)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+  hits:
+    - 'Strong interpersonal skills'
+    - 'Gets along with people of all personalities'
+    - 'Able to deal with a variety of personalities'
+    - 'People skills matter more than polish'
+  misses:
+    - 'Write an interpreter for a small language'
+    - 'Build a personality quiz app'
+    - 'Our people skills program is free to join'
+
+- id: exp_told_senior_person_no
+  ask: 'told someone their plan wouldn''t work when nodding along was easier'
+  short: 'Spoke up about a plan that wouldn''t work'
+  prompts:
+    - 'What was the plan, and what did you see?'
+    - 'How did you say it?'
+    - 'What happened next?'
+  tags: [candor, critical-thinking, judgment]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:push|pushes|pushing)\s+back\b'
+    - '\b(?:challeng|question)(?:e|es|ing)?\s+(?:[\w-]+\W+){0,3}(?:assumptions?|status quo|(?:the|your|our|existing|their|others|bad|each) ideas|decisions|thinking|conventional wisdom)\b'
+    - '\b(?:speak|speaks|speaking)\s+up\b'
+    - '\b(?:rais|voic)(?:e|es|ing)\s+(?:[\w-]+\W+){0,2}concerns\b'
+    - '\b(?:constructive|respectful|healthy)(?:ly)?\s+(?:challenge|debate|disagree\w*)\b'
+    - '\bdisagree\s+and\s+commit\b'
+    - '\b(?:tell|telling|told|tells)\s+(?:an?|the|your|our|people|clients|customers)\s+(?:[\w-]+\s+){0,4}(?:that\s+)?(?:[\w-]+\s+){0,3}(?:(?:is|are|was|were)\s+(?:wrong|a mistake|a bad idea|not going to work)|will\s+cause|won[''''’]t\s+work)\b'
+    - '\bstop(?:ped|ping)?\s+(?:a|the)\s+(?:release|launch|line|job|shipment|project)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:we (?:challenge|question|are challenging)|retaliation|hotline|push back the)\b'
+  hits:
+    - 'Comfortable pushing back when something doesn''t make sense'
+    - 'You challenge assumptions, including your own'
+    - 'Willing to speak up when you see a problem'
+    - 'Raise concerns early and honestly'
+  misses:
+    - 'We challenge the status quo in insurance'
+    - 'Employees may raise concerns without fear of retaliation'
+    - 'Solve challenging problems with bold ideas'
+
+- id: exp_flagged_it_early
+  ask: 'warned people about a problem early instead of hoping it went away'
+  short: 'Warned people about a problem early'
+  prompts:
+    - 'What did you see coming?'
+    - 'Who did you tell, and when?'
+    - 'What did the early warning save?'
+  tags: [communication, risk-awareness, judgment]
+  spark: 2
+  like: foresight
+  names: []
+  any:
+    - '\b(?:flag|flags|flagging|surface|surfaces|surfacing|raise|raises|raising|report|reports|reporting|communicate|communicates|communicating)\s+(?:[\w-]+\W+){0,3}(?:issues?|problems?|risks?|delays?|blockers?|discrepanc(?:y|ies)|changes?)\s+(?:[\w-]+\s+){0,3}(?:early|promptly|immediately|quickly|before|proactively|to|on the day)\b'
+    - '\b(?:tell|tells|telling|warn|warns|warning)\s+(?:[\w-]+\s+){1,2}early\b|\bproactive(?:ly)?\s+(?:communicat|flag|rais|report)\w*\b|\b(?:flag|surface)s?\s+(?:risks|blockers|issues|problems)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:bug reports?|reports? to (?:the|our)|feature flags?|jira|github)\b'
+  hits:
+    - 'Flag risks early'
+    - 'Report problems to your supervisor promptly'
+    - 'Raises issues before they grow'
+    - 'Proactively communicate delays to customers'
+  misses:
+    - 'Use feature flags to surface issues'
+    - 'Reporting to the head of operations'
+    - 'Raise a family and thrive'
+
+- id: exp_gave_bad_news
+  ask: 'told someone something they didn''t want to hear and stayed on good terms'
+  short: 'Gave unwelcome news and kept the peace'
+  prompts:
+    - 'What was the news, and who heard it?'
+    - 'How did you say it?'
+    - 'How did they take it, and what came next?'
+  tags: [difficult-conversations, empathy, communication]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:difficult|tough|hard|sensitive|crucial|uncomfortable|courageous)\s+(?:and\s+\w+\s+)?(?:conversations?|discussions?|messages|news)\b'
+    - '\b(?:deliver|break|communicat|shar)\w*\s+(?:[\w-]+\W+){0,2}(?:bad|difficult|unwelcome|unfavou?rable)\s+(?:news|decisions?|messages?)\b'
+    - '\b(?:tact|diplomacy)\b|\b(?:tactful(?:ly)?|diplomatic(?:ally)?)\b(?=(?:\W+[\w-]+){0,6}\W+(?:news|conversations?|complaints?|conflicts?|people|customers?|clients?|guests?|patients?|famil(?:y|ies)|parents?|residents?|tenants?|coworkers|stakeholders|situations?)\b)'
+    - '\bsa(?:y|ys|ying|id)\s+[\"“]?no[\"”]?\b(?!\s+(?:code|more))'
+    - '\b(?:hard|tough|difficult)\s+(?:phone\s+)?calls\b(?=.*\b(?:kind\w*|empath\w*|calm\w*|compos\w*|customers?|callers?))|\bkind\w*\s+on\s+hard\s+calls\b'
+    - '\b(?:parts?|things?|news|answers?|updates?|messages?)\s+(?:[\w-]+\s+)?(?:won[''''’]t|don[''''’]t|do not|didn[''''’]t|may not)\s+(?:want|like)\b|\b(?:when|if|even)\s+(?:the\s+)?news\s+is\s+bad\b'
+    - '\bhonest\s+(?:communicat\w+|conversations?)\s+with\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:diplomatic (?:missions?|corps|service|security|immunity)|embass\w*)\b'
+  hits:
+    - 'Able to have difficult conversations with kindness'
+    - 'Handle sensitive discussions with tact'
+    - 'Deliver bad news clearly and early'
+    - 'Diplomacy and good judgment are essential'
+  misses:
+    - 'Protect diplomatic missions abroad'
+    - 'Solve difficult problems in conversational AI'
+    - 'Share company news on social channels'
+
+- id: exp_gave_honest_feedback
+  ask: 'told someone their work wasn''t good enough and helped them fix it'
+  short: 'Gave hard feedback and helped fix it'
+  prompts:
+    - 'What was wrong with the work?'
+    - 'How did you bring it up?'
+    - 'What was different next time?'
+    - 'Leave out names and anything private.'
+  tags: [performance-management, feedback, people-management]
+  spark: 2
+  like: feedback
+  names: []
+  any:
+    - '\b(?:giv|provid|offer|deliver|shar)\w*\s+(?:and\s+receiv\w+\s+)?(?:[\w-]+\W+){0,5}feedback\b'
+    - '\b(?:assess|manag)\w*\s+(?:[\w-]+\W+){0,2}(?:employee|staff|team|team member)s?(?:''s?|’s?)?\s+performance\b'
+    - '\b(?:address|correct)\w*\s+(?:[\w-]+\W+){0,2}(?:performance issues|poor performance|underperformance)\b'
+    - '\b(?:redirect|correct)(?:s|ing)?\s+(?:[\w-]+\s+){0,3}(?:volunteers?|employees?|staff|coworkers?|others|teammates?)\b'
+    - '\bperformance\s+(?:coaching|conversations?)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:pull requests?|designs?|papers|vendors|suppliers)\b'
+    - '\b(?:(?:customer|client|user|guest|market|product)s? feedback|bonus|salary|annual performance reviews? and|we (?:give|provide|offer)|database|query|application|system|you(?:''ll| will) (?:get|receive)|feedback to (?:the )?(?:product|engineering))\b'
+  hits:
+    - 'Hold honest performance conversations'
+    - 'Give clear, constructive feedback to teammates'
+    - 'Address performance issues promptly'
+    - 'Manage team performance day to day'
+  misses:
+    - 'Database performance management and tuning'
+    - 'Salary increases follow annual performance reviews'
+    - 'We provide regular feedback and career support'
+
+- id: exp_performance_review
+  ask: 'written or given someone''s performance review'
+  short: 'Gave someone''s performance review'
+  prompts:
+    - 'How many people did you review, and how often?'
+    - 'What did you do to make it fair?'
+    - 'What changed for someone afterward?'
+    - 'Leave out names and anything private.'
+  tags: [performance-management, people-management]
+  spark: 1
+  like: feedback
+  names: []
+  any:
+    - '\bperformance\s+(?:management|reviews?|appraisals?|evaluations?)\b'
+    - '\b(?:evaluat|review|apprais)\w*\s+(?:[\w-]+\W+){0,2}(?:employee|staff|team|team member)s?(?:''s?|’s?)?\s+performance\b'
+  not:
+    - '\b(?:bonus|salary|raises?|merit|database|query|application|network|website|system)\b'
+  hits:
+    - 'Conduct performance reviews for direct reports'
+    - 'Experience with performance management'
+    - 'Evaluate employee performance each year'
+    - 'Hiring, coaching and performance evaluations'
+  misses:
+    - 'Annual performance reviews and bonus'
+    - 'Database performance management tools'
+    - 'Improve site performance'
+
+- id: exp_hired_someone
+  ask: 'interviewed someone for a job or helped pick who got hired'
+  short: 'Helped choose who got hired'
+  prompts:
+    - 'What was the job?'
+    - 'What did you look for or ask?'
+    - 'How did the person you picked work out?'
+  tags: [hiring, interviewing, recruiting]
+  spark: 2
+  like: hiring
+  names: []
+  any:
+    - '\b(?:hir|recruit|interview)(?:e|es|s|ing)\s*(?:,|and|&|or)?\s+(?:[\w-]+\W+){0,4}(?:staff|employees|team members|candidates|talent|teams?|associates|engineers|personnel|applicants|people|volunteers)\b'
+    - '\b(?:experience|responsib\w+|participat\w*|assist\w*|help\w*|involved|support\w*)\s+(?:for|in|with)?\s*(?:[\w-]+\W+){0,4}(?:hiring|interviewing)\b'
+    - '\b(?:screen|select)(?:s|ing)?\s+(?:[\w-]+\W+){0,3}(?:candidates|applicants|resumes)\b'
+    - '\b(?:hiring|interviewing)\s+(?:\w+\s+){0,1}(?:experience|skills|background)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:we(?:''re| are)?\s+(?:\w+\s+)?hir\w*|we (?:recruit|hire)|is hiring|are hiring|our (?:hiring|recruit\w+|interview)|hiring (?:manager|process|decision)|equal|accommodat\w*|ai tools|selected)\b'
+    - '\binterviewing (?:\w+ )?(?:about|users|customers|experts)|\babout their\b|\bour agency\b'
+  hits:
+    - 'Interview and hire seasonal staff'
+    - 'Experience interviewing applicants'
+    - 'Screen candidates and arrange second interviews'
+    - 'Help with hiring as the group grows'
+  misses:
+    - 'We are hiring engineers for our new office'
+    - 'Contact us if you need support during the hiring process'
+    - 'Only selected candidates will be interviewed by our recruiting staff'
+
+- id: exp_recruited
+  ask: 'found people for a job opening and got them to apply'
+  short: 'Found people for a job opening'
+  prompts:
+    - 'What was the opening?'
+    - 'Where did you look, and how many people did you contact?'
+    - 'Who got hired in the end?'
+  tags: [recruiting, sourcing]
+  spark: 2
+  like: hiring
+  names: []
+  any:
+    - '\brecruit(?:ing|ment)\s+(?:\w+\s+){0,1}(?:experience|background|skills)\b'
+    - '\b(?:experience|background|years?|assist\w*|help\w*|support\w*)\s+(?:for|in|with|of)?\s*(?:[\w-]+\W+){0,4}recruit(?:ing|ment)\b'
+    - '\bsourc(?:e|es|ing)\s+(?:[\w-]+\W+){0,3}(?:candidates|applicants|talent)\b|\b(?:candidate|talent)\s+(?:sourcing|acquisition)\b'
+    - '\brecruit\b(?=\s*(?:,|and\b))'
+  not:
+    - '\b(?:our|the)\s+(?:recruit\w+|talent acquisition)\b'
+    - '\bvolunteers?\b'
+    - '\bparticipants\b'
+  hits:
+    - 'Recruiting experience preferred'
+    - 'Source candidates for open roles'
+    - 'Background in talent acquisition'
+    - 'Recruit, interview and onboard new employees'
+  misses:
+    - 'Our recruiting team will contact you'
+    - 'Recruit volunteers for the food drive'
+    - 'Interview applicants for the front desk'
+
+- id: exp_made_the_schedule
+  ask: 'made the work schedule for other people'
+  short: 'Made the work schedule for others'
+  prompts:
+    - 'How many people, and how often?'
+    - 'How did you handle swaps or no-shows?'
+    - 'What got better?'
+  tags: [staff-scheduling, workforce-planning, supervision]
+  spark: 2
+  like: scheduling
+  names: []
+  any:
+    - '\b(?:creat|mak|prepar|manag|writ|build|develop|coordinat|maintain|plan)\w*\s+(?:[\w-]+\W+){0,3}(?:staff|employee|team|work|crew|shift|volunteer|labou?r|weekly)\s+(?:schedules?|rotas?|rosters?|scheduling)\b'
+    - '\b(?:staff|employee|crew|shift|labou?r|workforce)\s+(?:scheduling|rostering)\b'
+    - '\bschedul(?:e|es|ing)\s+(?:and\s+\w+\s+)?(?:staff|employees|crews?|team members|associates|volunteers|shifts|personnel)\b'
+    - '\b(?:prepar|manag|creat|plan|writ|build)\w*\s+(?:[\w-]+\W+){0,3}(?:rotas?|rosters?)\b'
+    - '\b(?:writ|creat|build|mak|made|prepar)\w*\s+(?:a|the)?\s*schedules?\s+for\s+(?:[\w-]+\s+){0,4}(?:people|staff|employees|team|crews?|volunteers|workers)\b'
+    - '\bschedul(?:e|es|ing)\s+fairly\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\balgorithms?\b'
+    - '\b(?:flexible|software|your own|algorithm|work schedule is|around your)\b'
+  hits:
+    - 'Create weekly staff schedules within budget'
+    - 'Employee scheduling experience'
+    - 'Schedule crews across several job sites'
+    - 'Prepare the rota and arrange cover'
+  misses:
+    - 'We offer a flexible work schedule you can plan around'
+    - 'Build shift scheduling software for hospitals'
+    - 'Schedule meetings and book travel'
+
+- id: exp_lifted_morale
+  ask: 'kept a group going when everyone was tired or fed up'
+  short: 'Kept a tired group going'
+  prompts:
+    - 'What was wearing people down?'
+    - 'What did you do?'
+    - 'How could you tell it helped?'
+  tags: [motivation, morale, team-building]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:motivat|inspir|energi[sz]|encourag|empower)(?:e|es|ing)\s+(?:and\s+\w+\s+)?(?:[\w-]+\W+){0,4}(?:teams?|staff|others|employees|people|colleagues|crew|associates|volunteers|individuals)\b'
+    - '\b(?:team|staff|employee)\s+morale\b'
+    - '\bmorale\b'
+    - '\b(?:foster|creat|build|promot|maintain|cultivat)\w*\s+(?:[\w-]+\W+){0,3}(?:positive|supportive|welcoming|collaborative|inclusive)\s+(?:\w+\s+)?(?:team|work|working|workplace)\s?(?:\w+\s+)?(?:environment|culture|atmosphere|place)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:encourag\w* (?:\w+ ){0,3}to apply|we (?:foster|encourage|empower|inspire|create|are)|our (?:mission|platform|software)|committed to)\b'
+  hits:
+    - 'Motivate a team during busy periods'
+    - 'Keep staff morale high in peak season'
+    - 'Create a positive work environment for the crew'
+    - 'Inspire others through your own example'
+  misses:
+    - 'We encourage people from all groups to apply'
+    - 'Our mission is to empower people through finance'
+    - 'Highly motivated and able to work alone'
+
+- id: exp_pulled_a_teammate_through
+  ask: 'helped a teammate finish their work when yours was already done'
+  short: 'Helped a teammate finish their work'
+  prompts:
+    - 'Who needed the help, and with what?'
+    - 'Why did you step in?'
+    - 'What did it change for the group?'
+  tags: [teamwork, collaboration, reliability]
+  spark: 2
+  names: []
+  any:
+    - '\bteam[ -]?players?\b|\bteam[ -]?work\b|\bteam[ -]oriented\b'
+    - '\b(?:work\w*|collaborat\w*|contribut\w*|function\w*|thriv\w*)\s+(?:[\w-]+\s+){0,3}(?:(?:as|being)\s+(?:a\s+)?(?:part|member)\s+of|in|within|on)\s+an?\s+(?:[\w-]+\s+){0,3}teams?\b(?!\s+(?:that|which))'
+    - '\b(?:help|helps|helping|support|supports|supporting|assist|assisting)\s+(?:[\w-]+\s+){0,2}(?:teammates|coworkers|co-workers|colleagues|fellow \w+)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:microsoft teams|remote team|distributed team|benefits|in a leading)\b'
+  hits:
+    - 'Must be a team player'
+    - 'Works well as part of a team'
+    - 'Excellent teamwork and reliability'
+    - 'Willing to help coworkers during busy hours'
+  misses:
+    - 'We value teamwork'
+    - 'Set up Microsoft Teams for a school'
+    - 'Work in a remote team across the US'
+
+- id: exp_changed_after_criticism
+  ask: 'changed how you work after someone criticized it'
+  short: 'Changed how I work after criticism'
+  prompts:
+    - 'What was the criticism, and from whom?'
+    - 'What did you change?'
+    - 'What was the result?'
+  tags: [growth-mindset, receiving-feedback, coachability]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:receiv|accept|tak|welcom|respond|seek|incorporat|appl|act|open|recepti|embrac|implement)\w*\s+(?:to\s+|on\s+)?(?:[\w-]+\W+){0,4}(?:feedback|criticism)\b'
+    - '\bcoachab(?:le|ility)\b'
+    - '\bgrowth\s+mindset\b'
+    - '\b(?:learn|grow|improve)\s+from\s+(?:[\w-]+\W+){0,2}(?:feedback|mistakes|criticism|failures?)\b'
+    - '\b(?:handl|us)(?:e|es|ing)\s+(?:[\w-]+\s+){0,2}(?:feedback|criticism)\b'
+    - '\btak(?:e|es|ing)\s+(?:[\w-]+\s+){0,2}(?:notes|critique|direction|coaching|correction)\s+well\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:(?:customer|client|user|guest|market|stakeholder)s? feedback|feedback from (?:customers|clients|users|guests)|you(?:''ll| will) (?:get|receive)|we (?:have|foster|value|welcome)|applicants?|giv\w+|provid\w+)\b'
+  hits:
+    - 'Open to feedback and eager to learn'
+    - 'Coachable, with a drive to improve'
+    - 'You have a growth mindset'
+    - 'Able to accept constructive criticism'
+  misses:
+    - 'You will receive regular feedback from your lead'
+    - 'Incorporate user feedback into designs'
+    - 'We value open doors and feedback'
+
+- id: exp_asked_for_help
+  ask: 'admitted you were stuck and asked for help before it got worse'
+  short: 'Asked for help before it got worse'
+  prompts:
+    - 'What were you stuck on?'
+    - 'Who did you ask, and how?'
+    - 'What would have happened if you''d stayed quiet?'
+  tags: [self-awareness, learning, communication]
+  spark: 3
+  names: []
+  any:
+    - '\bask(?:s|ing)?\s+for\s+help\b'
+    - '[\"“''‘]?\bI[''''’]?\s?a?m\s+stuck\b'
+    - '\bask(?:s|ing)?\s+(?:before\s+(?:guessing|assuming|acting)|(?:for\s+)?clarif\w+|questions?\s+(?:early|when|before|if|rather))\b'
+    - '\bknow(?:s|ing)?\s+when\s+to\s+(?:ask|reach out|seek|get help|raise)\b|\b(?:comfortable|willing|not afraid|unafraid)\s+(?:[\w-]+\s+)?(?:to\s+)?(?:admit\w*|ask\w*)\s+(?:[\w-]+\s+){0,3}(?:don[''''’]t know|help|questions)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\bcustomers? asking\b'
+  hits:
+    - 'Knows when to ask for help'
+    - 'Ask for clarification when something is unclear'
+    - 'Asks questions early rather than late'
+    - 'Willing to ask for help'
+  misses:
+    - 'Customers asking for help should hear back fast'
+    - 'Unstick stalled deals'
+    - 'Help customers with questions'
+
+- id: exp_went_down_a_rabbit_hole
+  ask: 'gone down a rabbit hole just to find out how something works'
+  short: 'Dug into how something works, just because'
+  prompts:
+    - 'What set you off?'
+    - 'How deep did you go?'
+    - 'When did knowing it come in handy?'
+  tags: [curiosity, learning, self-directed-learning]
+  spark: 3
+  names: []
+  any:
+    - '\bcurio(?:us|sity)\b|\binquisitive\b'
+    - '\b(?:love|passion|thirst|hunger|enthusiasm)\s+(?:of|for)\s+(?:[\w-]+\s+)?learning\b|\b(?:lifelong|life-long|continuous)\s+learn(?:er|ing)\b|\bself-?\s?(?:taught|learner)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\bif you[''''’]?(?:re| are) curious\b|\bcurious (?:to hear|what)\b|\b(?:machine|deep) learning\b|\bcurious\?'
+  hits:
+    - 'Naturally curious about how things work'
+    - 'Curiosity matters more than credentials'
+    - 'A love of learning'
+    - 'Inquisitive and detail-minded'
+  misses:
+    - 'If you''re curious what we pay, ask'
+    - 'A passion for machine learning'
+    - 'Learning management system administration'
+
+- id: exp_waited_tables
+  ask: 'waited tables or served food to paying guests'
+  short: 'Waited tables or served food'
+  prompts:
+    - 'What kind of place, and how busy?'
+    - 'How many tables or guests at once?'
+    - 'What did you do when an order went wrong?'
+  tags: [food-service, serving, restaurant]
+  spark: 2
+  like: food_service
+  names: []
+  any:
+    - '\b(?:food[ -](?:service|and[ -]beverage)|food\s*&\s*beverage|f&b|restaurant|waitressing|waiter|waitress|banquet|food industry|catering)\s+(?:[\w-]+\s+){0,3}(?:experience|background|environment|role|setting)\b'
+    - '\b(?:serving|server|table service)\s+(?:\w+\s+){0,1}experience\b(?!\s+(?:\w+\s+){0,2}servers)'
+    - '\b(?:experience|worked)(?:\W+\w+){0,4}\W+(?:restaurants?|food service|food industry|food and beverage|catering|fine dining|banquets?)\b'
+    - '\b(?:serv(?:e|es|ing)|tak(?:e|es|ing)|bring(?:s|ing)?)\s+(?:[\w-]+\W+){0,3}(?:food|meals|drinks|beverages|(?:food |drink )?orders)\s+(?:[\w-]+\W+){0,4}(?:guests?|tables?|patrons?|diners|customers?|residents)\b'
+    - '\bwait(?:ing)?\s+(?:on\s+)?tables\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:shift|sql server|windows server|web server|software|deliver(?:y|ies) driver|benefits|free meals)\b'
+  hits:
+    - 'Restaurant experience is an asset'
+    - 'Serve food and drinks to guests promptly'
+    - 'One year of food service experience'
+    - 'Waiting tables or similar work is welcome'
+  misses:
+    - 'SQL Server experience in a large environment'
+    - 'Build software for restaurant operators'
+    - 'Free meals and drinks for all staff'
+
+- id: exp_tended_bar
+  ask: 'tended bar, mixing and serving drinks'
+  short: 'Tended bar'
+  prompts:
+    - 'What kind of place, and how busy?'
+    - 'How many people at once?'
+    - 'How did you handle someone who had had enough?'
+  tags: [bartending, hospitality]
+  spark: 2
+  like: food_service
+  names: []
+  any:
+    - '\bbartend(?:er|ers|ing)?\b|\b(?:mixology|cocktails?)\b|\bbar(?:back)?\s+experience\b'
+  not:
+    - '\bcocktail\s+(?:hour|part\w+)\b'
+  hits:
+    - 'Bartending experience a plus'
+    - 'One year as a bartender'
+    - 'Knowledge of classic cocktails'
+    - 'Server or bartender background'
+  misses:
+    - 'Barista experience preferred'
+    - 'Raise the bar for quality'
+    - 'Pass the bar exam'
+
+- id: exp_made_coffee
+  ask: 'made coffee drinks behind a counter'
+  short: 'Made coffee drinks behind a counter'
+  prompts:
+    - 'Where was it, and how busy did it get?'
+    - 'How many drinks in a rush?'
+    - 'What did regulars come back for?'
+  tags: [barista, food-service]
+  spark: 2
+  like: food_service
+  names: []
+  any:
+    - '\bbaristas?\b|\b(?:espresso|latte)\b|\bcoffee\s+(?:shop|bar|house|drinks?)\b'
+  not:
+    - '\bfree\b|\bnear\b'
+  hits:
+    - 'Barista experience preferred'
+    - 'Prepare espresso drinks to recipe'
+    - 'Previous coffee shop experience'
+    - 'Cashier or barista background'
+  misses:
+    - 'Free coffee in the office'
+    - 'Coffee machine repair'
+    - 'Bartending experience'
+
+- id: exp_worked_in_kitchen
+  ask: 'cooked or prepped food for people outside your household'
+  short: 'Prepped or cooked food for others'
+  prompts:
+    - 'Where, and what did you make?'
+    - 'How many meals on a busy day?'
+    - 'How did you keep it safe and on time?'
+  tags: [food-preparation, kitchen, food-safety]
+  spark: 2
+  like: kitchen
+  names: []
+  any:
+    - '\bfood\s+(?:prep\b|preparation)(?!\s+(?:software|regulat|laborator|audit))'
+    - '\b(?:prepar|cook|portion)(?:e|es|s|ing)?\s+(?:[\w-]+\W+){0,3}(?:food|meals|menu items|dishes|ingredients)\b'
+    - '\b(?:cooking|baking)\s+(?:\w+\s+)?(?:experience|background)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:policy|food prices?|compliance officer|scientist|test kitchen|certificat\w*|stocked kitchen)\b'
+    - '\blogs?\b'
+  hits:
+    - 'Food prep and light cleanup'
+    - 'Cooking experience of any kind'
+    - 'Prepare meals according to recipes'
+    - 'Portion ingredients for the day'
+  misses:
+    - 'Shape food safety policy with federal partners'
+    - 'Fully stocked kitchen in the office'
+    - 'Prepare reports on food prices'
+
+- id: exp_restaurant_kitchen
+  ask: 'cooked in a restaurant, cafeteria or other professional kitchen'
+  short: 'Cooked in a professional kitchen'
+  prompts:
+    - 'What kind of kitchen, and which station?'
+    - 'How many meals on a busy night?'
+    - 'How did you keep up when orders piled up?'
+  tags: [line-cook, commercial-kitchen, culinary]
+  spark: 2
+  like: kitchen
+  names: []
+  any:
+    - '\b(?:line|prep|short[ -]order|grill|fry)\s+(?:cooks?|chefs?)\b|\b(?:commercial|professional|restaurant)\s+kitchens?\b'
+    - '\b(?:kitchen|culinary)\s+(?:\w+\s+){0,1}(?:experience|background)\b'
+    - '\b(?:experience|worked)\s+(?:working\s+)?in\s+(?:an?\s+)?(?:[\w-]+\s+){0,3}kitchen\b'
+  not:
+    - '\b(?:stocked|test|office)\s+kitchens?\b'
+  hits:
+    - 'Line cook experience required'
+    - 'Kitchen experience preferred'
+    - 'Experience working in a fast-paced kitchen'
+    - 'Culinary background a plus'
+  misses:
+    - 'A stocked kitchen in every office'
+    - 'Prepare meals for residents'
+    - 'Test kitchen recipes on our app'
+
+- id: exp_looked_after_guests
+  ask: 'made someone''s stay, trip or visit go right'
+  short: 'Made a guest''s stay or visit go right'
+  prompts:
+    - 'Who was the guest, and what did they need?'
+    - 'What did you do beyond the usual?'
+    - 'How did they react?'
+  tags: [hospitality, guest-services, hotel]
+  spark: 2
+  names: []
+  any:
+    - '\bhospitality\s+(?:[\w-]+\s+){0,3}(?:experience|background|setting|environment|role|skills|mindset)\b'
+    - '\b(?:experience|background|worked)(?:\W+\w+){0,4}\W+(?:hospitality|hotels?|resorts?|guest services?|tourism)\b'
+    - '\b(?:hotel|resort|guest services?|cruise|airline)\s+(?:[\w-]+\s+){0,2}(?:experience|background)\b'
+    - '\b(?:memorable|exceptional|outstanding|great|positive|warm|excellent|seamless|best)\s+(?:possible\s+)?(?:guest|visitor|member|dining)\s+experiences?\b'
+    - '\b(?:check|checking)[ -]?(?:in|guests in)\s+(?:and\s+(?:out|check(?:ing)?[ -]out)\s+)?(?:of\s+)?(?:guests|visitors)\b'
+    - '\b(?:years?|months?)\s+(?:of|in)\s+(?:[\w-]+\W+){0,2}(?:hospitality|hotels?)\b|\bhotel management\b'
+    - '\b(?:assist|help)\w*\s+(?:guests|visitors|travelers|passengers)\s+with\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:hotel discounts?|software for|hospitality (?:tech|software|clients)|book hotels)\b'
+  hits:
+    - 'Hospitality experience is an advantage'
+    - 'Create memorable guest experiences every day'
+    - 'Background in hotels or tourism'
+    - 'Check in guests and assign rooms'
+  misses:
+    - 'We build hospitality software for hotels'
+    - 'Hotel discounts for employees and family'
+    - 'Check in code and review pull requests from guests'
+
+- id: exp_went_further_for_someone
+  ask: 'done far more for a customer than the job asked of you'
+  short: 'Did far more than asked for a customer'
+  prompts:
+    - 'What did they need?'
+    - 'What did you do that nobody expected?'
+    - 'What did they say?'
+  tags: [customer-service, hospitality, initiative]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:above\s+and\s+beyond|(?:the\s+)?extra\s+mile)\b'
+    - '\bexceed\w*\s+(?:[\w-]+\s+){0,2}(?:customer|guest|client|member)s?[''''’]?s?[''''’]?\s+(?:needs\s+and\s+)?expectations\b'
+    - '\b(?:surprise\s+and\s+delight|delight)\w*\s+(?:[\w-]+\s+){0,2}(?:customers?|guests?|clients?|members?)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+  hits:
+    - 'Go above and beyond for every guest'
+    - 'Exceed customer expectations'
+    - 'Willing to go the extra mile'
+    - 'Delight customers with thoughtful touches'
+  misses:
+    - 'We go above and beyond for our employees'
+    - 'Expectations for the first 90 days'
+    - 'An extra 10 miles of trail'
+
+- id: exp_took_bookings
+  ask: 'taken bookings or juggled appointments for other people'
+  short: 'Took bookings or juggled appointments'
+  prompts:
+    - 'Who were the appointments for?'
+    - 'How many a day or week?'
+    - 'How did you deal with conflicts and no-shows?'
+  tags: [appointment-scheduling, reservations, reception]
+  spark: 2
+  like: scheduling
+  names: []
+  any:
+    - '\b(?:schedul|book|manag|tak|coordinat|confirm|arrang|set)(?:ting|e|es|s|ing)?\s+(?:[\w-]+\W+){0,4}(?:appointments?|reservations?|bookings?|patient visits)\b'
+    - '\b(?:appointment|reservations?|patient)\s+(?:scheduling|booking|setting)\b'
+    - '\breservations?\s+(?:systems?|desk|agent)\s*(?:\w+\s+)?experience\b'
+    - '\b(?:years?|yrs?|months?|more)\s+(?:[\w-]+\s+)?(?:in|of)?\s*(?:[\w-]+\W+){0,4}scheduling\b(?!\s+(?:software|systems?|algorithms?))'
+    - '\bscheduling\s+(?:or\s+\w+\s+)?experience\b'
+    - '\bscheduling\s+for\s+(?:multiple|several|other|many)\s+people\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:cron|jobs|bookings data)\b'
+    - '\b(?:software|bookings? (?:targets?|revenue|forecast)|resource reservation|capacity|native|by appointment|your appointment)\b'
+    - '\b(?:employee|staff|shift|crew|production|job) scheduling\b'
+  hits:
+    - 'Schedule appointments and confirm them by text'
+    - 'Take reservations and manage the waitlist'
+    - 'Patient scheduling experience is a plus'
+    - 'Arrange and update bookings for the studio'
+  misses:
+    - 'Develop software for booking appointments'
+    - 'Forecast bookings revenue and set targets'
+    - 'Set capacity reservations in AWS'
+
+- id: exp_ran_an_event
+  ask: 'put on an event that people actually showed up to'
+  short: 'Put on an event people came to'
+  prompts:
+    - 'What was it, and how many came?'
+    - 'Which part was yours?'
+    - 'What went wrong, and how did you save it?'
+  tags: [event-planning, coordination, logistics]
+  spark: 3
+  like: events
+  names: []
+  any:
+    - '\bevents?\s+(?:planning|coordination|management|production|logistics|organi[sz]\w+|execution|planner)\b'
+    - '\b(?:plan|organi[sz]|coordinat|host|execut|produc|run)(?:ning|ate|ates|ating|e|es|s|ing)?\s+(?:[\w-]+\W+){0,5}(?:events?|conferences|fundraisers|receptions|parties|meetups|ceremonies)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:agile|scrum|sprints?|stand-?ups?|calendar)\b'
+    - '\b(?:event[ -](?:driven|sourcing|streams?|bus|loop)|security (?:events?|information)|siem|adverse events?|life events?|logging|event logs?|kafka|we (?:host|run|organi[sz]e)|social events|current events|team events)\b'
+    - '\bcoordinating projects\b'
+  hits:
+    - 'Event planning experience'
+    - 'Plan and execute community events'
+    - 'Organize events for alumni and donors'
+    - 'Coordinate the logistics of annual conferences'
+  misses:
+    - 'Produce and consume events using Kafka'
+    - 'Security information and event management tools'
+    - 'We host regular social events and offsites'
+
+- id: exp_worked_a_booth
+  ask: 'stood at a booth or table and talked to people walking past'
+  short: 'Worked a booth and talked to passers-by'
+  prompts:
+    - 'What were you there for?'
+    - 'How did you start conversations?'
+    - 'How many people did you talk to or sign up?'
+  tags: [trade-shows, brand-ambassador, promotions]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:trade[ -]?shows?|career fairs?|job fairs?|expos?|exhibitions?|booths?|farmers''? markets?|pop-?ups?|tabling)\b(?=.*\b(?:represent|attend|staff|work|experience|support|represent|set|run|travel|assist|help|host|participat|man)\w*)'
+    - '\b(?:represent|attend|staff|work|support|run|assist|participat|travel)\w*\s+(?:[\w-]+\W+){0,6}(?:trade[ -]?shows?|career fairs?|job fairs?|expos?|exhibitions?|booths?|farmers''? markets?|pop-?ups?)\b'
+    - '\bbrand\s+(?:ambassador|activation)s?\b'
+    - '\bstreet\s+team\b'
+    - '\b(?:fair|festival|market|expo|show|information|info)\s+(?:booths?|tables?|stalls?)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:popup windows?|pop-?up (?:modal|dialog|window)s?|phone booths?|meet us|css|spray booth|curat\w*)\b'
+  hits:
+    - 'Represent the company at trade shows'
+    - 'Staff our booth at local festivals'
+    - 'Brand ambassador experience is a plus'
+    - 'Attend career fairs to promote our programs'
+  misses:
+    - 'Work with pop-up windows and modal dialogs in CSS'
+    - 'Meet us at trade shows around the world'
+    - 'Office with phone booths and quiet work rooms'
+
+- id: exp_met_strangers
+  ask: 'walked into a room full of strangers and come out knowing people'
+  short: 'Got to know a room of strangers'
+  prompts:
+    - 'Where was it, and why were you there?'
+    - 'What do you say to start?'
+    - 'Who are you still in touch with?'
+  tags: [networking, communication, outreach]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:meet|meeting|talk|talking|speak|speaking|friendly|connect|connecting|engage|engaging|comfortable|conversations?)\s+(?:with\s+|to\s+|around\s+)?(?:new\s+people|strangers|people\s+(?:from|you))\b(?!\s+who report)'
+    - '\b(?:outgoing|sociable|gregarious|people[ -]person|personable)\b'
+    - '\b(?:professional|relationship|strong|business|enjoy\w*|industry)\s+networking\b|\bnetworking\s+(?:events?|skills)\b|\bstrike\s+up\s+(?:a\s+)?conversations?\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:outgoing (?:mail|calls?|shipments?|packages?|messages?|orders?)|network(?:ing)? (?:hardware|protocols?|engineer\w*))\b'
+  hits:
+    - 'You enjoy meeting new people'
+    - 'Outgoing and personable'
+    - 'Comfortable talking to strangers'
+    - 'Attend industry networking events'
+  misses:
+    - 'Sort incoming and outgoing mail'
+    - 'Strong networking hardware knowledge'
+    - 'Handle outgoing shipments'
+
+- id: exp_cared_for_adult
+  ask: 'helped an adult with daily care, like washing, dressing or getting around'
+  short: 'Helped an adult with daily care'
+  prompts:
+    - 'What did they need help with?'
+    - 'How often, and for how long?'
+    - 'What did you notice that others missed?'
+    - 'Leave out names and anything private.'
+  tags: [caregiving, personal-care, patient-support]
+  spark: 2
+  like: adult_care
+  names: []
+  any:
+    - '\b(?:caregiv(?:er|ing)|personal[ -]care|home[ -]care|care aide|direct care|elder ?care|support worker|senior care|respite)\s+(?:[\w-]+\s+){0,3}(?:experience|background|role|services|setting|duties|tasks|assistance|needs|support)\b'
+    - '\bactivities of daily living\b'
+    - '\badls\b'
+    - '\b(?:assist|help|support)\w*\s+(?:[\w-]+\W+){0,5}(?:bathing|dressing|grooming|toileting|feeding|mobility|personal hygiene|daily living)\b'
+    - '\b(?:has|have|you[''''’]ve)\s+cared\s+for\b'
+    - '\b(?:experience|car(?:e|ing)|work\w*|support\w*|assist\w*)\s+(?:[\w-]+\W+){0,5}(?:people|adults|residents|patients) with (?:dementia|alzheimer\W?s?)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:accommodat\w*|appl(?:y|ication|icants?)|equal|benefits|caregiver leave|mobility (?:team|platform|company|industry)|software)\b'
+  hits:
+    - 'Assist residents with bathing, dressing and meals'
+    - 'Caregiving experience, paid or unpaid'
+    - 'Support clients with activities of daily living'
+    - 'Experience caring for people with dementia'
+  misses:
+    - 'Applicants with disabilities may ask for support'
+    - 'Paid caregiver leave and other benefits'
+    - 'Support the mobility platform used by drivers'
+
+- id: exp_supported_disability
+  ask: 'worked with or cared for someone with autism or other special needs'
+  short: 'Supported someone with special needs'
+  prompts:
+    - 'What did a normal day together look like?'
+    - 'What did you learn to do differently?'
+    - 'What did they manage that they could not before?'
+    - 'Leave out names and anything private.'
+  tags: [disability-support, special-education, care]
+  spark: 2
+  like: adult_care
+  names: []
+  any:
+    - '\b(?:autis(?:m|tic)|asperger\W?s|developmental(?:ly)?\s+disab\w+|intellectual(?:ly)?\s+(?:and\s+\w+\s+)?disab\w+|special\s+(?:needs|education))\b'
+    - '\b(?:people|persons?|individuals|adults|children|students|clients|youth)\s+(?:with|who\s+have)\s+(?:[\w-]+\s+){0,3}disabilit\w+\b'
+  not:
+    - '\b(?:accommodat\w*|appl(?:y|ication|icants?)|equal|benefits|insurance|veterans?|encourage\w*)\b'
+  hits:
+    - 'Experience working with children with autism'
+    - 'Support adults with developmental disabilities'
+    - 'Special education experience preferred'
+    - 'Work with individuals with disabilities in their homes'
+  misses:
+    - 'Applicants with disabilities may request accommodation'
+    - 'Short-term disability insurance'
+    - 'Look after children after school'
+
+- id: exp_helped_older_person
+  ask: 'patiently helped an older person with something, like a phone or a form'
+  short: 'Patiently helped an older person'
+  prompts:
+    - 'What did they need help with?'
+    - 'What made it hard for them?'
+    - 'What did you do so they could manage?'
+    - 'Leave out names and anything private.'
+  tags: [patience, customer-service, caregiving]
+  spark: 3
+  like: comfort
+  names: []
+  any:
+    - '\b(?:older|elderly|senior)\s+(?:adults?|people|persons?|customers?|clients?|members?|residents?|patients?|citizens?|neighbors?)\b'
+    - '\b(?:[6-9]\d|sixty|seventy|eighty|ninety)-year-olds?\b'
+    - '\b(?:experience|work\w*|help\w*|assist\w*|serv\w*|car(?:e|ing))\s+(?:with\s+|for\s+)?(?:the\s+elderly|elderly|seniors)\b(?!\s+(?:manage|lead|engineer|develop|staff))'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:discriminat\w*|equal|appl(?:y|icants?)|benefits)\b'
+    - '\bhigh school\b'
+  hits:
+    - 'Experience working with older adults'
+    - 'Patience with elderly customers'
+    - 'Good with older people and their families'
+    - 'Enjoys helping seniors every day'
+  misses:
+    - 'Work with senior engineers on design'
+    - 'Older adults are welcome as applicants'
+    - 'Maintain older versions of the software'
+
+- id: exp_looked_after_children
+  ask: 'been in charge of children who weren''t yours'
+  short: 'Was in charge of other people''s children'
+  prompts:
+    - 'How many children, and what ages?'
+    - 'What did you do with them?'
+    - 'When did you have to think fast?'
+    - 'Leave out names and anything private.'
+  tags: [childcare, child-supervision, early-years]
+  spark: 2
+  like: children
+  names: []
+  any:
+    - '\b(?:child[ -]?care|babysitting|nanny(?:ing)?|day ?care|preschool|early childhood|after[ -]school)\s+(?:[\w-]+\s+){0,3}(?:experience|background|setting|role|environment)\b'
+    - '\b(?:experience|work\w*|supervis\w*|car(?:e|ing)|passion|engag\w*|love)\s+(?:[\w-]+\W+){0,4}(?:children|kids|toddlers|infants|preschoolers|young people)\b'
+    - '\b(?:with|around|to)\s+(?:small|young|little|school-age)?\s*(?:children|kids|toddlers|(?:[a-z]+teen|[3-9]|1\d|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)-year-olds)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:benefits?|allowance|subsid\w*|child care (?:leave|assistance)|vouchers?|software|parental|apps?|content for|nonprofit)\b'
+    - '\b(?:autis\w+|disabilit\w+|special needs)\b'
+  hits:
+    - 'Experience working with children aged 5 to 12'
+    - 'Childcare experience is required'
+    - 'Supervise toddlers during outdoor play'
+    - 'You enjoy working with young people'
+  misses:
+    - 'Childcare benefits and an on-site role'
+    - 'Work on apps for children and schools'
+    - 'Parental leave and support to care for children'
+
+- id: exp_coached_young_people
+  ask: 'coached a youth team or worked at a camp'
+  short: 'Coached youth or worked at a camp'
+  prompts:
+    - 'Which team or camp, and how old were they?'
+    - 'What did you teach or organize?'
+    - 'Who changed the most, and how?'
+  tags: [youth-development, coaching, camp-counselor]
+  spark: 2
+  like: children
+  names: []
+  any:
+    - '\b(?:youth|athletic|sports?|team sports)\s+(?:[\w-]+\s+){0,2}(?:coach(?:ing)?|programs?|programming|development|work|mentoring|leadership)\b'
+    - '\b(?:coach|mentor|lead|instruct)(?:s|ing)?\s+(?:[\w-]+\W+){0,4}(?:youth|athletes|teens|children|kids|campers|sports|young adults)\b'
+    - '\b(?:camp|recreation)\s+(?:[\w-]+\s+)?(?:counsel?lor|experience|leader|programs?|activities)\b'
+    - '\b(?:experience|work\w*)\s+(?:directly\s+)?with\s+(?:[\w-]+\W+){0,3}(?:youth|teens|teenagers|adolescents|at-risk youth)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:boot ?camp|sports (?:betting|media|data|analytics|app)|we (?:sponsor|support)|software|esports)\b'
+    - '\b(?:counsel?ing|therapy)\b'
+  hits:
+    - 'Experience coaching youth sports'
+    - 'Camp counselor or recreation work is a plus'
+    - 'Mentor teens in an after-school program'
+    - 'Experience working directly with at-risk youth'
+  misses:
+    - 'Coding boot camp experience accepted'
+    - 'Work with sports data to improve programs'
+    - 'We sponsor youth programs in the city'
+
+- id: exp_comforted_a_patient
+  ask: 'stayed with someone who was scared, sick or in pain'
+  short: 'Stayed with someone scared or in pain'
+  prompts:
+    - 'Where were you, and what was happening?'
+    - 'What did you do for them?'
+    - 'What changed while you were there?'
+    - 'Leave out names and anything private.'
+  tags: [patient-care, bedside-manner, compassion]
+  spark: 2
+  like: comfort
+  names: []
+  any:
+    - '\b(?:patient|resident)[ -](?:care|centered care|facing|interaction|contact|comfort|support)\s+(?:[\w-]+\s+){0,2}(?:experience|roles?|background|skills|setting|environment)\b'
+    - '\b(?:compassion\w*|empath\w*|kind(?:ness)?|patience)\s+(?:[\w-]+\W+){0,6}(?:patients|residents|families|people in|vulnerable|those in need|care)\b'
+    - '\b(?:comfort|reassur)(?:s|e|es|ing)?\s+(?:[\w-]+\W+){0,4}(?:patients?|residents?|families|clients?|callers?)\b'
+    - '\b(?:provid|deliver|giv)\w*\s+(?:[\w-]+\W+){0,4}(?:patient|compassionate|bedside)\s+care\b'
+    - '\b(?:experience|work\w*|interact\w*)\s+(?:directly\s+)?with\s+(?:[\w-]+\W+){0,2}patients\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\brecords?\b'
+    - '\b(?:patient data|patient records|software|patients worldwide|we |our (?:mission|platform)|client-facing|clinical trials?|revenue)\b'
+  hits:
+    - 'Patient care experience in any setting'
+    - 'Show compassion to patients and their families'
+    - 'Comfort residents who are anxious or confused'
+    - 'Provide compassionate care during procedures'
+  misses:
+    - 'Our mission is compassionate care for patients'
+    - 'Secure patient data in a cloud environment'
+    - 'Be patient when learning new tools with care'
+
+- id: exp_took_vitals
+  ask: 'taken a patient''s blood pressure, pulse or temperature'
+  short: 'Took patients'' vital signs'
+  prompts:
+    - 'Where, and for how many people a day?'
+    - 'What did you do when a reading looked wrong?'
+    - 'Where did you record it?'
+    - 'Leave out names and anything private.'
+  tags: [vital-signs, patient-care]
+  spark: 1
+  like: clinical
+  names: []
+  any:
+    - '\bvital\s+signs?\b|\b(?:tak|record|measur|monitor|obtain|check)\w*\s+(?:[\w-]+\W+){0,3}vitals\b'
+    - '\bblood\s+pressures?\b(?!\s+(?:medication|drug))'
+  not:
+    - '\b(?:web|core)\s+vitals\b'
+  hits:
+    - 'Take and record vital signs'
+    - 'Obtain vitals and room patients'
+    - 'Check blood pressure and pulse'
+    - 'Record patient vital signs accurately'
+  misses:
+    - 'This role is vital to our success'
+    - 'Monitor web vitals and page speed'
+    - 'Work well under pressure'
+
+- id: exp_drew_blood
+  ask: 'drawn blood from a patient'
+  short: 'Drew blood from patients'
+  prompts:
+    - 'Where, and about how many draws a day?'
+    - 'How did you help someone who was nervous?'
+    - 'How did you label and check the tubes?'
+    - 'Leave out names and anything private.'
+  tags: [phlebotomy, venipuncture, patient-care]
+  spark: 1
+  like: clinical
+  names: []
+  any:
+    - '\b(?:phlebotom(?:y|ists?)|venipunctures?|venepunctures?)\b|\b(?:blood\s+draws?|draw(?:s|ing)?\s+blood)\b'
+  not: []
+  hits:
+    - 'Perform venipuncture and prepare specimens'
+    - 'Phlebotomy experience preferred'
+    - 'Comfortable with blood draws'
+    - 'Draw blood and label tubes'
+  misses:
+    - 'Take blood pressure readings'
+    - 'Host a blood drive'
+    - 'Draw diagrams for the team'
+
+- id: exp_put_at_ease
+  ask: 'put someone at ease when they felt nervous, lost or embarrassed'
+  short: 'Put a nervous person at ease'
+  prompts:
+    - 'Who was it, and what were they worried about?'
+    - 'What did you do or say?'
+    - 'How could you tell it worked?'
+  tags: [empathy, customer-service, patience]
+  spark: 3
+  like: comfort
+  names: []
+  any:
+    - '\b(?:empath(?:y|etic|ize|ise)\w*|compassion(?:ate)?)\b'
+    - '\b(?:put|puts|putting|make|makes|making)\s+(?:[\w-]+\s+){1,3}(?:at\s+ease|feel\s+(?:\w+\s+)?(?:welcome|comfortable|heard|safe|valued|at home))\b'
+    - '\b(?:embarrassed|nervous|anxious|confused|intimidated|overwhelmed)\b'
+    - '\b(?:patient|patience|kind|gentle|warm|friendly|respectful(?:ly)?)\s+(?:and\s+[\w-]+\s+)?(?:with|toward|towards|for)\s+(?:[\w-]+\s+){0,3}(?:people|users?|customers?|clients?|callers?|patients?|families|others|students|visitors|guests|learners)\b|\bpeople\s+tell\s+you\s+things\b|\bapproachable\b|\bwarm\s+(?:and|,)\s+(?:friendly|patient|welcoming|unhurried|caring|professional)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:patient (?:care|data|records)|compassionate leave|compassion fatigue)\b'
+  hits:
+    - 'Empathy for people in unfamiliar situations'
+    - 'Make visitors feel welcome'
+    - 'Patient with customers who are new to computers'
+    - 'Warm and approachable manner'
+  misses:
+    - 'Compassionate leave and other perks'
+    - 'Secure patient data with care'
+    - 'Warm and cold storage tiers'
+
+- id: exp_helped_in_a_crisis
+  ask: 'helped someone through a very hard day'
+  short: 'Helped someone through a very hard day'
+  prompts:
+    - 'What was happening, as far as you can share?'
+    - 'What did you do or say?'
+    - 'Where did they get help next?'
+    - 'Leave out names and anything private.'
+  tags: [crisis-support, case-management, social-services]
+  spark: 2
+  like: hard_times
+  names: []
+  any:
+    - '\b(?:customer|client|member|patient|caller|person|someone|people|family|families)\s+(?:is|are|who is|who are|going through)?\s*(?:in\s+)?(?:a\s+|an\s+)?(?:tough|hard|difficult|rough)\s+(?:spots?|times?|situations?|days?)\b'
+    - '\b(?:griev(?:ing|ance counsel\w+)|bereave\w*|grief)\b'
+    - '\b(?:support|assist|help|comfort)\w*\s+(?:[\w-]+\W+){0,6}(?:individuals|people|clients|customers|families|callers|patients)\s+(?:who are\s+|who have\s+)?(?:in|experiencing|facing|through)\s+(?:[\w-]+\W+){0,2}(?:distress|hardship|loss|crisis|(?:tough|hard|difficult)\s+(?:times?|moments?|days?))\b'
+    - '\bpeer support\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:financial crisis|crisis (?:communications?|management)|employee assistance|benefits?|our mission|we (?:serve|support))\b'
+  hits:
+    - 'Comfort families through difficult times'
+    - 'Support callers in distress'
+    - 'Peer support experience'
+    - 'Help clients in hardship find support'
+  misses:
+    - 'Lead crisis communications for the press office'
+    - 'Benefits include mental health support for families'
+    - 'Our mission is to help underserved populations bank'
+
+- id: exp_crisis_line
+  ask: 'answered a crisis line or helped someone in a mental health emergency'
+  short: 'Helped someone in a mental health emergency'
+  prompts:
+    - 'Where was it, and how were you trained?'
+    - 'What did you do first?'
+    - 'Where did they get help next?'
+    - 'Leave out names and anything private.'
+  tags: [crisis-intervention, mental-health]
+  spark: 2
+  like: hard_times
+  names: []
+  any:
+    - '\bcrisis\s+(?:intervention|support|counsel?ling|line|hotline|response|prevention)\b|\bsuicide\s+prevention\b|\bmental\s+health\s+(?:crisis|crises|emergenc\w+)\b'
+  not:
+    - '\bcrisis\s+(?:communications?|management)\b|\b(?:benefits?|employee assistance)\b'
+  hits:
+    - 'Crisis intervention experience'
+    - 'Experience on a crisis hotline'
+    - 'Training in suicide prevention'
+    - 'Respond to mental health crises'
+  misses:
+    - 'Crisis communications for brands'
+    - 'Mental health days for all staff'
+    - 'Support customers during a sale'
+
+- id: exp_served_hard_times
+  ask: 'worked with people facing homelessness, poverty, addiction or abuse'
+  short: 'Worked with people in serious hardship'
+  prompts:
+    - 'Where was it, and what was your part?'
+    - 'What did people need most?'
+    - 'What did you learn about earning trust?'
+    - 'Leave out names and anything private.'
+  tags: [social-services, community-support]
+  spark: 2
+  like: hard_times
+  names: []
+  any:
+    - '\b(?:support|work|assist|advocat|help|serv|experience)\w*\s+(?:[\w-]+\W+){0,6}(?:individuals|people|clients|families|survivors|populations|adults|youth|neighbors)\s+(?:who are\s+|who have\s+)?(?:in|experiencing|facing|affected by|with)\s+(?:[\w-]+\W+){0,3}(?:homelessness|trauma|addiction|domestic violence|mental health|poverty|housing insecurity|substance use)\b'
+    - '\b(?:vulnerable|underserved|at-risk|marginali[sz]ed|homeless|low[- ]income|unhoused)\s+(?:(?:or|and)\s+[\w-]+\s+)?(?:\w+\s+)?(?:populations?|people|adults|individuals|clients|families|communities)\b'
+    - '\btrauma[ -]informed\b|\bvictim\s+advoca\w+\b'
+  not:
+    - '\b(?:our mission|we (?:serve|support)|benefits?|equal)\b'
+  hits:
+    - 'Experience working with homeless or low-income populations'
+    - 'Support families experiencing homelessness'
+    - 'Work with vulnerable adults in the community'
+    - 'Trauma-informed approach to clients'
+  misses:
+    - 'Our mission is to serve underserved communities'
+    - 'Benefits include mental health support'
+    - 'Support customers in stores'
+
+- id: exp_acted_in_emergency
+  ask: 'stepped up and did something useful in an emergency'
+  short: 'Acted in an emergency'
+  prompts:
+    - 'What happened?'
+    - 'What did you do in the first minute?'
+    - 'How did it end?'
+  tags: [emergency-response, safety, composure]
+  spark: 3
+  like: emergency
+  names: []
+  any:
+    - '\b(?:respond|react|act|handl|deal|assist)\w*\s+(?:[\w-]+\W+){0,5}(?:emergenc(?:y|ies)|medical situations)\b'
+    - '\bemergency\s+(?:response|situations?)\b'
+    - '\b(?:calm(?:ly)?|composed|composure|level-?headed)\s+(?:[\w-]+\W+){0,4}(?:emergenc(?:y|ies)|crisis|crises)\b'
+    - '\b(?:power went out|pipe burst|fire alarm|alarm wouldn[''''’]t stop|natural disasters?)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:procurement|emergency (?:change|maintenance|repairs))\b'
+    - '\b(?:certif\w*|licen[cs]\w*|emergency (?:leave|savings|fund|contact|department|room|medicine)|we respond|outages?|(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?))\b'
+  hits:
+    - 'Respond to emergencies quickly and safely'
+    - 'Stay calm in a crisis'
+    - 'Take part in emergency response'
+    - 'Act quickly in emergencies'
+  misses:
+    - 'CPR certification required within 30 days'
+    - 'Provide an emergency contact on your first day'
+    - 'Emergency leave and savings fund for staff'
+
+- id: exp_gave_first_aid
+  ask: 'given someone first aid or CPR'
+  short: 'Gave someone first aid or CPR'
+  prompts:
+    - 'What had happened?'
+    - 'What did you do first?'
+    - 'Who took over, and how did it end?'
+    - 'Leave out names and anything private.'
+  tags: [first-aid, cpr, emergency-response]
+  spark: 2
+  like: emergency
+  names: []
+  any:
+    - '\b(?:first[ -]aid|cpr)\b(?!\s*(?:and\s+\w+\s*|/\w+\s*)?(?:certif|licen|kits?|train))'
+  not:
+    - '\b(?:certif\w*|licen[cs]\w*)\b'
+  hits:
+    - 'Provide first aid when needed'
+    - 'Perform CPR and first aid'
+    - 'Knowledge of basic first aid'
+    - 'Administer first aid to guests'
+  misses:
+    - 'CPR certification required'
+    - 'Restock first aid kits'
+    - 'Current CPR and First Aid certification'
+
+- id: exp_stayed_calm
+  ask: 'stayed calm while people around you were rushing or panicking'
+  short: 'Stayed calm while others panicked'
+  prompts:
+    - 'What was going on?'
+    - 'What did you do while others rushed?'
+    - 'What would have gone wrong otherwise?'
+  tags: [composure, resilience, customer-service]
+  spark: 2
+  like: emergency
+  names: []
+  any:
+    - '\b(?:calm(?:ly)?|cool|composed|composure|steady|level-?headed|unflappable|unruffled|poise|grace)\s+(?:and\s+\w+\s+)?(?:under|when|while|through|in|at|during)\b'
+    - '\b(?:unflappable|level-?headed)\b|\bkeeps?\s+(?:your\s+|a\s+)?(?:cool|calm)\b'
+    - '\b(?:work\w*|perform\w*|thriv\w*|deliver\w*|decisions?|function\w*)\s+(?:[\w-]+\s+){0,2}under\s+(?:[\w-]+\s+){0,2}(?:pressure|stress)\b|\bhigh[ -](?:pressure|stress)\s+(?:[\w-]+\s+)?(?:environments?|situations?|settings?)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:cool (?:in|at)\b|psi|steady (?:growth|hand|state)|cool,? dry|pressure (?:vessels?|washing)|grace period)\b'
+  hits:
+    - 'Stay calm under pressure'
+    - 'Able to perform well under pressure'
+    - 'Keeps cool when orders pile up'
+    - 'Composure in high-stress situations'
+  misses:
+    - 'Pressure vessels rated to 300 psi'
+    - 'A steady hand for fine soldering'
+    - 'Grace period of ten days'
+
+- id: exp_enforced_a_rule
+  ask: 'told someone no because of a rule, and stuck to it'
+  short: 'Said no because of a rule'
+  prompts:
+    - 'What was the rule, and who wanted around it?'
+    - 'How did you say no?'
+    - 'What happened after?'
+  tags: [policy-enforcement, compliance, judgment]
+  spark: 2
+  like: rules
+  names: []
+  any:
+    - '\benforc(?:e|es|ing|ement)\s+(?:[\w-]+\W+){0,6}(?:rules?|polic(?:y|ies)|regulations?|codes?|procedures|standards|guidelines|restrictions)\b'
+    - '\b(?:rules?|polic(?:y|ies)|code|bylaw|parking|regulatory)\s+enforcement\b'
+    - '\b(?:check|verif)\w*\s+(?:[\w-]+\W+){0,3}(?:ids?|identification|age|tickets at)\b(?=.*\b(?:guest|customer|alcohol|entry|door|patron|visitor)\w*)'
+    - '\bhold(?:s|ing)?\s+(?:firm|the line)\b|\bsay\s+no\s+when\s+(?:a|the)\s+(?:claim|request|application|customer)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:data|governance|warehouse)\b'
+    - '\b(?:coding|code quality|typing|iam|firewall|network|kubernetes|cloud|data quality|law enforcement agenc\w*|linters?|schema|security policies|automat\w*)\b'
+  hits:
+    - 'Enforce pool rules fairly and politely'
+    - 'Policy enforcement experience in housing or transit'
+    - 'Check identification of patrons at the door'
+    - 'Code enforcement experience'
+  misses:
+    - 'Enforce coding standards with linters'
+    - 'Enforce network policies in Kubernetes'
+    - 'Follow company policies and procedures'
+
+- id: exp_collected_overdue_money
+  ask: 'gotten someone to pay an overdue bill, at work or for a group'
+  short: 'Collected an overdue payment'
+  prompts:
+    - 'Who owed it, and how late was it?'
+    - 'How did you ask?'
+    - 'How much came in?'
+    - 'Leave out names and anything private.'
+  tags: [collections, accounts-receivable, negotiation]
+  spark: 1
+  names: []
+  any:
+    - '\bcollections?\s+(?:[\w-]+\s+){0,2}(?:experience|calls?|efforts|background)\b'
+    - '\b(?:collect|recover|chas|pursu)\w*\s+(?:[\w-]+\W+){0,3}(?:payments?|debts?|balances|overdue|past[ -]due|rent|invoices|fees)\b'
+    - '\b(?:past[ -]due|overdue|delinquent|outstanding)\s+(?:[\w-]+\s+){0,2}(?:accounts?|invoices?|balances?|payments?|rent)\b'
+    - '\bdebt\s+(?:collection|recovery)\b'
+    - '\b(?:years?|experience|background)\b(?:\W+[\w-]+){0,5}\W+collections\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:data collections?|museum|garbage collection|library|java|fashion|software|automat\w*|platform)\b'
+    - '\b(?:art|specimen|archiv\w*|data) collections?\b'
+  hits:
+    - 'Collections experience by phone'
+    - 'Follow up on past due accounts'
+    - 'Collect rent and record payments'
+    - 'Contact customers about overdue invoices'
+  misses:
+    - 'Museum collections experience preferred'
+    - 'Data collection experience with field surveys'
+    - 'Our platform automates debt recovery'
+
+- id: exp_stayed_on_hold
+  ask: 'stayed on hold with a company or agency for work until it got handled'
+  short: 'Stayed on hold until it got handled'
+  prompts:
+    - 'Who were you calling, and about what?'
+    - 'How long or how many calls did it take?'
+    - 'What finally got it moving?'
+  tags: [persistence, phone-etiquette, insurance]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:on\s+hold)\b'
+    - '\b(?:call|calls|calling|phone|contact|contacts|contacting|follow(?:s|ing)?[ -]?up|persisten\w+|patien\w+|pleasant|work|working|deal|dealing|communicat\w*)\s+(?:[\w-]+\W+){0,6}(?:insurance\s+(?:compan(?:y|ies)|carriers?|providers?)|insurers|payers?|payors?|(?:state|government|federal|public)\s+(?:agenc(?:y|ies)|websites|offices)|support lines|utility companies)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:put|place|placed) (?:\w+ )?on hold\b|\bpublic sector\b|\bcontract\w*\b'
+  hits:
+    - 'Contact insurance companies about unpaid claims'
+    - 'Comfortable waiting on hold'
+    - 'Follow up with payers on denied claims'
+    - 'Communicate with state agencies on filings'
+  misses:
+    - 'Hiring is on hold; roles placed on hold until May'
+    - 'Place orders on hold in the system'
+    - 'Win government contracts with federal agencies'
+
+- id: exp_volunteered
+  ask: 'given your time to a cause or your community for free'
+  short: 'Volunteered for a cause or community'
+  prompts:
+    - 'For whom, and doing what?'
+    - 'How often, or for how long?'
+    - 'What was different because you showed up?'
+  tags: [volunteering, community-service, nonprofit]
+  spark: 2
+  like: volunteering
+  names: []
+  any:
+    - '\bvolunteer(?:ing)?\s+(?:[\w-]+\s+){0,2}(?:experience|work|service|background|roles?)\b'
+    - '\b(?:experience|background|history|worked)(?:\W+\w+){0,4}\W+(?:volunteer(?:ing)?|community service|non-?profits?|charit(?:y|ies)|civic engagement)\b'
+    - '\bnon-?profit\s+(?:[\w-]+\s+){0,2}(?:experience|background)\b'
+    - '\b(?:commitment to|involvement in|passion for)\s+(?:[\w-]+\W+){0,3}(?:community service|volunteer\w*|social justice|public service|community involvement)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:paid|days?|time off|vto|hours off|fundraising|volunteer (?:management|engagement|programs?)|recruit\w*|benefits?|we |coordinat\w*|supervis\w*)\b'
+  hits:
+    - 'Volunteer experience counts'
+    - 'Experience in a nonprofit or community setting'
+    - 'Demonstrated commitment to community service'
+    - 'Volunteer roles count toward the required experience'
+  misses:
+    - 'Two paid volunteer days off for service each year'
+    - 'We support nonprofit partners worldwide'
+    - 'Volunteer time off and other work perks'
+
+- id: exp_organized_volunteers
+  ask: 'organized volunteers for an event or a cause'
+  short: 'Organized volunteers'
+  prompts:
+    - 'What was it for, and how many helped?'
+    - 'How did you find and brief them?'
+    - 'What got done?'
+  tags: [volunteer-coordination, leadership, nonprofit]
+  spark: 2
+  like: volunteering
+  names: []
+  any:
+    - '\b(?:recruit|manag|coordinat|train|supervis|lead|organi[sz]|engag|oversee|support)\w*\s+(?:[\w-]+\W+){0,5}volunteers\b'
+    - '\bvolunteer\s+(?:and\s+\w+\s+)?(?:management|coordination|recruitment|engagement|coordinator|programs?|supervision)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:we (?:support|offer)|paid volunteer|employee volunteer\w*|time off)\b'
+  hits:
+    - 'Recruit and train volunteers for weekend events'
+    - 'Volunteer management experience'
+    - 'Coordinate a team of 20 volunteers'
+    - 'Supervise staff and volunteers on site'
+  misses:
+    - 'Employee volunteer programs and paid days off'
+    - 'Volunteer experience is a plus'
+    - 'You volunteer ideas and support your team'
+
+- id: exp_raised_money
+  ask: 'raised money for a cause, a team or a school'
+  short: 'Raised money for a cause'
+  prompts:
+    - 'What was it for?'
+    - 'How did you ask people?'
+    - 'How much came in?'
+  tags: [fundraising, donor-relations, nonprofit]
+  spark: 2
+  names: []
+  any:
+    - '\bfund-?\s?rais(?:ing|ers?|e)\b'
+    - '\b(?:donor|major gifts?|sponsorships?|donations?)\s+(?:[\w-]+\s+){0,1}(?:relations|cultivation|stewardship|engagement|solicitation|experience|sales|development|outreach)\b'
+    - '\b(?:solicit|secur|rais|obtain|seek)\w*\s+(?:[\w-]+\W+){0,3}(?:donations?|sponsorships?|sponsors|gifts|contributions|money)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:series [a-e]|visa sponsorship|venture|investors?|work authori[sz]ation|immigration|open source|we (?:raised|have raised)|organ don\w*)\b'
+  hits:
+    - 'Fundraising experience for a nonprofit'
+    - 'Secure sponsorships from local businesses'
+    - 'Donor relations and stewardship'
+    - 'Solicit donations by phone and in person'
+  misses:
+    - 'Work authorization required; we do not offer visa sponsorship or money for relocation'
+    - 'Fresh from fundraising a Series B round'
+    - 'Open source contributions sought'
+
+- id: exp_reached_out_locally
+  ask: 'gone around a neighborhood to tell people about something'
+  short: 'Spread the word around a neighborhood'
+  prompts:
+    - 'What were you telling people about?'
+    - 'How did you reach them?'
+    - 'How many signed up, came or changed their minds?'
+  tags: [community-outreach, canvassing, engagement]
+  spark: 2
+  names: []
+  any:
+    - '\bcommunity[ -](?:outreach|engagement|organi[sz]ing|relations|partnerships?)\b'
+    - '\b(?:public|patient|student|school|voter|neighbou?rhood|grassroots)\s+(?:outreach|engagement|organi[sz]ing|canvass\w*)\b'
+    - '\bcanvass(?:ing|ers?|es)?\b(?!\s+app)'
+    - '\b(?:build|develop|maintain|creat|foster|form|establish)\w*\s+(?:[\w-]+\W+){0,4}(?:relationships|partnerships|ties)\s+with\s+(?:[\w-]+\W+){0,4}(?:community|schools|local (?:businesses|leaders|partners|organi[sz]ations)|neighbou?rs|residents)\b'
+    - '\b(?:work\w*|partner\w*|experience)\s+with\s+(?:[\w-]+\W+){0,3}(?:community\s+(?:organi[sz]ations|groups|partners|leaders)|churches|neighbou?rhood groups)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:open[ -]source community|developer community|online community|canvas|we |cold)\b'
+  hits:
+    - 'Community outreach experience'
+    - 'Build relationships with local organizations and schools'
+    - 'Canvass neighborhoods and sign up new members'
+    - 'Lead student engagement on campus'
+  misses:
+    - 'Render charts with HTML canvas'
+    - 'We believe in community engagement and give back'
+    - 'Developer community engagement through open source'
+
+- id: exp_moderated_a_group
+  ask: 'kept an online group or forum friendly and on topic'
+  short: 'Kept an online group on track'
+  prompts:
+    - 'Which group, and how big was it?'
+    - 'What did you have to step in on?'
+    - 'What did it look like after a few months?'
+  tags: [community-management, moderation, social-media]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:community|forum|content|chat|comment|discord)\s+moderat(?:ion|or|ors|ing)\b'
+    - '\bmoderat(?:e|es|ing)\s+(?:[\w-]+\W+){0,4}(?:communit(?:y|ies)|forums?|comments|content|channels|discussions?|groups?|chats?)\b'
+    - '\b(?:online|social|discord|developer|reddit|digital|slack)\s+communit(?:y|ies)\s+(?:management|manager|building|experience)\b'
+    - '\b(?:build|grow|manag|nurtur|run)\w*\s+(?:[\w-]+\W+){0,3}(?:online|discord|developer|digital|social media)\s+(?:communit(?:y|ies)|groups?|forums?)\b'
+    - '\bcommunity\s+management\s+(?:\w+\s+)?(?:experience|skills)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:moderate (?:to|level)|homeowners?|hoa|property|machine learning|classifiers?|models?)\b'
+  hits:
+    - 'Moderate comments and forum discussions daily'
+    - 'Community management experience on Discord or Reddit'
+    - 'Build and grow an online community of learners'
+    - 'Past work as a forum moderator'
+  misses:
+    - 'Moderate to heavy lifting in groups of two'
+    - 'Train classifiers for content moderation at scale'
+    - 'HOA community management experience and property knowledge'
+
+- id: exp_worked_across_cultures
+  ask: 'worked closely with someone from a very different background'
+  short: 'Worked closely with someone very different'
+  prompts:
+    - 'Who was it, and what were you doing together?'
+    - 'What did you misunderstand at first?'
+    - 'What did you change to make it work?'
+  tags: [cultural-competence, cross-cultural, inclusion]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:cross-?\s?cultural(?:ly)?|multi-?cultural|intercultural|cultural(?:ly)?[ -](?:competen\w*|sensitiv\w*|humility|responsive\w*|awareness))\b'
+    - '\b(?:work|communicat|collaborat|interact|engag|connect|experience|serv|relat)\w*\s+(?:[\w-]+\W+){0,5}(?:divers\w+|different|varied|all)\s+(?:[\w-]+\W+){0,3}(?:backgrounds|cultures|populations?|communities|walks of life|groups of people|clientele)\b'
+    - '\b(?:range|variety|mix)\s+of\s+(?:[\w-]+\s+){0,2}(?:cultures|backgrounds|communities|incomes)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:we |our |equal|encourag\w*|appl(?:y|icants?)|committed|workplace|workforce)\b'
+  hits:
+    - 'Experience working with people from diverse backgrounds'
+    - 'Cultural competence and respect for others'
+    - 'Comfortable in a multicultural setting'
+    - 'Able to connect with people from all walks of life'
+  misses:
+    - 'We encourage people from diverse backgrounds to apply'
+    - 'Our workforce serves diverse communities'
+    - 'Work with diverse data sources'
+
+- id: exp_helped_in_another_language
+  ask: 'switched to another language to help someone understand'
+  short: 'Helped someone in another language'
+  prompts:
+    - 'Which language, and who needed it?'
+    - 'What was the situation?'
+    - 'What would have happened without you?'
+  tags: [bilingual, interpreting, translation]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:bilingual|multilingual|trilingual)\b'
+    - '\b(?:fluen(?:t|cy)|proficien(?:t|cy)|speak(?:s|ing)?|conversational|knowledge)\s+(?:(?:in|of)\s+)?(?:[\w-]+\W+){0,3}(?:spanish|french|mandarin|cantonese|arabic|portuguese|german|hindi|punjabi|tagalog|vietnamese|korean|japanese|italian|russian|ukrainian|polish|asl|a second language|another language|second language|additional languages?)\b'
+    - '\b(?:spanish|french|mandarin|cantonese|arabic|portuguese|german|hindi|punjabi|tagalog|vietnamese|korean|japanese|asl)[ -](?:speaking|language skills|fluency|speaker)\b'
+    - '\b(?:interpret|translat)(?:e|es|ing|ation)?\s+(?:for|between)\s+(?:[\w-]+\W+){0,3}(?:patients|(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|families|languages|staff|visitors)\b'
+    - '\b(?:spanish|french|mandarin|cantonese|arabic|portuguese|german|hindi|punjabi|tagalog|vietnamese|korean|japanese|italian|russian|ukrainian|polish|hmong|somali|haitian creole|creole|urdu|farsi|chinese|asl|american sign language)\b[^.;]{0,40}\b(?:is\s+)?(?:an?\s+)?(?:(?:big|strong|huge)\s+)?(?:plus|preferred|required|desired|helpful|bonus|skills|fluently|spoken)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:french|german|italian|japanese|korean|spanish|polish)\s+(?:accounting|markets?|law|tax|regulat\w*|gaap|labou?r|companies)\b'
+    - '\b(?:programming|models?|nlp|posting|description|german shepherd|french press|software)\b'
+  hits:
+    - 'Bilingual in English and Spanish is a plus'
+    - 'Fluent in French, written and spoken'
+    - 'Interpret for patients during visits'
+    - 'Mandarin-speaking candidates preferred'
+  misses:
+    - 'Train multilingual language models'
+    - 'Translate requirements between product and engineering'
+    - 'Fluent in at least one programming language'
+
+- id: exp_kept_a_secret
+  ask: 'been trusted with private information at work or in a group'
+  short: 'Was trusted with private information'
+  prompts:
+    - 'What kind of information was it?'
+    - 'What did you do to protect it?'
+    - 'When did someone ask for it and not get it?'
+    - 'Leave out names and anything private.'
+  tags: [confidentiality, discretion, privacy]
+  spark: 2
+  like: privacy
+  names: []
+  any:
+    - '\bconfidential(?:ity|ly)?\b'
+    - '\b(?:handl|manag|protect|maintain|work|process)\w*\s+(?:with\s+)?(?:[\w-]+\W+){0,4}(?:sensitive|private|personal|privileged)\s+(?:and\s+\w+\s+)?(?:(?:employee|client|customer|patient|personal|company|financial)\s+)?(?:information|records|matters|data|documents|files)\b'
+    - '\b(?:discretion|discreet(?:ly)?)\b'
+    - '\btrust(?:ed|worthy)\s+with\s+(?:[\w-]+\s+){0,4}(?:data|information|records|salaries|files)\b'
+    - '\b(?:student|patient|employee|member|client)\s+data\s+(?:needs|deserves|must)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:your (?:application|information|data|personal)|appl(?:y|ications?|icants?)|kept confidential|(?:sole|company|our|management|employer)(?:''s|’s)? discretion|at (?:the|its|our) (?:\w+ )?discretion|discretion of|discretionary|non-?disclosure|confidentiality agreement|inquiries|encrypt\w*|confidential computing)\b'
+    - '\bpublicly available\b'
+  hits:
+    - 'Maintain strict confidentiality of client files'
+    - 'Handle sensitive information with care'
+    - 'Discretion and good judgment are a must'
+    - 'Experience working with confidential records'
+  misses:
+    - 'Bonuses are paid at the company''s sole discretion'
+    - 'All applications will be kept confidential'
+    - 'You must sign a confidentiality agreement'
+
+- id: exp_worked_apart
+  ask: 'worked with people you mostly never met in person'
+  short: 'Worked with people I rarely met'
+  prompts:
+    - 'Who and where were they?'
+    - 'How did you keep each other up to date?'
+    - 'What did you finish together?'
+  tags: [remote-work, distributed-teams, async-communication]
+  spark: 2
+  like: remote
+  names: []
+  any:
+    - '\b(?:experience|work\w*|collaborat\w*|comfortable|thriv\w*|manag\w*|succeed\w*|ability|able|effective\w*)\s+(?:[\w-]+\W+){0,7}(?:remote(?:ly)?|remote-first|distributed|virtual|geographically dispersed|globally distributed|hybrid)\s+(?:and\s+\w+\s+)?(?:[\w-]+\s+)?(?:teams?|environment|setting|teammates|colleagues)\b'
+    - '\b(?:experience|comfortable|able|ability|success\w*|proven|discipline\w*)\s+(?:to\s+)?(?:[\w-]+\W+){0,4}(?:work\w*|collaborat\w*)\s+(?:[\w-]+\W+){0,2}remotely\b'
+    - '\b(?:across|multiple|different|several)\s+(?:[\w-]+\s+)?time\s?zones\b'
+    - '\bremote\s+work\s+experience\b'
+    - '\basynchronous(?:ly)?\s+(?:[\w-]+\s+){0,1}(?:communicat\w*|collaborat\w*)\b'
+    - '\basync\b'
+    - '\brarely\s+(?:meet|see)\s+(?:in\s+person|face)\b'
+    - '\b(?:previous|prior|past)\s+remote\s+(?:work|job|role|experience)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:we (?:are|have)|our (?:\w+\s+)?team|we''re|distributed systems|date|timestamps?|eligible to work remotely|option to)\b'
+    - '\b(?:async (?:io|await|programming)|asyncio|javascript|python|rust)\b'
+  hits:
+    - 'Experience working in a remote team'
+    - 'Comfortable working remotely with little supervision'
+    - 'Coordinate with partners across multiple time zones'
+    - 'Strong asynchronous communication habits'
+  misses:
+    - 'We are a distributed team in 14 countries'
+    - 'Handle dates and timestamps across different time zones'
+    - 'Experience working with distributed systems'
+
+- id: exp_covered_for_someone
+  ask: 'covered someone else''s job on short notice'
+  short: 'Covered someone''s job on short notice'
+  prompts:
+    - 'Whose job, and what happened to them?'
+    - 'What did you have to learn fast?'
+    - 'How did it go?'
+  tags: [adaptability, reliability, cross-training]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:cover|fill|step|pitch|jump)(?:s|ing)?\s+(?:in\s+)?(?:for\s+)?(?:[\w-]+\W+){0,4}(?:absen\w+|vacations?|colleagues|coworkers|co-workers|team members|teammates|other staff|sick)\b'
+    - '\b(?:pitch|step|jump|fill)(?:s|p?ing)?\s+in\s+(?:where|when|wherever|whenever|(?:to|and)\s+help|as needed)\b'
+    - '\b(?:wear|wearing|wears)\s+(?:many|multiple|several|different)\s+hats\b'
+    - '\bcross-?train(?:ed|ing)?\b'
+    - '\b(?:provid|assist)\w*\s+(?:with\s+)?(?:[\w-]+\W+){0,3}(?:relief|back-?up|vacation|absence)\s+(?:coverage|cover|support)\b'
+    - '\b(?:will|willing to|happy to|ready to|you)\s+(?:pitch|step|jump|fill)\s+in\b'
+    - '\b(?:bit|little)\s+of\s+everything\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:insurance|insured|medical|paid|benefits?|code coverage|gym|crossfit)\b'
+  hits:
+    - 'Cover for absent colleagues when needed'
+    - 'Willing to wear many hats'
+    - 'Pitch in wherever help is needed'
+    - 'Provide backup coverage for the front office'
+  misses:
+    - 'Insurance covers sick leave and vacations'
+    - 'Raise test and code coverage across the backup service'
+    - 'Step into a role with real impact'
+
+- id: exp_picked_up_new_job
+  ask: 'started a job you knew nothing about and learned it fast'
+  short: 'Learned an unfamiliar job fast'
+  prompts:
+    - 'What was completely new to you?'
+    - 'How did you learn it?'
+    - 'When did you know you had it?'
+  tags: [adaptability, learning, fast-learner]
+  spark: 2
+  like: learning
+  names: []
+  any:
+    - '\b(?:quick|fast|rapid|eager)\s+(?:learner|study)\b'
+    - '\b(?:learn|learns|learning|pick up|picks up|picking up|ramp up|absorb|grasp)\s+(?:[\w-]+\s+){0,5}(?:quickly|fast|rapidly)\b|\bquickly\s+(?:learn|pick up|absorb|grasp|ramp|master)\b'
+    - '\b(?:willing\w*|eager\w*|ability|able|readiness|ready|desire|motivat\w+)\s+to\s+(?:quickly\s+)?learn\b(?!\s+(?:more about|them on foot))|\blearn\s+on\s+the\s+job\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:machine learning|deep learning)\b'
+  hits:
+    - 'Fast learner'
+    - 'Able to pick up new systems quickly'
+    - 'Willingness to learn the trade'
+    - 'Learn on the job from a senior technician'
+  misses:
+    - 'Machine learning experience'
+    - 'Apply today to learn more about us'
+    - 'Fast page loads for learners'
+
+- id: exp_plan_fell_apart
+  ask: 'had the whole plan fall apart and pulled it together anyway'
+  short: 'Pulled it together when plans collapsed'
+  prompts:
+    - 'What was the plan, and what went wrong?'
+    - 'What did you change first?'
+    - 'How did it end?'
+  tags: [adaptability, problem-solving, resilience]
+  spark: 3
+  names: []
+  any:
+    - '\bplans?\s+(?:falls?|fell|falling|goes?|changes?|changing|shifts?)\b|\bplan b\b|\blast[ -]minute\s+(?:changes?|requests?|cancellations?|adjustments?)\b'
+    - '\b(?:redo|rework|rearrange|reshuffle|replan|reschedule)\s+(?:a\s+|the\s+|an\s+)?(?:[\w-]+\s+){0,3}(?:plan|schedule|day)\b|\bcancels?\s+(?:[\w-]+\s+){0,2}(?:minutes|hours)\b'
+    - '\b(?:adapt\w*|adjust\w*|pivot\w*|flexib\w*|respond\w*)\s+(?:[\w-]+\s+){0,5}(?:chang\w+|shifting|evolving|new)\s+(?:[\w-]+\s+)?(?:priorit\w+|needs|circumstances|situations?|conditions|demands|environments?|requirements|schedules?)\b'
+    - '\b(?:changing|shifting|competing|evolving)\s+priorities\b|\bthink(?:s|ing)?\s+on\s+(?:your|their)\s+feet\b'
+    - '\b(?:redo|rework|rearrange|reshuffle|rebuild)\s+(?:[\w''’-]+\s+){1,4}(?:plan|schedule|day)\b'
+  not:
+    - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
+    - '\b(?:benefit|insurance|health|401) ?\(?k?\)? plans?\b|\bbackground colou?r\b'
+  hits:
+    - 'Think on your feet'
+    - 'Adapt quickly to changing priorities'
+    - 'Stay flexible when plans change'
+    - 'Handle last-minute changes with good humor'
+  misses:
+    - 'Changes to the health plan are announced in May'
+    - 'Flexible hours and a new office'
+    - 'Adjust the brightness of new screens'
