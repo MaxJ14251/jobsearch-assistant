@@ -1,8 +1,8 @@
 # Plan: Pay missing where it is usually required
-Status: proposed
+Status: approved
 Refinement passes: 3
 Proposed: 2026-12-14
-Approved:
+Approved: 2026-12-29 (owner, in the session: "Let's just approve it.")
 
 From night-shift note 2026-12-10-pay-transparency.md.
 
@@ -156,6 +156,12 @@ which unstated-pay postings are unusual, and can ask about pay or skip.
 None.
 
 ## Owner decisions
+Approved 2026-12-29 without changes, so the session took each
+recommendation below as the answer: remote postings stay out, the score never
+moves, build it for all postings, and use the recommended words. From the
+council's review, the words reach the match card and `jsa matches` only; the
+job page shows no score reasons and gets no template work.
+
 - Remote postings. California's own guidance counts a remote job that may
   be filled in California. The plan flags only postings that name a
   covered place and are not remote-only, so a "Remote, US" posting keeps
