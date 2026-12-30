@@ -1,5 +1,5 @@
 # Plan: Pay missing where it is usually required
-Status: approved
+Status: built on plan/pay-missing-where-required (c9059a3)
 Refinement passes: 3
 Proposed: 2026-12-14
 Approved: 2026-12-29 (owner, in the session: "Let's just approve it.")
@@ -257,3 +257,33 @@ Minors: the loader repeats the `places`/`roles` data-file pattern (reuse the pac
 Dissent: tech-lead's NO (owner decisions open). Red team's counter-proposal: park until the owner answers the reach question (0 of 19 strong no-pay matches today).
 
 Council recommendation to the owner: the design is sound. Build it only if you want the note on all postings (105 of 583 open no-pay postings), not just strong matches. Otherwise park it.
+
+## Build notes
+Built 2026-12-30.
+
+Steps done: 1 to 6. The two data files hold exactly step 1's rows and ship
+with an installed copy (checked in a built wheel). The words show on the
+match card (phone and desktop width, light and dark, no overflow) and in
+`jsa matches`.
+
+Deviations:
+- Added a check the design didn't have. `places.parse` keeps only the first
+  town of a list such as "San Francisco, New York City, Austin", and drops
+  text in brackets, without marking anything unplaced; the design's rule
+  alone would flag those. A location that lists several towns, or names an
+  uncovered region anywhere, keeps today's words. This changed 1 of 100
+  open postings the design's rule alone would have flagged.
+- Pay stated in another currency, on a posting not read as another
+  country's, keeps today's words: it is stated, just not compared.
+- Where a row's facts came from more than one page, `source_url` holds each
+  URL, separated by a space.
+- The job page is unchanged, as the Owner decisions say.
+
+Measured read-only, 4,000 stored postings, old code against new:
+- Scores changed: 0. Parts changed: 0. Reasons per posting changed: 0.
+- Open postings with no pay figure: 835; 99 get the new words.
+- Open strong ones (0.8 or more, not acted on): 21; 0 get the new words.
+
+Left: stored reasons change only at a rescore, and the owner's tracker was
+not rescored. A town named only inside brackets, without its region
+("San Francisco, CA (or Austin)"), is not noticed and would still be flagged.
