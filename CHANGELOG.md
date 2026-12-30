@@ -14,7 +14,12 @@ version number lives in one place, `jsa/__init__.py`.
   Canadian profile) now reads "pay not stated (scored neutral); postings
   here usually must state it" on the match card and in `jsa matches`.
   Remote, mixed and vague locations keep today's words, as does a posting
-  with too little saved text to tell. No score changes. Postings already stored get the words at the next `jsa rescore`.
+  with too little saved text to tell. No score changes. Postings already
+  stored get the words at the next `jsa rescore`.
+- **Two places at the top of your resume.** `show_as` under
+  `identity.location` in the profile is printed on resumes and letters in
+  place of the city and state ("Springfield, IL / Dover, DE"). Forms the
+  extension fills still get the one real city and state.
 - **Pick the countries to follow in setup.** The setup page has a
   "Countries to follow" group, one tick box per country the tool covers
   besides your home one. Saving writes `also_countries` into the draft
