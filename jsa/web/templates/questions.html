@@ -51,11 +51,11 @@
     </div>
     <div class="qfoot">
       <a class="plain" href="/questions/remembered" id="f-write"{% if not remembered %} hidden{% endif %}>Write down <b id="f-n">{{ remembered }}</b> remembered</a>
-      <form method="post" action="/questions/undo" id="undo"{% if not count %} hidden{% endif %}><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="link">Undo last answer <kbd aria-hidden="true">Z</kbd></button></form>
+      <form method="post" action="/questions/undo" id="undo"{% if last_written %} data-written="1"{% endif %}{% if not count %} hidden{% endif %}><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="link">Undo last answer <kbd aria-hidden="true">Z</kbd></button></form>
       <form method="post" action="/questions/reset" id="reset"{% if not count %} hidden{% endif %}><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="link">Start over</button></form>
     </div>
   </section>
-  <p class="fine">A lit window means you have something to say to that line. It doesn't mean you qualify. A window stays half lit when the line also asks for years, a degree, or anything else you haven't answered for. Your answers stay on this page: nothing goes in your profile or on a resume unless you write it there.{% if unread %} {{ unread|plural('match', 'matches') }} had no requirements section this can read, so {{ 'it is' if unread == 1 else 'they are' }} not drawn.{% endif %} Click any building to look inside.</p>
+  <p class="fine">A lit window means you have something to say to that line. It doesn't mean you qualify. A window should stay half lit when the line also asks for years, a degree, or something you haven't answered for, but this reads words, not meaning, and sometimes lights one too generously. Your answers stay on this page: nothing goes in your profile or on a resume unless you write it there.{% if unread %} {{ unread|plural('match', 'matches') }} had no requirements section this can read, so {{ 'it is' if unread == 1 else 'they are' }} not drawn.{% endif %} Click any building to look inside.</p>
 
   <section id="moved"{% if not movers %} hidden{% endif %} aria-labelledby="moved-h">
     <h2 id="moved-h">Jobs you have more to say to now</h2>
@@ -439,6 +439,7 @@
         show(now, v.window);
         D.movers = r.movers; counts(false); box.classList.add('begun');
         $('f-n').textContent = r.remembered; $('f-write').hidden = !r.remembered;
+        $('undo').removeAttribute('data-written');
         $('undo').hidden = $('reset').hidden = false; hold.hidden = !r.tally.gained;
         put(r.question); moved(r.movers);
         if (r.question && D.count % D.round === 0) { pause(true); }
@@ -469,6 +470,9 @@
     put(D.question);
   });
   if (D.question && D.count && D.count % D.round === 0 && goneOn !== D.count) { pause(false); }
+  $('undo').addEventListener('submit', function (e) {
+    if (this.dataset.written && !confirm('Undo your last answer? The sentence you wrote for it goes too.')) { e.preventDefault(); }
+  });
   $('reset').addEventListener('submit', function (e) {
     if (!window.confirm('Clear ' + few(D.count, 'answer', 'answers') + (D.written ? ' and ' + few(D.written, 'sentence', 'sentences') + ' you wrote' : '') + '?')) { e.preventDefault(); }
   });

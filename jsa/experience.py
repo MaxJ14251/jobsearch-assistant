@@ -1,4 +1,4 @@
-"""Twenty Questions: the postings interview the person (sandbox, 2026-12-30).
+"""Twenty Questions: the postings interview the person (ADR 0047).
 
 Measured 2026-12-09 over 115 strong matches: 1,672 requirement sentences, of
 which 196 (about 11%) name anything in the profile. Some of the rest are
@@ -560,9 +560,13 @@ def question(city: City, experience_id: str) -> dict[str, Any]:
 def stored(con: sqlite3.Connection) -> list[dict[str, Any]]:
     """Live answers, oldest first. An experience the bank no longer has is
     kept in the tracker and left out here."""
-    return [dict(r) for r in con.execute(
-        "SELECT id, experience_id, answer, story, place, answered_at FROM experience_answers "
-        "WHERE archived_at IS NULL ORDER BY id") if r["experience_id"] in bank()]
+    try:
+        rows = con.execute(
+            "SELECT id, experience_id, answer, story, place, answered_at FROM experience_answers "
+            "WHERE archived_at IS NULL ORDER BY id").fetchall()
+    except sqlite3.OperationalError:          # an older tracker: no table until `jsa serve` restarts
+        return []
+    return [dict(r) for r in rows if r["experience_id"] in bank()]
 
 
 def as_map(rows: list[dict[str, Any]]) -> dict[str, str]:

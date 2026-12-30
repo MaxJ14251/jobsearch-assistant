@@ -66,7 +66,15 @@ coding"). The bank's fixes were made knowing some of those lines, so the
 second figure is not an independent measure.
 
 Reading 1,779 lines takes about a second, once per change of postings or
-profile.
+profile. On a copy of a real tracker (2,464 open matches, 5,817 lines drawn)
+the first load took 7 seconds and later ones 0.2; 42% of lines had a question.
+
+The review before `main` found that a line holding a row of dashes froze the
+app: a repeated `[\w-]+\W+` can split it in endless ways. Every such pattern
+now uses `[^\w-]+` between words, and a test runs the whole bank against rows
+of punctuation. It also found lines still lit too generously ("Experience
+hiring and firing staff" by having helped pick who got hired); the page says
+so.
 
 ## Rejected
 

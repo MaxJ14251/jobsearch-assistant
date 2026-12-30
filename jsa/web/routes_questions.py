@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sqlite3
 import threading
 from urllib.parse import urlencode
 
@@ -68,6 +69,7 @@ def register(app, ctx) -> None:
                 "tally": s["tally"], "remembered": s["remembered"]}
         return render("questions", page="questions", title="Have you ever…?", wide=True,
                       q=s["next"], tally=s["tally"], count=s["count"], round=xp.ROUND,
+                      last_written=bool(s["rows"] and s["rows"][-1]["story"]),
                       remembered=s["remembered"], unread=city.unread, data=xp.dumps(data),
                       movers=xp.movers(city, s["now"], s["before"]))
 
@@ -86,6 +88,12 @@ def register(app, ctx) -> None:
             except ValueError as e:
                 if wants_json:
                     return JSONResponse({"error": str(e)}, status_code=400)
+                return RedirectResponse("/questions", status_code=303)
+            except sqlite3.IntegrityError:
+                # Another tab answered this one a moment before: show that.
+                con.rollback()
+                if wants_json:
+                    return JSONResponse({"reload": True})
                 return RedirectResponse("/questions", status_code=303)
             con.commit()
             s = state(con, prof)

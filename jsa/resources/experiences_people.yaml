@@ -111,7 +111,7 @@
   like: customer_problem
   names: []
   any:
-    - '\b(?:what|when|whether|how)\s+to\s+(?:[\w-]+\W+){0,6}escalate\b|\bescalat\w+\s+(?:[\w-]+\W+){0,6}(?:when|as)\s+(?:needed|necessary|appropriate|required)\b|\b(?:appropriately|properly)\s+escalat\w+\b|\bescalate\w*\s+appropriately\b'
+    - '\b(?:what|when|whether|how)\s+to\s+(?:[\w-]+[^\w-]+){0,6}escalate\b|\bescalat\w+\s+(?:[\w-]+[^\w-]+){0,6}(?:when|as)\s+(?:needed|necessary|appropriate|required)\b|\b(?:appropriately|properly)\s+escalat\w+\b|\bescalate\w*\s+appropriately\b'
     - '\b(?:good|sound|excellent|strong|professional|independent|solid)\s+(?:[\w-]+\s+)?judge?ment\b'
     - '\b(?:mak(?:e|es|ing)|made)\s+(?:[\w-]+\s+){0,3}decisions?\s+(?:[\w-]+\s+){0,2}(?:without|independently|on\s+(?:your|their)\s+own|quickly|in the moment)\b|\bindependent\s+decision[ -]?mak\w+\b|\bworth\s+waking\b'
   not:
@@ -195,11 +195,11 @@
   any:
     - '\bcustomer[ -](?:service|care)\s+(?:\w+\s+){0,3}(?:experience|background|skills?|roles?|positions?|environment)\b'
     - '\b(?:experience|background|worked|skills?|passion)(?:\W+\w+){0,4}\W+(?:customer|guest|client)[ -](?:service|care)\b'
-    - '\b(?:provid|deliver|offer|giv)\w*\s+(?:(?!our\b)[\w-]+\W+){0,4}(?:customer|guest|client)[ -](?:service|care)\b'
+    - '\b(?:provid|deliver|offer|giv)\w*\s+(?:(?!our\b)[\w-]+[^\w-]+){0,4}(?:customer|guest|client)[ -](?:service|care)\b'
     - '\b(?:excellent|exceptional|outstanding|great|friendly|superior)\s+(?:(?:customer|guest|client)[ -](?:service|care)|service)\b'
-    - '\b(?:dealing|interact\w*|working|work)\s+(?:directly\s+)?with\s+(?:the\s+)?(?:general\s+)?public\b|\binteract(?:ing)?\s+with\s+(?:[\w-]+\W+){0,2}(?:customers|guests|shoppers)\b'
+    - '\b(?:dealing|interact\w*|working|work)\s+(?:directly\s+)?with\s+(?:the\s+)?(?:general\s+)?public\b|\binteract(?:ing)?\s+with\s+(?:[\w-]+[^\w-]+){0,2}(?:customers|guests|shoppers)\b'
     - '\b(?:customer|guest|public)[ -]facing\s+(?:\w+\s+){0,2}(?:roles?|positions?|experience|jobs?|environments?|settings?|work|skills)\b'
-    - '\b(?:\d\+?|years?|yrs?|months?|previous|prior|some|experience)\b(?:\W+[\w-]+){0,8}\W+(?:customer|guest) (?:service|care)\b(?!\s+(?:software|platforms?|tools?|teams?|managers?))'
+    - '\b(?:\d\+?|years?|yrs?|months?|previous|prior|some|experience)\b(?:[^\w-]+[\w-]+){0,8}[^\w-]+(?:customer|guest) (?:service|care)\b(?!\s+(?:software|platforms?|tools?|teams?|managers?))'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:call|contact)[ -]?cent(?:er|re)|\b(?:software|tools?|platform) for\b'
@@ -255,9 +255,9 @@
   like: phones
   names: []
   any:
-    - '\b(?:answer|field|screen|tak|direct|rout|rout\w|transfer)(?:e|s|es|r?ing)?\s+(?:[\w-]+\W+){0,4}(?:phones?|phone calls|telephones?|telephone calls|incoming calls|inbound calls|calls)\b'
+    - '\b(?:answer|field|screen|tak|direct|rout|rout\w|transfer)(?:e|s|es|r?ing)?\s+(?:[\w-]+[^\w-]+){0,4}(?:phones?|phone calls|telephones?|telephone calls|incoming calls|inbound calls|calls)\b'
     - '\b(?:phone|telephone)\s+(?:etiquette|manners?|skills?|manner|presence|experience)\b'
-    - '\b(?:comfortable|confident|professional|clear)\s+(?:[\w-]+\W+){0,4}(?:on|over)\s+the\s+(?:tele)?phone\b'
+    - '\b(?:comfortable|confident|professional|clear)\s+(?:[\w-]+[^\w-]+){0,4}(?:on|over)\s+the\s+(?:tele)?phone\b'
     - '\bmulti-?line\s+(?:tele)?phone\b'
     - '\b(?:friendly|pleasant|warm|clear|professional|polite|good|great)\s+(?:[\w-]+\s+)?(?:(?:tele)?phone\s+)?voice\b'
     - '\b(?:friendly|pleasant|gentle|unhurried|fast|polite|courteous|patient|good|great|calm)\s+(?:[\w-]+\s+){0,3}(?:on|over)\s+the\s+(?:tele)?phone\b'
@@ -290,12 +290,12 @@
   any:
     - '\b(?:call|contact)[ -]?cent(?:er|re)s?\s+(?:\w+\s+){0,3}(?:experience|background|environment|setting|role|position|work)\b'
     - '\b(?:experience|worked|working|background)(?:\W+\w+){0,6}\W+(?:call|contact)[ -]?cent(?:er|re)\b'
-    - '\bhigh[ -](?:call[ -])?volumes?\s+(?:of\s+)?(?:[\w-]+\W+){0,3}(?:calls?|tickets?|chats?|inquiries|enquiries|phone|emails?|contacts?)\b'
-    - '\b(?:manag|handl|work|triag|clos|priorit)\w*\s+(?:[\w-]+\W+){0,4}(?:ticket|support|case|call)s?\s+queues?\b'
-    - '\b(?:manag|handl|resolv|answer|respond)\w*\s+(?:to\s+)?(?:[\w-]+\W+){0,4}(?:support|service|help ?desk)\s+tickets?\b'
+    - '\bhigh[ -](?:call[ -])?volumes?\s+(?:of\s+)?(?:[\w-]+[^\w-]+){0,3}(?:calls?|tickets?|chats?|inquiries|enquiries|phone|emails?|contacts?)\b'
+    - '\b(?:manag|handl|work|triag|clos|priorit)\w*\s+(?:[\w-]+[^\w-]+){0,4}(?:ticket|support|case|call)s?\s+queues?\b'
+    - '\b(?:manag|handl|resolv|answer|respond)\w*\s+(?:to\s+)?(?:[\w-]+[^\w-]+){0,4}(?:support|service|help ?desk)\s+tickets?\b'
     - '\bcustomer support\s+(?:\w+\s+){0,2}(?:experience|role|background)\b'
     - '\b(?:call|contact)[ -]?cent(?:er|re)s?\s+(?:[\w-]+\s+){0,4}(?:experience|background|agents?|representatives?)\b'
-    - '\b(?:years?|yrs?|months?|experience|background)\b(?:\W+[\w-]+){0,8}\W+customer support\b(?!\s+(?:software|platforms?|tools?|teams?))'
+    - '\b(?:years?|yrs?|months?|experience|background)\b(?:[^\w-]+[\w-]+){0,8}[^\w-]+customer support\b(?!\s+(?:software|platforms?|tools?|teams?))'
     - '\b(?:years?|yrs?)\s+(?:of\s+|in\s+)(?:technical\s+|product\s+|member\s+|developer\s+)?support\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -323,11 +323,11 @@
   spark: 2
   names: []
   any:
-    - '\b(?:greet|welcom)(?:s|e|es|ing)?\s+(?!to\b|applica|candid|all\b)(?:[\w-]+\W+){0,5}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|visitors?|patients?|families|people|students)\b'
+    - '\b(?:greet|welcom)(?:s|e|es|ing)?\s+(?!to\b|applica|candid|all\b)(?:[\w-]+[^\w-]+){0,5}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|visitors?|patients?|families|people|students)\b'
     - '\b(?:front[ -]?desk|reception|receptionist|front[ -]of[ -]house|concierge)\s+(?:[\w-]+\s+){0,2}(?:experience|duties|coverage|operations|role|work|background|area|support)\b'
     - '\b(?:experience|worked|working|cover\w*|staff\w*|manag\w*)(?:\W+\w+){0,4}\W+(?:front[ -]?desk|reception|receptionist|front[ -]of[ -]house|concierge)\b'
-    - '\bfirst point of contact for\s+(?:[\w-]+\W+){0,3}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|visitors?|patients?)\b'
-    - '\b(?:years?|months?|more|previous|prior|office|some)\b(?:\W+[\w-]+){0,4}\W+(?:reception|front[ -]?desk|front office)\b(?!\s+(?:software|systems?))'
+    - '\bfirst point of contact for\s+(?:[\w-]+[^\w-]+){0,3}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|visitors?|patients?)\b'
+    - '\b(?:years?|months?|more|previous|prior|office|some)\b(?:[^\w-]+[\w-]+){0,4}[^\w-]+(?:reception|front[ -]?desk|front office)\b(?!\s+(?:software|systems?))'
     - '\b(?:at|cover\w*|run\w*|work\w*|staff\w*|help\w*)\s+(?:out\s+)?(?:at\s+|on\s+)?(?:the|a|our)\s+(?:[\w-]+\s+)?(?:front[ -]?desk|front counter|host stand|reception desk|service window)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -355,8 +355,8 @@
   names: []
   any:
     - '\bcash[ -]handling\b'
-    - '\b(?:handl|count|balanc|manag|reconcil|process)\w*\s+(?:[\w-]+\W+){0,3}(?:cash|tills?|cash drawers?|cash registers?)\b(?!\s*flow)'
-    - '\b(?:operat|us|run|work)\w*\s+(?:[\w-]+\W+){0,3}(?:cash registers?|tills?|(?:the|a) registers?|point[ -]of[ -]sale|pos)\b'
+    - '\b(?:handl|count|balanc|manag|reconcil|process)\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:cash|tills?|cash drawers?|cash registers?)\b(?!\s*flow)'
+    - '\b(?:operat|us|run|work)\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:cash registers?|tills?|(?:the|a) registers?|point[ -]of[ -]sale|pos)\b'
     - '\b(?:cashier|till|point[ -]of[ -]sale|pos system|pos)\s+(?:[\w-]+\s+){0,2}experience\b'
     - '\b(?:process|handl|tak|accept)\w*\s+(?:customer |guest |cash |card |in-store )(?:and \w+ )?(?:payments?|transactions?)\b'
     - '\bcashiers?\b'
@@ -412,10 +412,10 @@
   spark: 3
   names: []
   any:
-    - '\b(?:open|clos)(?:e|es|ing)?\s*(?:,|/|and|&|or)\s*(?:open|clos)(?:e|es|ing)?\s+(?:[\w-]+\W+){0,3}(?:store|shop|restaurant|building|facility|branch|location|duties|procedures?|shifts?|site|cafe|premises|checklists?)\b'
+    - '\b(?:open|clos)(?:e|es|ing)?\s*(?:,|/|and|&|or)\s*(?:open|clos)(?:e|es|ing)?\s+(?:[\w-]+[^\w-]+){0,3}(?:store|shop|restaurant|building|facility|branch|location|duties|procedures?|shifts?|site|cafe|premises|checklists?)\b'
     - '\bkey[ -]?holders?\b(?!\s+of)'
     - '\b(?:store|shop|restaurant|cafe|kitchen)\s+(?:opening|closing)s?\b(?=.*\b(?:dut|procedure|respons|task|shift))'
-    - '\block(?:s|ing)?\s+up\s+(?:[\w-]+\W+){0,2}(?:store|shop|building|premises|restaurant|facility)\b'
+    - '\block(?:s|ing)?\s+up\s+(?:[\w-]+[^\w-]+){0,2}(?:store|shop|building|premises|restaurant|facility)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:financial|month-end|encryption|deals?|new store openings)\b'
@@ -468,7 +468,7 @@
   like: stock
   names: []
   any:
-    - '\b(?:re-?stock|stock|replenish)(?:s|ing)?\s+(?:[\w-]+\W+){0,3}(?:shelves|shelf|merchandise|products?|displays?|sales floor|coolers?|racks?)\b'
+    - '\b(?:re-?stock|stock|replenish)(?:s|ing)?\s+(?:[\w-]+[^\w-]+){0,3}(?:shelves|shelf|merchandise|products?|displays?|sales floor|coolers?|racks?)\b'
     - '\b(?:visual\s+)?merchandising\s+(?:[\w-]+\s+){0,2}(?:standards?|experience|skills|displays?|duties)\b'
     - '\b(?:experience|build\w*|maintain\w*|assist\w*|support\w*|creat\w*|set\w*)(?:\W+\w+){0,4}\W+(?:visual merchandising|merchandise displays?|product displays?|store displays?|in-store displays?|window displays?)\b'
     - '\bshelf[ -](?:stocking|stacking)\b'
@@ -498,7 +498,7 @@
   names: []
   any:
     - '\b(?:retail|(?:hardware|grocery|department|clothing|convenience|book|book ?)\s?store|shop floor|sales floor|parts counter)\s+(?:sales\s+|store\s+)?(?:[\w-]+\s+)?(?:experience|background|environment|setting|jobs?|work)\b'
-    - '\b(?:experience|background|worked|years?|months?|job)\b(?:\W+[\w-]+){0,7}\W+(?:retail|grocery|parts counter|hardware store|retail store|retail stores|busy counter)\b(?!\s+(?:clients|banking|media|analytics|tech\w*|software|industry data))'
+    - '\b(?:experience|background|worked|years?|months?|job)\b(?:[^\w-]+[\w-]+){0,7}[^\w-]+(?:retail|grocery|parts counter|hardware store|retail store|retail stores|busy counter)\b(?!\s+(?:clients|banking|media|analytics|tech\w*|software|industry data))'
     - '\bstore associate\s+(?:experience|background)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -524,9 +524,9 @@
   spark: 2
   names: []
   any:
-    - '\b(?:process|handl|issu|manag|approv|assist)\w*\s+(?:with\s+)?(?:[\w-]+\W+){0,4}(?:refunds?|exchanges|returns)\b(?!\s+(?:on|for investors))'
+    - '\b(?:process|handl|issu|manag|approv|assist)\w*\s+(?:with\s+)?(?:[\w-]+[^\w-]+){0,4}(?:refunds?|exchanges|returns)\b(?!\s+(?:on|for investors))'
     - '\b(?:returns?|refunds?)\s*(?:,|and|&|or|/)\s*(?:\w+\s+(?:and|or)\s+)?(?:exchanges?|refunds?|returns?|warranty)\b'
-    - '\b(?:years?|experience|worked|background)\s+(?:in|with)\s+(?:[\w-]+\W+){0,3}returns\b'
+    - '\b(?:years?|experience|worked|background)\s+(?:in|with)\s+(?:[\w-]+[^\w-]+){0,3}returns\b'
     - '\bwhen to (?:give a |offer a |issue a )?refund\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -555,7 +555,7 @@
   any:
     - '\b(?:up|cross)-?\s?sell(?:s|ing)?\b'
     - '\bsuggestive\s+sell\w*'
-    - '\b(?:promot|offer|recommend|suggest)\w*\s+(?:[\w-]+\W+){0,3}(?:add-ons?|upgrades|additional (?:products|services)|loyalty (?:program\w*|cards?)|store credit cards?|memberships?)\b'
+    - '\b(?:promot|offer|recommend|suggest)\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:add-ons?|upgrades|additional (?:products|services)|loyalty (?:program\w*|cards?)|store credit cards?|memberships?)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:recommendation (?:engine|model)|benefits|software upgrades|employees?)\b'
@@ -581,11 +581,11 @@
   like: selling
   names: []
   any:
-    - '\b(?:help|assist|guid|advis)\w*\s+(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?))\s+(?:[\w-]+\W+){0,5}(?:select\w*|choos\w*|find\w*|purchas\w*|product selection|buying)\b'
-    - '\b(?:recommend|suggest)\w*\s+(?:[\w-]+\W+){0,2}(?:products?|items?|menu items|solutions?|merchandise)\s+(?:[\w-]+\W+){0,5}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|needs|preferences)\b'
+    - '\b(?:help|assist|guid|advis)\w*\s+(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?))\s+(?:[\w-]+[^\w-]+){0,5}(?:select\w*|choos\w*|find\w*|purchas\w*|product selection|buying)\b'
+    - '\b(?:recommend|suggest)\w*\s+(?:[\w-]+[^\w-]+){0,2}(?:products?|items?|menu items|solutions?|merchandise)\s+(?:[\w-]+[^\w-]+){0,5}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|needs|preferences)\b'
     - '\b(?:retail|in-store|showroom)\s+sales\b(?=.*\b(?:experience|background|role|associate|floor))'
-    - '\b(?:learn|develop|maintain|demonstrat|us|shar)\w*\s+(?:[\w-]+\W+){0,3}product knowledge\b'
-    - '\b(?:experience|years?|background)\s+(?:in\s+)?selling\s+(?:[\w-]+\W+){0,5}(?:products?|parts|goods|equipment|furniture|appliances|electronics|clothing|tools)\b'
+    - '\b(?:learn|develop|maintain|demonstrat|us|shar)\w*\s+(?:[\w-]+[^\w-]+){0,3}product knowledge\b'
+    - '\b(?:experience|years?|background)\s+(?:in\s+)?selling\s+(?:[\w-]+[^\w-]+){0,5}(?:products?|parts|goods|equipment|furniture|appliances|electronics|clothing|tools)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:additional|algorithm|engine|system|model|machine learning)\b'
@@ -611,8 +611,8 @@
   like: target
   names: []
   any:
-    - '\b(?:meet|exceed|achiev|hit|attain|surpass|beat|deliver|carr|own)\w*\s+(?:[\w-]+\W+){0,6}(?:quotas?|(?:sales|revenue|booking|bookings|individual|kpi)\s+(?:targets?|goals?|quotas?|objectives?))\b'
-    - '\b(?:sales|revenue)\s+(?:targets?|goals?|quotas?)\s+(?:[\w-]+\W+){0,3}(?:met|exceeded|achieved|attainment)\b'
+    - '\b(?:meet|exceed|achiev|hit|attain|surpass|beat|deliver|carr|own)\w*\s+(?:[\w-]+[^\w-]+){0,6}(?:quotas?|(?:sales|revenue|booking|bookings|individual|kpi)\s+(?:targets?|goals?|quotas?|objectives?))\b'
+    - '\b(?:sales|revenue)\s+(?:targets?|goals?|quotas?)\s+(?:[\w-]+[^\w-]+){0,3}(?:met|exceeded|achieved|attainment)\b'
     - '\bquota[ -](?:carrying|attainment|bearing)\b'
     - '\b(?:target|quota|commission|goal)[ -](?:driven|based)\s+(?:\w+\s+){0,2}(?:sales|environment|role)\b'
   not:
@@ -644,7 +644,7 @@
     - '\bprospecting\b'
     - '\bdoor[ -]to[ -]door\b(?!\s+(?:delivery|transport|shuttle))'
     - '\boutbound\s+(?:[\w-]+\s+){0,2}(?:sales|calls?|calling|prospect\w*|outreach|campaigns?)\b'
-    - '\b(?:generat|sourc|identif|find|qualif)\w*\s+(?:[\w-]+\W+){0,4}(?:leads|prospects|prospective (?:customers|clients)|new business)\b'
+    - '\b(?:generat|sourc|identif|find|qualif)\w*\s+(?:[\w-]+[^\w-]+){0,4}(?:leads|prospects|prospective (?:customers|clients)|new business)\b'
     - '\b(?:make|makes|making|place|placing)\s+(?:[\w-]+\s+){0,3}outbound\s+(?:phone\s+)?calls\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -699,9 +699,9 @@
   like: selling
   names: []
   any:
-    - '\b(?:manag|build|maintain|own|develop|grow|track)\w*\s+(?:[\w-]+\W+){0,4}(?:sales|opportunity|deal|lead|prospect|revenue)s?\s+(?:pipelines?|funnels?)\b'
-    - '\bfollow(?:s|ing)?[ -]?up\s+(?:[\w-]+\W+){0,4}(?:leads|prospects?|inquiries|enquiries|quotes|proposals|estimates)\b'
-    - '\b(?:nurtur)\w*\s+(?:[\w-]+\W+){0,4}(?:leads|prospects|relationships)\b'
+    - '\b(?:manag|build|maintain|own|develop|grow|track)\w*\s+(?:[\w-]+[^\w-]+){0,4}(?:sales|opportunity|deal|lead|prospect|revenue)s?\s+(?:pipelines?|funnels?)\b'
+    - '\bfollow(?:s|ing)?[ -]?up\s+(?:[\w-]+[^\w-]+){0,4}(?:leads|prospects?|inquiries|enquiries|quotes|proposals|estimates)\b'
+    - '\b(?:nurtur)\w*\s+(?:[\w-]+[^\w-]+){0,4}(?:leads|prospects|relationships)\b'
     - '\bpipeline\s+(?:generation|management)\b(?=.*\b(?:sales|crm|deal|lead|revenue|account|salesforce))'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -728,9 +728,9 @@
   names: []
   any:
     - '\b(?:polite|politely|professional|friendly|gentle|quiet)\s+persisten(?:t|ce|tly)\b|\bpersisten(?:t|ce)\s+(?:without|but|and|yet)\s+(?:[\w-]+\s+){0,3}(?:polite|pest|pushy|friendly|professional|tactful|annoying)\b'
-    - '\b(?:chas|pester|nudg|remind)(?:e|es|s|ing)\s+(?:down\s+)?(?:[\w-]+\W+){0,8}(?:documents?|documentation|paperwork|forms?|information|approvals?|signatures?|responses?|answers?|timesheets?|deadlines?)\b|\bpesters\b'
+    - '\b(?:chas|pester|nudg|remind)(?:e|es|s|ing)\s+(?:down\s+)?(?:[\w-]+[^\w-]+){0,8}(?:documents?|documentation|paperwork|forms?|information|approvals?|signatures?|responses?|answers?|timesheets?|deadlines?)\b|\bpesters\b'
     - '\b(?:ask|asks|asking)\s+(?:[\w-]+\s+){0,5}for\s+(?:the\s+)?same\b'
-    - '\bfollow(?:s|ing)?[ -]?up\s+(?:[\w-]+\W+){0,8}(?:missing|outstanding|incomplete|until|documents?|documentation|paperwork)\b'
+    - '\bfollow(?:s|ing)?[ -]?up\s+(?:[\w-]+[^\w-]+){0,8}(?:missing|outstanding|incomplete|until|documents?|documentation|paperwork)\b'
     - '\b(?:get|gets|getting|collect|collects|collecting|obtain|obtains|obtaining)\s+(?:[\w-]+\s+){0,2}(?:timesheets?|documents?|documentation|paperwork|signatures|approvals|missing information)\s+(?:out of|from)\b'
     - '\b(?:get|gets|getting)\s+(?:the\s+)?(?:information|answers)\s+(?:out of|from)\s+(?:[\w-]+\s+)?(?:people|owners|clients|customers|managers|staff|departments|busy)\b'
   not:
@@ -758,8 +758,8 @@
   names: []
   any:
     - '\b(?:product|software|technical|live|sales|customer|client|in-store)\s+(?:demo|demonstration)s?\b'
-    - '\b(?:deliver|giv|run|conduct|lead|perform|present|prepar)\w*\s+(?:[\w-]+\W+){0,4}(?:demos?|demonstrations?)\b'
-    - '\bdemo(?:s|ing|nstrat\w+)?\s+(?:[\w-]+\W+){0,4}(?:products?|platform|software|solutions?)\s+(?:[\w-]+\W+){0,2}(?:to|for)\s+(?:[\w-]+\W+){0,2}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|prospects|buyers|users|shoppers)\b'
+    - '\b(?:deliver|giv|run|conduct|lead|perform|present|prepar)\w*\s+(?:[\w-]+[^\w-]+){0,4}(?:demos?|demonstrations?)\b'
+    - '\bdemo(?:s|ing|nstrat\w+)?\s+(?:[\w-]+[^\w-]+){0,4}(?:products?|platform|software|solutions?)\s+(?:[\w-]+[^\w-]+){0,2}(?:to|for)\s+(?:[\w-]+[^\w-]+){0,2}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|prospects|buyers|users|shoppers)\b'
     - '\b(?:present|demo)(?:s|ing)?\s+(?:[\w-]+\s+){0,3}live\b'
     - '\b(?:lead|leads|run|runs|give|gives|host|hosts|leading|running|hosting)\s+(?:[\w-]+\s+){0,3}screen[ -]?shares?\b'
   not:
@@ -787,11 +787,11 @@
   like: selling
   names: []
   any:
-    - '\bclos(?:e|es|ing|ed)\s+(?:[\w-]+\W+){0,4}(?:deals?|sales?|new business|contracts|accounts|new logos)\b'
+    - '\bclos(?:e|es|ing|ed)\s+(?:[\w-]+[^\w-]+){0,4}(?:deals?|sales?|new business|contracts|accounts|new logos)\b'
     - '\b(?:full|entire|complete|end[ -]to[ -]end|complex|long|enterprise)\s+(?:[\w-]+\s+){0,2}sales\s+(?:cycles?|process(?:es)?)\b'
     - '\bsales\s+(?:cycle|process)\s+from\b'
     - '\b(?:direct|outside|field|inside)\s+(?:[\w-]+\s+){0,2}sales\s+(?:experience|background|role)\b'
-    - '\bexperience\s+(?:in|with)\s+(?:[\w-]+\W+){0,3}(?:direct|outside|field|inside)\s+(?:\w+\s+)?(?:sales|selling)\b'
+    - '\bexperience\s+(?:in|with)\s+(?:[\w-]+[^\w-]+){0,3}(?:direct|outside|field|inside)\s+(?:\w+\s+)?(?:sales|selling)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:sales orders?|accounts? payable|the books)\b'
@@ -870,12 +870,12 @@
   like: clients
   names: []
   any:
-    - '\b(?:build|develop|maintain|foster|establish|cultivat|manag|grow|strengthen|creat|form)\w*\s+(?:[\w-]+\W+){0,6}(?:client|customer|guest|account|donor|member|patron)\s+(?:relationships?|relations|rapport|loyalty)\b'
-    - '\b(?:relationships?|rapport|trust)\s+with\s+(?:[\w-]+\W+){0,5}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|accounts|donors|buyers)\b'
-    - '\baccount\s+manag\w+\s+(?:[\w-]+\s+){0,2}(?:experience|skills|background|role)\b|\bexperience\s+(?:in|with)\s+(?:[\w-]+\W+){0,3}account\s+management\b'
+    - '\b(?:build|develop|maintain|foster|establish|cultivat|manag|grow|strengthen|creat|form)\w*\s+(?:[\w-]+[^\w-]+){0,6}(?:client|customer|guest|account|donor|member|patron)\s+(?:relationships?|relations|rapport|loyalty)\b'
+    - '\b(?:relationships?|rapport|trust)\s+with\s+(?:[\w-]+[^\w-]+){0,5}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|accounts|donors|buyers)\b'
+    - '\baccount\s+manag\w+\s+(?:[\w-]+\s+){0,2}(?:experience|skills|background|role)\b|\bexperience\s+(?:in|with)\s+(?:[\w-]+[^\w-]+){0,3}account\s+management\b'
     - '\b(?:client|customer)\s+relationship\s+(?:management\s+)?(?:skills|experience)\b'
-    - '\bmanag\w*\s+(?:[\w-]+\W+){0,4}(?:client|customer|key)\s+(?:accounts?|portfolios?)\b'
-    - '\b(?:build|develop|maintain|foster|establish|cultivat)\w*\s+(?:[\w-]+\W+){0,4}relationships\b(?!\s+(?:between|among))'
+    - '\bmanag\w*\s+(?:[\w-]+[^\w-]+){0,4}(?:client|customer|key)\s+(?:accounts?|portfolios?)\b'
+    - '\b(?:build|develop|maintain|foster|establish|cultivat)\w*\s+(?:[\w-]+[^\w-]+){0,4}relationships\b(?!\s+(?:between|among))'
     - '\bbook\s+of\s+(?:business|accounts|clients)\b|\btrusted\s+advis[oe]r\s+(?:to|for)\b'
     - '\bregulars\b'
   not:
@@ -906,11 +906,11 @@
   names: []
   any:
     - '\bclient[ -]facing\b(?!\s+(?:apps?|applications?|software|products?|apis?|dashboards?|reports?|documents?|materials|deliverables))'
-    - '\b(?:main|primary|single|key|first|day-to-day|dedicated)\s+(?:point\s+of\s+contact|contact|liaison)\s+(?:for|to|with|between)\s+(?:[\w-]+\W+){0,4}(?:clients?|customers?|accounts?|partners?|vendors?)\b'
+    - '\b(?:main|primary|single|key|first|day-to-day|dedicated)\s+(?:point\s+of\s+contact|contact|liaison)\s+(?:for|to|with|between)\s+(?:[\w-]+[^\w-]+){0,4}(?:clients?|customers?|accounts?|partners?|vendors?)\b'
     - '\bfacing\s+(?:customers|clients)\b'
     - '\b(?:client|account)\s+(?:services?|servicing)\s+(?:[\w-]+\s+){0,3}(?:experience|background|roles?|positions?)\b'
-    - '\b(?:handl|manag|support|own|serv)\w*\s+(?:[\w-]+\W+){0,4}(?:volume|portfolio|book|number|range|set)\s+of\s+(?:[\w-]+\s+){0,2}(?:accounts|clients)\b'
-    - '\b(?:years?|experience|background)\b(?:\W+[\w-]+){0,5}\W+account management\b'
+    - '\b(?:handl|manag|support|own|serv)\w*\s+(?:[\w-]+[^\w-]+){0,4}(?:volume|portfolio|book|number|range|set)\s+of\s+(?:[\w-]+\s+){0,2}(?:accounts|clients)\b'
+    - '\b(?:years?|experience|background)\b(?:[^\w-]+[\w-]+){0,5}[^\w-]+account management\b'
     - '\bliaison\s+(?:between|for|to|with)\b'
     - '\b(?:handl|manag|support|servic)\w*\s+(?:[\w-]+\s+){0,2}(?:client|customer)\s+accounts\b'
   not:
@@ -963,9 +963,9 @@
   names: []
   any:
     - '\b(?:customer|client|member|subscriber|account|donor|guest)\s+(?:retention|renewals?|churn)\b'
-    - '\b(?:reduc|prevent|lower|minimi[sz]|mitigat)\w*\s+(?:[\w-]+\W+){0,3}churn\b'
-    - '\b(?:driv|manag|secur|own|support|increas)\w*\s+(?:[\w-]+\W+){0,4}(?:renewals|retention)\b(?=.*\b(?:customer|client|account|contract|subscri|member|revenue|expansion|upsell|adoption))'
-    - '\bretain\w*\s+(?:[\w-]+\W+){0,3}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|accounts)\b'
+    - '\b(?:reduc|prevent|lower|minimi[sz]|mitigat)\w*\s+(?:[\w-]+[^\w-]+){0,3}churn\b'
+    - '\b(?:driv|manag|secur|own|support|increas)\w*\s+(?:[\w-]+[^\w-]+){0,4}(?:renewals|retention)\b(?=.*\b(?:customer|client|account|contract|subscri|member|revenue|expansion|upsell|adoption))'
+    - '\bretain\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|accounts)\b'
     - '\brenewals?\s+(?:process|cycle|conversations?|rates?)\b|\bnet\s+(?:revenue\s+|dollar\s+)?retention\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -993,9 +993,9 @@
   spark: 2
   names: []
   any:
-    - '\bonboard(?:s|ing)?\s+(?:[\w-]+\W+){0,3}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|accounts|users|merchants|partners)\b'
+    - '\bonboard(?:s|ing)?\s+(?:[\w-]+[^\w-]+){0,3}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|accounts|users|merchants|partners)\b'
     - '\b(?:customer|client|user|merchant|member|partner)\s+onboarding\b'
-    - '\b(?:train|educat|coach|guid|teach)(?:e|s|es|ing)?\s+(?:[\w-]+\W+){0,3}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|end[ -]users|users)\s+(?:on|in|to|about|through|how)\b'
+    - '\b(?:train|educat|coach|guid|teach)(?:e|s|es|ing)?\s+(?:[\w-]+[^\w-]+){0,3}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|end[ -]users|users)\s+(?:on|in|to|about|through|how)\b'
     - '\b(?:technical|customer|client|product)?\s*onboarding\s+(?:projects?|calls|experience)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -1023,7 +1023,7 @@
   like: phones
   names: []
   any:
-    - '\b(?:respond|repl|answer|communicat|assist|support|correspond)\w*\s+(?:[\w-]+\W+){0,8}(?:via|by|through|over|using)\s+(?:[\w-]+\W+){0,3}(?:email|e-mail|chat|live chat|social media)\b'
+    - '\b(?:respond|repl|answer|communicat|assist|support|correspond)\w*\s+(?:[\w-]+[^\w-]+){0,8}(?:via|by|through|over|using)\s+(?:[\w-]+[^\w-]+){0,3}(?:email|e-mail|chat|live chat|social media)\b'
     - '\b(?:email|chat|live chat)(?:\s*(?:,|and|or|/|&)\s*(?:\w+)){0,2}\s+(?:customer\s+)?support\b'
     - '\b(?:customer|client)\s+(?:e-?mails?|correspondence|messages)\b'
     - '\blive\s+chat\s+(?:\w+\s+){0,2}experience\b'
@@ -1052,9 +1052,9 @@
   names: []
   any:
     - '\bwritten\s+(?:and\s+(?:verbal|oral|spoken|interpersonal)\s+|english\s+)?(?:communicat\w+|updates?|skills)\b|\b(?:verbal|oral|spoken)\s*(?:,|and|&|/|or)\s*(?:and\s+)?written\b'
-    - '\b(?:strong|excellent|clear|good|solid|great|concise|quick|precise|natural|confident)\s+(?:[\w-]+\W+){0,2}(?:writer|writing)\b|\bwriting\s+(?:skills?|abilit\w+|that is (?:short|clear))\b'
-    - '\b(?:writ|draft|compos)(?:e|es|s|ing)?\s+(?:[\w-]+\W+){0,4}(?:e-?mails?|messages?|letters?|memos?|correspondence|updates)\b'
-    - '\b(?:professional|good|clear)\s+(?:e-?mail|letters?|texting)(?:\s+(?:tone|etiquette|manner|skills))?\b|\bletters\s+that\s+are\s+clear\b|\b(?:clear|short|warm|concise)(?:\W+[\w-]+)?\W+(?:[\w-]+\s+)?(?:e-?mails?|messages|written updates)\b'
+    - '\b(?:strong|excellent|clear|good|solid|great|concise|quick|precise|natural|confident)\s+(?:[\w-]+[^\w-]+){0,2}(?:writer|writing)\b|\bwriting\s+(?:skills?|abilit\w+|that is (?:short|clear))\b'
+    - '\b(?:writ|draft|compos)(?:e|es|s|ing)?\s+(?:[\w-]+[^\w-]+){0,4}(?:e-?mails?|messages?|letters?|memos?|correspondence|updates)\b'
+    - '\b(?:professional|good|clear)\s+(?:e-?mail|letters?|texting)(?:\s+(?:tone|etiquette|manner|skills))?\b|\bletters\s+that\s+are\s+clear\b|\b(?:clear|short|warm|concise)(?:[^\w-]+[\w-]+)?[^\w-]+(?:[\w-]+\s+)?(?:e-?mails?|messages|written updates)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:code|unit tests|sql|scripts?|technical writer|grant writ\w+|software|cover letter|email (?:campaigns?|marketing)|clear cache)\b'
@@ -1081,10 +1081,10 @@
   like: fixer
   names: []
   any:
-    - '\b(?:technical|it|tech|desktop|end[ -]?user|user|remote)\s+support\s+(?:[\w-]+\W+){0,4}(?:to\s+(?:[\w-]+\W+){0,3}(?:users|staff|employees|(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)))\b'
-    - '\b(?:provid|deliver|offer)\w*\s+(?:[\w-]+\W+){0,4}(?:technical|it|tech|desktop|help ?desk|end[ -]?user|remote)\s+(?:support|assistance)\b'
-    - '\btroubleshoot\w*\s+(?:[\w-]+\W+){0,6}(?:for|with)\s+(?:[\w-]+\W+){0,2}(?:users|end[ -]users|staff|employees|(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?))\b'
-    - '\b(?:walk|guid|talk)\w*\s+(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|users|people|callers)\s+through\s+(?:[\w-]+\W+){0,4}(?:fix\w*|troubleshoot\w*|solutions?|steps?|technical|problems?)\b'
+    - '\b(?:technical|it|tech|desktop|end[ -]?user|user|remote)\s+support\s+(?:[\w-]+[^\w-]+){0,4}(?:to\s+(?:[\w-]+[^\w-]+){0,3}(?:users|staff|employees|(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)))\b'
+    - '\b(?:provid|deliver|offer)\w*\s+(?:[\w-]+[^\w-]+){0,4}(?:technical|it|tech|desktop|help ?desk|end[ -]?user|remote)\s+(?:support|assistance)\b'
+    - '\btroubleshoot\w*\s+(?:[\w-]+[^\w-]+){0,6}(?:for|with)\s+(?:[\w-]+[^\w-]+){0,2}(?:users|end[ -]users|staff|employees|(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?))\b'
+    - '\b(?:walk|guid|talk)\w*\s+(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|users|people|callers)\s+through\s+(?:[\w-]+[^\w-]+){0,4}(?:fix\w*|troubleshoot\w*|solutions?|steps?|technical|problems?)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\bsoftware administration\b'
@@ -1111,12 +1111,12 @@
   like: needs
   names: []
   any:
-    - '\b(?:understand|identif|assess|determin|uncover|discover|anticipat|analy[sz]|clarif|learn)\w*\s+(?:[\w-]+\W+){0,4}(?:customer|client|guest|member|user|donor|buyer|prospect|patron)s?(?:''s?|’s?)?\s+(?:\w+\s+){0,2}(?:needs|requirements|goals|pain points|objectives)\b'
-    - '\b(?:understand|identif|assess|determin|uncover|discover|anticipat)\w*\s+(?:the\s+)?needs\s+of\s+(?:[\w-]+\W+){0,3}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|users|families|patients|students)\b'
+    - '\b(?:understand|identif|assess|determin|uncover|discover|anticipat|analy[sz]|clarif|learn)\w*\s+(?:[\w-]+[^\w-]+){0,4}(?:customer|client|guest|member|user|donor|buyer|prospect|patron)s?(?:''s?|’s?)?\s+(?:\w+\s+){0,2}(?:needs|requirements|goals|pain points|objectives)\b'
+    - '\b(?:understand|identif|assess|determin|uncover|discover|anticipat)\w*\s+(?:the\s+)?needs\s+of\s+(?:[\w-]+[^\w-]+){0,3}(?:(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|users|families|patients|students)\b'
     - '\bactive(?:ly)?\s+listen\w*'
     - '\b(?:discovery\s+calls?|consultative\s+(?:\w+\s+)?(?:selling|approach))\b'
     - '\b(?:good|great|strong|excellent)\s+listen(?:er|ing)\b'
-    - '\bwith\s+(?:customers|clients|users|guests)\s+to\s+(?:[\w-]+\W+){0,2}(?:understand|identify|determine|define|learn)\b'
+    - '\bwith\s+(?:customers|clients|users|guests)\s+to\s+(?:[\w-]+[^\w-]+){0,2}(?:understand|identify|determine|define|learn)\b'
     - '\b(?:problem|question|need|issue)s?\s+behind\s+the\b'
     - '^\W*(?:you\s+)?listens?\b|\blistens?\s+(?:well|first|closely|carefully|actively|before)\b|\bhear\w*\s+(?:[\w-]+\s+){0,2}out\b'
     - '\blistening\s+(?:and\s+\w+\s+)?skills\b'
@@ -1180,13 +1180,13 @@
   names: []
   any:
     - '\b(?:user|customer|stakeholder|qualitative|participant)\s+(?:research\s+)?(?:interviews?|interviewing)\b'
-    - '\b(?:interview|observ)(?:s|ing|e|es)?\s+(?:[\w-]+\W+){0,2}(?:users|customers|stakeholders|participants|residents)\b'
-    - '\b(?:conduct|run|lead|plan|do)\w*\s+(?:[\w-]+\W+){0,4}(?:user|customer|ux)\s+(?:research|studies|discovery)\b'
+    - '\b(?:interview|observ)(?:s|ing|e|es)?\s+(?:[\w-]+[^\w-]+){0,2}(?:users|customers|stakeholders|participants|residents)\b'
+    - '\b(?:conduct|run|lead|plan|do)\w*\s+(?:[\w-]+[^\w-]+){0,4}(?:user|customer|ux)\s+(?:research|studies|discovery)\b'
     - '\bexperience\s+(?:in|with)\s+(?:\w+\s+){0,2}(?:user|ux)\s+research\b'
-    - '\b(?:talk|speak)(?:s|ing)?\s+(?:directly\s+)?(?:to|with)\s+(?:users|customers)\s+(?:[\w-]+\W+){0,3}(?:to\s+(?:understand|learn)|about)\b'
+    - '\b(?:talk|speak)(?:s|ing)?\s+(?:directly\s+)?(?:to|with)\s+(?:users|customers)\s+(?:[\w-]+[^\w-]+){0,3}(?:to\s+(?:understand|learn)|about)\b'
     - '\binterviewing\s+(?:people|users|customers|staff|experts?|teams?)\s+(?:about|on|to (?:learn|understand))\b'
     - '\b(?:ask|asks|asking|learn|learns|learning|understand|understanding|observe|observing)\s+(?:[\w-]+\s+){0,2}(?:people|users|customers|teams|staff|others)\s+(?:how|why)\s+they\b'
-    - '\b(?:subject matter experts?|smes?)\b(?=.*\binterview)|\binterview\w*\s+(?:[\w-]+\W+){0,3}(?:subject matter experts?|smes?)\b'
+    - '\b(?:subject matter experts?|smes?)\b(?=.*\binterview)|\binterview\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:subject matter experts?|smes?)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:user acceptance|interview process|hiring)\b'
@@ -1237,9 +1237,9 @@
   like: user_research
   names: []
   any:
-    - '\b(?:gather|collect|captur|relay|shar|channel|translat|synthesi[sz]|communicat|report|bring|feed|document|act)\w*\s+(?:[\w-]+\W+){0,3}(?:customer|client|guest|user|market|field)\s+(?:feedback|insights?)\b'
+    - '\b(?:gather|collect|captur|relay|shar|channel|translat|synthesi[sz]|communicat|report|bring|feed|document|act)\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:customer|client|guest|user|market|field)\s+(?:feedback|insights?)\b'
     - '\bvoice of (?:the )?(?:customer|user)\b'
-    - '\b(?:customer|client|guest|user)\s+feedback\s+(?:[\w-]+\W+){0,4}(?:to|into)\s+(?:[\w-]+\W+){0,3}(?:product|engineering|management|team|improve\w*|action\w*|roadmap)\b'
+    - '\b(?:customer|client|guest|user)\s+feedback\s+(?:[\w-]+[^\w-]+){0,4}(?:to|into)\s+(?:[\w-]+[^\w-]+){0,3}(?:product|engineering|management|team|improve\w*|action\w*|roadmap)\b'
     - '\bfeedback\s+from\s+(?:our\s+)?(?:customers|clients|guests|users)\b'
     - '\b(?:advocate|advocat\w+)\s+(?:for|on behalf of)\s+(?:the\s+|our\s+)?(?:customers?|clients?|users?)\b'
   not:
@@ -1269,7 +1269,7 @@
   any:
     - '\b(?:customer|client|guest|member|patient)\s+satisfaction\s+(?:\w+\s+){0,1}(?:scores?|ratings?|targets?|goals?|metrics|surveys?|levels?|results|standards)\b'
     - '\b(?:csat|nps|net promoter)\b'
-    - '\b(?:ensur|maintain|achiev|improv|increas|driv|deliver|maximi[sz]|commit\w*|focus\w*)\w*\s+(?:to\s+|on\s+)?(?:[\w-]+\W+){0,4}(?:customer|client|guest|member)\s+satisfaction\b'
+    - '\b(?:ensur|maintain|achiev|improv|increas|driv|deliver|maximi[sz]|commit\w*|focus\w*)\w*\s+(?:to\s+|on\s+)?(?:[\w-]+[^\w-]+){0,4}(?:customer|client|guest|member)\s+satisfaction\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:sql|dashboards?|pipelines?|we have|our nps|of \d+)\b'
@@ -1300,8 +1300,8 @@
     - '\bfield\s+(?:service|technician)\s+(?:[\w-]+\s+){0,3}(?:experience|role|background|work)\b'
     - '\b(?:home|site|client|customer|field)\s+visits\b'
     - '\bin-home\s+(?:service|support|installation|care|appointments?|consultations?|sales)\b'
-    - '\bon-?\s?site\s+(?:with|at)\s+(?:[\w-]+\W+){0,2}(?:customers|clients)\b|\bwith\s+(?:customers|clients)\s+on-?\s?site\b'
-    - '\b(?:years?|experience|background)\s+(?:in|with)\s+(?:[\w-]+\W+){0,2}field service\b(?!\s+(?:software|management|customers))'
+    - '\bon-?\s?site\s+(?:with|at)\s+(?:[\w-]+[^\w-]+){0,2}(?:customers|clients)\b|\bwith\s+(?:customers|clients)\s+on-?\s?site\b'
+    - '\b(?:years?|experience|background)\s+(?:in|with)\s+(?:[\w-]+[^\w-]+){0,2}field service\b(?!\s+(?:software|management|customers))'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:website|web site|site reliability|visits to our (?:web)?site|work from home|hosted|deployed)\b'
@@ -1326,12 +1326,12 @@
   spark: 3
   names: []
   any:
-    - '\b(?:train|onboard)(?:s|ing)?\s+(?:[\w-]+\W+){0,4}(?:new\s+(?:\w+\s+)?(?:hires?|employees?|staff|members?|starters?|associates?|joiners?|colleagues)|team members|employees|staff|associates|colleagues|coworkers|co-workers|volunteers|crew|junior \w+)\b'
-    - '\b(?:training|onboarding)\s+(?:and\s+\w+\s+)?(?:of|for)\s+(?:[\w-]+\W+){0,2}(?:new\s+)?(?:hires?|employees?|staff|team members|starters?|associates|colleagues)\b'
+    - '\b(?:train|onboard)(?:s|ing)?\s+(?:[\w-]+[^\w-]+){0,4}(?:new\s+(?:\w+\s+)?(?:hires?|employees?|staff|members?|starters?|associates?|joiners?|colleagues)|team members|employees|staff|associates|colleagues|coworkers|co-workers|volunteers|crew|junior \w+)\b'
+    - '\b(?:training|onboarding)\s+(?:and\s+\w+\s+)?(?:of|for)\s+(?:[\w-]+[^\w-]+){0,2}(?:new\s+)?(?:hires?|employees?|staff|team members|starters?|associates|colleagues)\b'
     - '\b(?:staff|employee|new[ -]hire)\s+(?:training|onboarding)\b'
     - '\b(?:show|teach)(?:s|es|ing)?\s+new\s+(?:[\w-]+\s+)?(?:hires?|staff|employees|starters|colleagues)\b'
     - '\btrain(?:ed|ing)?\s+others\b'
-    - '\b(?:train|onboard)ed\s+(?:[\w-]+\W+){0,4}(?:new\s+(?:\w+\s+)?(?:people|hires?|employees?|staff|members?)|others|coworkers|teammates)\b'
+    - '\b(?:train|onboard)ed\s+(?:[\w-]+[^\w-]+){0,4}(?:new\s+(?:\w+\s+)?(?:people|hires?|employees?|staff|members?)|others|coworkers|teammates)\b'
     - '\b(?:as|been)\s+(?:an?\s+|the\s+)?(?:[\w-]+\s+)?(?:(?:lead|supervisor|mentor)\s+or\s+)?trainer\b'
     - '\bteach(?:es|ing)?\s+by\s+(?:doing|showing|example)\b'
   not:
@@ -1359,7 +1359,7 @@
   spark: 2
   names: []
   any:
-    - '\b(?:answer|respond|resolv|address|assist|handl|support|field|help)\w*\s+(?:[\w-]+\W+){0,4}(?:employees?|staff)(?:[''''’]s?)?\s+(?:[\w-]+\W+){0,3}(?:questions?|inquir\w+|concerns|issues|requests)\b'
+    - '\b(?:answer|respond|resolv|address|assist|handl|support|field|help)\w*\s+(?:[\w-]+[^\w-]+){0,4}(?:employees?|staff)(?:[''''’]s?)?\s+(?:[\w-]+[^\w-]+){0,3}(?:questions?|inquir\w+|concerns|issues|requests)\b'
     - '\bemployee[''''’]?s?[''''’]?s?\s+(?:pay)?checks?\s+(?:is|are)\s+(?:wrong|late|short)\b'
     - '\b(?:first|main|primary)\s+(?:point\s+of\s+)?contact\s+for\s+(?:[\w-]+\s+)?(?:employees|staff)\b'
   not:
@@ -1387,9 +1387,9 @@
   like: feedback
   names: []
   any:
-    - '\b(?:mentor|coach)(?:s|ing|ed)?\s+(?:and\s+\w+\s+|or\s+\w+\s+)?(?:[\w-]+\W+){0,4}(?:engineers?|developers?|analysts?|staff|employees?|team members?|members|others|colleagues|interns?|peers|people|associates|teammates|reports|students|juniors?|representatives|agents|designers?|scientists?|individuals)\b'
+    - '\b(?:mentor|coach)(?:s|ing|ed)?\s+(?:and\s+\w+\s+|or\s+\w+\s+)?(?:[\w-]+[^\w-]+){0,4}(?:engineers?|developers?|analysts?|staff|employees?|team members?|members|others|colleagues|interns?|peers|people|associates|teammates|reports|students|juniors?|representatives|agents|designers?|scientists?|individuals)\b'
     - '\b(?:experience|passion|skills?|enjoy|ability|willing\w*)(?:\W+\w+){0,4}\W+(?:mentor(?:ing|ship)?|coaching)\b(?!\s+from)'
-    - '\b(?:provid|offer|giv)\w*\s+(?:[\w-]+\W+){0,3}(?:mentorship|mentoring|coaching)\s+(?:and\s+\w+\s+)?(?:to|for)\b'
+    - '\b(?:provid|offer|giv)\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:mentorship|mentoring|coaching)\s+(?:and\s+\w+\s+)?(?:to|for)\b'
     - '\b(?:develop|grow)(?:s|ing)?\s+(?:the\s+)?(?:junior|talent|people|direct reports|team members)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -1417,9 +1417,9 @@
   names: []
   any:
     - '\bteaching\s+(?:[\w-]+\s+){0,2}(?:experience|background|assistant experience|skills|role)\b'
-    - '\b(?:experience|passion|background)\s+(?:in|for|with|of)?\s*(?:[\w-]+\W+){0,3}(?:teaching|classroom instruction)\b'
-    - '\b(?:plan|prepar|deliver|creat|develop|write|design)\w*\s+(?:[\w-]+\W+){0,4}(?:lessons?|lesson plans?|curricul(?:um|a)|coursework|classes)\b'
-    - '\bteach(?:es|ing)?\s+(?:[\w-]+\W+){0,5}(?:courses?|class(?:es)?|students|lessons|children|adults|learners|pupils|undergraduates?)\b'
+    - '\b(?:experience|passion|background)\s+(?:in|for|with|of)?\s*(?:[\w-]+[^\w-]+){0,3}(?:teaching|classroom instruction)\b'
+    - '\b(?:plan|prepar|deliver|creat|develop|write|design)\w*\s+(?:[\w-]+[^\w-]+){0,4}(?:lessons?|lesson plans?|curricul(?:um|a)|coursework|classes)\b'
+    - '\bteach(?:es|ing)?\s+(?:[\w-]+[^\w-]+){0,5}(?:courses?|class(?:es)?|students|lessons|children|adults|learners|pupils|undergraduates?)\b'
     - '\b(?:classroom|adult education|instructor)\s+(?:[\w-]+\s+){0,1}experience\b'
     - '\bhold(?:s|ing)?\s+(?:the\s+)?attention\s+of\b'
     - '\b(?:former|previous|ex-?)\s*(?:teacher|instructor|educator)s?\b'
@@ -1449,8 +1449,8 @@
   names: []
   any:
     - '\btutor(?:ing|s|ed)?\b'
-    - '\b(?:one[ -]on[ -]one|1:1|small[ -]group|individual(?:ized)?)\s+(?:[\w-]+\W+){0,2}(?:instruction|teaching|lessons|academic support|tuition)\b'
-    - '\b(?:help|support|assist)\w*\s+(?:[\w-]+\W+){0,3}(?:students?|learners?|pupils?)\s+(?:[\w-]+\W+){0,5}(?:homework|assignments|coursework|subjects?|reading|math|exams?|academic\w*|concepts?)\b'
+    - '\b(?:one[ -]on[ -]one|1:1|small[ -]group|individual(?:ized)?)\s+(?:[\w-]+[^\w-]+){0,2}(?:instruction|teaching|lessons|academic support|tuition)\b'
+    - '\b(?:help|support|assist)\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:students?|learners?|pupils?)\s+(?:[\w-]+[^\w-]+){0,5}(?:homework|assignments|coursework|subjects?|reading|math|exams?|academic\w*|concepts?)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:tuition reimbursement|tutorials?|free tutoring|ai tutor|tutoring (?:platform|company|app|software))\b'
@@ -1476,7 +1476,7 @@
   like: audience
   names: []
   any:
-    - '\b(?:facilitat|run|lead|deliver|host|conduct|present|teach|organi[sz])\w*\s+(?:[\w-]+\W+){0,5}(?:workshops?|training sessions?|trainings?|webinars?|seminars?|group sessions?|group discussions)\b'
+    - '\b(?:facilitat|run|lead|deliver|host|conduct|present|teach|organi[sz])\w*\s+(?:[\w-]+[^\w-]+){0,5}(?:workshops?|training sessions?|trainings?|webinars?|seminars?|group sessions?|group discussions)\b'
     - '\b(?:workshop|group|training|meeting)\s+facilitat\w+\b'
     - '\b(?:facilitation|training delivery)\s+(?:skills?|experience)\b'
     - '\bstrong facilitat(?:or|ion)\b'
@@ -1507,11 +1507,11 @@
   like: explaining
   names: []
   any:
-    - '\b(?:explain|communicat|translat|present|convey|articulat|break\w*|distil|simplif|describ)\w*\s+(?:[\w-]+\W+){0,6}(?:technical|complex|complicated|scientific|analytical|difficult)\s+(?:[\w-]+\W+){0,4}(?:concepts?|information|ideas?|topics?|findings|issues|details|data|subjects?|material|terms|matters|results|insights|problems)\b'
-    - '\b(?:non|less)-?\s?technical\s+(?:[\w-]+\W+){0,3}(?:audiences?|stakeholders?|people|users?|colleagues|partners|teams?|customers|clients|staff|members|readers|leaders)\b'
+    - '\b(?:explain|communicat|translat|present|convey|articulat|break\w*|distil|simplif|describ)\w*\s+(?:[\w-]+[^\w-]+){0,6}(?:technical|complex|complicated|scientific|analytical|difficult)\s+(?:[\w-]+[^\w-]+){0,4}(?:concepts?|information|ideas?|topics?|findings|issues|details|data|subjects?|material|terms|matters|results|insights|problems)\b'
+    - '\b(?:non|less)-?\s?technical\s+(?:[\w-]+[^\w-]+){0,3}(?:audiences?|stakeholders?|people|users?|colleagues|partners|teams?|customers|clients|staff|members|readers|leaders)\b'
     - '\bplain\s+(?:language|english)\b'
     - '\btechnical\s+communication\s+skills\b'
-    - '\bexplain(?:s|ed|ing)?\s+(?:[\w-]+\W+){1,9}?(?:to|for)\s+(?:an?|the|someone|somebody|people|anyone|others|customers|clients|patients|new|staff)\b'
+    - '\bexplain(?:s|ed|ing)?\s+(?:[\w-]+[^\w-]+){1,9}?(?:to|for)\s+(?:an?|the|someone|somebody|people|anyone|others|customers|clients|patients|new|staff)\b'
     - '\b(?:reading|grade)[ -]level\b|\bfirst language (?:isn|is not)|\b(?:in|using)\s+(?:plain|ordinary|simple|everyday)\s+(?:words|terms|english|language)\b|\bwithout\s+(?:acronyms|jargon|talking down)\b'
     - '\bwell enough to (?:teach|explain)\b'
     - '\bexplain(?:s|ing)?\s+to\s+(?:an?|the)\b'
@@ -1545,7 +1545,7 @@
   names: []
   any:
     - '\bsummari[sz](?:e|es|ing)\b|\b(?:good|clear|concise|short)\s+(?:[\w-]+\s+)?summar(?:y|ies)\b|\bboil(?:s|ing)?\s+(?:it\s+|[\w-]+\s+){0,4}down\b'
-    - '\b(?:distil|synthesi[sz]|condens)\w*\s+(?:[\w-]+\W+){0,6}(?:information|ideas|findings|research|data|feedback|inputs?|notes|insights|documents|interviews|messages?|points|summar\w+)\b'
+    - '\b(?:distil|synthesi[sz]|condens)\w*\s+(?:[\w-]+[^\w-]+){0,6}(?:information|ideas|findings|research|data|feedback|inputs?|notes|insights|documents|interviews|messages?|points|summar\w+)\b'
     - '\brambling\b|\bmessy\s+(?:calls?|meetings?|conversations?|notes)\b|\btake\w*\s+(?:clear|good|detailed|accurate)\s+notes\b'
     - '\bnotes\s+while\s+(?:[\w-]+\s+){0,3}(?:talk|speak|listen)\w*\b'
   not:
@@ -1575,9 +1575,9 @@
   any:
     - '\bpublic\s+speak\w+'
     - '\bpresentation(?:al)?\s+(?:and\s+\w+\s+)?(?:skills?|abilities|experience)\b'
-    - '\b(?:giv|deliver|mak|creat|prepar|lead)\w*\s+(?:[\w-]+\W+){0,4}(?:presentations?|talks|speeches|briefings)\b'
+    - '\b(?:giv|deliver|mak|creat|prepar|lead)\w*\s+(?:[\w-]+[^\w-]+){0,4}(?:presentations?|talks|speeches|briefings)\b'
     - '\b(?:verbal|written|communication|speaking|interpersonal)(?:\W+\w+){0,4}\W+(?:and|&)\s+presentation\b'
-    - '\b(?:comfortable|confident|experience|ability to|able to|skilled)(?:\W+\w+){0,3}\W+(?:present(?:ing)?|speak(?:ing)?)\s+(?:to|in front of|at)\s+(?:[\w-]+\W+){0,3}(?:groups?|audiences?|crowds?|conferences?|large|people)\b'
+    - '\b(?:comfortable|confident|experience|ability to|able to|skilled)(?:\W+\w+){0,3}\W+(?:present(?:ing)?|speak(?:ing)?)\s+(?:to|in front of|at)\s+(?:[\w-]+[^\w-]+){0,3}(?:groups?|audiences?|crowds?|conferences?|large|people)\b'
     - '\b(?:speak|speaking|present|presents|presenting|talk|talking)\s+(?:to|in front of)\s+(?:an?\s+)?(?:[\w-]+\s+){0,2}(?:rooms?|groups?|crowds?|audiences?|class(?:es)?)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -1604,9 +1604,9 @@
   like: audience
   names: []
   any:
-    - '\b(?:present|communicat|report|brief|influenc|advis|interact|engag)\w*\s+(?:[\w-]+\W+){0,8}(?:executives?|c-suite|c-level|senior leadership|senior leaders|senior stakeholders|senior management|board of directors|executive (?:team|leadership|audiences?|stakeholders?)|upper management)\b'
+    - '\b(?:present|communicat|report|brief|influenc|advis|interact|engag)\w*\s+(?:[\w-]+[^\w-]+){0,8}(?:executives?|c-suite|c-level|senior leadership|senior leaders|senior stakeholders|senior management|board of directors|executive (?:team|leadership|audiences?|stakeholders?)|upper management)\b'
     - '\b(?:executive|c-level|c-suite|board)[ -](?:level\s+)?(?:presentations?|communications?|presence|briefings?|audiences?)\b'
-    - '\b(?:present|explain|report|brief)\w*\s+(?:[\w-]+\W+){0,4}(?:to|for)\s+(?:[\w-]+\s+)?(?:senior managers?|senior leaders?|somebody senior|someone senior|directors|a superintendent|executives?)\b'
+    - '\b(?:present|explain|report|brief)\w*\s+(?:[\w-]+[^\w-]+){0,4}(?:to|for)\s+(?:[\w-]+\s+)?(?:senior managers?|senior leaders?|somebody senior|someone senior|directors|a superintendent|executives?)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:reports? (?:directly )?to (?:the|our)|reporting (?:directly )?to|executive assistant)\b'
@@ -1657,7 +1657,7 @@
   spark: 2
   names: []
   any:
-    - '\b(?:run|lead|chair|facilitat|host|conduct)(?:s|ning|ing|e|es)?\s+(?:[\w-]+\W+){0,5}(?:meetings?|stand-?ups?|huddles?|check-?ins|retrospectives?|status calls|kick-?offs?)\b'
+    - '\b(?:run|lead|chair|facilitat|host|conduct)(?:s|ning|ing|e|es)?\s+(?:[\w-]+[^\w-]+){0,5}(?:meetings?|stand-?ups?|huddles?|check-?ins|retrospectives?|status calls|kick-?offs?)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:lead time|leads? to|attend)\b'
@@ -1683,7 +1683,7 @@
   like: leading
   names: []
   any:
-    - '\b(?:manag(?:e|es|ing)|supervis(?:e|es|ing)|leads?|leading|oversee(?:s|ing)?|directs|directing|direct(?=\s+(?:a|an|the)\b))\W+(?:(?!with\b|sales\b|across\b|for\b|from\b|between\b|by\b|to\b|in\b|on\b|the\s+way)[\w-]+\W+){0,5}(?:teams?|staff|crews?|employees|direct reports|people|associates|personnel|technicians|engineers|workers)\b'
+    - '\b(?:manag(?:e|es|ing)|supervis(?:e|es|ing)|leads?|leading|oversee(?:s|ing)?|directs|directing|direct(?=\s+(?:a|an|the)\b))\W+(?:(?!with\b|sales\b|across\b|for\b|from\b|between\b|by\b|to\b|in\b|on\b|the\s+way)[\w-]+[^\w-]+){0,5}(?:teams?|staff|crews?|employees|direct reports|people|associates|personnel|technicians|engineers|workers)\b'
     - '\b(?:supervisory|people[ -]management|team[ -]management|team[ -]lead(?:er(?:ship)?)?|people[ -]leadership|staff management|line management)\s+(?:[\w-]+\s+){0,2}(?:experience|skills|background|role)\b'
     - '(?:^|\b(?:prior|previous|proven|some|and|or|years?|store|restaurant|retail)\W+(?:of\s+)?)management\s+experience\b'
     - '\bexperience\s+(?:in|with|as)\s+(?:an?\s+)?(?:[\w-]+\s+){0,2}(?:supervis\w+|people management|team lead\w*|team leadership|line management)\b'
@@ -1720,7 +1720,7 @@
   names: []
   any:
     - '\bdelegat(?:e|es|ing|ion)\b'
-    - '\b(?:assign|allocat|distribut)\w*\s+(?:[\w-]+\W+){0,3}(?:work|tasks|jobs|duties)\s+(?:to|among|across|between)\s+(?:[\w-]+\s+){0,3}(?:staff|team|crew|employees|people|technicians|members|associates)\b'
+    - '\b(?:assign|allocat|distribut)\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:work|tasks|jobs|duties)\s+(?:to|among|across|between)\s+(?:[\w-]+\s+){0,3}(?:staff|team|crew|employees|people|technicians|members|associates)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:access|oauth|permissions?|authority matrix|visiting delegations?|event delegation|javascript|admin)\b'
@@ -1747,8 +1747,8 @@
   names: []
   any:
     - '\bshift\s+(?:lead(?:er)?s?|supervis\w+|manager|management|captain)\b'
-    - '\b(?:lead|run|manag|supervis|oversee|direct|coordinat)\w*\s+(?:[\w-]+\W+){0,3}(?:shifts?|daily floor operations|sales floor|dining room floor)\b'
-    - '\b(?:in charge of|responsible for)\s+(?:[\w-]+\W+){0,2}shifts?\b'
+    - '\b(?:lead|run|manag|supervis|oversee|direct|coordinat)\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:shifts?|daily floor operations|sales floor|dining room floor)\b'
+    - '\b(?:in charge of|responsible for)\s+(?:[\w-]+[^\w-]+){0,2}shifts?\b'
     - '\b(?:floor|duty)\s+(?:supervis\w+|manager|lead)\s+(?:\w+\s+)?(?:experience|role|background)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -1775,8 +1775,8 @@
   like: initiative
   names: []
   any:
-    - '\b(?:demonstrat|prov|show|display|exhibit)\w*\s+(?:[\w-]+\W+){0,3}leadership\b'
-    - '\b(?:strong|excellent|natural|proven|informal|effective|good)\s+(?:[\w-]+\W+){0,2}(?:leadership\s+(?:skills?|abilit\w+|qualities|potential)|leader\b(?!s?\s+in\b))'
+    - '\b(?:demonstrat|prov|show|display|exhibit)\w*\s+(?:[\w-]+[^\w-]+){0,3}leadership\b'
+    - '\b(?:strong|excellent|natural|proven|informal|effective|good)\s+(?:[\w-]+[^\w-]+){0,2}(?:leadership\s+(?:skills?|abilit\w+|qualities|potential)|leader\b(?!s?\s+in\b))'
     - '\bleadership\s+(?:skills?|abilit\w+|qualities|potential)\b'
     - '\blead(?:s|ing)?\s+by\s+example\b'
     - '\b(?:take|takes|taking)\s+(?:charge|the lead)\b|\btook\s+charge\b|\bthe one in charge when\b'
@@ -1833,10 +1833,10 @@
   spark: 3
   names: []
   any:
-    - '\binfluenc(?:e|es|ing)\s+(?:[\w-]+\W+){0,6}(?:without\s+(?:\w+\s+)?authority|stakeholders?|others|decisions?|decision[ -]makers?|peers|teams?|partners|leaders|outcomes)\b'
+    - '\binfluenc(?:e|es|ing)\s+(?:[\w-]+[^\w-]+){0,6}(?:without\s+(?:\w+\s+)?authority|stakeholders?|others|decisions?|decision[ -]makers?|peers|teams?|partners|leaders|outcomes)\b'
     - '\bwithout\s+(?:direct|formal|positional)?\s*authority\b'
-    - '\b(?:persua(?:de|sion|sive)|influencing)\s+(?:[\w-]+\W+){0,2}(?:skills?|communicat\w+|others|people|stakeholders|abilit\w+)\b'
-    - '\b(?:gain|build|get|driv|creat|secur|win)\w*\s+(?:[\w-]+\W+){0,3}(?:buy-in|consensus|alignment)\b'
+    - '\b(?:persua(?:de|sion|sive)|influencing)\s+(?:[\w-]+[^\w-]+){0,2}(?:skills?|communicat\w+|others|people|stakeholders|abilit\w+)\b'
+    - '\b(?:gain|build|get|driv|creat|secur|win)\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:buy-in|consensus|alignment)\b'
     - '\bw[io]n(?:s|ning)?\s+(?:[\w-]+\s+){0,3}over\b'
     - '\bpersuasive\b'
     - '\b(?:no|little|zero)\s+(?:\w+\s+)?authority\s+over\b'
@@ -1865,11 +1865,11 @@
   spark: 2
   names: []
   any:
-    - '\b(?:collaborat|work|partner|coordinat|liais|cooperat|communicat|experience|lead|align)\w*\s+(?:[\w-]+\W+){0,6}(?:cross-?\s?functional(?:ly)?|cross-?\s?team|cross-?\s?departmental(?:ly)?|other departments|multiple departments|different departments|across (?:teams|departments|functions))\b'
+    - '\b(?:collaborat|work|partner|coordinat|liais|cooperat|communicat|experience|lead|align)\w*\s+(?:[\w-]+[^\w-]+){0,6}(?:cross-?\s?functional(?:ly)?|cross-?\s?team|cross-?\s?departmental(?:ly)?|other departments|multiple departments|different departments|across (?:teams|departments|functions))\b'
     - '\bcross-?\s?(?:functional|departmental|team)\s+(?:[\w-]+\s+){0,2}(?:collaborat\w+|communication|coordination|experience|partnership\w*|work|projects?)\b'
     - '\b(?:competing|conflicting|differing|different)\s+(?:stakeholder\s+)?(?:priorities|interests|viewpoints|agendas)\s+(?:of|among|across|between|from)\b'
     - '\bstakeholder\s+(?:management|engagement|relations?hips?|communication)\b'
-    - '\b(?:manag|engag|align|coordinat|collaborat|work|partner)\w*\s+(?:[\w-]+\W+){0,4}(?:internal|external|key|multiple|various|business)\s+(?:and\s+\w+\s+)?(?:stakeholders|partners)\b'
+    - '\b(?:manag|engag|align|coordinat|collaborat|work|partner)\w*\s+(?:[\w-]+[^\w-]+){0,4}(?:internal|external|key|multiple|various|business)\s+(?:and\s+\w+\s+)?(?:stakeholders|partners)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:we are a cross-functional|influenc\w*|join a)\b'
@@ -1897,8 +1897,8 @@
   names: []
   any:
     - '\bconflict[ -](?:resolution|management|mediation)\b'
-    - '\b(?:resolv|handl|manag|mediat|navigat|address|settl|defus)\w*\s+(?:[\w-]+\W+){0,3}(?:conflicts?|disputes?|disagreements?)\b'
-    - '\bmediat(?:e|es|ing|ion|or)\s+(?:[\w-]+\W+){0,3}(?:skills?|experience|between|conflicts?|disputes?|parties)\b'
+    - '\b(?:resolv|handl|manag|mediat|navigat|address|settl|defus)\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:conflicts?|disputes?|disagreements?)\b'
+    - '\bmediat(?:e|es|ing|ion|or)\s+(?:[\w-]+[^\w-]+){0,3}(?:skills?|experience|between|conflicts?|disputes?|parties)\b'
     - '\b(?:two|both)\s+(?:[\w-]+\s+){0,2}(?:want|disagree|argue|are fighting)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -1956,9 +1956,9 @@
   names: []
   any:
     - '\b(?:push|pushes|pushing)\s+back\b'
-    - '\b(?:challeng|question)(?:e|es|ing)?\s+(?:[\w-]+\W+){0,3}(?:assumptions?|status quo|(?:the|your|our|existing|their|others|bad|each) ideas|decisions|thinking|conventional wisdom)\b'
+    - '\b(?:challeng|question)(?:e|es|ing)?\s+(?:[\w-]+[^\w-]+){0,3}(?:assumptions?|status quo|(?:the|your|our|existing|their|others|bad|each) ideas|decisions|thinking|conventional wisdom)\b'
     - '\b(?:speak|speaks|speaking)\s+up\b'
-    - '\b(?:rais|voic)(?:e|es|ing)\s+(?:[\w-]+\W+){0,2}concerns\b'
+    - '\b(?:rais|voic)(?:e|es|ing)\s+(?:[\w-]+[^\w-]+){0,2}concerns\b'
     - '\b(?:constructive|respectful|healthy)(?:ly)?\s+(?:challenge|debate|disagree\w*)\b'
     - '\bdisagree\s+and\s+commit\b'
     - '\b(?:tell|telling|told|tells)\s+(?:an?|the|your|our|people|clients|customers)\s+(?:[\w-]+\s+){0,4}(?:that\s+)?(?:[\w-]+\s+){0,3}(?:(?:is|are|was|were)\s+(?:wrong|a mistake|a bad idea|not going to work)|will\s+cause|won[''''’]t\s+work)\b'
@@ -1988,7 +1988,7 @@
   like: foresight
   names: []
   any:
-    - '\b(?:flag|flags|flagging|surface|surfaces|surfacing|raise|raises|raising|report|reports|reporting|communicate|communicates|communicating)\s+(?:[\w-]+\W+){0,3}(?:issues?|problems?|risks?|delays?|blockers?|discrepanc(?:y|ies)|changes?)\s+(?:[\w-]+\s+){0,3}(?:early|promptly|immediately|quickly|before|proactively|to|on the day)\b'
+    - '\b(?:flag|flags|flagging|surface|surfaces|surfacing|raise|raises|raising|report|reports|reporting|communicate|communicates|communicating)\s+(?:[\w-]+[^\w-]+){0,3}(?:issues?|problems?|risks?|delays?|blockers?|discrepanc(?:y|ies)|changes?)\s+(?:[\w-]+\s+){0,3}(?:early|promptly|immediately|quickly|before|proactively|to|on the day)\b'
     - '\b(?:tell|tells|telling|warn|warns|warning)\s+(?:[\w-]+\s+){1,2}early\b|\bproactive(?:ly)?\s+(?:communicat|flag|rais|report)\w*\b|\b(?:flag|surface)s?\s+(?:risks|blockers|issues|problems)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -2015,8 +2015,8 @@
   names: []
   any:
     - '\b(?:difficult|tough|hard|sensitive|crucial|uncomfortable|courageous)\s+(?:and\s+\w+\s+)?(?:conversations?|discussions?|messages|news)\b'
-    - '\b(?:deliver|break|communicat|shar)\w*\s+(?:[\w-]+\W+){0,2}(?:bad|difficult|unwelcome|unfavou?rable)\s+(?:news|decisions?|messages?)\b'
-    - '\b(?:tact|diplomacy)\b|\b(?:tactful(?:ly)?|diplomatic(?:ally)?)\b(?=(?:\W+[\w-]+){0,6}\W+(?:news|conversations?|complaints?|conflicts?|people|customers?|clients?|guests?|patients?|famil(?:y|ies)|parents?|residents?|tenants?|coworkers|stakeholders|situations?)\b)'
+    - '\b(?:deliver|break|communicat|shar)\w*\s+(?:[\w-]+[^\w-]+){0,2}(?:bad|difficult|unwelcome|unfavou?rable)\s+(?:news|decisions?|messages?)\b'
+    - '\b(?:tact|diplomacy)\b|\b(?:tactful(?:ly)?|diplomatic(?:ally)?)\b(?=(?:[^\w-]+[\w-]+){0,6}[^\w-]+(?:news|conversations?|complaints?|conflicts?|people|customers?|clients?|guests?|patients?|famil(?:y|ies)|parents?|residents?|tenants?|coworkers|stakeholders|situations?)\b)'
     - '\bsa(?:y|ys|ying|id)\s+[\"“]?no[\"”]?\b(?!\s+(?:code|more))'
     - '\b(?:hard|tough|difficult)\s+(?:phone\s+)?calls\b(?=.*\b(?:kind\w*|empath\w*|calm\w*|compos\w*|customers?|callers?))|\bkind\w*\s+on\s+hard\s+calls\b'
     - '\b(?:parts?|things?|news|answers?|updates?|messages?)\s+(?:[\w-]+\s+)?(?:won[''''’]t|don[''''’]t|do not|didn[''''’]t|may not)\s+(?:want|like)\b|\b(?:when|if|even)\s+(?:the\s+)?news\s+is\s+bad\b'
@@ -2047,9 +2047,9 @@
   like: feedback
   names: []
   any:
-    - '\b(?:giv|provid|offer|deliver|shar)\w*\s+(?:and\s+receiv\w+\s+)?(?:[\w-]+\W+){0,5}feedback\b'
-    - '\b(?:assess|manag)\w*\s+(?:[\w-]+\W+){0,2}(?:employee|staff|team|team member)s?(?:''s?|’s?)?\s+performance\b'
-    - '\b(?:address|correct)\w*\s+(?:[\w-]+\W+){0,2}(?:performance issues|poor performance|underperformance)\b'
+    - '\b(?:giv|provid|offer|deliver|shar)\w*\s+(?:and\s+receiv\w+\s+)?(?:[\w-]+[^\w-]+){0,5}feedback\b'
+    - '\b(?:assess|manag)\w*\s+(?:[\w-]+[^\w-]+){0,2}(?:employee|staff|team|team member)s?(?:''s?|’s?)?\s+performance\b'
+    - '\b(?:address|correct)\w*\s+(?:[\w-]+[^\w-]+){0,2}(?:performance issues|poor performance|underperformance)\b'
     - '\b(?:redirect|correct)(?:s|ing)?\s+(?:[\w-]+\s+){0,3}(?:volunteers?|employees?|staff|coworkers?|others|teammates?)\b'
     - '\bperformance\s+(?:coaching|conversations?)\b'
   not:
@@ -2080,7 +2080,7 @@
   names: []
   any:
     - '\bperformance\s+(?:management|reviews?|appraisals?|evaluations?)\b'
-    - '\b(?:evaluat|review|apprais)\w*\s+(?:[\w-]+\W+){0,2}(?:employee|staff|team|team member)s?(?:''s?|’s?)?\s+performance\b'
+    - '\b(?:evaluat|review|apprais)\w*\s+(?:[\w-]+[^\w-]+){0,2}(?:employee|staff|team|team member)s?(?:''s?|’s?)?\s+performance\b'
   not:
     - '\b(?:bonus|salary|raises?|merit|database|query|application|network|website|system)\b'
   hits:
@@ -2105,9 +2105,9 @@
   like: hiring
   names: []
   any:
-    - '\b(?:hir|recruit|interview)(?:e|es|s|ing)\s*(?:,|and|&|or)?\s+(?:[\w-]+\W+){0,4}(?:staff|employees|team members|candidates|talent|teams?|associates|engineers|personnel|applicants|people|volunteers)\b'
-    - '\b(?:experience|responsib\w+|participat\w*|assist\w*|help\w*|involved|support\w*)\s+(?:for|in|with)?\s*(?:[\w-]+\W+){0,4}(?:hiring|interviewing)\b'
-    - '\b(?:screen|select)(?:s|ing)?\s+(?:[\w-]+\W+){0,3}(?:candidates|applicants|resumes)\b'
+    - '\b(?:hir|recruit|interview)(?:e|es|s|ing)\s*(?:,|and|&|or)?\s+(?:[\w-]+[^\w-]+){0,4}(?:staff|employees|team members|candidates|talent|teams?|associates|engineers|personnel|applicants|people|volunteers)\b'
+    - '\b(?:experience|responsib\w+|participat\w*|assist\w*|help\w*|involved|support\w*)\s+(?:for|in|with)?\s*(?:[\w-]+[^\w-]+){0,4}(?:hiring|interviewing)\b'
+    - '\b(?:screen|select)(?:s|ing)?\s+(?:[\w-]+[^\w-]+){0,3}(?:candidates|applicants|resumes)\b'
     - '\b(?:hiring|interviewing)\s+(?:\w+\s+){0,1}(?:experience|skills|background)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -2136,8 +2136,8 @@
   names: []
   any:
     - '\brecruit(?:ing|ment)\s+(?:\w+\s+){0,1}(?:experience|background|skills)\b'
-    - '\b(?:experience|background|years?|assist\w*|help\w*|support\w*)\s+(?:for|in|with|of)?\s*(?:[\w-]+\W+){0,4}recruit(?:ing|ment)\b'
-    - '\bsourc(?:e|es|ing)\s+(?:[\w-]+\W+){0,3}(?:candidates|applicants|talent)\b|\b(?:candidate|talent)\s+(?:sourcing|acquisition)\b'
+    - '\b(?:experience|background|years?|assist\w*|help\w*|support\w*)\s+(?:for|in|with|of)?\s*(?:[\w-]+[^\w-]+){0,4}recruit(?:ing|ment)\b'
+    - '\bsourc(?:e|es|ing)\s+(?:[\w-]+[^\w-]+){0,3}(?:candidates|applicants|talent)\b|\b(?:candidate|talent)\s+(?:sourcing|acquisition)\b'
     - '\brecruit\b(?=\s*(?:,|and\b))'
   not:
     - '\b(?:our|the)\s+(?:recruit\w+|talent acquisition)\b'
@@ -2165,10 +2165,10 @@
   like: scheduling
   names: []
   any:
-    - '\b(?:creat|mak|prepar|manag|writ|build|develop|coordinat|maintain|plan)\w*\s+(?:[\w-]+\W+){0,3}(?:staff|employee|team|work|crew|shift|volunteer|labou?r|weekly)\s+(?:schedules?|rotas?|rosters?|scheduling)\b'
+    - '\b(?:creat|mak|prepar|manag|writ|build|develop|coordinat|maintain|plan)\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:staff|employee|team|work|crew|shift|volunteer|labou?r|weekly)\s+(?:schedules?|rotas?|rosters?|scheduling)\b'
     - '\b(?:staff|employee|crew|shift|labou?r|workforce)\s+(?:scheduling|rostering)\b'
     - '\bschedul(?:e|es|ing)\s+(?:and\s+\w+\s+)?(?:staff|employees|crews?|team members|associates|volunteers|shifts|personnel)\b'
-    - '\b(?:prepar|manag|creat|plan|writ|build)\w*\s+(?:[\w-]+\W+){0,3}(?:rotas?|rosters?)\b'
+    - '\b(?:prepar|manag|creat|plan|writ|build)\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:rotas?|rosters?)\b'
     - '\b(?:writ|creat|build|mak|made|prepar)\w*\s+(?:a|the)?\s*schedules?\s+for\s+(?:[\w-]+\s+){0,4}(?:people|staff|employees|team|crews?|volunteers|workers)\b'
     - '\bschedul(?:e|es|ing)\s+fairly\b'
   not:
@@ -2196,10 +2196,10 @@
   spark: 3
   names: []
   any:
-    - '\b(?:motivat|inspir|energi[sz]|encourag|empower)(?:e|es|ing)\s+(?:and\s+\w+\s+)?(?:[\w-]+\W+){0,4}(?:teams?|staff|others|employees|people|colleagues|crew|associates|volunteers|individuals)\b'
+    - '\b(?:motivat|inspir|energi[sz]|encourag|empower)(?:e|es|ing)\s+(?:and\s+\w+\s+)?(?:[\w-]+[^\w-]+){0,4}(?:teams?|staff|others|employees|people|colleagues|crew|associates|volunteers|individuals)\b'
     - '\b(?:team|staff|employee)\s+morale\b'
     - '\bmorale\b'
-    - '\b(?:foster|creat|build|promot|maintain|cultivat)\w*\s+(?:[\w-]+\W+){0,3}(?:positive|supportive|welcoming|collaborative|inclusive)\s+(?:\w+\s+)?(?:team|work|working|workplace)\s?(?:\w+\s+)?(?:environment|culture|atmosphere|place)\b'
+    - '\b(?:foster|creat|build|promot|maintain|cultivat)\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:positive|supportive|welcoming|collaborative|inclusive)\s+(?:\w+\s+)?(?:team|work|working|workplace)\s?(?:\w+\s+)?(?:environment|culture|atmosphere|place)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:encourag\w* (?:\w+ ){0,3}to apply|we (?:foster|encourage|empower|inspire|create|are)|our (?:mission|platform|software)|committed to)\b'
@@ -2251,10 +2251,10 @@
   spark: 2
   names: []
   any:
-    - '\b(?:receiv|accept|tak|welcom|respond|seek|incorporat|appl|act|open|recepti|embrac|implement)\w*\s+(?:to\s+|on\s+)?(?:[\w-]+\W+){0,4}(?:feedback|criticism)\b'
+    - '\b(?:receiv|accept|tak|welcom|respond|seek|incorporat|appl|act|open|recepti|embrac|implement)\w*\s+(?:to\s+|on\s+)?(?:[\w-]+[^\w-]+){0,4}(?:feedback|criticism)\b'
     - '\bcoachab(?:le|ility)\b'
     - '\bgrowth\s+mindset\b'
-    - '\b(?:learn|grow|improve)\s+from\s+(?:[\w-]+\W+){0,2}(?:feedback|mistakes|criticism|failures?)\b'
+    - '\b(?:learn|grow|improve)\s+from\s+(?:[\w-]+[^\w-]+){0,2}(?:feedback|mistakes|criticism|failures?)\b'
     - '\b(?:handl|us)(?:e|es|ing)\s+(?:[\w-]+\s+){0,2}(?:feedback|criticism)\b'
     - '\btak(?:e|es|ing)\s+(?:[\w-]+\s+){0,2}(?:notes|critique|direction|coaching|correction)\s+well\b'
   not:
@@ -2339,7 +2339,7 @@
     - '\b(?:food[ -](?:service|and[ -]beverage)|food\s*&\s*beverage|f&b|restaurant|waitressing|waiter|waitress|banquet|food industry|catering)\s+(?:[\w-]+\s+){0,3}(?:experience|background|environment|role|setting)\b'
     - '\b(?:serving|server|table service)\s+(?:\w+\s+){0,1}experience\b(?!\s+(?:\w+\s+){0,2}servers)'
     - '\b(?:experience|worked)(?:\W+\w+){0,4}\W+(?:restaurants?|food service|food industry|food and beverage|catering|fine dining|banquets?)\b'
-    - '\b(?:serv(?:e|es|ing)|tak(?:e|es|ing)|bring(?:s|ing)?)\s+(?:[\w-]+\W+){0,3}(?:food|meals|drinks|beverages|(?:food |drink )?orders)\s+(?:[\w-]+\W+){0,4}(?:guests?|tables?|patrons?|diners|customers?|residents)\b'
+    - '\b(?:serv(?:e|es|ing)|tak(?:e|es|ing)|bring(?:s|ing)?)\s+(?:[\w-]+[^\w-]+){0,3}(?:food|meals|drinks|beverages|(?:food |drink )?orders)\s+(?:[\w-]+[^\w-]+){0,4}(?:guests?|tables?|patrons?|diners|customers?|residents)\b'
     - '\bwait(?:ing)?\s+(?:on\s+)?tables\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -2417,7 +2417,7 @@
   names: []
   any:
     - '\bfood\s+(?:prep\b|preparation)(?!\s+(?:software|regulat|laborator|audit))'
-    - '\b(?:prepar|cook|portion)(?:e|es|s|ing)?\s+(?:[\w-]+\W+){0,3}(?:food|meals|menu items|dishes|ingredients)\b'
+    - '\b(?:prepar|cook|portion)(?:e|es|s|ing)?\s+(?:[\w-]+[^\w-]+){0,3}(?:food|meals|menu items|dishes|ingredients)\b'
     - '\b(?:cooking|baking)\s+(?:\w+\s+)?(?:experience|background)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -2476,7 +2476,7 @@
     - '\b(?:hotel|resort|guest services?|cruise|airline)\s+(?:[\w-]+\s+){0,2}(?:experience|background)\b'
     - '\b(?:memorable|exceptional|outstanding|great|positive|warm|excellent|seamless|best)\s+(?:possible\s+)?(?:guest|visitor|member|dining)\s+experiences?\b'
     - '\b(?:check|checking)[ -]?(?:in|guests in)\s+(?:and\s+(?:out|check(?:ing)?[ -]out)\s+)?(?:of\s+)?(?:guests|visitors)\b'
-    - '\b(?:years?|months?)\s+(?:of|in)\s+(?:[\w-]+\W+){0,2}(?:hospitality|hotels?)\b|\bhotel management\b'
+    - '\b(?:years?|months?)\s+(?:of|in)\s+(?:[\w-]+[^\w-]+){0,2}(?:hospitality|hotels?)\b|\bhotel management\b'
     - '\b(?:assist|help)\w*\s+(?:guests|visitors|travelers|passengers)\s+with\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -2529,10 +2529,10 @@
   like: scheduling
   names: []
   any:
-    - '\b(?:schedul|book|manag|tak|coordinat|confirm|arrang|set)(?:ting|e|es|s|ing)?\s+(?:[\w-]+\W+){0,4}(?:appointments?|reservations?|bookings?|patient visits)\b'
+    - '\b(?:schedul|book|manag|tak|coordinat|confirm|arrang|set)(?:ting|e|es|s|ing)?\s+(?:[\w-]+[^\w-]+){0,4}(?:appointments?|reservations?|bookings?|patient visits)\b'
     - '\b(?:appointment|reservations?|patient)\s+(?:scheduling|booking|setting)\b'
     - '\breservations?\s+(?:systems?|desk|agent)\s*(?:\w+\s+)?experience\b'
-    - '\b(?:years?|yrs?|months?|more)\s+(?:[\w-]+\s+)?(?:in|of)?\s*(?:[\w-]+\W+){0,4}scheduling\b(?!\s+(?:software|systems?|algorithms?))'
+    - '\b(?:years?|yrs?|months?|more)\s+(?:[\w-]+\s+)?(?:in|of)?\s*(?:[\w-]+[^\w-]+){0,4}scheduling\b(?!\s+(?:software|systems?|algorithms?))'
     - '\bscheduling\s+(?:or\s+\w+\s+)?experience\b'
     - '\bscheduling\s+for\s+(?:multiple|several|other|many)\s+people\b'
   not:
@@ -2563,7 +2563,7 @@
   names: []
   any:
     - '\bevents?\s+(?:planning|coordination|management|production|logistics|organi[sz]\w+|execution|planner)\b'
-    - '\b(?:plan|organi[sz]|coordinat|host|execut|produc|run)(?:ning|ate|ates|ating|e|es|s|ing)?\s+(?:[\w-]+\W+){0,5}(?:events?|conferences|fundraisers|receptions|parties|meetups|ceremonies)\b'
+    - '\b(?:plan|organi[sz]|coordinat|host|execut|produc|run)(?:ning|ate|ates|ating|e|es|s|ing)?\s+(?:[\w-]+[^\w-]+){0,5}(?:events?|conferences|fundraisers|receptions|parties|meetups|ceremonies)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:agile|scrum|sprints?|stand-?ups?|calendar)\b'
@@ -2591,7 +2591,7 @@
   names: []
   any:
     - '\b(?:trade[ -]?shows?|career fairs?|job fairs?|expos?|exhibitions?|booths?|farmers''? markets?|pop-?ups?|tabling)\b(?=.*\b(?:represent|attend|staff|work|experience|support|represent|set|run|travel|assist|help|host|participat|man)\w*)'
-    - '\b(?:represent|attend|staff|work|support|run|assist|participat|travel)\w*\s+(?:[\w-]+\W+){0,6}(?:trade[ -]?shows?|career fairs?|job fairs?|expos?|exhibitions?|booths?|farmers''? markets?|pop-?ups?)\b'
+    - '\b(?:represent|attend|staff|work|support|run|assist|participat|travel)\w*\s+(?:[\w-]+[^\w-]+){0,6}(?:trade[ -]?shows?|career fairs?|job fairs?|expos?|exhibitions?|booths?|farmers''? markets?|pop-?ups?)\b'
     - '\bbrand\s+(?:ambassador|activation)s?\b'
     - '\bstreet\s+team\b'
     - '\b(?:fair|festival|market|expo|show|information|info)\s+(?:booths?|tables?|stalls?)\b'
@@ -2651,9 +2651,9 @@
     - '\b(?:caregiv(?:er|ing)|personal[ -]care|home[ -]care|care aide|direct care|elder ?care|support worker|senior care|respite)\s+(?:[\w-]+\s+){0,3}(?:experience|background|role|services|setting|duties|tasks|assistance|needs|support)\b'
     - '\bactivities of daily living\b'
     - '\badls\b'
-    - '\b(?:assist|help|support)\w*\s+(?:[\w-]+\W+){0,5}(?:bathing|dressing|grooming|toileting|feeding|mobility|personal hygiene|daily living)\b'
+    - '\b(?:assist|help|support)\w*\s+(?:[\w-]+[^\w-]+){0,5}(?:bathing|dressing|grooming|toileting|feeding|mobility|personal hygiene|daily living)\b'
     - '\b(?:has|have|you[''''’]ve)\s+cared\s+for\b'
-    - '\b(?:experience|car(?:e|ing)|work\w*|support\w*|assist\w*)\s+(?:[\w-]+\W+){0,5}(?:people|adults|residents|patients) with (?:dementia|alzheimer\W?s?)\b'
+    - '\b(?:experience|car(?:e|ing)|work\w*|support\w*|assist\w*)\s+(?:[\w-]+[^\w-]+){0,5}(?:people|adults|residents|patients) with (?:dementia|alzheimer\W?s?)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:accommodat\w*|appl(?:y|ication|icants?)|equal|benefits|caregiver leave|mobility (?:team|platform|company|industry)|software)\b'
@@ -2738,7 +2738,7 @@
   names: []
   any:
     - '\b(?:child[ -]?care|babysitting|nanny(?:ing)?|day ?care|preschool|early childhood|after[ -]school)\s+(?:[\w-]+\s+){0,3}(?:experience|background|setting|role|environment)\b'
-    - '\b(?:experience|work\w*|supervis\w*|car(?:e|ing)|passion|engag\w*|love)\s+(?:[\w-]+\W+){0,4}(?:children|kids|toddlers|infants|preschoolers|young people)\b'
+    - '\b(?:experience|work\w*|supervis\w*|car(?:e|ing)|passion|engag\w*|love)\s+(?:[\w-]+[^\w-]+){0,4}(?:children|kids|toddlers|infants|preschoolers|young people)\b'
     - '\b(?:with|around|to)\s+(?:small|young|little|school-age)?\s*(?:children|kids|toddlers|(?:[a-z]+teen|[3-9]|1\d|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)-year-olds)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -2767,9 +2767,9 @@
   names: []
   any:
     - '\b(?:youth|athletic|sports?|team sports)\s+(?:[\w-]+\s+){0,2}(?:coach(?:ing)?|programs?|programming|development|work|mentoring|leadership)\b'
-    - '\b(?:coach|mentor|lead|instruct)(?:s|ing)?\s+(?:[\w-]+\W+){0,4}(?:youth|athletes|teens|children|kids|campers|sports|young adults)\b'
+    - '\b(?:coach|mentor|lead|instruct)(?:s|ing)?\s+(?:[\w-]+[^\w-]+){0,4}(?:youth|athletes|teens|children|kids|campers|sports|young adults)\b'
     - '\b(?:camp|recreation)\s+(?:[\w-]+\s+)?(?:counsel?lor|experience|leader|programs?|activities)\b'
-    - '\b(?:experience|work\w*)\s+(?:directly\s+)?with\s+(?:[\w-]+\W+){0,3}(?:youth|teens|teenagers|adolescents|at-risk youth)\b'
+    - '\b(?:experience|work\w*)\s+(?:directly\s+)?with\s+(?:[\w-]+[^\w-]+){0,3}(?:youth|teens|teenagers|adolescents|at-risk youth)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:boot ?camp|sports (?:betting|media|data|analytics|app)|we (?:sponsor|support)|software|esports)\b'
@@ -2798,10 +2798,10 @@
   names: []
   any:
     - '\b(?:patient|resident)[ -](?:care|centered care|facing|interaction|contact|comfort|support)\s+(?:[\w-]+\s+){0,2}(?:experience|roles?|background|skills|setting|environment)\b'
-    - '\b(?:compassion\w*|empath\w*|kind(?:ness)?|patience)\s+(?:[\w-]+\W+){0,6}(?:patients|residents|families|people in|vulnerable|those in need|care)\b'
-    - '\b(?:comfort|reassur)(?:s|e|es|ing)?\s+(?:[\w-]+\W+){0,4}(?:patients?|residents?|families|clients?|callers?)\b'
-    - '\b(?:provid|deliver|giv)\w*\s+(?:[\w-]+\W+){0,4}(?:patient|compassionate|bedside)\s+care\b'
-    - '\b(?:experience|work\w*|interact\w*)\s+(?:directly\s+)?with\s+(?:[\w-]+\W+){0,2}patients\b'
+    - '\b(?:compassion\w*|empath\w*|kind(?:ness)?|patience)\s+(?:[\w-]+[^\w-]+){0,6}(?:patients|residents|families|people in|vulnerable|those in need|care)\b'
+    - '\b(?:comfort|reassur)(?:s|e|es|ing)?\s+(?:[\w-]+[^\w-]+){0,4}(?:patients?|residents?|families|clients?|callers?)\b'
+    - '\b(?:provid|deliver|giv)\w*\s+(?:[\w-]+[^\w-]+){0,4}(?:patient|compassionate|bedside)\s+care\b'
+    - '\b(?:experience|work\w*|interact\w*)\s+(?:directly\s+)?with\s+(?:[\w-]+[^\w-]+){0,2}patients\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\brecords?\b'
@@ -2829,7 +2829,7 @@
   like: clinical
   names: []
   any:
-    - '\bvital\s+signs?\b|\b(?:tak|record|measur|monitor|obtain|check)\w*\s+(?:[\w-]+\W+){0,3}vitals\b'
+    - '\bvital\s+signs?\b|\b(?:tak|record|measur|monitor|obtain|check)\w*\s+(?:[\w-]+[^\w-]+){0,3}vitals\b'
     - '\bblood\s+pressures?\b(?!\s+(?:medication|drug))'
   not:
     - '\b(?:web|core)\s+vitals\b'
@@ -2912,7 +2912,7 @@
   any:
     - '\b(?:customer|client|member|patient|caller|person|someone|people|family|families)\s+(?:is|are|who is|who are|going through)?\s*(?:in\s+)?(?:a\s+|an\s+)?(?:tough|hard|difficult|rough)\s+(?:spots?|times?|situations?|days?)\b'
     - '\b(?:griev(?:ing|ance counsel\w+)|bereave\w*|grief)\b'
-    - '\b(?:support|assist|help|comfort)\w*\s+(?:[\w-]+\W+){0,6}(?:individuals|people|clients|customers|families|callers|patients)\s+(?:who are\s+|who have\s+)?(?:in|experiencing|facing|through)\s+(?:[\w-]+\W+){0,2}(?:distress|hardship|loss|crisis|(?:tough|hard|difficult)\s+(?:times?|moments?|days?))\b'
+    - '\b(?:support|assist|help|comfort)\w*\s+(?:[\w-]+[^\w-]+){0,6}(?:individuals|people|clients|customers|families|callers|patients)\s+(?:who are\s+|who have\s+)?(?:in|experiencing|facing|through)\s+(?:[\w-]+[^\w-]+){0,2}(?:distress|hardship|loss|crisis|(?:tough|hard|difficult)\s+(?:times?|moments?|days?))\b'
     - '\bpeer support\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -2966,7 +2966,7 @@
   like: hard_times
   names: []
   any:
-    - '\b(?:support|work|assist|advocat|help|serv|experience)\w*\s+(?:[\w-]+\W+){0,6}(?:individuals|people|clients|families|survivors|populations|adults|youth|neighbors)\s+(?:who are\s+|who have\s+)?(?:in|experiencing|facing|affected by|with)\s+(?:[\w-]+\W+){0,3}(?:homelessness|trauma|addiction|domestic violence|mental health|poverty|housing insecurity|substance use)\b'
+    - '\b(?:support|work|assist|advocat|help|serv|experience)\w*\s+(?:[\w-]+[^\w-]+){0,6}(?:individuals|people|clients|families|survivors|populations|adults|youth|neighbors)\s+(?:who are\s+|who have\s+)?(?:in|experiencing|facing|affected by|with)\s+(?:[\w-]+[^\w-]+){0,3}(?:homelessness|trauma|addiction|domestic violence|mental health|poverty|housing insecurity|substance use)\b'
     - '\b(?:vulnerable|underserved|at-risk|marginali[sz]ed|homeless|low[- ]income|unhoused)\s+(?:(?:or|and)\s+[\w-]+\s+)?(?:\w+\s+)?(?:populations?|people|adults|individuals|clients|families|communities)\b'
     - '\btrauma[ -]informed\b|\bvictim\s+advoca\w+\b'
   not:
@@ -2993,9 +2993,9 @@
   like: emergency
   names: []
   any:
-    - '\b(?:respond|react|act|handl|deal|assist)\w*\s+(?:[\w-]+\W+){0,5}(?:emergenc(?:y|ies)|medical situations)\b'
+    - '\b(?:respond|react|act|handl|deal|assist)\w*\s+(?:[\w-]+[^\w-]+){0,5}(?:emergenc(?:y|ies)|medical situations)\b'
     - '\bemergency\s+(?:response|situations?)\b'
-    - '\b(?:calm(?:ly)?|composed|composure|level-?headed)\s+(?:[\w-]+\W+){0,4}(?:emergenc(?:y|ies)|crisis|crises)\b'
+    - '\b(?:calm(?:ly)?|composed|composure|level-?headed)\s+(?:[\w-]+[^\w-]+){0,4}(?:emergenc(?:y|ies)|crisis|crises)\b'
     - '\b(?:power went out|pipe burst|fire alarm|alarm wouldn[''''’]t stop|natural disasters?)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -3077,9 +3077,9 @@
   like: rules
   names: []
   any:
-    - '\benforc(?:e|es|ing|ement)\s+(?:[\w-]+\W+){0,6}(?:rules?|polic(?:y|ies)|regulations?|codes?|procedures|standards|guidelines|restrictions)\b'
+    - '\benforc(?:e|es|ing|ement)\s+(?:[\w-]+[^\w-]+){0,6}(?:rules?|polic(?:y|ies)|regulations?|codes?|procedures|standards|guidelines|restrictions)\b'
     - '\b(?:rules?|polic(?:y|ies)|code|bylaw|parking|regulatory)\s+enforcement\b'
-    - '\b(?:check|verif)\w*\s+(?:[\w-]+\W+){0,3}(?:ids?|identification|age|tickets at)\b(?=.*\b(?:guest|customer|alcohol|entry|door|patron|visitor)\w*)'
+    - '\b(?:check|verif)\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:ids?|identification|age|tickets at)\b(?=.*\b(?:guest|customer|alcohol|entry|door|patron|visitor)\w*)'
     - '\bhold(?:s|ing)?\s+(?:firm|the line)\b|\bsay\s+no\s+when\s+(?:a|the)\s+(?:claim|request|application|customer)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -3108,10 +3108,10 @@
   names: []
   any:
     - '\bcollections?\s+(?:[\w-]+\s+){0,2}(?:experience|calls?|efforts|background)\b'
-    - '\b(?:collect|recover|chas|pursu)\w*\s+(?:[\w-]+\W+){0,3}(?:payments?|debts?|balances|overdue|past[ -]due|rent|invoices|fees)\b'
+    - '\b(?:collect|recover|chas|pursu)\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:payments?|debts?|balances|overdue|past[ -]due|rent|invoices|fees)\b'
     - '\b(?:past[ -]due|overdue|delinquent|outstanding)\s+(?:[\w-]+\s+){0,2}(?:accounts?|invoices?|balances?|payments?|rent)\b'
     - '\bdebt\s+(?:collection|recovery)\b'
-    - '\b(?:years?|experience|background)\b(?:\W+[\w-]+){0,5}\W+collections\b'
+    - '\b(?:years?|experience|background)\b(?:[^\w-]+[\w-]+){0,5}[^\w-]+collections\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:data collections?|museum|garbage collection|library|java|fashion|software|automat\w*|platform)\b'
@@ -3138,7 +3138,7 @@
   names: []
   any:
     - '\b(?:on\s+hold)\b'
-    - '\b(?:call|calls|calling|phone|contact|contacts|contacting|follow(?:s|ing)?[ -]?up|persisten\w+|patien\w+|pleasant|work|working|deal|dealing|communicat\w*)\s+(?:[\w-]+\W+){0,6}(?:insurance\s+(?:compan(?:y|ies)|carriers?|providers?)|insurers|payers?|payors?|(?:state|government|federal|public)\s+(?:agenc(?:y|ies)|websites|offices)|support lines|utility companies)\b'
+    - '\b(?:call|calls|calling|phone|contact|contacts|contacting|follow(?:s|ing)?[ -]?up|persisten\w+|patien\w+|pleasant|work|working|deal|dealing|communicat\w*)\s+(?:[\w-]+[^\w-]+){0,6}(?:insurance\s+(?:compan(?:y|ies)|carriers?|providers?)|insurers|payers?|payors?|(?:state|government|federal|public)\s+(?:agenc(?:y|ies)|websites|offices)|support lines|utility companies)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:put|place|placed) (?:\w+ )?on hold\b|\bpublic sector\b|\bcontract\w*\b'
@@ -3167,7 +3167,7 @@
     - '\bvolunteer(?:ing)?\s+(?:[\w-]+\s+){0,2}(?:experience|work|service|background|roles?)\b'
     - '\b(?:experience|background|history|worked)(?:\W+\w+){0,4}\W+(?:volunteer(?:ing)?|community service|non-?profits?|charit(?:y|ies)|civic engagement)\b'
     - '\bnon-?profit\s+(?:[\w-]+\s+){0,2}(?:experience|background)\b'
-    - '\b(?:commitment to|involvement in|passion for)\s+(?:[\w-]+\W+){0,3}(?:community service|volunteer\w*|social justice|public service|community involvement)\b'
+    - '\b(?:commitment to|involvement in|passion for)\s+(?:[\w-]+[^\w-]+){0,3}(?:community service|volunteer\w*|social justice|public service|community involvement)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:paid|days?|time off|vto|hours off|fundraising|volunteer (?:management|engagement|programs?)|recruit\w*|benefits?|we |coordinat\w*|supervis\w*)\b'
@@ -3193,7 +3193,7 @@
   like: volunteering
   names: []
   any:
-    - '\b(?:recruit|manag|coordinat|train|supervis|lead|organi[sz]|engag|oversee|support)\w*\s+(?:[\w-]+\W+){0,5}volunteers\b'
+    - '\b(?:recruit|manag|coordinat|train|supervis|lead|organi[sz]|engag|oversee|support)\w*\s+(?:[\w-]+[^\w-]+){0,5}volunteers\b'
     - '\bvolunteer\s+(?:and\s+\w+\s+)?(?:management|coordination|recruitment|engagement|coordinator|programs?|supervision)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -3221,7 +3221,7 @@
   any:
     - '\bfund-?\s?rais(?:ing|ers?|e)\b'
     - '\b(?:donor|major gifts?|sponsorships?|donations?)\s+(?:[\w-]+\s+){0,1}(?:relations|cultivation|stewardship|engagement|solicitation|experience|sales|development|outreach)\b'
-    - '\b(?:solicit|secur|rais|obtain|seek)\w*\s+(?:[\w-]+\W+){0,3}(?:donations?|sponsorships?|sponsors|gifts|contributions|money)\b'
+    - '\b(?:solicit|secur|rais|obtain|seek)\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:donations?|sponsorships?|sponsors|gifts|contributions|money)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:series [a-e]|visa sponsorship|venture|investors?|work authori[sz]ation|immigration|open source|we (?:raised|have raised)|organ don\w*)\b'
@@ -3249,8 +3249,8 @@
     - '\bcommunity[ -](?:outreach|engagement|organi[sz]ing|relations|partnerships?)\b'
     - '\b(?:public|patient|student|school|voter|neighbou?rhood|grassroots)\s+(?:outreach|engagement|organi[sz]ing|canvass\w*)\b'
     - '\bcanvass(?:ing|ers?|es)?\b(?!\s+app)'
-    - '\b(?:build|develop|maintain|creat|foster|form|establish)\w*\s+(?:[\w-]+\W+){0,4}(?:relationships|partnerships|ties)\s+with\s+(?:[\w-]+\W+){0,4}(?:community|schools|local (?:businesses|leaders|partners|organi[sz]ations)|neighbou?rs|residents)\b'
-    - '\b(?:work\w*|partner\w*|experience)\s+with\s+(?:[\w-]+\W+){0,3}(?:community\s+(?:organi[sz]ations|groups|partners|leaders)|churches|neighbou?rhood groups)\b'
+    - '\b(?:build|develop|maintain|creat|foster|form|establish)\w*\s+(?:[\w-]+[^\w-]+){0,4}(?:relationships|partnerships|ties)\s+with\s+(?:[\w-]+[^\w-]+){0,4}(?:community|schools|local (?:businesses|leaders|partners|organi[sz]ations)|neighbou?rs|residents)\b'
+    - '\b(?:work\w*|partner\w*|experience)\s+with\s+(?:[\w-]+[^\w-]+){0,3}(?:community\s+(?:organi[sz]ations|groups|partners|leaders)|churches|neighbou?rhood groups)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
     - '\b(?:open[ -]source community|developer community|online community|canvas|we |cold)\b'
@@ -3276,9 +3276,9 @@
   names: []
   any:
     - '\b(?:community|forum|content|chat|comment|discord)\s+moderat(?:ion|or|ors|ing)\b'
-    - '\bmoderat(?:e|es|ing)\s+(?:[\w-]+\W+){0,4}(?:communit(?:y|ies)|forums?|comments|content|channels|discussions?|groups?|chats?)\b'
+    - '\bmoderat(?:e|es|ing)\s+(?:[\w-]+[^\w-]+){0,4}(?:communit(?:y|ies)|forums?|comments|content|channels|discussions?|groups?|chats?)\b'
     - '\b(?:online|social|discord|developer|reddit|digital|slack)\s+communit(?:y|ies)\s+(?:management|manager|building|experience)\b'
-    - '\b(?:build|grow|manag|nurtur|run)\w*\s+(?:[\w-]+\W+){0,3}(?:online|discord|developer|digital|social media)\s+(?:communit(?:y|ies)|groups?|forums?)\b'
+    - '\b(?:build|grow|manag|nurtur|run)\w*\s+(?:[\w-]+[^\w-]+){0,3}(?:online|discord|developer|digital|social media)\s+(?:communit(?:y|ies)|groups?|forums?)\b'
     - '\bcommunity\s+management\s+(?:\w+\s+)?(?:experience|skills)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -3305,7 +3305,7 @@
   names: []
   any:
     - '\b(?:cross-?\s?cultural(?:ly)?|multi-?cultural|intercultural|cultural(?:ly)?[ -](?:competen\w*|sensitiv\w*|humility|responsive\w*|awareness))\b'
-    - '\b(?:work|communicat|collaborat|interact|engag|connect|experience|serv|relat)\w*\s+(?:[\w-]+\W+){0,5}(?:divers\w+|different|varied|all)\s+(?:[\w-]+\W+){0,3}(?:backgrounds|cultures|populations?|communities|walks of life|groups of people|clientele)\b'
+    - '\b(?:work|communicat|collaborat|interact|engag|connect|experience|serv|relat)\w*\s+(?:[\w-]+[^\w-]+){0,5}(?:divers\w+|different|varied|all)\s+(?:[\w-]+[^\w-]+){0,3}(?:backgrounds|cultures|populations?|communities|walks of life|groups of people|clientele)\b'
     - '\b(?:range|variety|mix)\s+of\s+(?:[\w-]+\s+){0,2}(?:cultures|backgrounds|communities|incomes)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -3332,9 +3332,9 @@
   names: []
   any:
     - '\b(?:bilingual|multilingual|trilingual)\b'
-    - '\b(?:fluen(?:t|cy)|proficien(?:t|cy)|speak(?:s|ing)?|conversational|knowledge)\s+(?:(?:in|of)\s+)?(?:[\w-]+\W+){0,3}(?:spanish|french|mandarin|cantonese|arabic|portuguese|german|hindi|punjabi|tagalog|vietnamese|korean|japanese|italian|russian|ukrainian|polish|asl|a second language|another language|second language|additional languages?)\b'
+    - '\b(?:fluen(?:t|cy)|proficien(?:t|cy)|speak(?:s|ing)?|conversational|knowledge)\s+(?:(?:in|of)\s+)?(?:[\w-]+[^\w-]+){0,3}(?:spanish|french|mandarin|cantonese|arabic|portuguese|german|hindi|punjabi|tagalog|vietnamese|korean|japanese|italian|russian|ukrainian|polish|asl|a second language|another language|second language|additional languages?)\b'
     - '\b(?:spanish|french|mandarin|cantonese|arabic|portuguese|german|hindi|punjabi|tagalog|vietnamese|korean|japanese|asl)[ -](?:speaking|language skills|fluency|speaker)\b'
-    - '\b(?:interpret|translat)(?:e|es|ing|ation)?\s+(?:for|between)\s+(?:[\w-]+\W+){0,3}(?:patients|(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|families|languages|staff|visitors)\b'
+    - '\b(?:interpret|translat)(?:e|es|ing|ation)?\s+(?:for|between)\s+(?:[\w-]+[^\w-]+){0,3}(?:patients|(?:customers?|clients?|guests?|patrons?|shoppers?|members?|callers?|buyers?)|families|languages|staff|visitors)\b'
     - '\b(?:spanish|french|mandarin|cantonese|arabic|portuguese|german|hindi|punjabi|tagalog|vietnamese|korean|japanese|italian|russian|ukrainian|polish|hmong|somali|haitian creole|creole|urdu|farsi|chinese|asl|american sign language)\b[^.;]{0,40}\b(?:is\s+)?(?:an?\s+)?(?:(?:big|strong|huge)\s+)?(?:plus|preferred|required|desired|helpful|bonus|skills|fluently|spoken)\b'
   not:
     - '^\W*(?:we(?:[''’](?:re|ve))?|our)\s+(?!\w*\s*(?:need|want|expect|require|look|seek|ask)|ideal|next|perfect)'
@@ -3364,7 +3364,7 @@
   names: []
   any:
     - '\bconfidential(?:ity|ly)?\b'
-    - '\b(?:handl|manag|protect|maintain|work|process)\w*\s+(?:with\s+)?(?:[\w-]+\W+){0,4}(?:sensitive|private|personal|privileged)\s+(?:and\s+\w+\s+)?(?:(?:employee|client|customer|patient|personal|company|financial)\s+)?(?:information|records|matters|data|documents|files)\b'
+    - '\b(?:handl|manag|protect|maintain|work|process)\w*\s+(?:with\s+)?(?:[\w-]+[^\w-]+){0,4}(?:sensitive|private|personal|privileged)\s+(?:and\s+\w+\s+)?(?:(?:employee|client|customer|patient|personal|company|financial)\s+)?(?:information|records|matters|data|documents|files)\b'
     - '\b(?:discretion|discreet(?:ly)?)\b'
     - '\btrust(?:ed|worthy)\s+with\s+(?:[\w-]+\s+){0,4}(?:data|information|records|salaries|files)\b'
     - '\b(?:student|patient|employee|member|client)\s+data\s+(?:needs|deserves|must)\b'
@@ -3394,8 +3394,8 @@
   like: remote
   names: []
   any:
-    - '\b(?:experience|work\w*|collaborat\w*|comfortable|thriv\w*|manag\w*|succeed\w*|ability|able|effective\w*)\s+(?:[\w-]+\W+){0,7}(?:remote(?:ly)?|remote-first|distributed|virtual|geographically dispersed|globally distributed|hybrid)\s+(?:and\s+\w+\s+)?(?:[\w-]+\s+)?(?:teams?|environment|setting|teammates|colleagues)\b'
-    - '\b(?:experience|comfortable|able|ability|success\w*|proven|discipline\w*)\s+(?:to\s+)?(?:[\w-]+\W+){0,4}(?:work\w*|collaborat\w*)\s+(?:[\w-]+\W+){0,2}remotely\b'
+    - '\b(?:experience|work\w*|collaborat\w*|comfortable|thriv\w*|manag\w*|succeed\w*|ability|able|effective\w*)\s+(?:[\w-]+[^\w-]+){0,7}(?:remote(?:ly)?|remote-first|distributed|virtual|geographically dispersed|globally distributed|hybrid)\s+(?:and\s+\w+\s+)?(?:[\w-]+\s+)?(?:teams?|environment|setting|teammates|colleagues)\b'
+    - '\b(?:experience|comfortable|able|ability|success\w*|proven|discipline\w*)\s+(?:to\s+)?(?:[\w-]+[^\w-]+){0,4}(?:work\w*|collaborat\w*)\s+(?:[\w-]+[^\w-]+){0,2}remotely\b'
     - '\b(?:across|multiple|different|several)\s+(?:[\w-]+\s+)?time\s?zones\b'
     - '\bremote\s+work\s+experience\b'
     - '\basynchronous(?:ly)?\s+(?:[\w-]+\s+){0,1}(?:communicat\w*|collaborat\w*)\b'
@@ -3427,11 +3427,11 @@
   spark: 2
   names: []
   any:
-    - '\b(?:cover|fill|step|pitch|jump)(?:s|ing)?\s+(?:in\s+)?(?:for\s+)?(?:[\w-]+\W+){0,4}(?:absen\w+|vacations?|colleagues|coworkers|co-workers|team members|teammates|other staff|sick)\b'
+    - '\b(?:cover|fill|step|pitch|jump)(?:s|ing)?\s+(?:in\s+)?(?:for\s+)?(?:[\w-]+[^\w-]+){0,4}(?:absen\w+|vacations?|colleagues|coworkers|co-workers|team members|teammates|other staff|sick)\b'
     - '\b(?:pitch|step|jump|fill)(?:s|p?ing)?\s+in\s+(?:where|when|wherever|whenever|(?:to|and)\s+help|as needed)\b'
     - '\b(?:wear|wearing|wears)\s+(?:many|multiple|several|different)\s+hats\b'
     - '\bcross-?train(?:ed|ing)?\b'
-    - '\b(?:provid|assist)\w*\s+(?:with\s+)?(?:[\w-]+\W+){0,3}(?:relief|back-?up|vacation|absence)\s+(?:coverage|cover|support)\b'
+    - '\b(?:provid|assist)\w*\s+(?:with\s+)?(?:[\w-]+[^\w-]+){0,3}(?:relief|back-?up|vacation|absence)\s+(?:coverage|cover|support)\b'
     - '\b(?:will|willing to|happy to|ready to|you)\s+(?:pitch|step|jump|fill)\s+in\b'
     - '\b(?:bit|little)\s+of\s+everything\b'
   not:
