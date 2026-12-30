@@ -5,14 +5,20 @@ stored beside the reasons, and the card shows them so they sum to the shown
 score. Fictional postings and profiles only.
 """
 
+import io
 import json
 import random
+import re
 import shutil
 import tempfile
 import unittest
+from argparse import Namespace
+from contextlib import redirect_stdout
+from dataclasses import replace
 from pathlib import Path
+from unittest import mock
 
-from jsa import db
+from jsa import cli, db
 from jsa.config import Preferences
 from jsa.scoring import PART_NAMES, score_job, score_parts, shown_parts
 
@@ -245,6 +251,28 @@ class TestTheCard(Tracker):
         self.assertEqual(response.status_code, 200)
         self.assertIn(scored.reasons[2], response.text)
         self.assertNotIn('class="pts"', response.text)
+
+    def test_unstated_pay_where_the_law_asks_for_it(self):
+        """The added words sit on the pay line, with its points, on the card
+        and in `jsa matches` (plan pay-missing-where-required)."""
+        words = "pay not stated (scored neutral); postings here usually must state it"
+        job = {**JOBS[1], "location": "Seattle, WA", "remote": "onsite",
+               "description": JOBS[1]["description"] + " and keep the records in order" * 10}
+        prefs = replace(PREFS, locations=["Seattle, WA"])
+        scored = score_parts(job, prefs)
+        db.upsert_job(self.con, {
+            **job, "company_id": self.cid, "url": "https://x.test/9", "external_id": "e9",
+            "track": "engineering", "match_score": scored.score,
+            "match_reasons": scored.reasons, "match_parts": scored.parts})
+        self.con.commit()
+        self.assertRegex(self.client.get("/?anywhere=1").text,
+                         f'<li>{re.escape(words)} <span class="pts"[^>]*>pay ')
+        connect, out = db.connect, io.StringIO()
+        args = Namespace(near=None, remote=False, track=None, limit=20, per_company=3)
+        with mock.patch("jsa.db.connect", side_effect=lambda *a, **k: connect(self.path)), \
+                redirect_stdout(out):
+            self.assertEqual(cli.cmd_matches(args), 0)
+        self.assertIn(f"· {words}\n", out.getvalue())
 
 
 if __name__ == "__main__":

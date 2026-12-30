@@ -26,6 +26,7 @@ identity:
     state: CA
     postal_code: "00000"
     country: USA
+    # show_as: "Springfield, IL / Dover, DE"   # optional: printed on documents instead of city, state
   email: you@example.com
   phone: "+1 (555) 555-5555"
 

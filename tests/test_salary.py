@@ -324,7 +324,8 @@ class TestPayRanking(unittest.TestCase):
         _, reasons = scoring.score_job(job(pay(135_000, 185_000)), prefs())
         self.assertIn("pays $135,000–$185,000/yr (ranked on the low end)", reasons)
         _, reasons = scoring.score_job(job(None), prefs())
-        self.assertIn("pay not stated (scored neutral)", reasons)
+        # San Diego is where postings usually must state it, so more follows.
+        self.assertTrue(any(r.startswith("pay not stated (scored neutral)") for r in reasons), reasons)
 
     def test_weights(self):
         self.assertAlmostEqual(scoring.W_TITLE + scoring.W_LOCATION

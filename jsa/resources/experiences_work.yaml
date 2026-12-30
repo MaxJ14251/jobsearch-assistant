@@ -255,7 +255,7 @@
   names: []
   any:
     - '\bproject[- ]management\b(?!\W+(?:team|office|department|software|tools?|systems?))'
-    - '\b(?:manag(?!er|ement)\w*|lead(?!er)\w*|led|own\w*|deliver\w*|driv\w*|run|running|execut\w*|coordinat(?!or)\w*|complet\w*)\W+(?:[\w-]+\W+){0,4}(?:projects|initiatives)\b'
+    - '\b(?:manag(?!er|ement)\w*|lead(?!er)\w*|led|own\w*|deliver\w*|driv\w*|run|running|execut\w*|coordinat(?!or)\w*|complet\w*)\W+(?:[\w-]+[^\w-]+){0,4}(?:projects|initiatives)\b'
     - '\b(?:projects?|initiatives?|programs?|work)(?:\W+\w+){0,5}\W+(?:start to finish|end[- ]to[- ]end|beginning to end|(?:conception|concept|inception|kick[- ]?off|initiation|planning|idea)\W+(?:to|through)\W+\w+)\b'
     - '\b(?:kept|keep\w*|mov\w*)\W+(?:an?\W+|the\W+|\w+\W+)?projects?\W+(?:moving|on track|on schedule)\b'
     - '\bproject\W+(?:coordination|coordinat(?:or|ing)|planning|delivery)\b'

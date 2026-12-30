@@ -1,11 +1,11 @@
-- company: Ostermoor Freight Systems
+- company: Vennimoor Freight Systems
   title: Data Analyst, Network Operations
   location: Columbus, OH
   remote: hybrid
   salary_min: 62000
   salary_max: 76000
   description: |
-    Ostermoor moves palletized freight for about 900 mid-size shippers across the Midwest. We run on thin margins and a lot of spreadsheets, and we're trying to have fewer of the second thing.
+    Vennimoor moves palletized freight for about 900 mid-size shippers across the Midwest. We run on thin margins and a lot of spreadsheets, and we're trying to have fewer of the second thing.
 
     What you'll do
     - Own the daily on-time report that dispatch looks at before 7 a.m.
@@ -21,7 +21,7 @@
     - Excel at the level where other people bring you their broken files
     - Power BI or a similar tool
     - Able to be in the Columbus office Tuesday through Thursday
-- company: Ostermoor Freight Systems
+- company: Vennimoor Freight Systems
   title: Reporting Specialist
   location: Indianapolis, IN
   remote: onsite
@@ -44,7 +44,7 @@
     - Doesn't get rattled when three people want something at 4:45
     - Early start: this shift begins at 5:30 a.m.
     - Must be able to pass a background check and drug screen
-- company: Ostermoor Freight Systems
+- company: Vennimoor Freight Systems
   title: Pricing Analyst I
   location: Columbus, OH
   remote: hybrid
@@ -67,14 +67,14 @@
     - Exposure to SQL or Python is preferred, and an honest description of your level is preferred even more
     - Meets deadlines that are set by customers and not by us
     - Detail oriented, with an eye for a decimal in the wrong place
-- company: Ostermoor Freight Systems
+- company: Vennimoor Freight Systems
   title: Business Intelligence Developer
   location: Remote (US)
   remote: remote
   salary_min: 88000
   salary_max: 104000
   description: |
-    After buying two smaller carriers, Ostermoor has three order systems and four definitions of "delivered." We need someone to build the reporting layer that ends the argument.
+    After buying two smaller carriers, Vennimoor has three order systems and four definitions of "delivered." We need someone to build the reporting layer that ends the argument.
 
     What you'll do
     - Design data models in Snowflake that finance and operations both sign off on
@@ -93,7 +93,7 @@
     Nice to have
     - dbt
     - EDI 214 and 210 messages, if you've had the pleasure
-- company: Ostermoor Freight Systems
+- company: Vennimoor Freight Systems
   title: Sales Operations Coordinator
   location: Louisville, KY
   remote: onsite
@@ -115,14 +115,14 @@
     - Good phone manner, including with customers who are waiting on a truck
     - Can keep commission information confidential from coworkers you like
     - Proficient in Microsoft Office, especially Excel and PowerPoint
-- company: Oakmere Pediatric Network
+- company: Harthollow Pediatric Network
   title: Clinical Data Analyst
   location: Milwaukee, WI
   remote: hybrid
   salary_min: 68000
   salary_max: 82000
   description: |
-    Oakmere is a nonprofit group of 23 pediatric clinics serving families in southeastern Wisconsin. More than half of our patients are covered by Medicaid, and our quality scores affect what we can afford to offer them.
+    Harthollow is a nonprofit group of 23 pediatric clinics serving families in southeastern Wisconsin. More than half of our patients are covered by Medicaid, and our quality scores affect what we can afford to offer them.
 
     The role
     - Extract and validate data for HEDIS and state quality measures
@@ -138,7 +138,7 @@
     - Understands HIPAA in practice, not just the annual training module
     - Can present bad results to a physician without sounding like an accusation
     - Epic Clarity certification, or willingness to obtain it within six months
-- company: Oakmere Pediatric Network
+- company: Harthollow Pediatric Network
   title: Research Coordinator I
   location: Milwaukee, WI
   remote: onsite
@@ -161,7 +161,7 @@
     - Spanish or Hmong language skills strongly preferred
     - Available two evenings a week and an occasional Saturday
     - Valid driver's license and a reliable vehicle for travel between sites
-- company: Oakmere Pediatric Network
+- company: Harthollow Pediatric Network
   title: Revenue Cycle Reporting Analyst
   location: Madison, WI
   remote: hybrid
@@ -183,7 +183,7 @@
     - Intermediate SQL (we can teach the advanced parts)
     - Patience for payer portals and hold music
     - A habit of writing down how you got a number
-- company: Oakmere Pediatric Network
+- company: Harthollow Pediatric Network
   title: Population Health Data Associate
   location: Racine, WI
   remote: hybrid
@@ -205,7 +205,7 @@
     - Experience working with families from a range of cultures and incomes
     - Can take a vague request from a nurse and turn it into a usable list
     - Up-to-date immunizations, including annual flu vaccine
-- company: Oakmere Pediatric Network
+- company: Harthollow Pediatric Network
   title: Patient Experience Survey Analyst
   location: Milwaukee, WI
   remote: hybrid

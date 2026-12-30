@@ -11,6 +11,7 @@ title, or a years-of-experience requirement well beyond the candidate's.
 
 from __future__ import annotations
 
+import csv
 import math
 import re
 import unicodedata
@@ -47,6 +48,15 @@ W_COMPENSATION = 0.10
 # ADR 0001 decision 4: unknown pay is neutral, which means the MIDPOINT of the
 # pay component. Zero would sink the ~half of postings that state no pay.
 PAY_UNKNOWN = 0.5
+PAY_NOT_STATED = "pay not stated (scored neutral)"
+# Added to it where the law asks most employers for pay in a posting. "Usually",
+# because the rules start at a headcount the tool can't see. Words only: the
+# score stays neutral (ADR 0001, note 2026-12-30).
+PAY_USUALLY_STATED = "; postings here usually must state it"
+# With less text than this stored, the pay may be on the real page and the
+# feed just didn't carry it, so the words would blame the employer for the
+# tool's gap (the owner's decision, 2026-12-29).
+PAY_RULE_MIN_TEXT = 300
 
 # "Must be 21 years of age or older" is an age, not experience. Lever keeps it
 # in the requirement lists, and once those were stored it read as "asks for 21
@@ -599,7 +609,7 @@ def text_years(con, ids) -> dict[int, int]:
 def pay_score(pay: Salary | None) -> tuple[float, str]:
     """The pay component in 0..1, and why."""
     if pay is None:
-        return PAY_UNKNOWN, "pay not stated (scored neutral)"
+        return PAY_UNKNOWN, PAY_NOT_STATED
     annual = pay.annual_minimum()
     pack = _pack()
     value = (annual - pack.PAY_LOW) / (pack.PAY_HIGH - pack.PAY_LOW)
@@ -610,6 +620,48 @@ def pay_score(pay: Salary | None) -> tuple[float, str]:
     elif pay.minimum != pay.maximum:
         note += " (ranked on the low end)"
     return value, note
+
+
+@lru_cache(maxsize=None)
+def _pay_law_regions(code: str) -> frozenset[str]:
+    """The regions whose own law asks for pay in a posting, from the country's
+    <code>_pay_disclosure.csv (source and read date on every row). A city's
+    row is there for the record: New York City's state already covers it. No
+    file, or one that can't be read, is an empty list, never an error."""
+    path = countries.get(code).DATA / f"{code.lower()}_pay_disclosure.csv"
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as fh:
+            return frozenset(row["region"] for row in csv.DictReader(fh)
+                             if row["region"] and not row["city"])
+    except (OSError, UnicodeDecodeError, csv.Error, KeyError):
+        return frozenset()
+
+
+def pay_rule_applies(location: str | None, remote: str | None) -> bool:
+    """Whether a posting is clearly in places whose law asks for pay in it:
+    not remote, every part of its location read, and every place covered."""
+    from . import places
+
+    regions = _pay_law_regions(_pack().CODE)
+    if not regions or not location or remote == "remote":
+        return False
+    found = places.parse(location)
+    if (found.remote or found.unplaced or not found.places
+            or any(place.state not in regions for place in found.places)):
+        return False
+    # parse() keeps the first town of "San Francisco, New York City, Austin"
+    # and drops "(or Austin, TX)" without saying so (found 2026-12-30). So
+    # each part must be one name, or end in its region, and name no other.
+    noise = _pattern(_pack().COUNTRY_NOISE)
+    for part in places.SPLIT.split(location):
+        part = noise.sub("", part)
+        bits = [b.strip() for b in re.sub(r"\(.*?\)", " ", part).split(",") if b.strip()]
+        if len(bits) > 1 and places._state_of(bits[-1]) is None:
+            return False
+        named = {places._state_of(b) for b in re.split(r"[,()]", part)}
+        if named - {None} - regions:
+            return False
+    return True
 
 
 def job_region(location: str, regions: dict[str, list[str]]) -> str | None:
@@ -811,6 +863,10 @@ def score_parts(job: dict[str, Any], prefs: Preferences,
                         job.get("salary_period") or "year", job.get("salary_currency") or "")
         p_reason = (f"pays {stated} (another currency: scored neutral, "
                     "not compared with your floor)")
+    elif (elsewhere is None and pay is None and job.get("salary_min") is None
+            and len(" ".join(description.split())) >= PAY_RULE_MIN_TEXT
+            and pay_rule_applies(job.get("location"), job.get("remote"))):
+        p_reason += PAY_USUALLY_STATED      # same line: a card pairs parts with reasons
     reasons.append(p_reason)
 
     fit = (

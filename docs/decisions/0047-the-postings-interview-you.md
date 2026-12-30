@@ -1,6 +1,6 @@
 # ADR 0047: The postings interview you ("Have you ever…?")
 
-Status: built on the `sandbox` branch; for the owner to keep or drop
+Status: accepted; built on the `sandbox` branch, brought to `main` at the owner's word
 Date: 2026-12-30
 Relates to: ADR 0007 (nothing the profile doesn't say), ADR 0023 (the resume
 report), plan `docs/plans/2026-12-08-requirement-coverage.md`.
@@ -55,7 +55,7 @@ the bank by agents that had not seen the postings.
 
 Only the right-hand column says anything about new postings, and the agents
 could see that percentage while tuning, though never its sentences. Real
-postings were not measured: there is no tracker in the sandbox. Run
+postings were not measured: the sandbox where it was built has no tracker. Run
 `python -m tools.question_report` for the current figures.
 
 A fresh reviewer wrote 159 requirement lines before opening the code. With
@@ -66,7 +66,15 @@ coding"). The bank's fixes were made knowing some of those lines, so the
 second figure is not an independent measure.
 
 Reading 1,779 lines takes about a second, once per change of postings or
-profile.
+profile. On a copy of a real tracker (2,464 open matches, 5,817 lines drawn)
+the first load took 7 seconds and later ones 0.2; 42% of lines had a question.
+
+The review before `main` found that a line holding a row of dashes froze the
+app: a repeated `[\w-]+\W+` can split it in endless ways. Every such pattern
+now uses `[^\w-]+` between words, and a test runs the whole bank against rows
+of punctuation. It also found lines still lit too generously ("Experience
+hiring and firing staff" by having helped pick who got hired); the page says
+so.
 
 ## Rejected
 

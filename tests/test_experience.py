@@ -3,6 +3,7 @@ and `jsa demo`. Every posting and person here is fictional."""
 
 import json
 import re
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -334,6 +335,26 @@ class TestTheRealBank(unittest.TestCase):
             e.asked_by(text)
             self.assertLess(time.perf_counter() - start, 0.25, e.id)
 
+    def test_no_pattern_splits_a_word_two_ways(self):
+        """A hyphen in both the word and the gap makes a row of dashes take
+        for ever: "[\\w-]+\\W+" repeated. The gap must leave the hyphen out."""
+        for e in xp.bank().values():
+            for p in e.any + e.nots:
+                self.assertNotRegex(p.pattern, r"\[\\w-\]\+\\W|\\W\+\[\\w-\]\+\)", e.id)
+
+    def test_rows_of_punctuation_are_read_quickly(self):
+        import time
+        rows = ["-" * 60, "1-" * 120, " - " * 80, "a-" * 120, "/" * 60, "." * 60, "a/" * 120]
+        for e, entry in zip(xp.bank().values(), self.raw):
+            self.assertEqual(e.id, entry["id"])
+            words = entry["hits"][0].split()
+            for row in rows:
+                for cut in (1, len(words)):
+                    line = " ".join([*words[:cut], row, *words[cut:], "!"])
+                    start = time.perf_counter()
+                    e.asked_by(line)
+                    self.assertLess(time.perf_counter() - start, 0.25, (e.id, row[:6]))
+
 
 class TestPagesOnTheDemo(unittest.TestCase):
     @classmethod
@@ -364,6 +385,20 @@ class TestPagesOnTheDemo(unittest.TestCase):
     def data(self):
         html = self.client.get("/questions").text
         return json.loads(re.search(r'id="data">(.*?)</script>', html, re.S).group(1))
+
+    def test_a_tracker_without_the_table_still_opens(self):
+        con = sqlite3.connect(":memory:")
+        self.addCleanup(con.close)
+        self.assertEqual(xp.stored(con), [])
+
+    def test_two_tabs_answering_at_once_is_not_an_error(self):
+        from unittest import mock
+        token = re.search(r'name="csrf" value="([^"]+)"', self.client.get("/questions").text)[1]
+        q = json.loads(re.search(r'"question":\s*(\{.*?\})', self.client.get("/questions").text)[1])["id"]
+        with mock.patch.object(xp, "record", side_effect=sqlite3.IntegrityError("UNIQUE")):
+            r = self.client.post("/questions/answer", data={"csrf": token, "experience": q, "answer": "yes"},
+                                 headers={"accept": "application/json", "origin": BASE})
+        self.assertEqual((r.status_code, r.json()), (200, {"reload": True}))
 
     def test_the_picture_and_the_counts_agree(self):
         d = self.data()

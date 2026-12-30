@@ -13,6 +13,23 @@ Note, 2026-10-29 (ADR 0036): the floor's key is now `compensation_floor`,
 in the profile's own country's currency; `compensation_floor_usd`, the name
 used below, is still read. Nothing else here changed.
 
+Note, 2026-12-30 (plan `2026-12-14-pay-missing-where-required`): decision 4
+stands, and only the words beside it change. When pay is unstated and every
+place a posting names is covered by a law asking for pay in postings, the
+reason adds "; postings here usually must state it". Unknown pay still scores
+the midpoint. The places are in `<country>_pay_disclosure.csv` in the US and
+Canada data folders, each row with its source and read date; New York City's
+row is for the record only, since its state is covered. "Usually", because
+the rules start at a headcount the tool does not know. Remote postings are
+left out by the owner's decision, and so is a location the parser reads only
+in part. Measured read-only on 4,000 stored postings, old code against new:
+0 scores changed; 99 of 835 open postings with no pay figure get the words;
+0 of the 21 open strong ones (0.8 or more, not acted on) do. After review the
+owner limited the words to postings with at least 300 characters of stored
+text: 59 of the 99 had less, 26 of them none, and their pay may be on the
+real page. 40 open postings get the words now, the shortest with 2,677
+characters, and still 0 scores change.
+
 ## Context
 
 `job_search_preferences` carried four nulls since the profile was written:
