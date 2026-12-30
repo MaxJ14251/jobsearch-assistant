@@ -1,0 +1,1018 @@
+# Fictional job postings. Every company here is invented.
+- company: Quillbrook Dental Software
+  title: Implementation Specialist
+  location: "Boise, ID"
+  remote: hybrid
+  salary_min: 52000
+  salary_max: 64000
+  description: |
+    Quillbrook makes the scheduling, charting and billing software that about 1,900 dental offices open every morning. We're 85 people, mostly in Boise, and we still answer our own phones.
+
+    What you'll do
+    - Own 8 to 12 new office setups at a time, from the kickoff call to the first week of live patients
+    - Move patient records out of whatever the office used before (sometimes that's a binder)
+    - Build fee schedules and insurance plans with the office manager
+    - Write up what went sideways so the next setup goes smoother
+
+    What you'll bring
+    - 1-3 years in software onboarding, a dental or medical front office, or something close
+    - You've kept several projects moving at once and can tell us how you tracked them
+    - Comfortable cleaning up a messy spreadsheet: duplicates, bad dates, two patients in one row
+    - Calm with an upset customer on the phone
+    - Clear, short written updates, including when the news is bad
+    - Able to say "I don't know, I'll find out" and then actually find out
+    - Willing to start at 6 a.m. Mountain some weeks for East Coast offices
+
+- company: Quillbrook Dental Software
+  title: Customer Trainer (Dental Practices)
+  location: "Remote (US)"
+  remote: remote
+  salary_min: 48000
+  salary_max: 58000
+  description: |
+    Most dental teams learn our software between patients, with one eye on the waiting room. We need a trainer who gets that. Quillbrook has been around since 2009, is profitable and isn't trying to be the next big anything.
+
+    The role
+    - Run live online sessions for hygienists, front desk staff and dentists, usually 3 a day
+    - Record short how-to videos and retire the ones that are out of date
+    - Check in with each office two weeks after training to see what stuck
+    - Tell the product team which screens confuse everybody
+
+    Who you are
+    - You have taught adults something practical: software, a trade, a classroom, a gym, we're flexible
+    - Can hold a room of 15 people on video when 12 have their cameras off
+    - Patient with folks who are nervous around computers
+    - Good at breaking a long process into steps a tired person can follow
+    - Experience with Dentrix, Eaglesoft or a similar system is a big plus but we can teach ours
+    - Reliable home internet and a quiet place to work
+    - High school diploma or GED required; college is fine too
+
+- company: Quillbrook Dental Software
+  title: Data Conversion Analyst, Onboarding
+  location: "Boise, ID"
+  remote: onsite
+  salary_min: null
+  salary_max: null
+  description: |
+    When a dental practice switches to Quillbrook, fifteen years of patient history has to come along. You'd be on the four-person team that makes sure it arrives in one piece.
+
+    Responsibilities
+    - Pull data from old practice systems and map it to our import format
+    - Run test conversions, then reconcile balances to the penny
+    - Walk the office manager through the differences before go-live
+    - Maintain our library of SQL scripts and mapping notes
+
+    Requirements
+    - Working SQL: joins, group by, and knowing why your row count just doubled
+    - Strong Excel, including lookups and pivot tables
+    - A habit of checking your own numbers before somebody else has to
+    - Associate's or Bachelor's degree in a related field, or equivalent experience
+    - Can explain a data problem to someone who doesn't care about data
+    - Discretion with protected health information; we do HIPAA training in week one
+    - Some evening conversions, about two a month, comp time given
+
+    Nice to have
+    - Python or PowerShell for the repetitive stuff
+    - You've worked an accounts receivable desk
+
+- company: Quillbrook Dental Software
+  title: Onboarding Coordinator
+  location: "Spokane, WA"
+  remote: hybrid
+  salary_min: 43000
+  salary_max: 50000
+  description: |
+    Our Spokane office opened last spring with six people and a borrowed coffee maker. We've got nine now and need a coordinator to keep new customer onboarding from turning into a pile of sticky notes.
+
+    What you'll do
+    - Schedule kickoff calls, training blocks and hardware deliveries across four time zones
+    - Chase missing forms, politely, more than once
+    - Keep the onboarding board in HubSpot accurate every day, not every Friday
+    - Be the first voice a new dental office hears after they sign
+
+    You have
+    - A year or more coordinating something with lots of moving parts (events, dispatch, clinic scheduling, etc.)
+    - Friendly and direct phone manner
+    - Follow-through that doesn't depend on reminders from a manager
+    - Google Workspace or Microsoft 365 skills, plus any CRM
+    - Attention to detail, really: a wrong date here means a dentist closed the office for nothing
+    - Ability to juggle competing requests and tell people honestly which one comes first
+
+- company: Quillbrook Dental Software
+  title: Associate Solutions Consultant
+  location: "Remote (US)"
+  remote: remote
+  salary_min: 62000
+  salary_max: 78000
+  description: |
+    This is a pre-sales seat for somebody early in their career. You'll join two consultants who have each done a few thousand demos and are happy to pass on what they know. The product is practice software for dentists; the buyers are skeptical, busy and usually nice.
+
+    Responsibilities
+    - Give tailored demos to single-location practices and, later, small groups
+    - Answer the "does it do this?" questions truthfully, including when it doesn't
+    - Set up demo databases that look like the prospect's own office
+    - Hand over clean notes to implementation when a deal closes
+
+    Qualifications
+    - 1+ years in a customer-facing job where you had to explain a product
+    - Comfortable presenting live and recovering when the demo breaks
+    - Listens first. We'll be watching for this in the interview
+    - Bachelor's degree preferred, not a dealbreaker
+    - Basic grasp of insurance claims or willingness to learn it fast
+    - Self-directed enough to work from home without going quiet on us
+    - Up to 15% travel for trade shows, which do involve standing all day
+
+- company: Pellston Weighing Systems
+  title: Field Service Technician I
+  location: "Toledo, OH"
+  remote: onsite
+  salary_min: 46000
+  salary_max: 58000
+  description: |
+    Pellston installs and calibrates industrial scales: truck scales, tank scales, the little bench ones at the deli supplier. Family owned, third generation, 60 technicians across the Great Lakes.
+
+    The role
+    - Drive a company van to customer sites in northwest Ohio and southeast Michigan
+    - Inspect, calibrate and repair scales and indicators
+    - Fill in the calibration certificate correctly the first time, because the state reads them
+    - Restock your van and keep it presentable
+    - Take your turn on the after-hours phone, roughly one week in seven
+
+    What you need
+    - Valid driver's license with a clean record for three years
+    - Mechanical aptitude; you own tools and use them
+    - Can read a wiring diagram or have a real desire to learn
+    - Able to lift 50 lbs repeatedly and climb down into a scale pit
+    - Works safely around forklifts, trucks and grain dust
+    - Leaves a customer's shop cleaner than it was found
+    - HS diploma or equivalent, trade school a plus
+    - Must pass a pre-employment drug screen
+
+- company: Pellston Weighing Systems
+  title: Field Service Technician II (Electronics)
+  location: "Grand Rapids, MI"
+  remote: onsite
+  salary_min: 58000
+  salary_max: 72000
+  description: |
+    Our Grand Rapids branch looks after food plants, foundries and a couple of very large orchards. The mechanical side is covered. What we're short on is somebody who's good with the electronics.
+
+    What you'll do
+    - Troubleshoot load cells, junction boxes, indicators and the PLC connections behind them
+    - Commission new weighing systems alongside the plant's own controls people
+    - Coach two junior techs in the field
+    - Quote small repairs on site
+
+    Skills and experience
+    - 3+ years in field service, industrial maintenance or military electronics
+    - Confident with a multimeter and a laptop, sometimes both on a ladder
+    - Serial, Ethernet/IP or Modbus communication basics
+    - Can find an intermittent fault without replacing every part in the box
+    - Explains to a plant manager what failed, why, and what it'll cost
+    - 2-year technical degree or equivalent time on the job
+    - Overnight travel up to 4 nights monthly
+    - Comfortable working alone most days
+
+- company: Pellston Weighing Systems
+  title: Service Dispatcher / Customer Coordinator
+  location: "Toledo, OH"
+  remote: onsite
+  salary_min: null
+  salary_max: null
+  description: |
+    If a truck scale goes down during harvest, there's a line of trucks out to the county road and the phone rings here. Pellston Weighing Systems is looking for a dispatcher who stays steady when that happens.
+
+    Responsibilities
+    - Take service calls and work out what's actually wrong before sending someone
+    - Assign 14 technicians by skill, distance and who's already had a long day
+    - Update customers when an arrival time slips
+    - Close work orders and get them to billing within a day
+    - Order rental scales and test weights when needed
+
+    Qualifications
+    - Two years dispatch, scheduling, call center or front counter experience
+    - Types while talking, and gets the address right
+    - Knows how to prioritize when three callers all say it's an emergency
+    - Knowledge of Ohio and Michigan roads helps
+    - Thick skin, sense of humor
+    - Basic math, plus Outlook and Excel at an everyday level
+    - Dependable attendance, first shift 7:00 to 3:30
+
+- company: Pellston Weighing Systems
+  title: Inside Technical Sales Representative
+  location: "Fort Wayne, IN"
+  remote: hybrid
+  salary_min: 50000
+  salary_max: 65000
+  description: |
+    People call us not knowing which scale they need. Your job is to ask enough good questions that they end up with the right one. Commission is on top of base and is paid monthly.
+
+    The role
+    - Handle inbound quote requests from farms, recyclers, shippers and labs
+    - Match capacity, accuracy class and certification rules to the application
+    - Work with service managers on site visits for larger jobs
+    - Follow up on open quotes until you get a yes or a no
+
+    What you'll bring
+    - Experience selling or supporting a technical product: parts counter, HVAC supply, electrical distribution
+    - Curiosity about how other people's businesses run
+    - Able to turn a rambling phone call into a tidy quote
+    - Comfort discussing price without apologizing for it
+    - Reads a spec sheet and spots the thing that won't work
+    - CRM discipline (we use an older one, sorry)
+    - Bachelor's degree or four years of relevant work
+
+- company: Ovantry
+  title: Implementation Consultant
+  location: "Columbus, OH"
+  remote: hybrid
+  salary_min: 68000
+  salary_max: 85000
+  description: |
+    Ovantry builds warehouse management software for mid-size distributors, the companies with two or three buildings and a lot of tape on the floor. We raised a Series B last year and are growing the implementation team from 11 to 18.
+
+    What you'll do
+    - Lead 3-4 concurrent WMS rollouts, typically 14 weeks each
+    - Map receiving, putaway, picking and shipping as they really happen, then configure the system to match
+    - Run weekly status calls with customer project leads
+    - Be on the warehouse floor for go-live, steel toes and all
+
+    Requirements
+    - 2+ years implementing software for business customers, or running warehouse operations
+    - Has led a meeting where the client disagreed with each other and got to a decision
+    - Can write requirements that a developer and a shift supervisor both understand
+    - Working knowledge of SQL or strong willingness to pick it up
+    - Organized project habits: risks logged, owners named, dates real
+    - Travel 30-40%, mostly Midwest and Southeast
+    - Bachelor's degree in supply chain, business, engineering or equivalent practical experience
+
+- company: Ovantry
+  title: Associate Implementation Consultant
+  location: "Columbus, OH"
+  remote: hybrid
+  salary_min: 55000
+  salary_max: 65000
+  description: |
+    Early-career role, cohort of three, starting this summer. You'll shadow for a month, then take pieces of real projects, then your own small customer by month six. Ovantry's product runs warehouses, so expect to learn what a wave pick is.
+
+    Responsibilities
+    - Configure locations, items, users and label templates
+    - Test workflows on handheld scanners before the customer ever sees them
+    - Take notes in design workshops and turn them into action lists
+    - Help build training guides for each site
+
+    Who you are
+    - Recent grad, career changer or warehouse lead who likes systems
+    - You pick up new software quickly and then help the person next to you
+    - Asks questions early instead of the night before a deadline
+    - Has worked a job on your feet and respects the people who do
+    - Reasonable Excel skills
+    - Handles feedback without taking it home
+    - OK with airports and rental cars, around one week in three
+    - Any bachelor's degree, or two years of work we can talk about
+
+- company: Ovantry
+  title: Junior Solutions Engineer
+  location: "Remote (US)"
+  remote: remote
+  salary_min: 75000
+  salary_max: 95000
+  description: |
+    Our sales team closes better when an engineer-ish person is in the room. That person has been the CTO for too long. Ovantry sells warehouse software to distributors of everything from bike parts to frozen shrimp.
+
+    The role
+    - Join discovery calls and figure out how a prospect's operation works today
+    - Build demos with their items, their labels and their weird exceptions
+    - Answer technical questions in RFPs, and keep the answer library current
+    - Prototype simple integrations to prove a point
+
+    You have
+    - 1-2 years in solutions engineering, support engineering, implementation or a dev role you'd like to leave
+    - Enough JavaScript or Python to call an API and shape what comes back
+    - Read JSON without flinching, EDI documents with mild flinching
+    - A knack for explaining technical trade-offs to people who sign checks
+    - Honest about product gaps in front of a salesperson
+    - Comfortable on camera and able to think on your feet
+    - Exposure to NetSuite, SAP Business One or Dynamics is useful
+    - Occasional travel, 20% or under
+
+- company: Ovantry
+  title: Technical Account Manager
+  location: "Atlanta, GA"
+  remote: hybrid
+  salary_min: 78000
+  salary_max: 98000
+  description: |
+    Once a warehouse is live on Ovantry it depends on us at 5 a.m. on a Monday. TAMs are the named person for 15 or so of our biggest accounts, and are judged on whether those customers stay.
+
+    Responsibilities
+    - Hold monthly service reviews with operations and IT leads
+    - Spot patterns across tickets and push the root cause to engineering
+    - Plan upgrades around peak season, never during
+    - Coordinate during outages and write the follow-up in plain English
+    - Flag renewal risk to the account exec early
+
+    Skills and experience
+    - 3-5 years in account management, technical support or customer success for a B2B product
+    - Can sit between an angry customer and a busy engineering team and be trusted by both
+    - Reads logs and API responses well enough to ask the right question
+    - Has presented to senior managers with data, not just slides
+    - Jira, Zendesk and some BI tool (we're on Metabase)
+    - Bachelor's or equivalent work history
+    - On-call rotation one week per quarter
+
+    Nice to have
+    - ITIL Foundation
+    - Warehouse, 3PL or manufacturing background
+
+- company: Ovantry
+  title: Integration Specialist, Customer Onboarding
+  location: "Remote (US)"
+  remote: remote
+  salary_min: 70000
+  salary_max: 88000
+  description: |
+    Every new customer brings an ERP, a shipping tool and at least one CSV that nobody will admit to owning. Integration Specialists get those talking to Ovantry before launch day. The team is six people, fully remote, with core hours of 11 to 4 Eastern.
+
+    What you'll do
+    - Gather integration requirements and draw the data flows
+    - Configure connectors and write light transformation scripts
+    - Test order, inventory and shipment messages end to end
+    - Support the first two weeks after launch, then hand over to support
+
+    What you need
+    - Hands-on experience with REST APIs, webhooks and a tool such as Postman
+    - Scripting in Python, JavaScript or similar, readable by the next person
+    - SFTP, flat files and the patience they require
+    - You can chase a third-party vendor for an answer without burning the relationship
+    - Methodical troubleshooting: change one thing, write it down
+    - Two years in integrations, technical support or implementation
+    - Documentation you would be happy to inherit
+    - Authorized to work in the US without sponsorship
+
+- company: Ovantry
+  title: Warehouse Go-Live Trainer
+  location: "Memphis, TN"
+  remote: onsite
+  salary_min: null
+  salary_max: null
+  description: |
+    Software training on a loading dock is not like software training in a conference room. It's loud, it's cold in January, and the second shift starts at three. Ovantry needs a trainer based near Memphis, since a third of our customers are within a day's drive.
+
+    Responsibilities
+    - Train pickers, packers and receivers on handheld scanners in small groups
+    - Build a super-user at each site who can carry on when you leave
+    - Adjust materials for each building, including printed job aids
+    - Stay on the floor during cutover week and fix habits as they form
+
+    Requirements
+    - Warehouse floor experience, ideally as a lead or trainer
+    - Conversational Spanish strongly preferred
+    - Able to win over people who've seen three "new systems" already
+    - Speaks up when a site isn't ready to go live
+    - Comfortable walking 5+ miles a shift, any shift
+    - 60% travel, some weekends, comp days after
+    - Forklift certification: nice, not needed
+    - Basic computer skills and a willingness to read release notes
+
+- company: Brindlecove Payroll
+  title: Payroll Implementation Specialist
+  location: "Omaha, NE"
+  remote: hybrid
+  salary_min: 54000
+  salary_max: 66000
+  description: |
+    Brindlecove runs payroll for restaurants, landscapers, clinics and other businesses with 10 to 250 employees. Getting somebody's first paycheck wrong is a terrible way to meet them, so we take setup seriously.
+
+    What you'll do
+    - Collect employee, tax and deduction data from new clients and load it
+    - Run parallel payrolls and explain every variance
+    - Register clients with state tax agencies
+    - Teach the client's admin to run payroll without you
+    - Maintain a portfolio of roughly 20 clients in setup
+
+    Qualifications
+    - 2 years payroll, bookkeeping, HR admin or benefits experience
+    - Knows the difference between gross-to-net errors that matter and ones that round out
+    - Meets hard deadlines, since payday doesn't move
+    - Handles confidential pay information with care
+    - Can ask a business owner for the same document a third time and stay pleasant
+    - Intermediate Excel (VLOOKUP or XLOOKUP, we don't judge)
+    - FPC credential desirable; we pay for the exam
+    - Bachelor's degree OR equivalent combination of education and experience
+
+- company: Brindlecove Payroll
+  title: Client Onboarding Associate
+  location: "Omaha, NE"
+  remote: onsite
+  salary_min: 40000
+  salary_max: 46000
+  description: |
+    An entry-level job with an actual training plan. Eleven of our current managers started in this seat. Brindlecove Payroll is a regional payroll and timekeeping provider with offices in Omaha and Wichita.
+
+    The role
+    - Greet new clients by phone and explain what the next three weeks look like
+    - Check incoming forms for gaps
+    - Key employee records into the system and double check them
+    - Set up time clocks remotely, with a client on the line holding a screwdriver
+    - Route tax questions to a specialist
+
+    What you'll bring
+    - Accurate data entry, tested at interview (it's short)
+    - Customer service experience of any kind, retail and food service very welcome
+    - Good spelling and a professional email tone
+    - Comfortable saying the same instructions five times in a day, kindly
+    - Shows up on time
+    - Interest in learning payroll tax, or at least no fear of it
+    - Must be able to pass a background check due to the nature of the data
+
+- company: Brindlecove Payroll
+  title: Client Trainer, Timekeeping Products
+  location: "Wichita, KS"
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    We launched our own timekeeping app in March and adoption is lumpy. Some clients love it. Others are still texting photos of paper timesheets. You'll help the second group.
+
+    Responsibilities
+    - Deliver webinars for managers and quick sessions for crews, on site when it's worth the drive
+    - Own the help center articles for scheduling, overtime rules and mobile punch-in
+    - Track which clients aren't using what they pay for, and call them
+    - Partner with implementation on tricky multi-location rollouts
+
+    Skills and experience
+    - One to three years as a trainer, teacher, coach or team lead
+    - Has written instructions that strangers followed successfully
+    - Persuasive without being pushy
+    - Can read a usage report and decide who to call first
+    - Familiar with screen recording tools like Camtasia or Loom
+    - Understands hourly work: split shifts, missed punches, overtime
+    - Kansas driver's license and a dependable car, mileage reimbursed
+    - Spanish or Vietnamese a real advantage
+
+- company: Brindlecove Payroll
+  title: Relationship Manager, Technical Accounts
+  location: "Remote (US)"
+  remote: remote
+  salary_min: 63000
+  salary_max: 77000
+  description: |
+    About forty of our clients connect payroll to accounting, scheduling or point of sale systems. They need someone who speaks both payroll and software. Brindlecove is employee owned as of 2021, and yes, you'd get shares.
+
+    What you'll do
+    - Act as main contact for clients with live integrations
+    - Investigate failed syncs before the client notices, ideally
+    - Run a year-end readiness call with every account
+    - Bring product feedback to a monthly roadmap meeting
+
+    Who you are
+    - 3 yrs client-facing work in payroll, HR tech, accounting software or fintech
+    - Able to reconcile two systems that disagree and explain which one is right
+    - Keeps promises small and keeps them all
+    - Knows QuickBooks Online or Xero past the login screen
+    - Writes a good summary email after a messy call
+    - Steady through December and January, when everything happens at once
+    - Bachelor's degree in accounting, business or similar, or an equal amount of experience
+
+- company: Marrowfield Instruments
+  title: Field Service Engineer, Laboratory Equipment
+  location: "Durham, NC"
+  remote: onsite
+  salary_min: 65000
+  salary_max: 82000
+  description: |
+    Marrowfield Instruments manufactures benchtop centrifuges, incubators and shakers used in university, hospital and biotech labs. This territory covers the Triangle and down to Wilmington.
+
+    Responsibilities
+    - Install, qualify and repair instruments at customer labs
+    - Perform IQ/OQ protocols and complete the paperwork same day
+    - Manage your own calendar, parts stock and tool calibration
+    - Notify sales when an instrument is past saving
+    - Participate in phone support every third Friday
+
+    Requirements
+    - Associate's degree in electronics, biomedical equipment technology or related; Bachelor's welcome
+    - 2+ years servicing electromechanical equipment in the field
+    - Good bench technique: soldering, connectors, torque specs
+    - Understands lab etiquette, i.e. doesn't touch the samples
+    - Documentation that would survive an audit
+    - Able to deliver a repair estimate to a scientist whose experiment just died
+    - Company car provided; must be insurable
+    - Lifts 60 lbs with a partner, 40 without
+    - Will complete vendor credentialing and vaccinations required by hospital sites
+
+- company: Marrowfield Instruments
+  title: Applications & Training Specialist
+  location: "San Diego, CA"
+  remote: hybrid
+  salary_min: 72000
+  salary_max: 90000
+  description: |
+    A new incubator that nobody has been shown how to use becomes a very expensive cupboard. Our applications group makes sure that doesn't happen on the West Coast. You'd report to a manager in Durham and have a small demo lab in Sorrento Valley to yourself.
+
+    What you'll do
+    - Train lab staff on newly delivered instruments, in person and by video
+    - Run demos for prospective buyers with the regional sales rep
+    - Develop protocols and quick reference cards
+    - Staff the booth at three or four conferences annually
+
+    What you need
+    - BS in biology, biochemistry or a neighboring field, or comparable bench time
+    - At least 2 years working in a wet lab
+    - Teaches without talking down, whether to a first-year student or a department head
+    - Cell culture experience, aseptic technique
+    - Can troubleshoot a method and an instrument, and tell which one is the problem
+    - PowerPoint restraint
+    - Travel up to 40%, some of it at short notice
+    - Comfortable being the only employee in a 400-mile radius
+
+- company: Marrowfield Instruments
+  title: Technical Support Representative II
+  location: "Durham, NC"
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    Join the team that keeps lab equipment running by phone. Roughly 60% of issues get solved without sending an engineer, and we would love to make that 70. Marrowfield is a 210-person manufacturer with its factory in the same building as support, so you can go look at the thing.
+
+    The role
+    - Diagnose instrument faults by phone, email and screen share
+    - Decide when a site visit is needed and brief the engineer properly
+    - Process warranty claims and return authorizations
+    - Contribute to the known-issues list
+    - Log complaints under our quality system (ISO 13485)
+
+    You have
+    - Two or more years of technical support for physical products
+    - Skill at getting a clear description out of someone who only says "it's making a noise"
+    - Mechanical or electrical know-how, hobby-level counts
+    - Salesforce Service Cloud or a comparable ticketing tool
+    - Closes the loop with customers, even after the fix
+    - Can follow a regulated process without skipping the dull parts
+    - Education: AAS preferred, experience considered in lieu
+
+- company: Skarnwell Networks
+  title: VoIP Onboarding Specialist
+  location: "Tulsa, OK"
+  remote: onsite
+  salary_min: 45000
+  salary_max: 55000
+  description: |
+    Skarnwell Networks provides internet and phone service to small businesses in Oklahoma, Arkansas and southern Missouri. We're the ones who show up. Growth has been good and onboarding is now the bottleneck, hence this job.
+
+    What you'll do
+    - Take new phone customers from signed contract to working dial tone
+    - Submit number ports and fight for them when they get rejected
+    - Program auto attendants, ring groups and voicemail
+    - Train the front desk on transferring a call without dropping it
+
+    Requirements
+    - 1+ year telecom, help desk or IT support
+    - Basic networking: DHCP, VLANs, why the phone won't register
+    - Keeps a checklist and uses it
+    - Persistent with other carriers' support lines, which can be a test of character
+    - Good listener who can turn "make it sound professional" into a call flow
+    - Able to stay after 5 for the occasional cutover
+    - Driver's license
+    - Skarnwell is a drug-free workplace and an equal opportunity employer
+
+- company: Skarnwell Networks
+  title: Field Installation Technician
+  location: "Fayetteville, AR"
+  remote: onsite
+  salary_min: 41600
+  salary_max: 54000
+  description: |
+    Now hiring installers for our northwest Arkansas crew!! Paid training, company truck, tools supplied, boots allowance twice a year. You'll put in fixed wireless and fiber connections for homes and small businesses.
+
+    Responsibilities
+    - Mount radios and antennas on roofs, silos and the odd water tower
+    - Run, terminate and test Cat6 and fiber
+    - Set up the router and show the customer how it works
+    - Take photos and complete the job ticket before you leave
+    - Call ahead if you're running late
+
+    What you'll bring
+    - No fear of heights, up to 60 feet, harness provided
+    - Willing to work outside in August and February
+    - Neat cable work you'd put your name on
+    - Polite in people's homes: boot covers, no smoking, mind the dog
+    - Reads directions and property lines correctly
+    - Construction, satellite, electrical or low voltage experience preferred, green hands considered
+    - 18+ with a valid license, no more than two moving violations
+    - Saturdays in rotation
+
+- company: Skarnwell Networks
+  title: Junior Sales Engineer
+  location: "Tulsa, OK"
+  remote: hybrid
+  salary_min: 60000
+  salary_max: 74000
+  description: |
+    Four account executives, one sales engineer, and he'd like to take a vacation. You will design connectivity, phone and managed Wi-Fi solutions for businesses with 10 to 300 staff.
+
+    The role
+    - Go on site surveys and sketch what's there now
+    - Turn needs into a design, a bill of materials and a quote that holds up
+    - Explain options to owners who mostly want it to work
+    - Check feasibility with the network team before anything is promised
+    - Attend the install kickoff so nothing gets lost
+
+    Qualifications
+    - CompTIA Network+ or CCNA, or you could pass one next month
+    - 2 years in networking, managed services or telecom
+    - Can draw a network diagram that somebody else can use
+    - Pushes back on a salesperson's timeline when needed, with a better idea in hand
+    - Writes proposals in normal English
+    - Quick, accurate estimates of time and materials
+    - Comfortable meeting new people all week
+    - Bachelor's in IT or equivalent experience in the field
+
+- company: Skarnwell Networks
+  title: Managed Services Account Technician
+  location: "Springfield, MO"
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    Half help desk, half account manager. You get about 25 small business clients in and around Springfield and you're their IT person. Dentists, a brewery, two churches, a feed store.
+
+    What you'll do
+    - Visit each client on a regular schedule and fix what's bugging them
+    - Handle tier 1 and 2 tickets for your accounts
+    - Keep an inventory of equipment and warn owners before it dies
+    - Recommend upgrades that make sense, and only those
+    - Coordinate bigger projects with the Tulsa office
+
+    Skills and experience
+    - Windows 10/11, Microsoft 365 admin, printers (we're sorry)
+    - Wi-Fi and firewall fundamentals; we use Ubiquiti and Fortinet
+    - Remembers people's names and what you told them last time
+    - Can explain a security risk without scaring anyone or boring them
+    - Time management across a day with six stops
+    - A+ or equivalent knowledge
+    - Minimum 18 months of hands-on IT support
+    - Occasional emergency calls in the evening
+
+- company: Lanternhull Learning
+  title: School Onboarding Manager
+  location: "Remote (US)"
+  remote: remote
+  salary_min: 58000
+  salary_max: 70000
+  description: |
+    Lanternhull Learning makes reading assessment software for grades K-5. Around 640 schools use it. Nearly all of them start in August, so onboarding here has a rhythm: quiet spring planning, loud summer, grateful October.
+
+    Responsibilities
+    - Guide 40-50 schools through rostering, setup and teacher training each season
+    - Work with district IT on single sign-on and Clever or ClassLink syncs
+    - Set expectations with principals about what success looks like by winter break
+    - Improve our onboarding playbook every off-season
+
+    Who you are
+    - Former teacher, instructional coach, school admin or edtech person
+    - Handles a high volume of accounts without treating them like a volume
+    - Plans backward from a fixed date
+    - Diplomatic with a district that signed the contract over the teachers' objections
+    - Comfortable in spreadsheets with 2,000 student rows, and careful with them
+    - Knows FERPA basics
+    - Bachelor's degree
+    - Not taking long vacations July 15 to September 10, we have to be upfront about that
+
+- company: Lanternhull Learning
+  title: Professional Learning Facilitator
+  location: "Phoenix, AZ"
+  remote: hybrid
+  salary_min: 56000
+  salary_max: 68000
+  description: |
+    Teachers can smell a bad PD session from the parking lot. We want facilitators who've sat through those and swore to do better. The position serves schools in Arizona, New Mexico and Nevada for our early literacy product.
+
+    The role
+    - Lead half-day and full-day workshops for elementary teachers
+    - Model a small group lesson with real kids when invited
+    - Coach teachers through reading their first round of results
+    - Collect session feedback and act on it
+    - Work with curriculum writers on new modules
+
+    Requirements
+    - 3+ years classroom teaching in elementary, special education or ELL
+    - Background in the science of reading, LETRS training helpful
+    - Engages a tired audience at 2:30 on a Friday
+    - Adapts on the spot if the projector's dead or half the group is missing
+    - Presents to English learners' teachers with credibility; bilingual a plus
+    - Arizona fingerprint clearance card, or able to get one
+    - Drives and flies regularly, about 10 days per month
+    - Teaching license, current or lapsed
+
+- company: Lanternhull Learning
+  title: Implementation Support Associate (Seasonal to Permanent)
+  location: "Madison, WI"
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    May through October to start, with a good chance of staying on: four of last year's six did. You'd help our onboarding managers during the back-to-school crush at an education software company of about 70.
+
+    What you'll do
+    - Import class rosters and fix the ones that fail
+    - Answer chat questions from teachers, 7:30 to 4 Central
+    - Send login cards, reset passwords, find lost students (in the database)
+    - Join onboarding calls as note taker
+
+    What you need
+    - Fast learner who can be useful by week three
+    - Types well and writes to teachers the way you'd want to be written to
+    - Notices when one school's numbers look off
+    - Asks for help at the right moment, neither instantly nor never
+    - Some customer service, tutoring, camp counselor or office experience
+    - Working toward or holding a degree in education, IT, communications, etc. is fine but optional
+    - Comfortable with CSV files or ready to be
+
+- company: Lanternhull Learning
+  title: Technical Account Specialist, Districts
+  location: "Madison, WI"
+  remote: hybrid
+  salary_min: 61000
+  salary_max: 76000
+  description: |
+    District technology directors are our second most important audience after teachers. They have forty vendors and very little time. You'll be the Lanternhull contact who makes their lives easier.
+
+    Responsibilities
+    - Own the technical relationship with 30 large districts
+    - Set up and maintain SSO, rostering and data exports
+    - Fill in security and privacy questionnaires with help from engineering
+    - Investigate sync errors and explain them without blame
+    - Give a heads-up on changes at least 30 days out
+
+    What you'll bring
+    - 2-4 years technical support, school IT or systems administration
+    - SAML, OAuth or OneRoster: knows one well, has met the others
+    - Simple SQL queries to answer a customer's question yourself
+    - Trusted to give an honest timeline, including "not this semester"
+    - Tidy account records that a colleague could take over tomorrow
+    - Can lead a call with people more technical than you and stay relaxed
+    - Bachelor's in a technical subject or equivalent experience
+
+    Nice to have
+    - Worked inside a K-12 district
+    - Google Admin console
+
+- company: Dunmarrow Controls
+  title: Building Automation Field Technician
+  location: "Pittsburgh, PA"
+  remote: onsite
+  salary_min: 55000
+  salary_max: 73000
+  description: |
+    Dunmarrow Controls designs and installs HVAC control systems for hospitals, schools and office towers in western Pennsylvania. We do the brains, not the ductwork.
+
+    What you'll do
+    - Install and commission controllers, sensors and actuators
+    - Do point-to-point checkout with the mechanical contractor
+    - Load and tweak control programs under an engineer's guidance
+    - Respond to no-heat and no-cool calls at contract sites
+    - Hand facility staff a system they understand
+
+    Skills and experience
+    - HVAC, electrical or controls experience, 2 years plus
+    - BACnet exposure; Niagara N4 certified people go to the top of the pile
+    - Understands a sequence of operations and can prove the unit follows it
+    - Good at working around other trades without starting a feud
+    - Basic hand and power tools, OSHA 10
+    - Keeps drawings marked up as things change
+    - Hospital sites require flu shot and background clearance
+    - Technical diploma, apprenticeship or military training all count the same to us
+
+- company: Dunmarrow Controls
+  title: Associate Applications Engineer
+  location: "Pittsburgh, PA"
+  remote: hybrid
+  salary_min: 64000
+  salary_max: 76000
+  description: |
+    Somewhere between sales and design sits applications engineering. You take mechanical plans, work out what controls the building needs, and price it. Good job for a newer engineer who likes variety more than CAD.
+
+    The role
+    - Do takeoffs from plans and specs and pick components
+    - Prepare estimates for the sales team, often two or three a week
+    - Write scope letters that say clearly what's excluded
+    - Support pre-bid walkthroughs and client presentations
+    - Transfer won jobs to project engineers with a proper briefing
+
+    Qualifications
+    - BS in mechanical, electrical or architectural engineering; experienced technicians without a degree should apply too
+    - 0-3 years experience, internships count
+    - Reads mechanical drawings, or learned it once and can again
+    - Careful arithmetic, plus the judgment to notice a total that can't be right
+    - Meets bid deadlines at 2:00 p.m. sharp
+    - Speaks to contractors plainly and takes a joke
+    - Excel, Bluebeam or similar PDF takeoff tool
+    - EIT is a bonus
+
+- company: Dunmarrow Controls
+  title: Customer Training & Handover Coordinator
+  location: "Cleveland, OH"
+  remote: onsite
+  salary_min: null
+  salary_max: null
+  description: |
+    Too many building systems get handed to a custodian with a 900-page manual and a handshake. Dunmarrow wants to do handover properly, so this is a brand new position in our Cleveland branch. You'll shape it.
+
+    Responsibilities
+    - Plan and deliver operator training at the close of each project
+    - Produce manuals people will open, with photos of their own equipment
+    - Collect as-builts, warranties and sign-offs from project managers
+    - Return at 30 and 90 days to answer questions
+    - Set up a refresher class calendar
+
+    You have
+    - Experience training, technical writing or facilities work, any two of three is ideal
+    - Ability to explain a chiller to a new hire and to an engineer in the same hour
+    - Organized enough to run the paperwork on ten projects
+    - Not shy about chasing a project manager for a missing document
+    - Comfortable in mechanical rooms: noise, ladders, heat
+    - Word and Adobe Acrobat, photo editing basics
+    - Three years work experience, degree not needed
+    - Reliable transportation around northeast Ohio
+
+- company: Vexelry
+  title: Solutions Engineer (Early Career)
+  location: "Austin, TX"
+  remote: hybrid
+  salary_min: 85000
+  salary_max: 110000
+  description: |
+    vexelry is an API for generating and checking shipping documents. 40 people, two floors above a taco place, customers in 23 countries. Developers are our users, so our pre-sales people need to be able to build.
+
+    What you'll do
+    - Run technical discovery and demos with engineering teams
+    - Build proof-of-concepts in a day or two, not a quarter
+    - Write sample code and keep our quickstarts working
+    - Sit with product each week to report what prospects keep asking for
+
+    What you'll bring
+    - 1-3 years as a developer, support engineer or SE
+    - Fluent in at least one of Python, TypeScript, Ruby or Go
+    - Debugging in public, on a screen share, with grace
+    - You can tell when a customer is asking for the wrong thing and steer them kindly
+    - Strong writing, because docs are half the job
+    - Git, curl, Postman, and an opinion on error messages
+    - CS degree or bootcamp or self-taught: show us something you made
+    - In the office Tuesday to Thursday
+
+- company: Vexelry
+  title: Developer Onboarding Specialist
+  location: "Remote (US)"
+  remote: remote
+  salary_min: 72000
+  salary_max: 90000
+  description: |
+    The gap between "signed up" and "first live document" is currently 19 days. We think it can be nine. Your whole job is that number, at a small company whose product is a shipping-paperwork API.
+
+    The role
+    - Welcome new integration teams and agree a launch plan
+    - Review their API calls and catch mistakes before production
+    - Host office hours twice a week
+    - Fix the docs whenever the same question comes up twice
+    - Report on where people get stuck
+
+    Who you are
+    - Background in developer support, technical onboarding or QA
+    - Reads other people's code well enough to find the bug politely
+    - Sets a deadline with a customer and keeps them to it
+    - Measures things. Can show before and after on something you improved
+    - Async-friendly communicator, our team spans Hawaii to Maine
+    - Comfortable with HTTP status codes, auth headers, rate limits
+    - Bachelor's degree or equivalent experience of any sort
+    - Won't say "just" when explaining something hard
+
+- company: Vexelry
+  title: Technical Account Manager I
+  location: "Austin, TX"
+  remote: hybrid
+  salary_min: 80000
+  salary_max: 100000
+  description: |
+    Vexelry's larger customers push hundreds of thousands of customs forms a month through us, and a failed one can leave a container sitting in port. TAMs watch over those accounts. This would be our third.
+
+    Responsibilities
+    - Look after 10-12 enterprise customers after launch
+    - Monitor error rates and call them before they call us
+    - Lead quarterly reviews on volume, reliability and what's next
+    - Manage escalations through to a written conclusion
+    - Advise on capacity ahead of seasonal peaks
+
+    Requirements
+    - 2+ years in a technical, customer-owning role
+    - Dashboards and log search (Datadog, Grafana, whatever you've used)
+    - Stays factual during an incident when others are typing in capitals
+    - Builds trust with both the engineer who integrates and the VP who pays
+    - Commercial sense: knows when a support problem is a contract problem
+    - Can script a quick report rather than wait for one
+    - Degree in a technical or business discipline, or the experience instead
+    - Shares a weekend pager about every sixth week
+
+- company: Vexelry
+  title: Partner Implementation Engineer
+  location: "Denver, CO"
+  remote: remote
+  salary_min: 88000
+  salary_max: 112000
+  description: |
+    Freight platforms embed our API in their own products. When they do well, so do we. This role helps those partners build it right, from first design call to launch. Denver preferred for the travel, though you'll work from home.
+
+    What you'll do
+    - Review partner designs and suggest simpler ones
+    - Pair with partner engineers on tricky pieces such as retries, webhooks and versioning
+    - Certify integrations against our test suite
+    - Maintain two example apps
+    - Travel to partner sites about once a month
+
+    What you need
+    - 3 years software engineering or implementation engineering
+    - Has shipped an integration with somebody else's API and lived with it after
+    - Knows idempotency by scar tissue, not by textbook
+    - Influences teams you have no authority over
+    - Clear diagrams, short documents
+    - Professional judgment about what to escalate and what to just handle
+    - TypeScript or Java most useful here
+    - Freight, customs or logistics knowledge would shorten your first month
+
+- company: Vexelry
+  title: Support & Solutions Associate
+  location: "Austin, TX"
+  remote: onsite
+  salary_min: null
+  salary_max: null
+  description: |
+    We're looking for a generalist. Mornings you'll answer support tickets, afternoons you'll help the solutions team get demos ready. After a year most people pick a side. Must like puzzles and shipping labels, or puzzles at least.
+
+    Responsibilities
+    - Respond to API and billing tickets, first reply inside two hours
+    - Reproduce bugs and file them so engineers don't have to ask again
+    - Prepare sandbox accounts and sample data for demos
+    - Keep the status page honest
+
+    Qualifications
+    - 0-2 years of professional experience; campus IT desk or side projects are fine
+    - Some coding, enough to change a script and run it
+    - Writes a bug report with steps, expected, actual
+    - Kind in text, where tone goes missing
+    - Switches between tasks without dropping the first one
+    - Able to research an answer in docs, code and old tickets before asking
+    - Degree in progress, finished or skipped, we look at the work
+    - Works on site in Austin five days a week for the first six months
+
+- company: Copperwhit POS
+  title: Restaurant Installation & Training Specialist
+  location: "Nashville, TN"
+  remote: onsite
+  salary_min: 47000
+  salary_max: 59000
+  description: |
+    Copperwhit sells a point of sale system built for independent restaurants, bars and food trucks. If you've ever worked a Friday rush on a register that froze, you know why we exist.
+
+    What you'll do
+    - Install terminals, kitchen printers and card readers, usually before 11 a.m.
+    - Load menus with modifiers that match how the kitchen talks
+    - Train servers, bartenders and managers on their own floor
+    - Stay through the first service and help out when tickets back up
+    - Hand the account over to support with notes
+
+    What you'll bring
+    - Restaurant experience, front or back of house, two years or so
+    - Handy with cables, routers and small mounting jobs
+    - Unflappable at 7:15 on a Saturday with a line at the host stand
+    - Teaches by doing, not by slideshow
+    - Can tell an owner their menu setup will cause trouble, and offer a fix
+    - Nights and weekends are part of it, with weekdays off in return
+    - Vehicle, license and insurance
+    - Able to carry 40 lb boxes up stairs
+
+- company: Copperwhit POS
+  title: Remote Onboarding Specialist, Menu & Setup
+  location: "Remote (US)"
+  remote: remote
+  salary_min: 44000
+  salary_max: 53000
+  description: |
+    Not every restaurant needs a site visit. For food trucks, cafes and small bars, Copperwhit ships the hardware and a specialist does the rest over video. That's you. The team currently onboards about 70 places per month.
+
+    Responsibilities
+    - Build menus from PDFs, photos and once, a chalkboard
+    - Talk owners through plugging in and pairing equipment
+    - Set tax rates, tips and staff permissions
+    - Confirm the first payout landed in the right bank account
+    - Rescue setups that stalled
+
+    Skills and experience
+    - 1 year or more in hospitality, customer support or onboarding
+    - Talks a non-technical person through a cable problem you can't see
+    - Works quickly and still catches a $140.00 coffee
+    - Flexible hours, since owners are free at 2 p.m. or 10 p.m.
+    - Good at re-engaging people who stopped answering
+    - Comfortable with 6-8 scheduled calls daily
+    - English required, second language (Spanish, Mandarin, Korean) very useful
+    - No degree requirement

@@ -1,0 +1,2821 @@
+# Question bank, technical and analytical part: spreadsheets, data, code, support
+# tools, web. Read by jsa/experience.py. `any` and `not` are Python regexes,
+# matched with re.IGNORECASE on one requirement sentence at a time.
+# (?-i:...) turns case back on for words that are also everyday words (Excel, R).
+# Entries share a few patterns by YAML anchor: &unasked and the &...sheet ones.
+# &unasked cancels sentences that don't ask: "no SQL experience required",
+# "we'll teach you", "our platform helps...".
+
+# --- spreadsheets and everyday software -------------------------------------------
+
+- id: exp_spreadsheet_formulas
+  ask: "built a spreadsheet with formulas that other people ended up using"
+  short: "Built a spreadsheet other people used"
+  prompts:
+    - "What did the spreadsheet work out, and who used it?"
+    - "How was it done before you made it?"
+    - "How long did it stay in use, or how much time did it save?"
+  tags: [excel, spreadsheets, google-sheets]
+  spark: 2
+  names: [Excel, Google Sheets]
+  any:
+    - &strongsheet '\b(?:strong|advanced|expert|proficien\w+|intermediate|excellent|solid|skilled|power)\b(?:\W+\w+){0,6}?\W+(?:excel|spreadsheets?|google\s+sheets)\b|\b(?:excel|spreadsheets?|sheets)\b(?:\W+\w+){0,6}?\W+(?:intermediate|advanced|expert|formulas?|functions|sumifs?|beyond|past\s+the\s+basics|models?|modell?ing|others|other\s+people|hygiene|query)\b'
+  not:
+    - &unasked '\bno[\s-]+(?:\w+[\s-]+){0,4}?(?:experience|knowledge|background|skills?)(?:[\s-]+\w+){0,4}?[\s-]+(?:required|needed|necessary|expected)\b|\bwe(?:\W?ll|\s+will)\s+(?:teach|train)\b|\bour\s+(?:\w+\s+)?(?:platform|products?|software|customers|clients)\s+(?:is|are|helps?|gives?|lets?|connects?|turns?|automates?|replaces?)\b'
+    - &notsheet '\b(?:replac\w+|tired\s+of|instead\s+of|away\s+from)\s+(?:\w+\s+)?spreadsheets?\b'
+    - &brokensheet '\b(?:untangl\w+|fix\w*|rescu\w+|inherit\w*|repair\w*|broken|messy|whose\s+author)\b(?:\W+\w+){0,4}?\W+(?:spreadsheets?|excel\s+files?|workbooks?)\b|\b(?:excel|spreadsheets?|workbooks?)\b(?:\W+\w+){0,10}?\W+(?:broken|inherited|whose\s+author)\b'
+  hits:
+    - "Strong Excel skills, including formulas and charts."
+    - "Google Sheets at an advanced level"
+    - "Proficiency with Google Sheets or a similar tool"
+    - "Intermediate to advanced knowledge of Microsoft Excel"
+  misses:
+    - "You excel at building relationships with new people."
+    - "Basic Excel: sorting and filtering"
+    - "Our platform replaces advanced spreadsheets for finance teams."
+
+- id: exp_spreadsheet_basics
+  ask: "kept track of something real in a spreadsheet you made"
+  short: "Kept track of something in a spreadsheet"
+  prompts:
+    - "What were you keeping track of, and for whom?"
+    - "How many rows did it grow to?"
+    - "What could you see in it that you couldn't before?"
+  tags: [spreadsheets, excel, record-keeping]
+  spark: 2
+  names: [Excel, Google Sheets]
+  any:
+    - '(?-i:\b(?:Excel|EXCEL)\b)(?!\s+(?:at|in|as|when|under|within|both)\s+(?:a|an|the|our|this|your|what|any|every|fast|high)\b)|\bspreadsheets?\b|\bgoogle\s+sheets\b'
+  not:
+    - *unasked
+    - *notsheet
+    - *strongsheet
+    - *brokensheet
+  hits:
+    - "Comfortable working in spreadsheets every day."
+    - "Excel basics such as sorting and filtering"
+    - "Some experience with Google Sheets"
+    - "Word, Excel and email"
+  misses:
+    - "You excel at building relationships with new people."
+    - "Advanced Excel skills"
+    - "Our platform replaces spreadsheets for finance teams."
+
+- id: exp_spreadsheet_rescue
+  ask: "fixed a spreadsheet somebody else had broken or left behind"
+  short: "Fixed a spreadsheet someone else broke"
+  prompts:
+    - "What was wrong with it, and who was relying on it?"
+    - "How did you work out what it was meant to do?"
+    - "Did it stay fixed, or did you rebuild it?"
+  tags: [spreadsheets, excel, troubleshooting]
+  spark: 3
+  names: [Excel]
+  any:
+    - *brokensheet
+  not:
+    - *unasked
+    - *notsheet
+  hits:
+    - "You have inherited a spreadsheet and made sense of it."
+    - "Can fix broken Excel files without starting over"
+    - "Enjoys untangling other people's spreadsheets"
+    - "The one colleagues send their Excel workbook to when it is broken"
+  misses:
+    - "Strong Excel skills"
+    - "Fix broken shelves and doors."
+    - "Our platform replaces broken spreadsheets."
+
+- id: exp_pivot_lookup
+  ask: "used a pivot table or a lookup to answer a question"
+  short: "Answered questions with pivot tables or lookups"
+  prompts:
+    - "What question were you trying to answer?"
+    - "Roughly how many rows were in the sheet?"
+    - "What did someone do differently once they had the answer?"
+  tags: [excel, pivot-tables, vlookup]
+  spark: 2
+  names: [Excel]
+  any:
+    - '\bsumifs?\b'
+    - '\bpivot[\s-]*tables?\b'
+    - '\b[vx]-?look-?ups?\b'
+    - '\bindex\s*[/-]?\s*match\b'
+    - '\badvanced\s+(?:(?:microsoft|ms)\s+)?(?-i:Excel)\b'
+    - '(?-i:\bExcel\b)(?:\W+\w+){0,5}?\W+(?:pivots?|lookups?|power\s+query)\b'
+  not: [*unasked]
+  hits:
+    - "Advanced Excel skills required (pivot tables, VLOOKUP)."
+    - "You can build pivot tables without looking up how."
+    - "Working knowledge of Excel functions such as XLOOKUP and SUMIFS"
+    - "Excel experience, including lookups and conditional formatting"
+  misses:
+    - "Able to pivot quickly when priorities change."
+    - "Look up customer orders and answer questions about them."
+    - "We match candidates to roles using a skills index."
+
+- id: exp_excel_macro
+  ask: "recorded or written a macro so a spreadsheet did the work itself"
+  short: "Wrote macros that automated a spreadsheet"
+  prompts:
+    - "What steps did the macro replace?"
+    - "How often was it run, and by whom?"
+    - "How long did the job take before and after?"
+  tags: [vba, excel-macros, automation]
+  spark: 1
+  names: [VBA, Excel]
+  any:
+    - '\bvba\b'
+    - '\b(?:excel|spreadsheet|office)(?:\W+\w+){0,8}?\W+macros?\b'
+    - '\bmacros?\b(?:\W+\w+){0,3}?\W+(?-i:Excel)\b'
+    - '\b(?:write|writing|build|building|create|creating|record|recording)\s+macros?\b'
+    - '\b(?:google\s+)?apps\s+script\b'
+  not: [*unasked]
+  hits:
+    - "Experience with VBA is a strong plus."
+    - "Ability to create macros in Excel to speed up reporting"
+    - "Skilled in Excel, including macros and complex formulas"
+    - "Familiarity with Google Apps Script or similar"
+  misses:
+    - "Interest in macro trends across global markets."
+    - "Understanding of macroeconomics and interest rates"
+    - "Coach clients on tracking macros and calories."
+
+- id: exp_office_suite
+  ask: "used Word, Outlook or PowerPoint most days for work or school"
+  short: "Used Word, Outlook and PowerPoint most days"
+  prompts:
+    - "What did you make or send with them in a normal week?"
+    - "Which one document or slide deck got used the most?"
+    - "Did people come to you for help with any of them?"
+  tags: [microsoft-office, outlook, powerpoint]
+  spark: 2
+  names: [Microsoft Office, Word, Outlook, PowerPoint]
+  any:
+    - '\b(?:standard|common|basic|general)\s+office\s+(?:software|programs|applications)\b'
+    - '\b(?:microsoft|ms)\s+(?:office|365|word|outlook|powerpoint)\b'
+    - '\b(?:office|m)\s*365\b'
+    - '\boffice\s+suites?\b'
+    - '(?-i:\bOutlook\b)(?=\W+(?:\w+\W+){0,3}(?:Word|Excel|Teams|calendar))'
+    - '(?-i:\bWord\b)\s*[,/&]\s*(?-i:Excel|Outlook|Adobe)|(?-i:\bWord\b)\s+and\s+(?-i:Excel|Adobe|Outlook)|\b(?:proficien\w+|skilled|comfortable)\s+(?:in|with)\s+(?-i:Word\b)'
+  not:
+    - *unasked
+    - '\b(?:administer|administering|administration|admin|tenant|migrat\w+)\b'
+    - '\btracked?\s+changes\b|\bsection\s+breaks\b'
+  hits:
+    - "Proficient in Microsoft Office."
+    - "Computer literate, including Word, Excel and email"
+    - "Comfort with Office 365 and shared calendars"
+    - "Proficient in Word and Excel"
+  misses:
+    - "A positive outlook and good sense of humour."
+    - "Keep your word and follow through on promises."
+    - "Willing to work from our Boston office three days a week."
+
+- id: exp_slide_deck
+  ask: "made slides that someone else ended up using"
+  short: "Made slides that other people used"
+  prompts:
+    - "What were the slides about, and who were they for?"
+    - "What did you leave out to keep it clear?"
+    - "Who used them after you, and how often?"
+  tags: [presentations, powerpoint, google-slides]
+  spark: 2
+  names: [PowerPoint, Google Slides]
+  any:
+    - '\bpower\s?point\b|\bgoogle\s+slides\b|(?-i:\bKeynote\b)(?!\s+(?:[Ss]peak|[Aa]ddress))'
+    - '\bslide\s?decks?\b|\bslides\b(?=\W+(?:that|for|and|people|which)\b)'
+    - '\b(?:build|building|built|create|creating|created|design|designing|make|making|prepare|preparing)\s+(?:\w+\W+){0,4}?(?:decks?|slides|presentations)\b'
+  not:
+    - *unasked
+    - '\b(?:water|playground|microscope|glass)\s+slides?\b|\b(?:roof|patio|wood\w*|pool|flight)\s+decks?\b|\bdecks\W+(?:and\s+)?(?:fences|patios|porches|railings)\b'
+  hits:
+    - "Can put together a clear PowerPoint for a client meeting."
+    - "Create presentations for the leadership team."
+    - "Experience building slide decks"
+    - "Comfortable in Google Slides or Keynote"
+  misses:
+    - "Build decks, fences and porches."
+    - "Prepare microscope slides for review."
+    - "Give presentations to visiting groups."
+
+- id: exp_pdf_esign
+  ask: "fixed up a PDF or sent one out for people to sign"
+  short: "Prepared PDFs for people to sign"
+  prompts:
+    - "What was the paperwork, and who had to sign it?"
+    - "How many went out, and how did you track what came back?"
+    - "What was the most stubborn form, and how did you beat it?"
+  tags: [document-preparation, adobe-acrobat, e-signature]
+  spark: 2
+  names: [Adobe Acrobat, DocuSign, PDF]
+  any:
+    - '\b(?:adobe\s+)?acrobat\b|\badobe\s+(?:sign|forms|pdf)\b'
+    - '\bdocusign\b|\be-?signatures?\b|\belectronic\s+signatures?\b'
+    - '\bpdfs?\b(?=\W+(?:\w+\W+){0,2}?(?:forms?|edit\w*|tools?|software))|\b(?:edit|merge|combin|creat|prepar)\w*\s+(?:\w+\W+){0,2}?pdfs?\b'
+  not:
+    - *unasked
+    - '\b(?:resume|cover\s+letter|application|portfolio)\b'
+  hits:
+    - "Familiarity with DocuSign"
+    - "Working knowledge of Adobe Acrobat"
+    - "Edit PDF forms and keep templates current."
+    - "Has used an electronic signature tool"
+  misses:
+    - "Send your resume as a PDF form or Word file."
+    - "Sign for deliveries at the loading dock."
+    - "Teach acrobatics to beginners."
+
+- id: exp_online_meetings
+  ask: "kept work moving with people over Zoom, Slack or Teams"
+  short: "Worked with people over Zoom or Teams"
+  prompts:
+    - "Who was on the other end, and what were you getting done?"
+    - "What did you do so nobody got lost or left out?"
+    - "Did you run the calls, or set them up for others?"
+  tags: [online-collaboration, zoom, microsoft-teams]
+  spark: 2
+  names: [Zoom, Slack, Microsoft Teams]
+  any:
+    - '(?-i:\bZoom\b|\bWebex\b|\bWebEx\b|\bGoogle\s+Meet\b)'
+    - '\b(?:microsoft|ms)\s+teams\b|(?-i:\bTeams\b)(?=\s*(?:,|/|\bor\b|\band\b)\s*(?-i:Zoom|Slack|Excel|Outlook|Word|SharePoint))|(?-i:\b(?:Zoom|Slack|Outlook|Excel|Word)\b)\s*(?:,\s*(?:or|and)?|/|\bor\b|\band\b)\s*(?-i:Teams\b)'
+    - '(?-i:\bSlack\b)(?!\s+(?:off|time))'
+    - '\bvideo[\s-]+(?:conferenc\w+|calls?|meetings?)\b|\b(?:screen\s+shar(?:e|es|ing))\b'
+  not:
+    - *unasked
+    - '\b(?:interviews?|interviewing|hiring\s+process|recruiter)\b'
+  hits:
+    - "Comfortable using Zoom and shared calendars"
+    - "Experience with Slack or Microsoft Teams"
+    - "Able to lead a video call with customers"
+    - "You communicate well over Slack."
+  misses:
+    - "The first interview is held over Zoom."
+    - "Pick up the slack when a colleague is away."
+    - "Lead teams across three stores."
+
+- id: exp_google_workspace
+  ask: "kept a group organized with Google Drive, Google Calendar or SharePoint"
+  short: "Organized a group with shared files"
+  prompts:
+    - "Who shared the files, and what were they for?"
+    - "How did you set up the folders so people found things?"
+    - "What stopped going wrong once it was in one place?"
+  tags: [google-workspace, google-docs, file-sharing]
+  spark: 2
+  names: [Google Workspace, Google Docs, Google Drive, Google Calendar, SharePoint]
+  any:
+    - '\bsharepoint\b|\bonedrive\b|(?-i:\bDropbox\b)|\bshared\s+(?:drives?|folders)\b'
+    - '\bg(?:oogle)?[\s-]*suite\b'
+    - '\bgoogle\s+(?:workspace|docs?|drive|calendar|apps)\b(?!\s+script)'
+  not:
+    - *unasked
+    - '\b(?:administer|administering|administration|admin|tenant|migrat\w+)\b'
+  hits:
+    - "Experience with Google Workspace or Microsoft 365"
+    - "Comfortable using G Suite to share files with the team."
+    - "Working knowledge of Google Docs, Slides and Calendar"
+    - "You keep Google Drive tidy so that others can find things."
+  misses:
+    - "Experience running Google Ads campaigns."
+    - "You have drive and a calendar full of ideas."
+    - "Google Workspace administration at a company of 500 or more"
+
+- id: exp_learned_software_alone
+  ask: "figured out a new piece of software at work without being taught"
+  short: "Picked up new software without training"
+  prompts:
+    - "What was the software, and why did you need it?"
+    - "How long before you were doing real work in it?"
+    - "Did you end up showing anyone else?"
+  tags: [learning-new-tools, software-adoption, computer-skills]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:not\s+afraid\s+of|unafraid\s+of|open\s+to|excited\s+by|embraces?)\s+(?:new\s+)?(?:technology|software|tools|systems)\b'
+    - '\b(?:learn|learns|learning|pick(?:s|ing|ed)?\s+up|adapt(?:ing|ed)?\s+to|adopt(?:ing|ed)?|master(?:ing|ed)?)(?:\W+\w+){0,4}?\W+(?:technolog(?:y|ies)|tools?|systems?|software|platforms?|programs?|applications?|products?\s+with|programming\s+languages?)\b'
+    - '\b(?:tech|technolog(?:y|ically))[\s-]*(?:savvy|literate|literacy|proficien\w+|fluen\w+)\b'
+    - '\b(?:comfort(?:able)?|proficien\w+|confident)\s+(?:\w+\s+){0,2}?(?:(?:new\s+)?technology|new\s+(?:software|tools|systems))\b'
+  not:
+    - *unasked
+    - '\b(?:machine|deep|reinforcement)\s+learning\b'
+    - '\blearning\s+(?:management|platforms?|tools?|technolog(?:y|ies)|systems?)\b'
+    - '\b(?:help|teach|train|support)(?:ing|ed)?\s+(?:\w+\s+){0,3}(?:learn|adopt|adapt)\b'
+  hits:
+    - "Ability to learn new software quickly."
+    - "Tech-savvy and curious about how things work"
+    - "You enjoy picking up new tools and technologies."
+    - "Comfortable with new technology of any kind"
+  misses:
+    - "Experience with machine learning systems in production"
+    - "You want to learn how a growing business runs."
+    - "Help customers adopt our platform across their teams."
+
+- id: exp_everyday_computer
+  ask: "spent a workday on a computer, hopping between email and other programs"
+  short: "Worked all day across computer programs"
+  prompts:
+    - "Which programs did you have open most?"
+    - "What did you get through in a normal day?"
+    - "What shortcut or habit made it quicker?"
+  tags: [computer-skills, email, data-entry]
+  spark: 1
+  names: []
+  any:
+    - '\bcomputer[\s-]*(?:savvy|literate|literacy|proficien\w+|fluen\w+)\b'
+    - '\b(?:use|using|operate|operating)\s+(?:a\s+)?(?:computers?|pcs?|laptop)\b'
+    - '\bcomputer\s+(?:\w+\s+)?(?:skills|knowledge|abilit(?:y|ies)|applications|programs)\b'
+    - '\b(?:comfort(?:able)?|proficien\w+|confident|competent|at\s+ease)\s+(?:\w+\s+){0,2}?(?:computers?|laptops?|email)\b'
+    - '\b(?:working|toggl\w+|switch\w+|mov\w+|navigat\w+)\s+(?:\w+\s+){0,3}?(?:multiple|several|many|two|three|different)\s+(?:\w+\s+){0,2}?(?:screens?|systems|programs|applications|windows|monitors)\b'
+  not:
+    - *unasked
+    - '\bcomputer\s+(?:science|engineering|hardware|repairs?|vision)\b|\b(?:build|install|clean|fix)\w*\s+(?:\w+\s+)?windows\b'
+  hits:
+    - "Basic computer skills"
+    - "Computer literate, with good typing"
+    - "Comfortable with computers and basic office equipment"
+    - "Able to navigate multiple screens while helping a caller"
+  misses:
+    - "Background in computer science"
+    - "Learn new software quickly."
+    - "Moving between multiple job sites each day"
+
+- id: exp_erp_system
+  ask: "used a big company system like SAP, Oracle or NetSuite"
+  short: "Worked in SAP, Oracle or NetSuite"
+  prompts:
+    - "What did you look up or enter in it?"
+    - "How many orders, items or invoices went through in a week?"
+    - "What went wrong in it, and how did you put it right?"
+  tags: [erp, sap, netsuite]
+  spark: 2
+  names: [SAP, Oracle, NetSuite]
+  any:
+    - '\berps?\b'
+    - '(?-i:\bSAP\b)'
+    - '\bnetsuite\b'
+    - '\boracle\s+(?:erp|fusion|financials|cloud\s+(?:erp|financials)|e-?business)\b'
+    - '\benterprise\s+resource\s+planning\b'
+    - '\b(?:microsoft\s+)?dynamics\s+(?:365|ax|nav|gp)\b'
+  not: [*unasked]
+  hits:
+    - "Experience with an ERP system such as SAP or NetSuite"
+    - "Knowledge of Microsoft Dynamics 365 is an asset."
+    - "Any ERP experience is welcome"
+    - "Comfortable entering purchase orders in Oracle Fusion"
+  misses:
+    - "Experience tuning an Oracle database"
+    - "Handle resource planning for the summer schedule."
+    - "Understand team dynamics and speak up early."
+
+- id: exp_inventory_system
+  ask: "scanned or looked up stock in a handheld scanner or inventory system"
+  short: "Used a scanner or inventory system"
+  prompts:
+    - "What were you scanning or looking up?"
+    - "How many items went through your hands in a shift?"
+    - "What did you do when the screen and the shelf disagreed?"
+  tags: [inventory-systems, rf-scanner, warehouse-software]
+  spark: 2
+  names: [RF, WMS]
+  any:
+    - '\b(?:rf|barcode|bar\s+code|handheld|hand-held)\s*[\s/-]\s*(?:\w+\s+)?(?:scan(?:ners?|ning)|guns?|devices?|units?)\b'
+    - '(?-i:\bWMS\b)|\b(?:inventory|warehouse|stock)\s+(?:management\s+|control\s+|tracking\s+)?(?:systems?|software|screens?|apps?)\b'
+  not: [*unasked]
+  hits:
+    - "RF scanner experience preferred"
+    - "Prior use of a warehouse management system"
+    - "Comfortable with inventory software"
+    - "Uses a handheld scanner to pick orders"
+  misses:
+    - "Count inventory at the end of each month."
+    - "Lift boxes in a warehouse."
+    - "Scan documents for errors."
+
+- id: exp_hr_system
+  ask: "kept people's details straight in an HR, payroll or hiring system"
+  short: "Kept HR, payroll or hiring records straight"
+  prompts:
+    - "Which system, and whose details were in it?"
+    - "What did you enter, check or move along each week?"
+    - "What mistake did you catch before it reached someone?"
+  tags: [hr-systems, applicant-tracking, payroll-software]
+  spark: 1
+  names: [HR]
+  any:
+    - '(?-i:\b(?:HRIS|HCM|HRMS|BambooHR|Workday|UKG|Paycom|Paylocity|Paychex|Gusto|ADP|Rippling|Greenhouse|Lever|iCIMS|Taleo|Bullhorn)\b)(?!\s+(?:effect|gas))'
+    - '(?-i:\bATS\b)|\bapplicant\s+tracking\b|\b(?:hr|payroll|human\s+resources|hiring|recruiting)\s+(?:\w+\s+)?(?:systems?|software|platforms?|databases?)\b'
+  not:
+    - *unasked
+    - '\bworkday\s+(?:starts|ends|is)\b|\bgreenhouse\s+(?:plants?|grow\w*|work)\b'
+  hits:
+    - "Experience with an HRIS such as Workday"
+    - "Applicant tracking system experience"
+    - "Has run payroll software for a small team"
+    - "Greenhouse, Lever or another ATS"
+  misses:
+    - "Water plants in the greenhouse each morning."
+    - "You recruit with gusto."
+    - "Report payroll questions to HR."
+
+- id: exp_health_records
+  ask: "looked up or entered patient details in an electronic records system"
+  short: "Used an electronic patient records system"
+  prompts:
+    - "Which system, and what did you enter or look up?"
+    - "How many patients went through it on a busy day?"
+    - "What did you double-check before saving?"
+  tags: [health-records, ehr, medical-office]
+  spark: 1
+  names: [EHR, EMR, Epic, Cerner]
+  any:
+    - '(?-i:\b(?:EHRs?|EMRs?|Cerner|eClinicalWorks|NextGen|Meditech|MEDITECH|Dentrix|PointClickCare)\b)|\bathena(?:health|one)?\b|(?-i:\bEpic\b)(?!\s+(?:[Gg]ames|[Aa]dventure))'
+    - '\belectronic\s+(?:medical|health|patient)\s+records?\b'
+    - '\b(?:practice|patient)\s+management\s+(?:systems?|software)\b'
+  not: [*unasked]
+  hits:
+    - "Experience with electronic medical records"
+    - "Knowledge of Epic or Cerner"
+    - "Any practice management system"
+    - "Comfortable charting in an EHR"
+  misses:
+    - "File medical bills by date."
+    - "An epic place to work with great people"
+    - "Manage patients' transport to the clinic."
+
+- id: exp_dispatch_software
+  ask: "booked jobs, drivers or visits in a scheduling or dispatch program"
+  short: "Booked jobs in scheduling software"
+  prompts:
+    - "Who or what were you booking, and in which program?"
+    - "How many bookings did you handle in a day?"
+    - "What did you do when two things landed on the same slot?"
+  tags: [scheduling-software, dispatch, field-service]
+  spark: 2
+  names: [ServiceTitan, Housecall Pro]
+  any:
+    - '(?-i:\b(?:ServiceTitan|Housecall\s+Pro|Jobber|Calendly|McLeod|TMS)\b)'
+    - '\b(?:scheduling|dispatch(?:ing)?|routing|booking|reservations?|field[\s-]service|transportation\s+management)\s+(?:software|systems?|programs?|tools?|platforms?|apps?)\b'
+  not:
+    - *unasked
+    - '\bproject\b|\bcases\b'
+  hits:
+    - "Experience with scheduling software"
+    - "Has used a dispatch system before"
+    - "ServiceTitan or a similar tool"
+    - "Familiar with a TMS"
+  misses:
+    - "Schedule for the first week is posted on Friday."
+    - "Dispatch orders before noon."
+    - "Flexible about scheduling"
+
+# --- data by hand --------------------------------------------------------------------
+
+- id: exp_cleaned_messy_data
+  ask: "turned a messy list full of duplicates and mistakes into a usable one"
+  short: "Cleaned up messy, duplicated data"
+  prompts:
+    - "What was the list, and what was wrong with it?"
+    - "How many rows were there, and how many did you fix or remove?"
+    - "What could people do with it afterwards?"
+  tags: [data-cleaning, data-quality, deduplication]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:clean(?:s|ing|ed)?|tid(?:y|ies|ied|ying)|fix(?:es|ing|ed)?|sort(?:s|ing|ed)?)\s+(?:up\s+|out\s+)?(?:\w+\W+){0,3}?(?:spreadsheets?|columns|data(?:sets?)?|mailing\s+lists?|contact\s+lists?|duplicates?)\b|\bduplicate\s+(?:records|entries|accounts|contacts)\b'
+    - '\b(?:clean(?:s|ing|ed|se|sing)?|wrangl(?:e|ed|ing)|munging|scrub(?:bing)?|de-?duplicat\w+|standardi[sz](?:e|ed|ing)|normali[sz]ing)\s+(?:\w+\W+){0,4}?(?:data(?:sets?)?|records|databases?)\b'
+    - '\bdata\s+(?:clean(?:ing|up|sing)?|cleans(?:e|ed|ing)|wrangling|munging|hygiene|preparation|prep|manipulation|transformation)\b'
+    - '\b(?:messy|unstructured|incomplete|imperfect|ambiguous|dirty)(?:\W+\w+){0,2}?\W+data(?:sets?)?\b'
+  not:
+    - *unasked
+    - '\bdata\s+(?:centers?|centres?)\b'
+    - '\btest\s+data\b'
+  hits:
+    - "Experience cleaning and organizing large data sets"
+    - "You're not afraid of messy data."
+    - "Strong data wrangling skills"
+    - "Responsible for data hygiene in the customer database"
+  misses:
+    - "Keep a clean and tidy workspace at all times."
+    - "Clean data center floors and equipment racks."
+    - "Thrive in messy, ambiguous situations."
+
+- id: exp_caught_wrong_number
+  ask: "spotted a wrong number before it went out and caused trouble"
+  short: "Caught a wrong number before it went out"
+  prompts:
+    - "What was the number, and what made you look twice?"
+    - "What would have happened if nobody noticed?"
+    - "Did you change anything so it wouldn't happen again?"
+  tags: [data-accuracy, data-validation, quality-checks]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:catch(?:es|ing)?|caught|spot(?:s|ted|ting)?|notic(?:e|es|ed|ing)|find(?:s|ing)?|found|flag(?:s|ged|ging)?)\s+(?:\w+\W+){0,3}?(?:errors?|mistakes?|discrepanc(?:y|ies))\s+(?:in|on|between|across)\s+(?:\w+\W+){0,3}?(?:data|numbers|figures|reports?|spreadsheets?|invoices?|bills?|statements?|records)\b'
+    - '\b(?:numbers?|figures?|totals?|data|invoices?)\s+(?:that\s+)?(?:\w+\s+)?(?:looks?|is|are|seems?)\s+(?:\w+\s+){0,2}?(?:off|wrong|odd|strange)\b|\bnotic\w+\s+when\s+(?:a|the|one)\s+(?:\w+\W+){0,3}?(?:numbers?|figures?|totals?)\b'
+    - '\b(?:accurate|correct|careful|precise|exact|quick|good|accuracy)\s+with\s+(?:numbers|figures|data|math)\b|\b(?:double[\s-]?check|check)(?:s|ing|ed)?\s+(?:\w+\W+){0,2}?(?:numbers|totals?|figures|math)\b|\bhabit\s+of\s+checking\s+(?:\w+\s+){0,2}?totals?\b'
+    - '\bdata\s+(?:accuracy|integrity|validation|quality|verification)\b'
+    - '\b(?:accuracy|integrity|quality)\s+(?:of|in)\s+(?:\w+\W+){0,3}?(?:data|numbers|figures|reports?|reporting|calculations|records)\b'
+    - '\b(?:validat(?:e|ed|ing)|verify(?:ing|ed)?|audit(?:ing|ed)?|check(?:ing|ed)?|double-check(?:ing|ed)?)\s+(?:\w+\W+){0,3}?(?:data|figures|numbers|calculations)\b'
+    - '\b(?:accuracy|precision|attention\s+to\s+detail)\s+(?:when\s+)?(?:working\s+)?with\s+(?:numbers|figures|data|numerical)\b'
+  not:
+    - *unasked
+    - '\b(?:phone|serial|part)\s+numbers?\b'
+    - '\bintegrity\s+in\b'
+    - '\btest\s+data\b|\bphone\s+numbers?\b'
+  hits:
+    - "Commitment to data accuracy and completeness"
+    - "Validate data before it is shared with leadership."
+    - "High attention to detail when working with numbers"
+    - "Ensure the accuracy of monthly financial reports."
+  misses:
+    - "Verify customer phone numbers at check-in."
+    - "Deliver quality service to a large number of guests."
+    - "A person of integrity who shares data openly"
+
+# --- databases -------------------------------------------------------------------------
+
+- id: exp_sql_query
+  ask: "written a SQL query that someone else relied on"
+  short: "Wrote SQL queries others relied on"
+  prompts:
+    - "What did the query find or count?"
+    - "Who used the result, and what for?"
+    - "How big was the table, or how many tables did it join?"
+  tags: [sql, database-queries, data-extraction]
+  spark: 2
+  names: [SQL]
+  any:
+    - '(?<!no-)\bsql\b|\brelational\s+databases?\b|\boracle\s+databases?\b'
+    - '\b(?:postgres(?:ql)?|mysql|sqlite|t-sql|pl/?sql)\b'
+    - '\b(?:write|writing|run|running|build|building)\s+(?:\w+\W+){0,3}?quer(?:y|ies)\b'
+    - '\bquer(?:y|ying)\s+(?:\w+\W+){0,3}?(?:databases?|data(?:sets?)?|tables)\b'
+  not:
+    - *unasked
+  hits:
+    - "Strong SQL skills and curiosity about data"
+    - "Ability to write complex queries against a relational database"
+    - "Experience with PostgreSQL or MySQL"
+    - "You are comfortable querying large datasets on your own."
+  misses:
+    - "Answer customer queries by phone and email."
+    - "No SQL experience required; we'll teach you."
+    - "Resolve supplier queries about unpaid invoices."
+
+- id: exp_database_records
+  ask: "looked things up or changed records in a database at work"
+  short: "Looked up and updated database records"
+  prompts:
+    - "What was in the database, and who else used it?"
+    - "What did you look up or change most often?"
+    - "How did you make sure you had the right record?"
+  tags: [databases, record-keeping, data-entry]
+  spark: 2
+  names: []
+  any:
+    - '\bdatabase\s+(?:entry|software|skills|experience|programs?|applications?|knowledge|maintenance|management)\b'
+    - '\b(?:us(?:e|es|ed|ing)|updat(?:e|es|ed|ing)|maintain(?:s|ed|ing)?|manag(?:e|es|ed|ing)|search(?:es|ed|ing)?|navigat(?:e|es|ed|ing)|enter(?:s|ed|ing)?|familiar(?:ity)?|experience|proficien\w+|comfortable|knowledge|met)\s+(?:\w+\W+){0,5}?databases?\b(?!\s+(?:design|schema|index\w*|admin\w*|engineer\w*))'
+    - '(?-i:\b(?:Microsoft|MS)\s+Access\b|\bFileMaker\b)|(?:,|\band|&)\s+a\s+database\b'
+  not:
+    - *unasked
+    - '\b(?:sql|\w*sql|relational|vector|oracle|graph|nosql|mongodb|cloud|backend|aws|query|queries)\b'
+  hits:
+    - "Database entry skills"
+    - "Experience using a member database"
+    - "Maintain an accurate database of vendors."
+    - "Knowledge of Microsoft Access"
+  misses:
+    - "Strong SQL and relational database knowledge"
+    - "Solid understanding of database design"
+    - "Your details will be kept in our base office."
+
+- id: exp_designed_database
+  ask: "set up a database from scratch and decided what went in each table"
+  short: "Designed a database from scratch"
+  prompts:
+    - "What did the database keep track of?"
+    - "How many tables or records did it end up with?"
+    - "What did you have to change once people used it?"
+  tags: [database-design, data-modeling, schema-design]
+  spark: 2
+  names: []
+  any:
+    - '\bdatabase\s+(?:design|schemas?|modell?ing|architecture|development)\b'
+    - '\bdata\s+modell?(?:ing|s)\b|(?-i:\bdbt\b|\bLookML\b)|\bdimensional\s+modell?ing\b'
+    - '\bschema\s+(?:design|modell?ing|evolution)\b'
+    - '\b(?:design|designing|designed|build|building|built|create|creating|created|model|modell?ing|set(?:ting)?\s+up)\s+(?:and\s+\w+\s+)?(?:\w+\W+){0,2}?(?:relational\s+)?(?:databases?|schemas?)\b'
+  not:
+    - *unasked
+    - '\bdata\s+models?\b(?=\W+(?:who|agency))'
+  hits:
+    - "Solid understanding of database design"
+    - "Experience with data modeling for reporting"
+    - "You have designed schemas that held up as the product grew."
+    - "Can build a simple database to replace paper records"
+  misses:
+    - "Search our donor database for past supporters."
+    - "Design marketing materials using customer data."
+    - "Model good behaviour for junior colleagues."
+
+- id: exp_warehouse_query
+  ask: "pulled data out of Snowflake, BigQuery or Redshift"
+  short: "Queried Snowflake, BigQuery or Redshift"
+  prompts:
+    - "What were you trying to find out?"
+    - "How much data was in there?"
+    - "Did you only read from it, or also build tables in it?"
+  tags: [data-warehouse, snowflake, bigquery]
+  spark: 1
+  names: [Snowflake, BigQuery, Redshift]
+  any:
+    - '\b(?:snowflake|big\s?query|redshift|databricks)\b'
+    - '\bdata\s+(?:warehous(?:e|es|ing)|lakes?|lakehouses?)\b'
+  not: [*unasked]
+  hits:
+    - "Experience with Snowflake or a similar tool"
+    - "Knowledge of data warehousing concepts"
+    - "You have worked in BigQuery at scale."
+    - "Exposure to a modern data lake is a plus"
+  misses:
+    - "Lift up to 50 pounds in a warehouse setting."
+    - "Record warehouse stock data on paper forms."
+    - "We know every person is a unique individual."
+
+- id: exp_data_pipeline
+  ask: "set up a data feed that ran by itself every day"
+  short: "Set up a data feed that ran itself"
+  prompts:
+    - "Where did the data come from and where did it go?"
+    - "How often did it run, and how much came through?"
+    - "How did you find out when it failed?"
+  tags: [data-pipelines, etl, data-engineering]
+  spark: 2
+  names: []
+  any:
+    - '\bdata\s+(?:\w+\s+)?(?:pipelines?|ingestion|feeds?|flows)\b'
+    - '\b(?:etl|elt)\b'
+    - '(?-i:\bAirflow\b|\bdbt\b(?=\W+(?:or|and|/)\W*(?:Airflow|Fivetran|Dagster))|\bFivetran\b|\bDagster\b)'
+    - '\b(?:build|building|maintain|maintaining|built)\s+(?:\w+\W+){0,4}?data[\s-]+(?:infrastructure|pipelines?)\b'
+  not: [*unasked]
+  hits:
+    - "Experience building data pipelines"
+    - "Knowledge of ETL processes and tools"
+    - "You have used Airflow or dbt in a previous job."
+    - "Comfortable owning data ingestion from outside vendors"
+  misses:
+    - "Build a pipeline of qualified sales leads."
+    - "Check airflow in heating and cooling systems."
+    - "Report pipeline data to the sales manager each week."
+
+- id: exp_moved_data
+  ask: "moved everything from an old system to a new one"
+  short: "Moved data from an old system over"
+  prompts:
+    - "What were the two systems, and what had to move?"
+    - "How did you check nothing got lost?"
+    - "How long did it take, and what broke?"
+  tags: [data-migration, system-migration, implementation]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:software|saas|system|erp|crm)\s+(?:\w+\s+){0,2}?implementations?\b(?!\s+engineer)'
+    - '\b(?:data|database|system|systems|platform|cloud|software|crm|erp|content|legacy)\s+(?:\w+\s+)?(?:migrations?|conversions?)\b'
+    - '\bmigrat(?:e|es|ed|ing)\s+(?:\w+\W+){0,5}?(?:data|databases?|systems?|platforms?|records|servers?|applications?|cloud|users|accounts|code|workloads)\b'
+    - '\b(?:system|software)\s+(?:implementations?|rollouts?|upgrades?)\b'
+  not:
+    - *unasked
+    - '\b(?:immigration|conversion\s+rates?)\b'
+  hits:
+    - "Experience with data migration projects"
+    - "You have helped migrate customers' records to a new platform."
+    - "Supported at least one system implementation from start to finish"
+    - "Exposure to legacy system migrations or upgrades"
+  misses:
+    - "Improve conversion rates on our landing pages."
+    - "Knowledge of migration and asylum policy"
+    - "Lead lessons on bird migration for school groups."
+
+# --- making sense of numbers -------------------------------------------------------------
+
+- id: exp_dashboard
+  ask: "made a dashboard or live chart that people actually checked"
+  short: "Made a dashboard people checked"
+  prompts:
+    - "What did it show, and who looked at it?"
+    - "How did they get those numbers before?"
+    - "What decision did someone make from it?"
+  tags: [dashboards, data-visualization, reporting]
+  spark: 2
+  names: []
+  any:
+    - '\bdashboards?\b'
+    - '\bdata[\s-]+visuali[sz]ations?\b'
+    - '\bvisuali[sz](?:e|ed|ing)\s+(?:\w+\W+){0,3}?(?:data|results|metrics|insights|findings)\b'
+    - '\bvisuali[sz]ation\s+(?:tools?|software|skills|techniques|librar(?:y|ies))\b'
+  not:
+    - *unasked
+    - '\b(?:vehicle|car|truck)\s+dashboards?\b'
+  hits:
+    - "Experience building dashboards for non-technical users"
+    - "Strong data visualization skills"
+    - "Able to visualize complex data in a simple way"
+    - "Familiarity with visualization tools"
+  misses:
+    - "Clean vehicle dashboards, seats and windows."
+    - "Lead guided visualization and breathing exercises."
+    - "Help clients visualize their dream kitchen."
+
+- id: exp_bi_tool
+  ask: "built a report in Power BI, Tableau or Looker"
+  short: "Built reports in Power BI or Tableau"
+  prompts:
+    - "Which tool, and what was the report about?"
+    - "Where did its data come from?"
+    - "Who opened it, and how often?"
+  tags: [power-bi, tableau, business-intelligence]
+  spark: 1
+  names: [Power BI, Tableau, Looker]
+  any:
+    - '\bssrs\b|\blookml\b|\blooker\s+studio\b|\bcrystal\s+reports\b'
+    - '\bpower[\s-]?bi\b'
+    - '\b(?:tableau|looker|qlik(?:view|sense)?|metabase)\b'
+    - '\bbusiness\s+intelligence\b'
+    - '(?-i:\bBI\b)\s+(?:tools?|platforms?|software|reporting|reports?|solutions?)\b'
+  not: [*unasked]
+  hits:
+    - "Experience with Tableau, Looker or similar"
+    - "Hands-on knowledge of Power BI"
+    - "Background in business intelligence preferred"
+    - "You have used BI tools to answer your own questions."
+  misses:
+    - "Send bi-weekly updates to the client."
+    - "Help the business make intelligent decisions."
+    - "Power through a long list of calls."
+
+- id: exp_saw_pattern
+  ask: "noticed something in the numbers that nobody else had spotted"
+  short: "Spotted a pattern others had missed"
+  prompts:
+    - "What were you looking at, and what stood out?"
+    - "Who did you tell, and what did they do?"
+    - "What changed afterwards, and how did you know?"
+  tags: [data-analysis, trend-analysis, insights]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:identif(?:y|ies|ied|ying)|spot(?:s|ted|ting)?|notic(?:e|es|ed|ing)|find(?:s|ing)?|recogni[sz](?:e|ed|ing)|uncover(?:ing|ed)?|detect(?:ing|ed)?)\s+(?:\w+\W+){0,3}?(?:trends?|patterns?|insights?|anomal(?:y|ies))\b'
+    - '\b(?:insights?|conclusions?)\s+(?:from|out\s+of)\s+(?:\w+\W+){0,3}?(?:data(?:sets?)?|numbers|metrics)\b'
+  not:
+    - *unasked
+    - '\b(?:fashion|design|style|beauty|food|social\s+media)\s+trends\b|\bfraud\s+patterns?\b'
+    - '\bpatterns?\s+of\s+behaviou?r\b|\b(?:laboratory|lab|test|clinical)\s+results\b'
+  hits:
+    - "Draw conclusions from data and share them"
+    - "Spots trends before they show up in the monthly report"
+    - "You like finding patterns that others miss."
+    - "Turn insights from customer data into recommendations"
+  misses:
+    - "Spot fashion trends before they reach the shops."
+    - "Cut fabric to match printed patterns."
+    - "Join the data team as an office coordinator."
+
+- id: exp_dug_into_data
+  ask: "dug through a pile of data to answer a real question"
+  short: "Dug through data to answer a question"
+  prompts:
+    - "What was the question, and who was asking?"
+    - "Where did the data come from, and how much was there?"
+    - "What was the answer, and did it surprise anyone?"
+  tags: [data-analysis, analytics, research]
+  spark: 2
+  names: []
+  any:
+    - '\banaly[sz](?:e|es|ed|ing)\s+(?:\w+\W+){0,4}?(?:data(?:sets?)?|numbers|metrics|results|figures|statistics)\b'
+    - '\bdata\s+(?:analysis|analytics|analyst)\b|\b(?:product|business|reporting|operations)\s+analyst\b'
+    - '\b(?:years?|yrs?|experience|background|work(?:ed)?)\s+(?:in|of|with)\s+(?:\w+\W+){0,3}?analytics\b|\banalytics\s+(?:work|experience|background|role)\b|\bmarketing\s+analytics\b'
+    - '\b(?:quantitative|numerical)\s+(?:and\s+\w+\s+)?(?:analysis|skills|reasoning|ability|aptitude)\b'
+    - '\banalytical\s+(?:\w+\W+){0,4}?(?:skills|abilit(?:y|ies)|thinking|thinker|mindset|mind|role)\b|\bhighly\s+analytical\b'
+    - '\binterpret(?:s|ing)?\s+(?:\w+\W+){0,3}?(?:data|results|metrics|statistics)\b|\b(?:large|big|complex)\s+(?:\w+\W+){0,2}?data\s?sets\b'
+    - '\bpull(?:s|ing)?\s+(?:\w+\s+){0,2}?(?:own\s+)?data\b|\bwork(?:s|ed|ing)?\s+(?:directly\s+|closely\s+|comfortably\s+)?with\s+(?:\w+\s+){0,2}?data\b(?!\s+(?:entry|cent|team|scien|engineer|analyst))'
+  not:
+    - *unasked
+    - '\b(?:laboratory|lab|test|clinical)\s+results\b|\b(?:google|web|website|digital)\s+analytics\b'
+  hits:
+    - "Ability to analyze data and draw conclusions"
+    - "Strong quantitative skills"
+    - "Two years in an analytics role or similar analytics work"
+    - "Comfortable working with large data sets"
+  misses:
+    - "Join the data team as an office coordinator."
+    - "Explain lab results to patients."
+    - "Experience with Google Analytics"
+
+- id: exp_explained_numbers
+  ask: "explained what some numbers meant to someone who hates numbers"
+  short: "Explained numbers in plain words"
+  prompts:
+    - "What were the numbers, and who were you explaining them to?"
+    - "What comparison or picture made it click?"
+    - "What did they do once they understood?"
+  tags: [explaining-data, communication, presenting-findings]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:explain(?:s|ed|ing)?|communicat(?:e|es|ed|ing)|present(?:s|ed|ing)?|summari[sz](?:e|es|ed|ing)|walk(?:s|ed|ing)?|translat(?:e|es|ed|ing))\s+(?:\w+\W+){0,5}?(?:data|numbers|figures|findings|insights|metrics|analys[ie]s|variances?|margins?|statistics|financials|results)\b(?!\s+(?:entry|center|privacy|protection))'
+  not:
+    - *unasked
+    - '\b(?:lab|laboratory|medical|patients?|exam|senior|executives?|board|leadership)\b|\bphone\s+numbers?\b'
+  hits:
+    - "Present findings to people outside the team."
+    - "Can explain complex data in plain language"
+    - "Communicates insights clearly to managers"
+    - "Explain the monthly figures to store managers."
+  misses:
+    - "Explain house rules to guests."
+    - "Presents a professional image"
+    - "Communicate lab results to patients."
+
+- id: exp_decision_from_data
+  ask: "changed someone's mind by showing them the numbers"
+  short: "Changed a decision using numbers"
+  prompts:
+    - "What did they plan to do before they saw the numbers?"
+    - "What did you show them?"
+    - "What happened after they changed course?"
+  tags: [data-driven-decisions, analysis, recommendations]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:chang(?:e|ed|es|ing)|influenc(?:e|ed|es|ing)|shap(?:e|ed|es|ing)|sway(?:s|ed|ing)?|persuad(?:e|es|ed|ing)|convinc(?:e|es|ed|ing))\s+(?:\w+\W+){0,4}?(?:with|using|through)\s+(?:\w+\W+){0,2}?(?:data|numbers|findings?|evidence|analysis|metrics)\b'
+    - '\bdata[\s-]+(?:driven|informed|based|backed|led)\b'
+    - '\b(?:use|using|leverag(?:e|ed|ing)|rely(?:ing|ed)?\s+on)\s+(?:\w+\W+){0,2}?(?:data|metrics|analytics|numbers)\s+(?:and\s+\w+\s+)?to\s+(?:\w+\W+){0,2}?(?:make|inform|drive|guide|support|influence|improve|decide|shape|back)\b'
+    - '\b(?:decisions?|recommendations?)\s+(?:\w+\W+){0,3}?(?:based\s+on|with|from|using|backed\s+by|supported\s+by)\s+(?:\w+\W+){0,2}?(?:data|metrics|evidence|analysis|numbers)\b'
+    - '\bdata[\s-]+storytelling\b|\btell(?:ing|ed)?\s+(?:a|the)\s+(?:\w+\s+)?story\s+(?:with|through|using|behind)\s+(?:the\s+)?(?:data|numbers)\b'
+  not: [*unasked]
+  hits:
+    - "A data-driven approach to solving problems"
+    - "You use data to inform decisions, not to justify them."
+    - "Able to make recommendations based on evidence"
+    - "Can tell a story with data to a senior audience"
+  misses:
+    - "Make decisions quickly under pressure."
+    - "Tell our story to visitors and guests."
+    - "Follow company policy when using customer data."
+
+- id: exp_regular_report
+  ask: "been the one who put the weekly or monthly numbers together"
+  short: "Put together the regular numbers report"
+  prompts:
+    - "What was in the report, and who read it?"
+    - "How long did it take you each time?"
+    - "Did you ever change how it was made?"
+  tags: [reporting, monthly-reports, metrics-reporting]
+  spark: 2
+  names: []
+  any:
+    - '\bbuil(?:d|ds|ding|t)\s+(?:a|an)\s+(?:\w+\s+)?report\b(?!\s+(?:card|with\s+(?:customers|people)))'
+    - '\b(?:excel|sheets|spreadsheet)\s+reporting\b|\b(?:years?|experience|background|work(?:ed)?)\s+(?:in|with)\s+(?:\w+\W+){0,2}?reporting\b(?!\s+to\b)'
+    - '\b(?:daily|weekly|monthly|quarterly|regular|recurring|ad[\s-]?hoc|management|operational|performance|financial|sales)\s+(?:and\s+\w+\s+)?(?:reports|reporting)\b'
+    - '\b(?:prepar(?:e|ed|ing)|creat(?:e|ed|ing)|generat(?:e|ed|ing)|produc(?:e|ed|ing)|compil(?:e|ed|ing)|build(?:ing|ed)?|run(?:ning)?)\s+(?:\w+\W+){0,4}?reports\b'
+    - '\breporting\s+(?:and\s+analy(?:sis|tics)|skills|experience|tools)\b'
+  not:
+    - *unasked
+    - '\b(?:direct|incident|police|bug|crash|expense|accident)\s+reports?\b'
+    - '\breporting\s+(?:directly\s+)?to\b'
+  hits:
+    - "Prepare monthly reports for the leadership team."
+    - "Experience compiling and distributing sales reports"
+    - "Comfortable with ad hoc reporting requests"
+    - "Reporting and analytics background preferred"
+  misses:
+    - "Reporting to the regional manager, you will run the front desk."
+    - "Lead a team of five direct reports."
+    - "Complete incident reports after every shift."
+
+- id: exp_tracked_metric
+  ask: "kept track of a number over time to see if things were improving"
+  short: "Tracked a number to see real progress"
+  prompts:
+    - "What did you track, and where did you write it down?"
+    - "What was it at the start and at the end?"
+    - "What did you change because of it?"
+  tags: [kpis, metrics, performance-tracking]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:track|monitor|report|follow|review)(?:s|ed|ing)?\s+(?:on\s+)?(?:\w+\W+){0,4}?(?:metrics|kpis)\b'
+    - '\b(?:saas|support|sales|service|customer|growth|web|quality|productivity)\s+metrics\b'
+    - '\bbefore[\s-]+and[\s-]+after\b(?=\W+(?:\w+\W+){0,5}?(?:improv\w+|chang\w+|numbers|results|data|metrics))|\bmeasures\s+(?:things|results|what\s+(?:works|matters))\b'
+    - '\bkpis?\b|\bokrs?\b'
+    - '\bkey\s+(?:performance\s+)?(?:indicators|metrics|results)\b'
+    - '\b(?:track(?:ing|ed)?|monitor(?:ing|ed)?|measur(?:e|ed|ing)|defin(?:e|ed|ing))\s+(?:\w+\W+){0,4}?(?:metrics|performance\s+data|success|outcomes|impact|progress\s+against)\b'
+    - '\b(?:success|performance|operational|business|product)\s+metrics\b'
+  not: [*unasked]
+  hits:
+    - "Experience working toward and reporting on KPIs"
+    - "You define metrics before you start building."
+    - "Track and share key metrics with the wider team."
+    - "Able to measure the impact of your work"
+  misses:
+    - "Meet your personal sales target every month."
+    - "Measure and cut timber to size."
+    - "Track down lost parcels for customers."
+
+- id: exp_ab_test
+  ask: "tried two versions of something to see which one did better"
+  short: "Tried two versions and compared results"
+  prompts:
+    - "What were the two versions?"
+    - "How did you decide which one won?"
+    - "How big was the difference, and did you keep the winner?"
+  tags: [ab-testing, experimentation, optimization]
+  spark: 3
+  names: []
+  any:
+    - '\ba\s?/\s?b\s+(?:test\w*|experiment\w*)\b'
+    - '\b(?:split|multivariate)[\s-]+test(?:s|ing)?\b'
+    - '\b(?:run|running|ran|design|designing|designed|conduct|conducting|conducted|launch|launching|launched)\s+(?:\w+\W+){0,3}?experiments?\b'
+    - '\bexperimentation\b|\bexperiment(?:al)?\s+design\b'
+    - '\btest(?:ing|ed)?[\s-]+and[\s-]+(?:learn(?:ing|ed)?|iterat(?:e|ed|ing)|optimi[sz](?:e|ed|ing))\b'
+  not:
+    - *unasked
+    - '\b(?:wet\s+lab|laboratory|chemistry|chemical|animal)\b'
+  hits:
+    - "Experience with A/B testing"
+    - "You've designed experiments and acted on the results."
+    - "A test-and-learn mindset"
+    - "Knowledge of experimentation and basic statistics"
+  misses:
+    - "Run laboratory experiments under supervision."
+    - "Class A or B test results must be on file."
+    - "Pass a skills test before the interview."
+
+- id: exp_forecast
+  ask: "worked out next month's numbers from what happened before"
+  short: "Forecast future numbers from past ones"
+  prompts:
+    - "What were you trying to predict?"
+    - "What did you base it on?"
+    - "How close did you get?"
+  tags: [forecasting, demand-planning, modeling]
+  spark: 2
+  names: []
+  any:
+    - '\bforecast(?:s|ing)?\b'
+    - '\b(?:demand|capacity)\s+planning\b'
+    - '\b(?:predictive|financial|scenario)\s+(?:\w+\s+)?(?:model(?:s|l?ing)?|analytics|analysis)\b'
+    - '\bproject(?:ing|ed)?\s+(?:future\s+)?(?:revenue|demand|sales\s+volumes?)\b'
+  not:
+    - *unasked
+    - '\bweather\b'
+  hits:
+    - "Experience with sales forecasting"
+    - "Can build financial models from scratch"
+    - "Exposure to demand planning in retail or logistics"
+    - "Comfortable projecting revenue under different scenarios"
+  misses:
+    - "Check the weather forecast before outdoor events."
+    - "Track project costs and deadlines."
+    - "Plan financial wellness workshops for students."
+
+- id: exp_survey_results
+  ask: "sent out a survey and worked out what the answers meant"
+  short: "Ran a survey and made sense of it"
+  prompts:
+    - "What did you want to know, and who did you ask?"
+    - "How many people answered?"
+    - "What was the most useful thing you learned from it?"
+  tags: [surveys, feedback-analysis, research]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:design(?:ing|ed)?|conduct(?:ing|ed)?|run(?:ning)?|creat(?:e|ed|ing)|administer(?:ing|ed)?|analy[sz](?:e|ed|ing)|build(?:ing|ed)?)\s+(?:\w+\W+){0,4}?(?:surveys?|questionnaires?|polls)\b'
+    - '\bsurvey\s+(?:design|research|data|tools?|results|responses|analysis|methods|methodolog(?:y|ies))\b'
+    - '\b(?:collect(?:ing|ed)?|gather(?:ing|ed)?|synthesi[sz](?:e|ed|ing)|analy[sz](?:e|ed|ing))\s+(?:\w+\W+){0,3}?(?:customer|user|client|member|employee|participant)\s+feedback\b'
+  not:
+    - *unasked
+    - '\b(?:land|site|topographic(?:al)?|geological|marine|quantity|property)\s+survey\w*\b'
+  hits:
+    - "Experience designing surveys and questionnaires"
+    - "Gather and synthesize user feedback."
+    - "Knowledge of survey tools such as Qualtrics"
+    - "You have run customer polls and shared what you learned."
+  misses:
+    - "Conduct land surveys and mark boundaries."
+    - "Employees rated us highly in this year's survey."
+    - "Open to feedback from customers and managers."
+
+- id: exp_statistics
+  ask: "used statistics to check whether a result was real or just luck"
+  short: "Used statistics to check a real result"
+  prompts:
+    - "What result were you checking?"
+    - "Which test or method did you use, and on how much data?"
+    - "What did it tell you?"
+  tags: [statistics, statistical-analysis, hypothesis-testing]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:basic|some|applied|introductory|inferential|descriptive|bayesian)\s+statistics\b(?!\s+(?:show|suggest|say))|\bquasi-?experimental\b|\bdifference-in-differences\b|\bmeasurement\s+uncertainty\b|\bstatistical(?:ly)?\s+(?:significan\w+|skills|knowledge|reasoning)\b'
+    - '\bstatistic(?:s|al)\s+(?:\w+\s+)?(?:analys[ie]s|methods?|model(?:s|l?ing)?|tests?|testing|techniques?|knowledge|software|packages?|inference|concepts?|programming|tools)\b'
+    - '\b(?:knowledge|understanding|grounding|foundation|background|experience|skills|fluency|basics)\s+(?:of|in|with)\s+(?:\w+\W+){0,3}?statistics\b'
+    - '\b(?:regression|hypothesis\s+testing|causal\s+inference|significance\s+testing|probability)\b'
+  not:
+    - *unasked
+    - '\bregression\s+(?:tests?|testing|suites?|bugs?|defects?)\b|\bregressions\b'
+  hits:
+    - "Knowledge of statistical methods"
+    - "A solid grounding in statistics and probability"
+    - "Experience with regression and hypothesis testing"
+    - "You understand causal inference well enough to teach it."
+  misses:
+    - "Run regression tests before each release."
+    - "Fix regressions reported by users."
+    - "Statistics show that diverse teams do better work."
+
+- id: exp_r_stats_tool
+  ask: "analyzed something in R, SPSS, SAS or Stata"
+  short: "Analyzed data in R, SPSS or Stata"
+  prompts:
+    - "Which one, and what was the data about?"
+    - "What did you find?"
+    - "Did anyone use or read the result?"
+  tags: [r-programming, spss, statistical-software]
+  spark: 2
+  names: [R, SPSS, SAS, Stata]
+  any:
+    - '(?-i:\b(?:SPSS|SAS|Stata|STATA)\b)'
+    - '(?-i:\bR\b)\s*(?:,|/|\bor\b|\band\b)\s*(?:python|sql|sas|spss|stata|matlab|julia)\b'
+    - '\b(?:python|sql|sas|spss|stata|matlab|julia|excel)\s*(?:,\s*(?:or|and)?|/|\bor\b|\band\b)\s*(?-i:R\b)(?!\s?&)'
+    - '(?-i:\bR\b)\s+(?:programming|studio|packages?|language)\b|\brstudio\b|\btidyverse\b'
+  not: [*unasked]
+  hits:
+    - "Experience with R or Python"
+    - "Proficient in SPSS, Stata or a similar package"
+    - "Working knowledge of SQL and R"
+    - "Some R programming is helpful but not essential."
+  misses:
+    - "Support R&D and engineering teams."
+    - "Interest in Python and R&D work"
+    - "Be a self-starter with a sassy sense of humour."
+
+# --- scripts, automation and connecting things -------------------------------------------
+
+- id: exp_python_script
+  ask: "written a Python script that did a real job"
+  short: "Wrote Python that did a real job"
+  prompts:
+    - "What did the script do, start to finish?"
+    - "Who used it, and how often did it run?"
+    - "What was the job like before you wrote it?"
+  tags: [python, scripting, programming]
+  spark: 2
+  names: [Python]
+  any:
+    - '\bpython\b'
+    - '(?-i:\b[Pp]andas\b|\bNum[Pp]y\b|\b[Jj]upyter\b|\bPySpark\b)'
+  not:
+    - *unasked
+    - '\b(?:monty|snakes?|reptiles?)\b'
+    - '\b(?:red|giant)\s+pandas\b|\bzoo\b'
+  hits:
+    - "Fluency in Python"
+    - "Two or more years writing Python professionally"
+    - "Comfortable with pandas and Jupyter"
+    - "You know at least one language well, ideally Python or Go."
+  misses:
+    - "No Python experience is needed for this role."
+    - "Care for reptiles, including a ball python."
+    - "Our platform helps Python developers ship faster."
+
+- id: exp_automated_chore
+  ask: "got a computer to do a boring job you used to do by hand"
+  short: "Automated a boring job done by hand"
+  prompts:
+    - "What was the job, and how often did it come up?"
+    - "What did you use to automate it?"
+    - "How much time did it save, and for whom?"
+  tags: [automation, process-automation, scripting]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:set\s+up|build|built|created?)\s+(?:an|some)\s+automations?\b|\bscripted\b'
+    - '\bautomat(?:e|es|ed|ing)\s+(?:\w+\W+){0,4}?(?:tasks?|process(?:es)?|work(?:flows?)?|reports?|reporting|steps|everything|things|operations|workloads)\b'
+    - '\b(?:process|workflow|task|business|robotic\s+process|office)\s+automations?\b'
+    - '\b(?:build|building|built|create|creating|created|design|designing|designed|implement|implementing|implemented|write|writing)\s+(?:\w+\W+){0,3}?automations?\b'
+    - '\bautomation\s+(?:tools?|scripts?|skills|mindset|experience|opportunities)\b'
+    - '\b(?:scripting|automation)\s+(?:and|or|&)\s+(?:automation|scripting)\b'
+  not:
+    - *unasked
+    - '\b(?:test|qa|marketing|home|industrial|factory)\s+automations?\b|\bbuilding\s+automation\s+(?:systems?|controls?)\b'
+  hits:
+    - "You look for ways to automate repetitive tasks."
+    - "Experience with workflow automation"
+    - "A track record of building automations that saved time"
+    - "Comfortable with scripting and automation"
+  misses:
+    - "Install home automation and alarm systems."
+    - "Payments are taken automatically each month."
+    - "Work on an automated assembly line."
+
+- id: exp_no_code_automation
+  ask: "connected apps with Zapier, n8n or Power Automate"
+  short: "Connected apps with Zapier or similar"
+  prompts:
+    - "Which apps did you connect, and what set it off?"
+    - "What did people no longer have to do?"
+    - "How often did it run?"
+  tags: [zapier, no-code, workflow-automation]
+  spark: 2
+  names: [Zapier, n8n, Power Automate]
+  any:
+    - '\buipath\b|\bautomation\s+anywhere\b|\bconnect(?:s|ed|ing)?\s+(?:\w+\s+){0,2}?apps\s+(?:together|to\s+each\s+other)\b'
+    - '\b(?:zapier|n8n|workato|make\.com|ifttt|airtable|retool)\b'
+    - '\bpower\s+(?:automate|apps|platform)\b'
+    - '\b(?:no|low)[\s-]code\b'
+  not:
+    - *unasked
+    - '\bpower\s+platform\b(?=\W+(?:lift|operator))'
+  hits:
+    - "Experience with Zapier or Workato"
+    - "Familiarity with no-code tools"
+    - "Knowledge of Microsoft Power Automate is an advantage"
+    - "You've built something useful in Airtable or Retool."
+  misses:
+    - "Follow the dress code at all times."
+    - "Make a difference for the people you serve."
+    - "Operate power tools and a lifting platform."
+
+- id: exp_shell_script
+  ask: "written a small Bash, PowerShell or other script to save yourself typing"
+  short: "Wrote Bash or PowerShell scripts"
+  prompts:
+    - "What did the script do?"
+    - "Did it run on one machine or many?"
+    - "Did anyone else start using it?"
+  tags: [bash, powershell, shell-scripting]
+  spark: 2
+  names: [Bash, PowerShell]
+  any:
+    - '\b(?:light|basic|simple|some|small)\s+script(?:s|ing)\b|\b(?:read|modify|edit|roll(?:ed|ing)?|run|deploy(?:ed|ing)?)\s+(?:a|an)\s+script\b'
+    - '\bpowershell\b'
+    - '(?-i:\b(?:Bash|BASH|bash)\b)'
+    - '\bshell[\s-]+script(?:s|ing)?\b'
+    - '\bscripting\s+(?:languages?|skills|experience|knowledge)\b'
+    - '\b(?:write|writing|develop|developing)\s+(?:\w+\W+){0,3}?scripts\b(?!\s+(?:for\s+)?(?:\w+\s+)?(?:videos?|calls?|ads?|podcasts?|film|tv))'
+  not:
+    - *unasked
+    - '\b(?:call|video|sales|podcast|film|radio|ad)\s+scripts?\b|\bscripts\b.*\b(?:plays?|sketches|theatre|theater|comedy)\b'
+    - '\b(?:phone|survey|interview|triage)\s+scripts?\b|\bzapier\b'
+  hits:
+    - "Experience with a scripting language such as Bash"
+    - "PowerShell skills are highly desirable"
+    - "Can write simple scripts to speed up support work"
+    - "Shell scripting on Unix-like systems"
+  misses:
+    - "Follow call scripts when speaking with customers."
+    - "Write video scripts for social media."
+    - "Fill prescriptions and answer patient questions."
+
+- id: exp_wrote_program
+  ask: "written a program, for class, work or fun, that actually worked"
+  short: "Wrote a program that worked"
+  prompts:
+    - "What did it do, and what made you write it?"
+    - "What language was it in?"
+    - "What was the moment it finally worked?"
+  tags: [programming, coding, software-development]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:coding|programming|software\s+development|software\s+engineering)\s+(?:\w+\s+)?(?:experience|skills?|ability|background|knowledge|fundamentals)\b'
+    - '\b(?:experience|years?|background|skills|knowledge)\s+(?:in|of|with|as)?\s*(?:\w+\W+){0,2}?(?:coding|programming|software\s+(?:engineering|development|engineer|developer))\b'
+    - '\bwrit(?:e|es|ing|ten)\s+(?!down\b)(?:\w+\W+){0,4}?code\b'
+    - '\b(?:one|any|modern|general[\s-]purpose|high[\s-]level)\s+(?:\w+\s+){0,2}?programming\s+languages?\b|\bcomputer\s+programming\b'
+  not:
+    - *unasked
+    - '\b(?:medical|billing|clinical|icd-?\w*|cpt|cnc|tv|radio|event|events|community|youth|arts|cultural|recreation\w*)\s+(?:\w+\s+)?(?:coding|programming)\b'
+    - '\bcodes?\s+of\s+(?:conduct|ethics|practice)\b|\bway\s+you\W?d\s+write\b|\bcod(?:e|ing)\s+(?:of|assistants?|agents?|tools?)\b'
+  hits:
+    - "Some programming experience"
+    - "Able to write clean, readable code"
+    - "Comfortable in at least one programming language"
+    - "Three years of software engineering"
+  misses:
+    - "Medical coding experience preferred"
+    - "Plan youth programming for the summer."
+    - "Write down the door code for guests."
+
+- id: exp_circuit_board
+  ask: "got a small circuit board, like an Arduino, to do something"
+  short: "Got a small circuit board working"
+  prompts:
+    - "What was it meant to do?"
+    - "What did you wire up, solder or program yourself?"
+    - "What went wrong first, and how did you find it?"
+  tags: [electronics, embedded-systems, firmware]
+  spark: 3
+  names: [Arduino, Raspberry Pi]
+  any:
+    - '\b(?:firmware|microcontrollers?|arduino|raspberry\s+pi|fpgas?|pcbs?|circuit\s+boards?|breadboards?)\b'
+    - '\bembedded\s+(?:\w+\s+)?(?:systems?|software|c\b|programming|development|devices)'
+    - '(?-i:\bI2C\b|\bUART\b|\bSPI\b)|\bsolder(?:s|ed|ing)?\b'
+  not:
+    - *unasked
+    - '\btesting\s+hardware\b'
+  hits:
+    - "Experience with embedded systems"
+    - "Soldering skills are a plus"
+    - "Has worked with microcontrollers"
+    - "Knows SPI and UART well enough to debug them"
+  misses:
+    - "Work embedded within a customer's team."
+    - "Report to the board each quarter."
+    - "A circuit of regular site visits"
+
+- id: exp_multimeter
+  ask: "used a multimeter or similar to find out what was wrong"
+  short: "Found a fault with a multimeter"
+  prompts:
+    - "What had stopped working?"
+    - "What did you measure, and what did it tell you?"
+    - "What was the fix?"
+  tags: [electronics, electrical-troubleshooting, test-equipment]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:multi-?meters?|volt-?meters?|oscilloscopes?|logic\s+analy[sz]ers?|(?:electrical|electronic)\s+test\s+equipment)\b'
+    - '\b(?:electrical|electronics?)\s+(?:\w+\s+)?(?:troubleshooting|diagnostics?|testing)\b|\btroubleshoot\w*\s+(?:\w+\W+){0,3}?(?:electrical|electronics?|circuits?|wiring)\b'
+    - '\bvolts?\W+(?:and\W+)?amps?\b'
+  not: [*unasked]
+  hits:
+    - "Can use a multimeter safely"
+    - "Electrical troubleshooting experience"
+    - "Familiar with oscilloscopes and logic analyzers"
+    - "Troubleshoot electrical and mechanical faults."
+  misses:
+    - "Take readings from the water meter."
+    - "Sell electronics to walk-in customers."
+    - "Work with electrical contractors on site."
+
+- id: exp_machine_controls
+  ask: "hooked up to a machine's controls to see what it was doing"
+  short: "Checked a machine through its controls"
+  prompts:
+    - "What was the machine or building system?"
+    - "What did you connect with, and what did you see?"
+    - "What did you change, and what happened?"
+  tags: [electronics, industrial-controls, automation-systems]
+  spark: 2
+  names: [PLC, HMI]
+  any:
+    - '(?-i:\b(?:PLCs?|HMIs?|SCADA|Modbus|MODBUS|BACnet|Profibus|Niagara\s+N4)\b)'
+    - '\bbuilding\s+(?:automation|management|control)\s+(?:systems?|controls?)\b|\b(?:industrial|hvac|electrical)\s+(?:\w+\s+)?controls\b|\bcontrols\s+(?:experience|systems?|work)\b'
+  not:
+    - *unasked
+    - '\bcontrols\s+(?:testing|audit)\b'
+  hits:
+    - "PLC experience preferred"
+    - "Knowledge of building automation systems"
+    - "Has worked with SCADA or HMI screens"
+    - "Background in industrial controls"
+  misses:
+    - "Controls costs across the store"
+    - "Manage the building and its tenants."
+    - "Operate machines on a production line."
+
+- id: exp_photo_video_design
+  ask: "made a flyer, photo or video good enough to put out"
+  short: "Made a flyer, photo or video people saw"
+  prompts:
+    - "What was it for, and where did people see it?"
+    - "What did you make or edit it with?"
+    - "How did people react to it?"
+  tags: [graphic-design, photo-editing, video-editing]
+  spark: 2
+  names: [Canva, Photoshop, InDesign]
+  any:
+    - '(?-i:\b(?:Canva|Photoshop|InDesign|Illustrator|Lightroom|Premiere|Final\s+Cut|CapCut|DaVinci\s+Resolve)\b)|\badobe\s+(?:creative|suite|cc)\b'
+    - '\b(?:photo|video|image|audio)[\s-]+(?:and\s+\w+\s+)?(?:editing|production|retouching)\b|\bedit(?:s|ed|ing)?\s+(?:\w+\W+){0,3}?(?:photos?|videos?|images?|footage)\b'
+    - '\bgraphic\s+design\b'
+  not: [*unasked]
+  hits:
+    - "Basic photo editing"
+    - "Experience with Canva or Adobe Creative Suite"
+    - "Can shoot and edit short videos"
+    - "An eye for graphic design"
+  misses:
+    - "Appear on camera for a photo badge."
+    - "Work in a premiere shopping center."
+    - "Edit written reports for clarity."
+
+- id: exp_used_api
+  ask: "pulled information out of another company's service through its API"
+  short: "Pulled data from another service's API"
+  prompts:
+    - "Which service, and what did you get from it?"
+    - "What did you do with the data?"
+    - "What did you do when it failed or was slow?"
+  tags: [api-integration, rest-api, third-party-apis]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:apis?\s+responses?|https?\s+(?:status\s+codes?|requests?|methods?)|rate\s+limits)\b'
+    - '\b(?:use|using|consum(?:e|ed|ing)|call(?:ing|ed)?|work(?:ing|ed)?\s+with|integrat(?:e|es|ed|ing)|understand(?:ing|ed)?(?:\s+of)?|knowledge\s+of|familiar(?:ity)?\s+with|experience\s+with|comfortable\s+with|exposure\s+to|test(?:ing|ed)?|read(?:ing|ed)?)\s+(?:(?!troubleshoot)\w+\W+){0,5}?apis?\b'
+    - '\b(?:third[\s-]party|external|public|partner)\s+apis?\b'
+    - '\bapi\s+(?:integrations?|calls?|requests?|documentation|knowledge|testing|basics)\b'
+    - '\b(?:postman|webhooks?)\b'
+  not: [*unasked]
+  hits:
+    - "Experience with REST APIs"
+    - "You can read API documentation and get something working."
+    - "Built API integrations with outside vendors"
+    - "Familiarity with webhooks, JSON and authentication"
+  misses:
+    - "Our API helps millions of merchants take payments."
+    - "Use an apiary suit when handling bees."
+    - "The API team sits in our Denver office."
+
+- id: exp_data_files
+  ask: "opened a raw CSV, JSON or XML file and made sense of it"
+  short: "Made sense of raw data files"
+  prompts:
+    - "Where did the file come from, and what was in it?"
+    - "What was odd or broken about it?"
+    - "What did you turn it into?"
+  tags: [data-files, csv, json]
+  spark: 2
+  names: [CSV, JSON, XML]
+  any:
+    - '\b(?:csvs?|json|xml|yaml|flat\s+files?|delimited\s+files?)\b'
+    - '\bdata\s+mapping\b|\b(?:import|upload)(?:s|ed|ing)?\s+(?:\w+\W+){0,3}?(?:data|files)\b|\bdata\s+(?:imports?|uploads?|exports?)\b'
+  not:
+    - *unasked
+    - '\b(?:resume|cover\s+letter)\b'
+  hits:
+    - "Comfortable with CSV imports"
+    - "Working knowledge of JSON or XML"
+    - "Has done data mapping for new customers"
+    - "Upload customer files and check them for errors."
+  misses:
+    - "Upload your resume before applying."
+    - "Import and export regulations"
+    - "File paper records by date."
+
+- id: exp_built_api
+  ask: "built an API that somebody else's code used"
+  short: "Built an API other code relied on"
+  prompts:
+    - "What could people do through it?"
+    - "Who or what used it, and roughly how much?"
+    - "What would you design differently now?"
+  tags: [api-development, backend, rest-api]
+  spark: 1
+  names: []
+  any:
+    - '\b(?:build|building|built|design|designing|designed|develop|developing|creat(?:e|ed|ing)|ship(?:ped|ping)?|own(?:ing|ed)?|implement(?:ing|ed)?|writ(?:e|ed|ing))\s+(?:\w+\W+){0,6}?(?:apis?)\b'
+    - '\bapi\s+(?:design|development|architecture)\b'
+    - '\bgraphql\b|\bgrpc\b'
+  not:
+    - *unasked
+    - '\b(?:api\s+(?:integrations?|documentation))\b(?!.*\bapi\s+design)'
+    - '\belse\W?s\s+apis?\b|\b(?:third[\s-]party|partner|vendor)\s+apis?\b'
+  hits:
+    - "Experience designing and building APIs"
+    - "You have designed and shipped a public API."
+    - "You care about good API design."
+    - "Experience with GraphQL"
+  misses:
+    - "Build trust with customers through great service."
+    - "Work in the back end of the restaurant kitchen."
+    - "Design brochures that explain our services."
+
+- id: exp_backend
+  ask: "built the part of a website or app that users never see"
+  short: "Built the behind-the-scenes part of an app"
+  prompts:
+    - "What did the app do, and what was your part doing underneath?"
+    - "What did it have to store, send or work out?"
+    - "What happened when a lot of people used it?"
+  tags: [backend, web-development, server-side]
+  spark: 1
+  names: []
+  any:
+    - '\b(?:backend|back[\s-]end|server[\s-]side|full[\s-]?stack)\s+(?:\w+\s+)?(?:development|developer|engineering|engineer|experience|programming|services|systems|work|code)\b'
+    - '\b(?:django|flask|fastapi|laravel|spring\s+boot|ruby\s+on\s+rails|express\.?js)\b(?!\s+of\b)|\bnode\.?\s?js\b'
+    - '\b(?:build|building|built|develop|developing|design|designing)\s+(?:\w+\W+){0,4}?(?:microservices|(?:backend|web)\s+services|distributed\s+systems)\b'
+    - '\bmessage\s+queues?\b|\bbackground\s+jobs?\b'
+  not: [*unasked]
+  hits:
+    - "Strong backend development skills"
+    - "Experience with FastAPI or Django"
+    - "Have built scalable web services in any language"
+    - "Comfortable with message queues"
+  misses:
+    - "Work in the back end of the restaurant kitchen."
+    - "Fill a flask of coffee for each table."
+    - "Pass a background check."
+
+- id: exp_joined_two_systems
+  ask: "got two systems that didn't talk to each other to share information"
+  short: "Got two separate systems sharing data"
+  prompts:
+    - "Which two systems, and what had to pass between them?"
+    - "What were people doing by hand before?"
+    - "How did you know it was working?"
+  tags: [systems-integration, integrations, data-sync]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:edi|sftp|as2)\b|\bfile-based\s+integrations?\b|\b(?:ship(?:s|ped|ping)?|troubleshoot(?:s|ing)?|support(?:s|ing)?)\s+(?:\w+\W+){0,2}?integrations?\b|\b(?:integrat(?:e|ed|ing)|connect(?:s|ed|ing)?)\s+(?:\w+\W+){0,3}?(?:third[\s-]party|partner|vendor)\b'
+    - '\bsystems?\s+integrations?\b'
+    - '\bintegrat(?:e|ed|ing)\s+(?:\w+\W+){0,4}?(?:systems|applications|software|platforms|tools|services|data\s+sources)\b'
+    - '\b(?:software|application|platform|data|third[\s-]party|enterprise|technical|customer)\s+integrations?\b'
+    - '\b(?:build|building|built|develop|developing|implement|implementing|maintain|maintaining)\s+(?:\w+\W+){0,3}?integrations?\b'
+  not:
+    - *unasked
+    - '\b(?:continuous|social|cultural|community|post-?merger|sensory)\s+integration\b'
+  hits:
+    - "Experience with systems integration"
+    - "You have built integrations between business tools."
+    - "Ability to integrate data sources from several departments"
+    - "Knowledge of third-party integrations"
+  misses:
+    - "Support the social integration of new arrivals."
+    - "Set up continuous integration for every project."
+    - "Work with integrity in everything you do."
+
+# --- writing code ----------------------------------------------------------------------------
+
+- id: exp_git
+  ask: "used Git to keep track of changes or work on code with others"
+  short: "Used Git to manage code changes"
+  prompts:
+    - "What was the project, and who else worked on it?"
+    - "When did it save you, or cause a mess you had to fix?"
+    - "Is any of it public?"
+  tags: [git, github, version-control]
+  spark: 2
+  names: [Git, GitHub]
+  any:
+    - '\bgit(?:hub|lab)?\b(?!\s+(?:actions|ci|copilot|profile|link))'
+    - '\b(?:version|source|revision)[\s-]+control\b'
+    - '\bbitbucket\b'
+  not:
+    - *unasked
+    - '\b(?:document|drawing)\s+(?:version|revision)\s+control\b'
+    - '\b(?:include|link|share|send|attach)\s+(?:\w+\W+){0,4}?github\b'
+  hits:
+    - "Familiarity with Git and code review"
+    - "Working knowledge of version control"
+    - "Comfortable using GitHub or GitLab day to day"
+    - "You understand source control and why it matters."
+  misses:
+    - "Please include a link to your GitHub in the application."
+    - "Control costs across every version of the product."
+    - "Get stuff done and own the outcome."
+
+- id: exp_code_review
+  ask: "had someone pick apart your code, or picked apart theirs"
+  short: "Reviewed code and had code reviewed"
+  prompts:
+    - "Whose code was it, and what was it for?"
+    - "What is one problem the review caught?"
+    - "How did it change the way you write code?"
+  tags: [code-review, pull-requests, collaboration]
+  spark: 2
+  names: []
+  any:
+    - '\bfeedback\s+on\s+(?:\w+\s+){0,2}?code\b'
+    - '\bcode[\s-]+reviews?\b'
+    - '\breview(?:ing|ed)?\s+(?:\w+\W+){0,3}?(?:code|pull\s+requests?|merge\s+requests?)\b'
+    - '\b(?:pull|merge)\s+requests?\b'
+    - '\bpair[\s-]programm(?:e|ing|er)\b'
+  not:
+    - *unasked
+    - '\bcode\s+of\s+(?:conduct|ethics)\b|\bbuilding\s+codes?\b'
+  hits:
+    - "Take part in code reviews and design discussions."
+    - "You give kind, useful feedback on pull requests."
+    - "Experience reviewing code written by others"
+    - "Open to pair programming with teammates"
+  misses:
+    - "Review the code of conduct with new starters."
+    - "Review plans for compliance with building codes."
+    - "Pull customer requests from the shared inbox."
+
+- id: exp_debugged_code
+  ask: "tracked down the one line of code that broke everything"
+  short: "Hunted down a stubborn bug in code"
+  prompts:
+    - "What was going wrong, and for whom?"
+    - "What was the cause in the end?"
+    - "How did you find it?"
+  tags: [debugging, problem-solving, software-development]
+  spark: 3
+  names: []
+  any:
+    - '\bdebug(?:s|ging|ged)?\b'
+    - '\b(?:fix(?:ing|ed)?|squash(?:ing|ed)?|resolv(?:e|ed|ing)|diagnos(?:e|ed|ing)|track(?:ing|ed)?\s+down)\s+(?:\w+\W+){0,3}?(?:bugs?|software\s+(?:defects?|issues?|problems?)|code\s+issues?)\b'
+    - '\b(?:read|reads|reading|understand\w*|inherit\w*|maintain\w*)\s+(?:\w+\W+){0,3}?(?:other\s+people\W?s?|someone\s+else\W?s|unfamiliar|existing|legacy)\s+code(?:bases?)?\b|\bread(?:s|ing)?\s+code\b|\blegacy\s+code(?:bases?)?\b'
+  not:
+    - *unasked
+    - '\b(?:pest|insects?|bed\s+bugs?)\b'
+    - '\b(?:medical|billing|clinical|icd-?\w*|cnc|tv|radio|event|community|youth)\s+(?:\w+\s+)?(?:coding|programming)\b'
+    - '\bcodes?\s+of\s+(?:conduct|ethics|practice)\b'
+  hits:
+    - "Strong debugging skills"
+    - "You enjoy tracking down hard-to-find bugs."
+    - "Able to diagnose software issues across the stack"
+    - "Comfortable debugging someone else's code"
+  misses:
+    - "Treat homes for bed bugs and other pests."
+    - "Fix broken furniture and fittings."
+    - "Track down missing deliveries and update customers."
+
+- id: exp_read_logs
+  ask: "scrolled through an error log and found the line that mattered"
+  short: "Found the answer in an error log"
+  prompts:
+    - "What had gone wrong, and for whom?"
+    - "How did you narrow it down?"
+    - "What did the line tell you to do next?"
+  tags: [log-analysis, troubleshooting, technical-support]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:error|server|system|application|event|debug|crash)\s+logs?\b'
+    - '\b(?:read|reads|reading|review\w*|analy[sz]\w*|check\w*|dig\w*\s+(?:in|through)\w*|search\w*|pars\w+|interpret\w*)\s+(?:\w+\W+){0,3}?logs\b|\blog\s+(?:analysis|files?)\b'
+  not:
+    - *unasked
+    - '\b(?:temperature|driver|maintenance|call|visitor|cleaning|safety|sign-in|paper|event\s+log\s+of)\b|\bsystem\s+logs?\s+(?:you|in)\b'
+  hits:
+    - "Able to read server logs"
+    - "Reviews application logs to trace a customer's problem"
+    - "Comfort with log files and command output"
+    - "Can make sense of an error log"
+  misses:
+    - "Log every call the same day."
+    - "Check temperature logs for the walk-in cooler."
+    - "Cut and stack logs outdoors."
+
+- id: exp_automated_tests
+  ask: "written tests that check your code for you"
+  short: "Wrote automated tests for code"
+  prompts:
+    - "What did the tests cover?"
+    - "What did they catch that you would have missed?"
+    - "How many were there, or how long did they take to run?"
+  tags: [automated-testing, unit-testing, test-automation]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:unit|integration|end[\s-]to[\s-]end|e2e|regression|automated)[\s-]+(?:and\s+\w+\s+)?test(?:s|ing)?\b'
+    - '\btest[\s-]+(?:automation|driven|coverage|suites?|frameworks?)\b'
+    - '\b(?:pytest|jest|junit|selenium|cypress|playwright)\b'
+    - '\b(?:write|writing)\s+(?:\w+\W+){0,3}?tests\b'
+    - '\b(?:well|thoroughly)[\s-]tested\s+(?:\w+\s+){0,2}?(?:code|software)\b'
+  not:
+    - *unasked
+    - '\b(?:students|pupils|exam\w*|blood|drug|lab|laboratory|hypothesis)\b'
+  hits:
+    - "Experience with unit and integration testing"
+    - "You write clean, well-tested code."
+    - "Knowledge of Selenium, Cypress or Playwright"
+    - "A habit of writing tests before you ship"
+  misses:
+    - "Write tests and quizzes for students."
+    - "Pass a drug test before the start date."
+    - "Test batteries and other electrical parts."
+
+- id: exp_hunted_bugs_by_hand
+  ask: "clicked through an app or site trying to break it before launch"
+  short: "Tested an app by hand before launch"
+  prompts:
+    - "What were you testing, and how did you go about it?"
+    - "What is the worst thing you found?"
+    - "What happened to the things you reported?"
+  tags: [manual-testing, quality-assurance, user-acceptance-testing]
+  spark: 2
+  names: []
+  any:
+    - '(?:\byears?\s+(?:of|in)|\bin|\bor|\bbackground\s+in|\bexperience\s+in)\s+(?-i:QA\b)|\b(?:curious|careful|natural|software|patient)\s+testers?\b'
+    - '\b(?:manual|exploratory|functional|acceptance|usability|software|user[\s-]acceptance|smoke|beta)[\s-]+test(?:s|ing|er)?\b'
+    - '(?-i:\bUAT\b)'
+    - '(?-i:\bQA\b)\s+(?:test\w*|experience|process(?:es)?|background|engineer\w*|analyst)\b|\bsoftware\s+(?:qa|quality)\b'
+    - '\btest\s+(?:cases|plans|scripts|scenarios)\b'
+    - '\btest(?:ing|ed)?\s+(?:\w+\W+){0,3}?(?:software|apps?|websites?|web\s+applications?|(?:new\s+)?features|releases)\b'
+  not:
+    - *unasked
+    - '\b(?:functional\s+(?:capacity|movement)|water|soil|blood)\b'
+    - '\b(?:gmp|gcp|glp|pharma\w*|manufactur\w*|laboratory|lab|food|wine|taste)\b'
+  hits:
+    - "Experience writing and running test cases"
+    - "Manual testing background preferred"
+    - "Help with user acceptance testing before go-live."
+    - "Test new features before they reach customers."
+  misses:
+    - "Take water samples and carry out field testing."
+    - "Your patience will be tested by busy periods."
+    - "Pass a manual driving test."
+
+- id: exp_wrote_bug_report
+  ask: "reported a bug so clearly that someone could fix it straight away"
+  short: "Wrote bug reports people could act on"
+  prompts:
+    - "What was broken, and how did you come across it?"
+    - "What did you include so they could see it too?"
+    - "How soon was it fixed?"
+  tags: [bug-reporting, issue-tracking, defect-management]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:writ(?:e|es|ing|ten)|creat(?:e|es|ing))\s+(?:\w+\W+){0,3}?bug\s+(?:tickets?|reports?|write-?ups?)\b'
+    - '\bbug\s+(?:reports?|reporting|tracking|triage)\b'
+    - '\b(?:report(?:ing|ed)?|document(?:ing|ed)?|log(?:ging)?|triag(?:e|ed|ing)|reproduc(?:e|ed|ing)|escalat(?:e|ed|ing)|fil(?:e|ed|ing))\s+(?:\w+\W+){0,3}?(?:bugs?|defects?|(?:technical|software|product)\s+(?:issues?|problems?))\b'
+    - '\b(?:defect|issue)[\s-]+(?:tracking|triage|management|logging)\b'
+  not: [*unasked]
+  hits:
+    - "Write clear bug reports for the engineering team."
+    - "You can reproduce and document defects reliably."
+    - "Escalate technical issues with the right detail attached."
+    - "Experience with issue tracking software"
+  misses:
+    - "Report issues with your pay to human resources."
+    - "Inspect garments for fabric defects."
+    - "Document customer visits in a shared log."
+
+- id: exp_ci_cd
+  ask: "set code up to test or release itself after every change"
+  short: "Set up automatic testing and releases"
+  prompts:
+    - "What happened automatically when someone changed the code?"
+    - "Which tool did you use?"
+    - "What did releases look like before?"
+  tags: [ci-cd, devops, continuous-integration]
+  spark: 1
+  names: []
+  any:
+    - '\b(?:in|with|of|and|or|,)\s+(?-i:DevOps|SRE)\b'
+    - '\bci\s?(?:/|&|and)\s?cd\b|(?-i:\bCI\b)\s+(?:pipelines?|systems?|tools?|workflows?)\b'
+    - '\bcontinuous\s+(?:integration|deployment|delivery)\b(?!\s+of\b)'
+    - '\b(?:github\s+actions|gitlab\s+ci|jenkins|circle\s?ci|argo\s?cd)\b'
+    - '\b(?:deployment|release|build)\s+(?:automation|pipelines?)\b'
+    - '\bdevops\s+(?:practices|tools|tooling|experience|principles|culture)\b'
+  not: [*unasked]
+  hits:
+    - "Experience with CI/CD"
+    - "Knowledge of continuous integration and testing practices"
+    - "You've set up GitHub Actions or Jenkins before."
+    - "Familiarity with DevOps practices"
+  misses:
+    - "A mindset of continuous improvement"
+    - "Ensure continuous delivery of milk to local shops."
+    - "Build a pipeline of future candidates."
+
+- id: exp_javascript
+  ask: "written JavaScript or TypeScript that ran on a page people used"
+  short: "Wrote JavaScript for a page people used"
+  prompts:
+    - "What did your code make the page do?"
+    - "Who used it?"
+    - "What was the trickiest part to get right?"
+  tags: [javascript, typescript, front-end]
+  spark: 1
+  names: [JavaScript, TypeScript]
+  any:
+    - '\b(?:javascript|typescript|ecmascript)\b'
+    - '\bnode(?:\.?\s?js)\b'
+    - '(?-i:\bJS\b|\bTS\b)'
+  not: [*unasked]
+  hits:
+    - "Fluent in TypeScript"
+    - "Good grasp of modern JavaScript"
+    - "Production experience with Node.js"
+    - "You have written JS that runs in the browser."
+  misses:
+    - "No JavaScript knowledge needed; the editor is visual."
+    - "Write scripts for short plays and sketches."
+    - "Comfortable working with Java and Spring"
+
+- id: exp_react
+  ask: "built screens in React, Vue or Angular"
+  short: "Built screens in React or similar"
+  prompts:
+    - "What was the app, and which screens were yours?"
+    - "Who used it?"
+    - "What did you do to make it fast or easy to use?"
+  tags: [react, front-end, user-interface]
+  spark: 1
+  names: [React, Vue, Angular]
+  any:
+    - '(?-i:\bReact\b)(?!\s+(?:to|quickly|calmly|well)\b)|\breact(?:\.?js|\s+native)\b'
+    - '(?-i:\bVue\b|\bAngular\b|\bSvelte\b)|\bnext\.?js\b|\bvue\.?js\b'
+    - '\b(?:front[\s-]?end|frontend)\s+(?:\w+\s+)?(?:development|frameworks?|engineering|experience|technologies|skills|programming)\b'
+  not:
+    - *unasked
+    - '\b(?:python|django|flask|rails)\b'
+  hits:
+    - "Experience with React and modern CSS"
+    - "Strong frontend development skills"
+    - "Knowledge of Vue.js or Angular"
+    - "You have shipped a mobile app with React Native."
+  misses:
+    - "React calmly when plans change."
+    - "Able to react quickly to customer needs"
+    - "Greet guests at the front end of the store."
+
+- id: exp_compiled_language
+  ask: "written a working program in C, C++, Java, C#, Go or Rust"
+  short: "Wrote programs in Java, C# or similar"
+  prompts:
+    - "Which language, and what did the program do?"
+    - "Was it for a class, a job or yourself?"
+    - "What was the hardest part?"
+  tags: [java, c-sharp, programming]
+  spark: 2
+  names: [C, Java, C#, C++, Go, Rust]
+  any:
+    - '(?-i:\bJava\b|\bKotlin\b|\bScala\b|\bGolang\b)|\.net\b(?!\w)'
+    - '(?<![\w])c(?:\#|\+\+)'
+    - '(?-i:\b(?:Go|Rust|Swift)\b)\s*(?:,|/|\bor\b|\band\b)\s*(?-i:Java|Rust|Go|Python|C\b|C\+\+|Ruby|TypeScript|Kotlin|Swift|Node|Scala|similar)'
+    - '(?-i:\b(?:Java|Python|Ruby|TypeScript|JavaScript|Kotlin|Rust|Scala|C\+\+|C#|C))\s*(?:,\s*(?:or|and)?|/|\bor\b|\band\b)\s*(?-i:(?:Go|Rust|Swift)\b)'
+    - '(?-i:\b(?:with|in|of|using|know)\s+(?:Go|Rust|Swift)\b)(?!\W*(?:to|To)\b)'
+    - '\bobject[\s-]oriented\s+(?:programming|design|languages?)\b|(?-i:\bC/C\+\+|\bC\s+programming\b|\bin\s+C\b(?!\S))'
+  not: [*unasked]
+  hits:
+    - "Proficiency in Java or Kotlin"
+    - "Experience with C++ in a performance-critical setting"
+    - "Understands object-oriented programming"
+    - "Strong skills in Python, Go, or a similar language"
+  misses:
+    - "Go above and beyond for every customer."
+    - "Serve java and pastries to morning commuters."
+    - "Prepare metal surfaces and remove rust."
+
+- id: exp_shipped_app
+  ask: "finished an app or side project and had real people use it"
+  short: "Shipped an app that real people used"
+  prompts:
+    - "What does it do, and why did you make it?"
+    - "Who used it, and how many of them?"
+    - "What did you change after they tried it?"
+  tags: [software-development, product-launch, full-stack]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:ship(?:ped|ping)?|launch(?:ed|ing)?|releas(?:ed|ing)|deploy(?:ed|ing)?|deliver(?:ed|ing)?)\s+(?:\w+\W+){0,5}?(?:software|apps?|applications?|production\s+(?:code|systems?)|features|code|(?:digital|web|mobile|technical|software)\s+products?)\b(?!\s+(?:training|users?|vendors?|sales|licen\w+|companies|partners?)\b)|\btrack\s+record\s+of\s+(?:shipping|launching)\b'
+    - '\bbuil[dt]\s+(?:\w+\W+){0,3}?(?:person|people|users?|customers?|someone)\s+(?:actually\s+|really\s+)?us(?:e|es|ed)\b|\bshipped\s+something\b'
+    - '\b(?:build|building|built|develop|developing|developed)\s+(?:\w+\W+){0,4}?(?:software|apps?|(?:web|mobile|software|production|distributed|scalable)\s+(?:applications?|systems?))\b(?!\s+(?:training|users?|vendors?|sales|licen\w+|companies|partners?)\b)'
+    - '\b(?:side|personal|open[\s-]source|hobby|academic)\s+(?:\w+\s+)?projects?\b'
+  not:
+    - *unasked
+    - '\b(?:shipping|deliver\w*)\s+(?:\w+\W+){0,3}?(?:parcels?|packages?|goods)\b'
+    - '\bjob\s+applications?\b'
+  hits:
+    - "You have shipped software that people use."
+    - "Experience developing web applications"
+    - "Side projects you're proud of count too."
+    - "You have built something that people actually use"
+  misses:
+    - "Ship customer orders before the daily cut-off."
+    - "Take turns leading projects on the shop floor."
+    - "Deliver great service to each guest."
+
+- id: exp_vague_request_to_tool
+  ask: "turned someone's vague request into something that worked for them"
+  short: "Turned a vague request into something working"
+  prompts:
+    - "What did they ask for, in their words?"
+    - "What did you find out they really needed?"
+    - "What did you make, and did they use it?"
+  tags: [requirements-gathering, business-analysis, solution-design]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:come|comes|came|coming)\s+(?:out|back|away)\s+with\s+(?:a|the)\s+(?:\w+\s+)?(?:specs?|specification|requirements|plan)\b'
+    - '\b(?:gather(?:ing|ed)?|elicit(?:ing|ed)?|captur(?:e|ed|ing)|collect(?:ing|ed)?|defin(?:e|ed|ing)|translat(?:e|ed|ing)|document(?:ing|ed)?|scop(?:e|ed|ing)|turn(?:ing|ed)?|understand(?:ing|ed)?)\s+(?:\w+\W+){0,4}?(?:business|user|customer|client|technical|functional|product|system|project)\s+(?:\w+\W+){0,3}?(?:requirements|needs|problems|requests)\s*(?:\W+\w+){0,2}?\W*(?:into|to)\b'
+    - '\b(?:requirements|feedback)\s+into\s+(?:\w+\W+){0,3}?(?:requirements|user\s+stories|specs|specifications|solutions|features|designs?|software)\b'
+    - '\brequirements?[\s-]+(?:gathering|elicitation|analysis|definition)\b'
+    - '\b(?:gather(?:ing|ed)?|elicit(?:ing|ed)?|captur(?:e|ed|ing))\s+(?:\w+\W+){0,3}?requirements\b'
+    - '\b(?:ambiguous|vague|loosely\s+defined|ill-defined|open-ended|undefined|unclear)\s+(?:\w+\W+){0,3}?(?:problems?|requirements|requests?|questions)\b'
+  not: [*unasked]
+  hits:
+    - "Experience gathering requirements from users"
+    - "Translate business needs into technical solutions."
+    - "You are comfortable taking on ambiguous problems."
+    - "Skilled in requirements analysis and documentation"
+  misses:
+    - "Meet all physical requirements of the job."
+    - "Understand customer needs and suggest products."
+    - "Collect payments and document each transaction."
+
+- id: exp_setup_guide
+  ask: "written down how a system works so others could run it without you"
+  short: "Wrote down how a system works"
+  prompts:
+    - "What were the instructions for?"
+    - "Who followed them, and did they get stuck?"
+    - "What questions stopped coming once it was written down?"
+  tags: [technical-writing, technical-documentation, knowledge-base]
+  spark: 2
+  names: []
+  any:
+    - '\btechnical\s+(?:documentation|documents|writing|guides?|specifications?|specs?|manuals?)\b'
+    - '\b(?:system|software|code|api|product|user|it)\s+(?:documentation|manuals?|guides)\b'
+    - '\b(?:write|writing|create|creating|maintain|maintaining)\s+(?:\w+\W+){0,4}?(?:run\s?books?|readmes?)\b'
+  not:
+    - *unasked
+    - '\b(?:read(?:ing|ed)?|follow(?:ing|ed)?|interpret(?:ing|ed)?)\s+(?:\w+\W+){0,4}?(?:documentation|documents|manuals?|guides?|specifications?|specs?)\b'
+  hits:
+    - "Strong technical writing skills"
+    - "Write and maintain API documentation for outside developers."
+    - "You leave good system documentation behind you."
+    - "Experience maintaining runbooks for on-call staff"
+  misses:
+    - "Ability to read technical manuals and follow diagrams"
+    - "Guide visitors through the museum's collection."
+    - "Check identity documents at the front desk."
+
+# --- cloud, servers and networks --------------------------------------------------------------
+
+- id: exp_cloud_service
+  ask: "put something online using AWS, Azure or Google Cloud"
+  short: "Ran something on AWS, Azure or Google"
+  prompts:
+    - "What did you run there, and which services did it use?"
+    - "Who depended on it?"
+    - "What did it cost, or what did you do to keep it cheap?"
+  tags: [cloud, aws, azure]
+  spark: 1
+  names: [AWS, Azure, Google Cloud]
+  any:
+    - '\b(?:aws|azure|gcp)\b'
+    - '\b(?:google\s+cloud|amazon\s+web\s+services)\b'
+    - '\bcloud[\s-]+(?:\w+\s+)?(?:platforms?|computing|infrastructure|providers?|services?|environments?|technolog(?:y|ies)|native|architecture|experience)\b'
+    - '\b(?:in|on|to)\s+the\s+(?:public\s+)?cloud\b'
+  not:
+    - *unasked
+    - '\bsales\s+cloud\b|\bservice\s+cloud\b|\bcloud\s+kitchens?\b|\bazure\s+(?:ad|active\s+directory)\b'
+    - '\b(?:ich|fda|gmp|clinical)\b|\bcloud\s+practitioner\b'
+  hits:
+    - "Experience with AWS or another major provider"
+    - "Familiarity with cloud platforms"
+    - "You've run workloads in the cloud."
+    - "Knowledge of Google Cloud, including storage and compute"
+  misses:
+    - "Experience with Salesforce Service Cloud"
+    - "Prepare orders in a busy cloud kitchen."
+    - "Our cloud software helps hotels manage bookings."
+
+- id: exp_docker
+  ask: "packaged an app in Docker so it ran the same everywhere"
+  short: "Packaged an app in Docker"
+  prompts:
+    - "What did you package, and why?"
+    - "Where did it run?"
+    - "What problem did it get rid of?"
+  tags: [docker, containers, devops]
+  spark: 1
+  names: [Docker]
+  any:
+    - '\bdocker\w*\b'
+    - '\bcontaineri[sz](?:ed|ation|ing|e)\b'
+    - '\bcontainers?\s+(?:technolog(?:y|ies)|orchestration|images?|runtimes?)\b'
+    - '\bcontainers\b(?=\W+(?:\w+\W+){0,3}(?:kubernetes|k8s|microservices))'
+  not:
+    - *unasked
+    - '\bcontaineri[sz]ed\s+(?:cargo|freight|goods)\b|\bdockers?\s+(?:at|union)\b|\bdockworkers?\b'
+  hits:
+    - "Working knowledge of Docker"
+    - "Experience with containerization"
+    - "You understand containers and Kubernetes."
+    - "Exposure to container orchestration is a bonus"
+  misses:
+    - "Load and unload shipping containers."
+    - "Handle containerized cargo at the port."
+    - "Label food containers with the date."
+
+- id: exp_kubernetes_terraform
+  ask: "managed servers through Kubernetes or Terraform files instead of by hand"
+  short: "Managed servers with Kubernetes or Terraform"
+  prompts:
+    - "What was running on it, and how big was it?"
+    - "Which part did you set up or change yourself?"
+    - "What went wrong once, and what did you do?"
+  tags: [kubernetes, terraform, infrastructure-as-code]
+  spark: 1
+  names: [Kubernetes, Terraform]
+  any:
+    - '\b(?:kubernetes|k8s|terraform|pulumi|cloudformation|ansible)\b'
+    - '\binfrastructure[\s-]+as[\s-]+code\b'
+    - '(?-i:\bIaC\b|\bHelm\b)'
+    - '\bconfiguration\s+management\s+(?:tools?|systems?)\b'
+  not: [*unasked]
+  hits:
+    - "Experience running Kubernetes in production"
+    - "Terraform or a similar tool"
+    - "A firm believer in infrastructure as code"
+    - "Familiar with configuration management tools"
+  misses:
+    - "Take the helm of a growing regional team."
+    - "Inspect roads, bridges and other infrastructure."
+    - "Know the fire code and building infrastructure."
+
+- id: exp_linux
+  ask: "set up or fixed a computer by typing Linux commands"
+  short: "Ran a Linux machine by command line"
+  prompts:
+    - "What was the machine for?"
+    - "What did you set up or fix on it?"
+    - "Where did you learn it?"
+  tags: [linux, command-line, system-administration]
+  spark: 2
+  names: [Linux]
+  any:
+    - '\b(?:linux|unix|ubuntu|debian|red\s?hat|centos|rhel)\b'
+    - '\bcommand[\s-]+line\b'
+  not: [*unasked]
+  hits:
+    - "Comfortable on the command line"
+    - "Experience administering Linux servers"
+    - "Able to move around a Linux box from the terminal"
+    - "Working knowledge of Unix-like operating systems"
+  misses:
+    - "Keep the line moving during lunch service."
+    - "Handle office administration and post."
+    - "Take command of the production line."
+
+- id: exp_sysadmin
+  ask: "looked after the computers or servers a whole office depended on"
+  short: "Looked after an office's computers or servers"
+  prompts:
+    - "How many machines or people was it?"
+    - "What did you do each week to keep them healthy?"
+    - "What was the closest call?"
+  tags: [system-administration, it-operations, windows-server]
+  spark: 2
+  names: [Windows Server]
+  any:
+    - '\b(?:systems?|server|network|it)\s+administrat(?:ion|or)\b|\bsys\s?admin\b'
+    - '\bwindows\s+(?:servers?|administration)\b|\bpatch\s+management\b|\b(?:manag|maintain|administer|support)\w*\s+(?:\w+\W+){0,3}?servers\b'
+    - '(?-i:\b(?:MSP|NOC|RMM|NinjaOne|Datto|N-able|ConnectWise|Kaseya)\b)|\bmanaged\s+(?:it\s+)?services?\b(?=\W|$)|\bcomputer\s+operations\b|(?-i:\bIT)\s+operations\b|\bmulti-site\s+it\b'
+    - '\bdata\s+cent(?:er|re)\s+(?:experience|operations|work|technician)\b'
+  not:
+    - *unasked
+    - '\bmonitoring\s+tools\b|\bsupport\w*\s+(?:\w+\W+){0,3}?servers\s+(?:and\s+)?(?:bartenders?|hosts?|cooks|during)\b|\b(?:food|restaurant|dining)\b'
+  hits:
+    - "Background in system administration"
+    - "Experience at an MSP"
+    - "Windows Server fundamentals"
+    - "Maintain servers and backups for three offices."
+  misses:
+    - "Support servers and bartenders on busy nights."
+    - "Business administration background"
+    - "It operations are open on weekends at the park."
+
+- id: exp_restored_backup
+  ask: "gotten lost files back when someone thought they were gone"
+  short: "Got lost files back"
+  prompts:
+    - "What was lost, and how much did it matter?"
+    - "Where did you get it back from?"
+    - "What did you set up so it wouldn't happen again?"
+  tags: [backup-recovery, data-recovery, it-operations]
+  spark: 3
+  names: []
+  any:
+    - '\bbackups?\s*(?:,|and|&|/|or)\s*(?:\w+\s+)?(?:recover\w*|restor\w*|disaster)\b|\brestor\w+\s+(?:\w+\W+){0,3}?backups?\b'
+    - '\b(?:disaster|data)\s+recovery\b|\bbackup\s+(?:systems?|software|solutions?|procedures|tools?)\b'
+  not:
+    - *unasked
+    - '\b(?:hurricanes?|floods?|relief|housing|emergency\s+management)\b'
+  hits:
+    - "Knowledge of backup and recovery"
+    - "Experience with disaster recovery planning"
+    - "Has restored data from a backup under pressure"
+    - "Familiar with backup software"
+  misses:
+    - "Backup driver for the weekend route"
+    - "Disaster relief and recovery after hurricanes"
+    - "Restore old furniture for resale."
+
+- id: exp_network
+  ask: "set up Wi-Fi or a network, or fixed one that kept dropping"
+  short: "Set up or fixed a network"
+  prompts:
+    - "Where was it, and how many people or devices used it?"
+    - "What was wrong, and how did you find it?"
+    - "What gear or settings did you change?"
+  tags: [networking, wifi, network-troubleshooting]
+  spark: 2
+  names: []
+  any:
+    - '\brouters?\b|\b(?:switching|routing)\s*(?:,|and|&)\s*(?:switching|routing)\b|\b(?:wireless|wlan|lan|wan)\s+(?:\w+\s+)?(?:networks?|fundamentals|issues|troubleshooting|access\s+points|surveys?|coverage)\b|\b(?:slow|weak|flaky)\s+wireless\b|\b(?:years?|yrs?|experience|background)\s+(?:in|of|with)\s+networking\b'
+    - '\b(?:tcp\s?/\s?ip|dns|dhcp|vpns?|vlans?|lan\s?/\s?wan|firewalls?|wi-?fi)\b'
+    - '\b(?:computer|basic|it|ip|network)\s+network(?:s|ing)\b(?!\s+(?:events?|opportunit))'
+    - '\bnetwork(?:ing|ed)?\s+(?:troubleshooting|protocols?|fundamentals|concepts?|configuration|administration|infrastructure|hardware|equipment|devices|issues|connectivity|engineering|security|support|technolog(?:y|ies))\b'
+    - '\b(?:routers|switches)\s*(?:,|and|or|&|/)\s*(?:routers|switches|firewalls|access\s+points)\b'
+  not:
+    - *unasked
+    - '\b(?:free|reliable|fast|high-speed|stable)\s+(?:\w+\s+)?(?:wi-?fi|internet)\b'
+    - '\bdns\s+records?\b|\bnetworking\s+(?:events?|opportunit\w+)\b|\b(?:cnc|wood)\s+routers?\b'
+  hits:
+    - "Understanding of TCP/IP, DNS and DHCP"
+    - "Basic networking knowledge"
+    - "Able to troubleshoot network connectivity problems"
+    - "Hands-on work with routers and switches"
+  misses:
+    - "Build a strong network of local contacts."
+    - "You must have reliable Wi-Fi at home."
+    - "Attend networking events twice a month."
+
+- id: exp_ran_cable
+  ask: "run cable through a wall, ceiling or office and made it tidy"
+  short: "Ran and tidied cable"
+  prompts:
+    - "Where was it, and what was the cable for?"
+    - "How much did you run, and what was in the way?"
+    - "How did you test and label it?"
+  tags: [cabling, low-voltage, installation]
+  spark: 2
+  names: []
+  any:
+    - '\bcabling\b|\bcables?\s+(?:runs?|pulling|installation|management|termination|testing)\b|\bcat\s?-?[56][ae]?\b'
+    - '\b(?:run|running|pull|pulling|terminat\w+|install\w*|label\w*|handy\s+with|crimp\w*|test\w*)\s+(?:\w+\W+){0,5}?(?:cables?|wir(?:e|ing))\b|\blow[\s-]voltage\b|\bfiber\s+(?:optics?|splicing)\b'
+  not:
+    - *unasked
+    - '\bcable\s+(?:tv|news|sales|machine)\b|\b(?:run|running)\s+(?:a\s+)?cable\s+(?:company|network)\b'
+  hits:
+    - "Experience running network cable"
+    - "Low-voltage wiring background"
+    - "Knowledge of structured cabling"
+    - "Can terminate and test Cat6"
+  misses:
+    - "Sell cable TV packages door to door."
+    - "Wire transfers and deposits"
+    - "Run errands across town."
+
+- id: exp_monitoring_alerts
+  ask: "set something up to warn you the moment a system broke"
+  short: "Set up alerts for system failures"
+  prompts:
+    - "What were you watching, and what set off the alarm?"
+    - "What did it catch?"
+    - "How did you find out about problems before?"
+  tags: [monitoring, alerting, observability]
+  spark: 2
+  names: []
+  any:
+    - '\bmonitoring\s+(?:tools?|software|platforms?|systems)\b|\balert\s+(?:thresholds?|fatigue|tuning|rules?)\b|\b(?:tun(?:e|es|ed|ing)|configur(?:e|es|ed|ing)|respond(?:s|ing)?\s+to)\s+(?:\w+\s+){0,2}?alerts?\b|\balert\s+is\s+worth\b'
+    - '\bobservability\b'
+    - '\bmonitoring\s*(?:,|and|&|/|or)\s*(?:\w+\W+){0,2}?(?:alert(?:s|ing)|logging)\b'
+    - '\b(?:alerting|logging)\s*(?:,|and|&|/|or)\s*(?:\w+\W+){0,2}?monitoring\b'
+    - '\b(?:system|systems|server|network|remote|application|infrastructure|performance|uptime)\s+monitoring\b'
+    - '(?-i:\b(?:Datadog|Grafana|Prometheus|Splunk|Sentry|New\s+Relic|PagerDuty|CloudWatch)\b)'
+  not:
+    - *unasked
+    - '\b(?:patients?|heart|glucose|employee|staff)\b'
+    - '\b(?:EC2|S3)\b|\b(?:alarm\s+panel|guards?|premises|cameras?|emergency|weather)\b'
+  hits:
+    - "Experience with monitoring and alerting"
+    - "Familiarity with Datadog or Grafana"
+    - "You care about observability, not only uptime."
+    - "Knowledge of application monitoring tools"
+  misses:
+    - "Monitor patients and alert the nurse to changes."
+    - "Stay alert while monitoring the entrance."
+    - "Monitor stock levels and reorder supplies."
+
+# --- helping people with technology ---------------------------------------------------------------
+
+- id: exp_root_cause
+  ask: "kept digging until you found out why a problem kept coming back"
+  short: "Found why a problem kept coming back"
+  prompts:
+    - "What kept going wrong?"
+    - "What did everyone think it was, and what was it really?"
+    - "How do you know it stayed fixed?"
+  tags: [root-cause-analysis, troubleshooting, problem-solving]
+  spark: 3
+  names: []
+  any:
+    - '\bintermittent\s+(?:\w+\s+)?(?:faults?|problems?|issues?|failures?|bugs?)\b|\bone[\s-]change[\s-]at[\s-]a[\s-]time\b|\bsame\s+(?:error|problem|issue|mistake)\s+(?:shows?\s+up|comes?\s+(?:up|back)|happens|keeps?)\b'
+    - '\bCAPAs?\b|\bcorrective\W+(?:and\W+preventi\w+\W+)actions?\b|\bfailure\W+analysis\b'
+    - '\broot[\s-]+causes?\b'
+    - '\b(?:troubleshoot(?:ing|ed)?|troubleshooter)\b'
+    - '\bdiagnos(?:e|ing|tic)\s+(?:and\s+\w+\s+)?(?:\w+\W+){0,3}?(?:problems?|issues?|faults?|failures?|skills)\b'
+    - '\b(?:get(?:ting)?\s+to\s+the\s+bottom\s+of|dig(?:ging)?\s+(?:deep\s+)?into)\s+(?:\w+\W+){0,3}?(?:problems?|issues?)\b'
+  not:
+    - *unasked
+    - '\b(?:patients?|medical|clinical)\b'
+  hits:
+    - "Strong troubleshooting skills"
+    - "Experience with root cause analysis"
+    - "You enjoy getting to the bottom of hard problems."
+    - "Able to diagnose mechanical or electrical faults"
+  misses:
+    - "Support a good cause close to your roots."
+    - "Assist doctors who diagnose medical problems."
+    - "Prevent trouble by greeting guests at the door."
+
+- id: exp_unofficial_it_person
+  ask: "been the person others came to with their computer problems"
+  short: "Sorted out other people's computer problems"
+  prompts:
+    - "Who came to you, and what for?"
+    - "What is one problem you sorted out, and how?"
+    - "How often did it happen, and how many people relied on you?"
+  tags: [help-desk, technical-support, it-support]
+  spark: 3
+  names: []
+  any:
+    - '\bsupport(?:s|ing)?\s+(?:\w+\s+){0,2}?(?:(?-i:Windows|Mac|macOS)|end\s+users|remote\s+users)\b|(?-i:\b(?:macOS|Mac)\s+(?:OS\s+)?and\s+Windows\b|\bWindows\s+and\s+(?:macOS|Mac)\b)'
+    - '\b(?:support(?:s|ing)?|fix(?:es|ing)?)\s+(?:\w+\s+)?computers\b'
+    - '\b(?:technical|tech|it|desktop|end[\s-]user|application|software|product)[\s-]+support\b'
+    - '\b(?:help|service)[\s-]?desk\b'
+    - '\b(?:troubleshoot(?:ing|ed)?|resolv(?:e|ed|ing)|solv(?:e|ed|ing)|fix(?:ing|ed)?)\s+(?:\w+\W+){0,3}?(?:technical|computer|user|customer|it|software)\s+(?:\w+\s+)?(?:issues?|problems?)\b'
+    - '\b(?:help(?:ing|ed)?|assist(?:ing|ed)?|support(?:ing|ed)?)\s+(?:\w+\W+){0,3}?(?:users|customers|clients|staff|people)\s+with\s+(?:\w+\W+){0,3}?(?:technical|technology|software|computer|it)\b'
+  not:
+    - *unasked
+    - '\b(?:from|contact|by)\s+(?:our\s+)?(?:it|tech(?:nical)?)\s+support\b|\bsupport\s+it\b|\bit\s+supports?\s+(?:the|our|you|a)\b'
+    - '\b(?:hotel|guests?|retail\s+service\s+desk|dealership)\b'
+    - '\b(?:help|service)[\s-]?desk\s+(?:systems?|software|tools?|platforms?)\b|\bmacros?\b|\bsupport\s+tickets\b'
+  hits:
+    - "Previous technical support experience"
+    - "One year on an IT help desk or similar"
+    - "Troubleshoot customer problems over phone and chat."
+    - "You like helping people with technology and never talk down."
+  misses:
+    - "You believe in the mission and want to support it."
+    - "You will get a laptop and help from our IT support team."
+    - "Support customers with choosing the right size."
+
+- id: exp_fixed_hardware
+  ask: "fixed a computer, printer or till that other people needed working"
+  short: "Fixed computers or printers others needed"
+  prompts:
+    - "What was broken, and who was stuck without it?"
+    - "What did you try, and what worked?"
+    - "Were you the one people came to?"
+  tags: [hardware-troubleshooting, computer-repair, printers]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:fix\w*|troubleshoot\w*|repair\w*|set(?:ting)?\s+up)\s+(?:\w+\W+){0,3}?projectors?\b|\blabel\s+printers?\b'
+    - '\b(?:computer|pc|laptop|desktop|it|server|printer|electronic|device)\s+(?:and\s+\w+\s+)?(?:hardware|repairs?|components|peripherals|maintenance)\b'
+    - '\b(?:troubleshoot(?:ing|ed)?|repair(?:ing|ed)?|fix(?:ing|ed)?|maintain(?:ing|ed)?|install(?:ing|ed)?|diagnos(?:e|ed|ing))\s+(?:\w+\W+){0,5}?(?:hardware|printers?|laptops?|desktops?|computers?|pcs|pos\s+systems?|workstations?|peripherals)\b'
+    - '\bhardware\s*(?:,|and|/|&)\s*(?:\w+\s+)?software\b|\bsoftware\s*(?:,|and|/|&)\s*(?:\w+\s+)?hardware\b'
+  not:
+    - *unasked
+    - '\bhardware\s+(?:store|shop|department|retail)\b'
+  hits:
+    - "Ability to troubleshoot hardware and printers"
+    - "Knowledge of PC hardware"
+    - "Install and maintain laptops for field staff."
+    - "Comfortable with both software and hardware problems"
+  misses:
+    - "Experience working in a hardware store"
+    - "Fix schedules and maintain good client relations."
+    - "Sit at a computer for long periods."
+
+- id: exp_new_starter_setup
+  ask: "set up a computer, phone or logins for someone new"
+  short: "Set up computers and logins for people"
+  prompts:
+    - "Who did you set up, and how many people in all?"
+    - "What did each person need before they could start?"
+    - "What did you do to make it quicker?"
+  tags: [user-provisioning, device-setup, active-directory]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:reset(?:s|ting)?|unlock(?:s|ing)?)\s+(?:\w+\s+){0,2}?(?:passwords?|accounts?)\b|\bmobile\s+device\s+management\b|(?-i:\bMDM\b)'
+    - '\bgroup\s+policy\b|\bexchange\s+online\b|\b(?:pc|computer|laptop|workstation|desktop)\s+(?:setup|set-up|deployments?|imaging|installs?)\b|\bwindows\s+(?:installs?|installations?|1[01])\b|\bpassword\s+resets?\b|\buser\s+(?:account\s+)?management\b'
+    - '\bactive\s+directory\b|\bazure\s+ad\b|\bentra\b|(?-i:\bIntune\b|\bJamf\b|\bOkta\b)'
+    - '\b(?:user|account|device)\s+(?:account\s+)?(?:provisioning|setup|set-up|administration|enrol\w+)\b'
+    - '\b(?:set(?:ting)?\s+up|configur(?:e|ed|ing)|imag(?:e|ed|ing)|deploy(?:ing|ed)?|provision(?:ing|ed)?)\s+(?:\w+\W+){0,4}?(?:computers?|laptops?|workstations?|devices|equipment\s+for\s+new|user\s+accounts|phones)\b'
+    - '\b(?:microsoft|office|google)\s+(?:365|workspace)\s+(?:admin\w*|tenant)\b'
+  not:
+    - *unasked
+    - '\b(?:medical|medication)\s+devices?\b|\bkey\s+account\b'
+  hits:
+    - "Experience with Active Directory"
+    - "Set up laptops and phones for new starters."
+    - "Knowledge of Okta, Intune or Jamf"
+    - "Handles user provisioning and password resets"
+  misses:
+    - "Set up tables and chairs before each event."
+    - "Active listener with a sense of direction"
+    - "Experience in key account management"
+
+- id: exp_ticket_queue
+  ask: "answered or sorted requests in a ticket system like Zendesk"
+  short: "Handled requests in a ticket system"
+  prompts:
+    - "What were most of the tickets about?"
+    - "How many did you close in a day or a week?"
+    - "How did you decide which one came first?"
+  tags: [ticketing-systems, zendesk, support-tickets]
+  spark: 2
+  names: [Zendesk, ServiceNow, Freshdesk, Gorgias, Kustomer]
+  any:
+    - '\b(?:zendesk|servicenow|freshdesk|gorgias|kustomer|intercom|help\s?scout|jira\s+service)\b'
+    - '\bticketing\b|\bticket(?:ed)?[\s-]+(?:systems?|tools?|software|queues?|platforms?|management|volumes?)\b'
+    - '\b(?:support|service|help\s?desk|customer|it)\s+tickets\b'
+    - '\b(?:manag(?:e|ed|ing)|resolv(?:e|ed|ing)|triag(?:e|ed|ing)|clos(?:e|ed|ing)|handl(?:e|ed|ing)|prioriti[sz](?:e|ed|ing))\s+(?:\w+\W+){0,4}?tickets\b'
+  not:
+    - *unasked
+    - '\b(?:event|train|parking|theatre|theater|concert|lottery|raffle|airline|season|box\s+office)\b'
+    - '\badmin\w*\W+(?:\w+\W+){0,3}?(?:zendesk|freshdesk|gorgias|kustomer|servicenow)\b|\b(?:zendesk|freshdesk|servicenow)\s+admin\w*\b'
+  hits:
+    - "Experience with Zendesk or a similar tool"
+    - "Comfortable managing a busy ticket queue"
+    - "You resolve support tickets with care."
+    - "Knowledge of ticketing systems is a plus"
+  misses:
+    - "Sell tickets at the box office."
+    - "Check train tickets and help passengers."
+    - "Close high-ticket deals with new clients."
+
+- id: exp_helpdesk_rules
+  ask: "set up tags, rules or saved replies so messages sorted themselves"
+  short: "Set up rules and saved replies"
+  prompts:
+    - "What kept coming in, and where did it need to go?"
+    - "What did you set up: tags, rules, canned answers?"
+    - "How much typing or sorting did it save?"
+  tags: [helpdesk-administration, automation, support-operations]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:admin\w*|configur\w+|customi[sz]\w+|set(?:ting)?\s+up|build\w*|built)(?:[\s-]+\w+){0,5}?\s+(?:zendesk|freshdesk|gorgias|kustomer|intercom|servicenow|help\s?desk\s+(?:systems?|software|tools?))\b'
+    - '\b(?:zendesk|freshdesk|gorgias|kustomer|intercom|servicenow)\s+(?:admin\w*|configuration|workflows?|automations?|macros?|triggers)\b'
+    - '\bmacros?\b(?=(?:\W+\w+){0,8}?\W+(?:help\s?desk|tickets?|support|zendesk|agents?|tags|routing)\b)|\b(?:agents?.?|zendesk|help\s?desk|tickets?)\b(?:\W+\w+){1,8}?\W+macros?\b'
+    - '\b(?:canned|saved)\s+(?:responses|replies)\b|\b(?:routing|triage|inbox|email)\s+rules\b'
+  not:
+    - *unasked
+    - '\b(?:excel|nutrition|calories)\b'
+  hits:
+    - "Zendesk administration experience"
+    - "Has written macros and triggers for a support team"
+    - "Experience configuring a help desk system"
+    - "Keeps saved replies up to date"
+  misses:
+    - "Experience with Zendesk"
+    - "Basic macros in Excel"
+    - "Follow the routing on the delivery sheet."
+
+- id: exp_jira_board
+  ask: "kept your work up to date on a Jira, Trello or Asana board"
+  short: "Tracked work in Jira, Trello or Asana"
+  prompts:
+    - "Which tool, and what was the work?"
+    - "How many people used the board?"
+    - "Did you set it up or tidy it for others?"
+  tags: [jira, trello, task-tracking]
+  spark: 2
+  names: [Jira, Trello, Asana]
+  any:
+    - '\b(?:jira|trello|asana|clickup|monday\.com|smartsheet|confluence|basecamp)\b'
+    - '(?-i:\bNotion\b)(?!\s+of\b)|(?:,|\bor|\band)\s+(?-i:Linear)\b(?!\s+(?:algebra|programming|regression|model))'
+    - '\b(?:project|task|work)[\s-]+(?:management|tracking)\s+(?:software|tools?|platforms?|systems?)\b'
+  not: [*unasked]
+  hits:
+    - "Familiarity with Jira and Confluence"
+    - "Has used project management software to stay on track"
+    - "Experience with Asana, Notion or similar"
+    - "You keep your tasks current in Trello without reminders."
+  misses:
+    - "Experience in project management within construction"
+    - "Report to the Monday morning management meeting."
+    - "Present to the board of directors each quarter."
+
+- id: exp_crm_records
+  ask: "logged calls and customer details in Salesforce, HubSpot or something like it"
+  short: "Kept customer records in a CRM"
+  prompts:
+    - "Which system, and what did you record in it?"
+    - "How many customers or calls a week?"
+    - "When did a note you left help you or someone else?"
+  tags: [crm, salesforce, hubspot]
+  spark: 2
+  names: [Salesforce, HubSpot]
+  any:
+    - '\bcrms?\b'
+    - '\b(?:salesforce|hubspot|pipedrive|zoho)\b'
+    - '\bcustomer\s+relationship\s+management\s+(?:systems?|software|tools?|platforms?|\(crm\))'
+    - '\b(?:customer|client|donor|member)\s+(?:databases?|records)\b'
+  not:
+    - *unasked
+    - '\bsales\s+force\b'
+    - '\badmin\w*\s+(?:\w+\s+){0,2}?(?:in|with|of|for)\s+(?:\w+\W+){0,3}?(?:salesforce|hubspot|crm)\b|\b(?:salesforce|hubspot)\s+admin\w*\b'
+  hits:
+    - "Experience with Salesforce preferred"
+    - "Keeps accurate notes in a CRM"
+    - "Proficiency in HubSpot or a comparable system"
+    - "Update client records after every call."
+  misses:
+    - "Build lasting relationships with customers and management."
+    - "Join a sales force of twenty people."
+    - "Achieved record customer satisfaction scores"
+
+- id: exp_crm_setup
+  ask: "changed how Salesforce or HubSpot worked for your team"
+  short: "Customized Salesforce or HubSpot for a team"
+  prompts:
+    - "What did you add or change: fields, reports, automatic emails?"
+    - "What was annoying people before?"
+    - "How many people used it afterwards?"
+  tags: [salesforce-admin, crm-administration, sales-operations]
+  spark: 2
+  names: [Salesforce, HubSpot]
+  any:
+    - '\badmin\w*\s+(?:\w+\s+){0,2}?(?:in|with|of|for)\s+(?:\w+\W+){0,3}?(?:salesforce|hubspot|crm|dynamics)\b'
+    - '\b(?:salesforce|hubspot|crm)\s+(?:\w+\s+)?(?:admin\w*|configuration|customi[sz]ation|implementations?|workflows?|automations?|development|developer|migrations?|reports|flows?)\b'
+    - '\b(?:configur(?:e|ed|ing)|customi[sz](?:e|ed|ing)|administer(?:ing|ed)?|build(?:ing)?|built|implement(?:ing|ed)?|optimi[sz](?:e|ed|ing)|own(?:ing|ed)?)\s+(?:\w+\W+){0,4}?(?:salesforce|hubspot|crm)\b'
+    - '(?-i:\bApex\b|\bSOQL\b)'
+  not: [*unasked]
+  hits:
+    - "Salesforce administration experience"
+    - "You have configured HubSpot or another CRM for a growing team."
+    - "Can build CRM workflows and reports without help"
+    - "Admin experience with Salesforce or similar"
+  misses:
+    - "Log every call in the CRM."
+    - "Build relationships with customers across the region."
+    - "Salesforce experience is preferred but not essential."
+
+# --- AI ------------------------------------------------------------------------------------------------
+
+- id: exp_ai_everyday
+  ask: "used ChatGPT, Claude or similar to get real work done"
+  short: "Used AI tools to get work done"
+  prompts:
+    - "What did you use it for?"
+    - "What did you have to correct or add yourself?"
+    - "How much quicker or better was the result?"
+  tags: [ai-tools, chatgpt, prompt-engineering]
+  spark: 2
+  names: [ChatGPT, Claude, Gemini]
+  any:
+    - '(?-i:\bChatGPT\b|\bClaude\b(?!\s+Code)|\bGemini\b)|\bchat\s?gpt\b'
+    - '(?-i:\bAI\b)[\s-]+(?:\w+\s+)?(?:tools?|assistants?|fluen\w+|literacy|literate|savvy|forward|first|native|curious|enabled\s+tools)\b'
+    - '\b(?:us(?:e|ed|ing)|leverag(?:e|ed|ing)|embrac(?:e|ed|ing)|adopt(?:ing|ed)?|experiment(?:ing|ed)?\s+with|comfortable\s+with|appl(?:y|ying)|curious\s+about|curiosity\s+about)\s+(?:\w+\W+){0,3}?(?:(?-i:AI)|artificial\s+intelligence|generative\s+ai|llms?)\b'
+    - '\bprompt(?:s)?[\s-]+(?:engineering|writing|design)\b|\bwrit(?:es?|ten|ing)\s+(?:\w+\s+)?prompts\b'
+  not:
+    - *unasked
+    - '\b(?:do\s+not|don.?t|without|not\s+permitted|prohibited|refrain)\b(?:\W+\w+){0,6}?\W+(?:ai|chatgpt)\b'
+    - '\bai\s+(?:coding|developer)\s+(?:tools?|assistants?|agents?)\b'
+    - '\bevaluat\w+\s+(?:\w+\W+){0,4}?ai\b|\bai\s+(?:generated|outputs?|products?|features?)\b'
+  hits:
+    - "Comfortable using AI tools in daily work"
+    - "Experience with ChatGPT or similar assistants"
+    - "You are curious about AI and try new things."
+    - "Some prompt engineering experience"
+  misses:
+    - "Please do not use AI to write your application."
+    - "Respond promptly to emails and calls."
+    - "Work alongside our AI research team in London."
+
+- id: exp_ai_coding_tool
+  ask: "built something with Cursor, Copilot or Claude Code helping you"
+  short: "Built with an AI coding assistant"
+  prompts:
+    - "What did you build, and with which tool?"
+    - "How did you check the code it wrote?"
+    - "Where did it get things wrong?"
+  tags: [ai-coding-tools, github-copilot, cursor]
+  spark: 2
+  names: [Cursor, Copilot, Claude Code]
+  any:
+    - '(?-i:\bCursor\b|\bWindsurf\b|\bCodex\b)|\bclaude\s+code\b|\b(?:github\s+)?copilot\b'
+    - '(?-i:\bAI\b)[\s-]+(?:\w+\s+)?(?:coding|programming|developer|development|assisted\s+(?:coding|development|engineering|programming))(?:\s+(?:tools?|assistants?|agents?|workflows?))?\b'
+    - '\b(?:coding|programming)\s+(?:agents?|assistants?)\b'
+    - '\bagentic\s+(?:coding|development|engineering)\b'
+  not: [*unasked]
+  hits:
+    - "Daily use of Cursor, Copilot or similar"
+    - "Experience with AI coding tools"
+    - "You know when to trust a coding agent and when not to."
+    - "Fluent in AI-assisted development"
+  misses:
+    - "Move the cursor and select items on a touch screen."
+    - "Act as co-pilot on short regional flights."
+    - "Assist with coding medical invoices."
+
+- id: exp_built_with_llm
+  ask: "made something that sends questions to an AI model and uses the answers"
+  short: "Built a tool powered by an AI model"
+  prompts:
+    - "What does it do, and for whom?"
+    - "How did you stop it making things up?"
+    - "How did you tell whether it was any good?"
+  tags: [llm-applications, ai-agents, generative-ai]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:llm|(?-i:AI))[\s-]+(?:\w+\s+)?features?\b|\bembeddings?\s*(?:,|and|&|or)\s*(?:retrieval|vector\w*|search)\b'
+    - '\b(?:build|building|built|develop|developing|deploy|deploying|ship|shipping|shipped|creat(?:e|ed|ing)|design|designing|integrat(?:e|ed|ing))\s+(?:\w+\W+){0,6}?(?:llms?|large\s+language\s+models?|(?-i:AI)[\s-]+(?:\w+\s+)?(?:agents?|applications?|apps|products?|features?|systems?|solutions?|workflows?)|agentic\s+\w+|generative\s+ai)\b'
+    - '\bllm[\s-]+(?:\w+\s+)?(?:applications?|apis?|powered|based|frameworks?|products?|systems?|agents?|integrations?)\b'
+    - '(?-i:\bRAG\b|\bMCP\b|\bLangChain\b|\bLlamaIndex\b)|\bretrieval[\s-]augmented\b|\bvector\s+(?:databases?|search|stores?)\b'
+    - '\b(?:experience|familiar(?:ity)?|work(?:ed|ing)?|hands-on)\s+with\s+(?:\w+\W+){0,3}?(?:llms?|large\s+language\s+models?|ai\s+agents?|openai|anthropic)\b'
+  not: [*unasked]
+  hits:
+    - "Experience building LLM applications"
+    - "Hands-on with RAG and vector search"
+    - "You've shipped an AI agent that people rely on."
+    - "Familiarity with large language models and their limits"
+  misses:
+    - "Work with AI researchers to plan office moves."
+    - "Wipe surfaces with a clean rag between guests."
+    - "Study for a master of laws (LLM) while you work."
+
+- id: exp_caught_ai_mistake
+  ask: "caught an AI tool confidently getting something wrong"
+  short: "Caught an AI tool's mistake"
+  prompts:
+    - "What did it say, and how did you know it was wrong?"
+    - "What would have happened if you'd used it?"
+    - "How do you check its answers now?"
+  tags: [ai-evaluation, model-evaluation, quality-review]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:evaluat(?:e|ing|ion)|review(?:ing|ed)?|assess(?:ing|ed)?|rat(?:e|ed|ing)|judg(?:e|ed|ing)|check(?:ing|ed)?|verify(?:ing|ed)?|fact-check(?:ing|ed)?|critiqu(?:e|ed|ing))\s+(?:\w+\W+){0,4}?(?:(?-i:AI)|llm|models?)(?:[\s-]generated)?\s+(?:\w+\s+)?(?:outputs?|responses?|content|answers?|results|performance|quality|behaviou?r)\b'
+    - '\b(?:llm|model|ai)\s+(?:evals?|evaluations?)\b'
+    - '\b(?:data|image|text)\s+(?:annotation|label(?:l)?ing)\b'
+    - '\b(?:limitations|limits|risks|hallucinations?)\s+(?:of|in|from)\s+(?:\w+\W+){0,3}?(?:(?-i:AI)|llms?|language\s+models?)\b|\bresponsible\s+(?-i:AI)\b'
+    - '\bevaluat(?:e|ed|ing)\s+(?:\w+\W+){0,4}?(?:llms?|language\s+models?|(?-i:AI)\s+(?:systems?|models?|agents?|tools?))\b'
+  not: [*unasked]
+  hits:
+    - "Review AI-generated content for accuracy."
+    - "Experience with model evaluation"
+    - "Prior data annotation or labeling work"
+    - "You understand the limitations of AI and check its work."
+  misses:
+    - "Evaluate job applicants and give feedback."
+    - "Label products and restock shelves."
+    - "Be a role model whose performance others respect."
+
+- id: exp_trained_model
+  ask: "trained a machine learning model on real data"
+  short: "Trained a machine learning model"
+  prompts:
+    - "What was it meant to predict or sort?"
+    - "How much data did you have, and from where?"
+    - "How well did it do on data it hadn't seen?"
+  tags: [machine-learning, data-science, model-training]
+  spark: 1
+  names: []
+  any:
+    - '\b(?:machine|deep|reinforcement)[\s-]+learning\b'
+    - '(?-i:\b(?:PyTorch|TensorFlow|JAX|Keras|XGBoost)\b)|\bscikit-?learn\b|\bpytorch\b'
+    - '(?-i:\bML\b)\s+(?:models?|systems?|experience|frameworks?|pipelines?|engineering|algorithms|concepts|infrastructure)\b'
+    - '\b(?:train(?:ing|ed)?|fine-?tun(?:e|ed|ing))\s+(?:and\s+)?(?:\w+\W+){0,3}?(?:neural\s+networks?|(?:ml|ai|language|predictive|classification)[\s-]+models?)\b'
+    - '\b(?:computer\s+vision|natural\s+language\s+processing)\b'
+  not: [*unasked]
+  hits:
+    - "Experience with machine learning"
+    - "Hands-on with PyTorch or a similar framework"
+    - "You have trained and fine-tuned language models."
+    - "Knowledge of natural language processing"
+  misses:
+    - "Train new models for our spring fashion show."
+    - "Operate a sewing machine; learning on the job is fine."
+    - "Commitment to lifelong learning"
+
+# --- web -------------------------------------------------------------------------------------------------
+
+- id: exp_made_website
+  ask: "made a website for a business, club, friend or yourself"
+  short: "Made a website for someone"
+  prompts:
+    - "Who was it for, and what did they need it to do?"
+    - "What did you build it with?"
+    - "Is it still up, or how many people visited?"
+  tags: [web-development, html, css]
+  spark: 3
+  names: [HTML, CSS]
+  any:
+    - '\bhtml5?\b|\bcss3?\b'
+    - '\b(?:build(?:ing|ed)?|built|design(?:ing|ed)?|creat(?:e|ing|ed)|develop(?:ing|ed)?|cod(?:e|ed|ing)|launch(?:ing|ed)?|put\s+together)\s+(?:\w+\W+){0,4}?(?:websites?|web\s?pages?|web\s?sites?|landing\s+pages?)\b'
+    - '\b(?:web(?:site)?)\s+(?:and\s+\w+\s+)?(?:development|design|technologies|fundamentals)\b'
+  not:
+    - *unasked
+    - '\b(?:content|copy|articles?|posts?|images?|photos?|videos?)\s+for\s+(?:\w+\W+){0,3}?web'
+  hits:
+    - "Basic knowledge of HTML and CSS"
+    - "Experience designing and building websites"
+    - "You have put together landing pages for a campaign."
+    - "Web development skills, self-taught or otherwise"
+  misses:
+    - "Apply through the careers page on our website."
+    - "Develop a web of contacts in the local area."
+    - "Design window displays and build stage sets."
+
+- id: exp_updated_cms
+  ask: "kept a website up to date in WordPress, Squarespace or Wix"
+  short: "Updated a website in WordPress or similar"
+  prompts:
+    - "Whose site was it, and what did you post or change?"
+    - "How often did you update it?"
+    - "Did anything pick up afterwards: visits, orders, messages?"
+  tags: [wordpress, content-management, web-content]
+  spark: 2
+  names: [WordPress, Squarespace, Wix]
+  any:
+    - '\b(?:wordpress|squarespace|wix|webflow|drupal|contentful|joomla)\b'
+    - '(?-i:\bCMS\b)|\bcontent[\s-]management\s+(?:systems?|platforms?|software|tools?)\b'
+    - '\b(?:updat(?:e|ed|ing)|keep(?:s|ing)?|maintain(?:ing|ed)?|manag(?:e|ed|ing))\s+(?:\w+\W+){0,4}?(?:websites?|web\s?pages|web\s?sites?|web\s+content|website\s+content)\b'
+    - '\bcontent\s+(?:for|on|to)\s+(?:the|our|a|its|company)\s+(?:\w+\s+)?websites?\b'
+  not:
+    - *unasked
+    - '\b(?:medicare|medicaid|cms[\s-]1500|cms\s+(?:regulations?|guidelines|compliance))\b'
+  hits:
+    - "WordPress experience is a plus"
+    - "Knowledge of a CMS such as Contentful"
+    - "Update website content and fix broken links."
+    - "Keep the website current with news and events."
+  misses:
+    - "Knowledge of Medicare and CMS regulations"
+    - "Manage store content displays and window signs."
+    - "Visit our website for updates on this role."
+
+- id: exp_online_store
+  ask: "sold things online, from listing them to getting orders out"
+  short: "Sold things online"
+  prompts:
+    - "What did you sell, and where?"
+    - "How many orders, and what was your part?"
+    - "What did you change that sold more, or stopped complaints?"
+  tags: [e-commerce, online-store, shopify]
+  spark: 2
+  names: [Shopify, Etsy, eBay]
+  any:
+    - '\b(?:shopify|woocommerce|bigcommerce|magento|etsy|ebay)\b|\bamazon\s+(?:seller|vendor|marketplace)\b'
+    - '\b(?:experience|years?|yrs?|background|work(?:ed|ing)?)\s+(?:in|with)\s+(?:\w+\W+){0,2}?e-?commerce\b|\be-?commerce\s+(?:experience|platforms?|operations|stores?|sites?|background)\b'
+    - '\bonline\s+(?:store|shop|marketplace)s?\b|\bproduct\s+listings?\b'
+  not: [*unasked]
+  hits:
+    - "Shopify experience is a plus"
+    - "One year in e-commerce"
+    - "Has run an online store, large or small"
+    - "Write and update product listings."
+  misses:
+    - "Buy uniforms from our online portal."
+    - "Work on the shop floor."
+    - "List your past jobs in order."
+
+- id: exp_email_campaign
+  ask: "sent an email newsletter or campaign to a whole list of people"
+  short: "Sent email campaigns to a list"
+  prompts:
+    - "Who was on the list, and how many were there?"
+    - "What did you want them to do, and did they?"
+    - "What did you learn about what gets opened?"
+  tags: [email-marketing, newsletters, marketing-automation]
+  spark: 2
+  names: [Mailchimp, Klaviyo]
+  any:
+    - '\b(?:mailchimp|klaviyo|braze|iterable|marketo|constant\s+contact|pardot|sendgrid|campaign\s+monitor)\b(?!\s+of\b)'
+    - '\bemail\s+(?:marketing|campaigns?|newsletters?|blasts?|automation|lists?)\b|\bmarketing\s+automation\b'
+    - '\bcan-?spam\b|\b(?:open|click-?through)\s+rates?\b'
+  not:
+    - *unasked
+    - '\b(?:join|sign\s+up\s+for)\s+(?:our|the)\b'
+  hits:
+    - "Email marketing experience"
+    - "Has used Mailchimp or similar"
+    - "Background in marketing automation"
+    - "Build and send email campaigns each week."
+  misses:
+    - "Answer email the same day."
+    - "Join our mailing list for updates."
+    - "Campaign for a cause you believe in."
+
+- id: exp_online_ads
+  ask: "paid for an online ad and watched whether it worked"
+  short: "Ran an online ad and tracked results"
+  prompts:
+    - "What were you advertising, and where?"
+    - "How much was spent, and what came back?"
+    - "What did you change when it wasn't working?"
+  tags: [online-advertising, paid-social, google-ads]
+  spark: 2
+  names: [Google Ads, Meta Ads]
+  any:
+    - '\b(?:google|facebook|meta|instagram|tiktok|linkedin|bing)\s+(?:ads|adwords|advertising|ads\s+manager)\b|\bad\s+accounts?\b'
+    - '\bpaid\s+(?:social|search|media|ads|advertising)\b|\b(?:digital|online)\s+advertising\b'
+    - '(?-i:\b(?:PPC|ROAS|CPM|CTR|CPC|SEM)\b)'
+  not:
+    - *unasked
+    - '\bpaid\s+social\s+work|\bcertif\w+'
+  hits:
+    - "Experience with Google Ads"
+    - "Paid social background"
+    - "Knows what ROAS means and when to ignore it"
+    - "Managed a small digital advertising budget"
+  misses:
+    - "This is a paid social work internship."
+    - "Respond to the ad with a cover letter."
+    - "Post on Facebook and Instagram daily."
+
+- id: exp_web_traffic
+  ask: "looked up how people found or used a website or app"
+  short: "Checked how people used a website"
+  prompts:
+    - "Which site, and what did you check?"
+    - "What surprised you in the numbers?"
+    - "What did you change because of it, and did it work?"
+  tags: [google-analytics, web-analytics, seo]
+  spark: 2
+  names: [Google Analytics]
+  any:
+    - '\bgoogle\s+analytics\b|(?-i:\bGA4\b)'
+    - '\b(?:web(?:site)?|digital|product)\s+analytics\b'
+    - '\b(?:website|web|site)\s+(?:traffic|metrics|performance)\b'
+    - '(?-i:\bSEO\b)|\bsearch\s+engine\s+optimi[sz]ation\b'
+    - '(?-i:\b(?:Mixpanel|Amplitude|Hotjar|Heap)\b)'
+  not: [*unasked]
+  hits:
+    - "Experience with Google Analytics"
+    - "Understanding of SEO best practices"
+    - "Track website traffic and suggest improvements."
+    - "You have used product analytics to see what people do."
+  misses:
+    - "Direct traffic safely around the site."
+    - "Greet visitors and find out where they came from."
+    - "Search for missing stock and optimize shelf space."
+
+- id: exp_accessible_design
+  ask: "changed a page or app so someone with a disability could use it"
+  short: "Made a page easier for disabled users"
+  prompts:
+    - "What was getting in the way?"
+    - "What did you change?"
+    - "How did you check it worked for them?"
+  tags: [accessibility, wcag, inclusive-design]
+  spark: 2
+  names: []
+  any:
+    - '\baccessible\s+(?:html|design|content|code)\b|\bkeyboard\s+navigation\b|\bscreen\s+readers?\b'
+    - '\b(?:wcag|a11y|section\s+508)\b'
+    - '\b(?:web|digital|software|content|document|website)\s+accessibility\b'
+    - '\baccessibility\s+(?:standards?|guidelines|best\s+practices|testing|requirements|principles)\b'
+    - '\b(?:accessible|inclusive)\s+(?:\w+\W+){0,2}?(?:websites?|interfaces?|web\s+(?:pages|applications|experiences)|user\s+(?:interfaces|experiences)|digital\s+\w+|apps)\b'
+  not:
+    - *unasked
+    - '\baccommodations?\b|\bif\s+you\s+(?:need|require)\b'
+  hits:
+    - "Knowledge of WCAG"
+    - "Experience with web accessibility"
+    - "You build accessible interfaces by default."
+    - "Familiar with accessibility standards and screen readers"
+  misses:
+    - "The office is accessible by public transport."
+    - "Accessibility accommodations are available on request."
+    - "Managers are accessible and open to ideas."
+
+- id: exp_screen_sketch
+  ask: "sketched how a screen or page should look before anyone built it"
+  short: "Sketched a screen before it was built"
+  prompts:
+    - "What was it for, and who would use it?"
+    - "What did you draw it with, even if that was a pen?"
+    - "What changed once people saw it?"
+  tags: [interface-design, wireframes, figma]
+  spark: 2
+  names: [Figma]
+  any:
+    - '(?-i:\bFigma\b|\bSketch\b(?=\s*(?:,|/|or\b|and\b))|\bBalsamiq\b)|\badobe\s+xd\b'
+    - '\bwire-?fram(?:e|es|ing)\b|\bmock-?ups?\b|\b(?:ui|ux|user\s+interface|user\s+experience|interface|interaction)(?:\s*/\s*(?:ui|ux))?\s+(?:design|principles)\b'
+    - '\beye\s+for\s+(?:\w+\W+){0,2}?(?:spacing|layouts?|typography)\b'
+  not: [*unasked]
+  hits:
+    - "Familiarity with Figma"
+    - "Can turn a rough idea into wireframes"
+    - "Understands UX design principles"
+    - "A good eye for spacing and type"
+  misses:
+    - "Work closely with our interface team."
+    - "A keen eye for detail"
+    - "Design store window displays."
+
+- id: exp_online_course
+  ask: "put a lesson or training online for people to work through"
+  short: "Put a lesson or training online"
+  prompts:
+    - "What did it teach, and who took it?"
+    - "What did you build it in?"
+    - "How did you know whether it worked?"
+  tags: [e-learning, learning-management-systems, course-design]
+  spark: 2
+  names: [LMS]
+  any:
+    - '(?-i:\bLMS\b)|\blearning\s+management\s+systems?\b|\be-?learning\b|\bonline\s+(?:courses?|lessons|training\s+(?:modules|materials|content))\b'
+    - '(?-i:\b(?:Storyline|Captivate|Camtasia|Moodle|Canvas\s+LMS|Articulate\s+(?:360|Rise|Storyline))\b)|\binstructional\s+design\b'
+  not:
+    - *unasked
+    - '\b(?:complete|completes|completing|attend|take|finish)\s+(?:\w+\W+){0,3}?(?:online|e-?learning)\b'
+  hits:
+    - "Experience managing an LMS"
+    - "Has built courses in Articulate Storyline"
+    - "Create e-learning for new hires."
+    - "Background in instructional design"
+  misses:
+    - "Complete an online course in your first week."
+    - "Articulate and friendly on the phone"
+    - "Learn our management style."
+
+# --- keeping things safe -----------------------------------------------------------------------------------
+
+- id: exp_security_threat
+  ask: "spotted a scam, fake email or security hole and warned people"
+  short: "Spotted a scam or security hole"
+  prompts:
+    - "What tipped you off?"
+    - "Who did you tell, and what did they do?"
+    - "What could have happened if nobody noticed?"
+  tags: [cybersecurity, phishing, security-awareness]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:recogni[sz]\w*|spot\w*|detect\w*|identif\w+|catch\w*)\s+(?:\w+\W+){0,3}?(?:fraud|scams?)\b|\baccount\s+takeovers?\b'
+    - '\b(?:cyber[\s-]?security|infosec|information\s+security|it\s+security)\b'
+    - '\bsecurity\s+(?:best\s+practices|principles|fundamentals|awareness|vulnerabilit(?:y|ies)|threats?|mindset|concepts|controls|monitoring\s+tools)\b'
+    - '\b(?:phishing|malware|vulnerabilit(?:y|ies)\s+(?:management|scanning|assessments?)|penetration\s+testing|threat\s+(?:detection|modell?ing|hunting))\b'
+  not:
+    - *unasked
+    - '\b(?:guards?|patrol\w*|airport|premises|physical\s+security|social\s+security)\b'
+  hits:
+    - "Interest in cybersecurity"
+    - "Understanding of security best practices"
+    - "Can recognize phishing and other common threats"
+    - "Recognizes fraud patterns and fake accounts"
+  misses:
+    - "Patrol the premises and report security threats."
+    - "Enjoy the job security of a stable company."
+    - "Provide your Social Security number after an offer."
+
+- id: exp_access_permissions
+  ask: "decided or set who could open which files or systems"
+  short: "Controlled who could open what"
+  prompts:
+    - "What were you protecting, and from whom?"
+    - "How many people's access did you look after?"
+    - "What did you do when someone left?"
+  tags: [access-control, permissions, identity-management]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:permissions\s+and\s+roles|roles\s+and\s+permissions)\b'
+    - '\b(?:account|file|folder|user)\s+permissions\b'
+    - '\b(?:identity\s+and\s+access|identity|access|permissions?|privileged\s+access)\s+(?:management|governance|administration|reviews?)\b'
+    - '\b(?:role[\s-]based|user|system|data)\s+access(?:\s+(?:controls?|rights|levels|permissions))?\b(?!\s+to\s+(?:our|the)\s+(?:gym|office))'
+    - '(?-i:\bIAM\b|\bRBAC\b)'
+    - '\b(?:manag(?:e|ed|ing)|grant(?:ing|ed)?|control(?:ling)?|set(?:ting)?|assign(?:ing|ed)?|maintain(?:ing|ed)?)\s+(?:\w+\W+){0,3}?(?:permissions|access\s+(?:rights|controls?|levels))\b'
+  not:
+    - *unasked
+    - '\b(?:gates?|doors?|visitors?|keycards?|premises|healthcare\s+access|patient\s+access)\b'
+    - '\b(?:EC2|S3)\b'
+  hits:
+    - "Experience with identity and access management"
+    - "Manage user permissions across several systems."
+    - "Knowledge of role-based access"
+    - "You review system access when people change jobs."
+  misses:
+    - "Control access to the premises and check visitors in."
+    - "You will have access to a free gym."
+    - "Ask permission before entering a client's home."
+
+- id: exp_privacy_rules
+  ask: "followed privacy rules like GDPR or HIPAA when handling people's data"
+  short: "Followed privacy rules when handling data"
+  prompts:
+    - "What kind of data was it, and which rules applied?"
+    - "What did you do differently because of them?"
+    - "Was there a time you had to say no to someone asking for it?"
+  tags: [data-privacy, data-protection, gdpr]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:student|patient|health|account)\s+(?:data|information)\b'
+    - '\b(?:gdpr|hipaa|ccpa|pii|phipa|pipeda|ferpa)\b'
+    - '\bdata\s+(?:privacy|protection|security)\b'
+    - '\bprivacy\s+(?:laws?|regulations?|rules|legislation|requirements|standards|best\s+practices)\b'
+    - '\b(?:personal|personally\s+identifiable|sensitive|protected\s+health)\s+(?:\w+\s+)?(?:data|information)\b'
+  not:
+    - *unasked
+    - '\b(?:your|applicants?.?|candidates?.?)\s+(?:\w+\s+){0,2}?(?:personal\s+)?(?:data|information|privacy)\b'
+    - '\bwe\s+(?:\w+\s+)?(?:process|collect|store|handle)\b|\bprivacy\s+(?:notice|policy)\b'
+    - '\bprivate\s+(?:\w+\s+)?(?:room|space|office|workspace)\b'
+  hits:
+    - "Knowledge of HIPAA rules"
+    - "Understands data privacy and why it matters"
+    - "Comfortable handling personally identifiable information"
+    - "Aware of privacy laws and how they affect daily work"
+  misses:
+    - "We process your personal data under our privacy notice."
+    - "Good personal hygiene and a tidy appearance"
+    - "Sensitive to the needs of families in distress"

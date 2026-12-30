@@ -341,6 +341,7 @@ document.querySelectorAll('button.copy').forEach(function (b) {
   {% endfor %}
   {% if requirements.rest %}
   <details><summary>{{ requirements.rest|length }} other requirement{{ 's' if requirements.rest|length != 1 }} not matched to your profile</summary>
+    <p class="meta">Done some of this and never wrote it down? <a class="plain" href="/questions">Answer a few “have you ever” questions</a>.</p>
     {% for r in requirements.rest %}<p class="req">{{ r.text }}</p>
     {% endfor %}
   </details>

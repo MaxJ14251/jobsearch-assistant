@@ -1,0 +1,2235 @@
+# "Have you ever ...?" questions about running things: operations, projects,
+# money, stock, documents, process, quality, safety, records, events, hands-on work.
+# `any` / `not` are Python regexes (re.IGNORECASE) tried on one requirement sentence;
+# `hits` must match and `misses` must not.
+
+# --- keeping things running ---------------------------------------------------
+
+- id: exp_called_when_broke
+  ask: been the one people called when something broke
+  short: Was the one called when things broke
+  prompts: ["What broke, and who called you?", "What did you do first, and how long until it worked again?", "How often did this happen?"]
+  tags: [on-call, troubleshooting, support, escalation]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:participat\w*|shar\w*|join\w*|tak\w*|part|serv\w*|cover\w*|rotat\w*|work(?!er|place|flow|shop|day|week|load)\w*|carry\w*|support(?!er)\w*)(?:\W+\w+){0,4}\W+on[- ]?call\b'
+    - '\bon[- ]?call\W+(?:rotations?|support|duty|duties|shifts?|coverage|schedules?|availability|responsibilit\w+|experience)\b'
+    - '\bafter[- ]hours\W+(?:support|calls?|emergenc\w+|issues?|coverage|response|maintenance)\b|\bemergenc\w+\W+after[- ]hours\b'
+    - '\b(?:point of contact|go-to person|first responder|escalation point)(?:\W+\w+){0,4}\W+(?:outages?|issues?|problems?|breakdowns?|failures?)\b'
+    - '\bon[- ]?call\W+(?:\w+\W+){0,2}(?:one|a|every|once|1)\W+(?:\w+\W+)?(?:weeks?|weekends?|months?)\b'
+    - '\bemergency\W+(?:calls?|call[- ]?outs?|maintenance|repairs?)\b'
+  not: ['\bno on[- ]?call\b', '\bon[- ]?call\W+(?:physicians?|doctors?|nurses?)\b', '\bpaid on[- ]?call\b', '\b(?:waking|page|pages|paging)\b', '\b(?:911|medical)\b']
+  hits:
+    - Participate in a rotating on-call schedule, including some weekends.
+    - Comfortable providing after-hours support when systems go down.
+    - Act as the first point of contact for equipment issues across the site.
+    - Previous on-call experience in a production environment.
+  misses:
+    - There is no on-call for this position.
+    - Schedule calls with prospective clients after reviewing their accounts.
+    - Page the on-call physician when a patient requests one.
+
+- id: exp_led_incident
+  ask: helped get things back to normal during a serious outage or breakdown
+  short: Helped restore service during a serious outage
+  prompts: ["What went down, and who was affected?", "What was your part in fixing it?", "What changed afterwards so it wouldn't happen again?"]
+  tags: [incident-response, incident-management, outages, recovery]
+  spark: 2
+  names: []
+  any:
+    - '\bincident\W+(?:response|management|command\w*|handling|resolution|reviews?)\b'
+    - '\b(?:respond\w*|resolv\w*|manag(?!er|ement)\w*|handl\w*|triag\w*|mitigat\w*|lead(?!er)\w*)(?:\W+\w+){0,4}\W+(?:incidents|outages?|service disruptions?|downtime)\b'
+    - '\b(?:post[- ]?mortems?|post[- ]incident|after[- ]action)\b'
+    - '\b(?:restor\w*)(?:\W+\w+){0,3}\W+(?:service|operations?|power|production)\b'
+    - '\bincident\W+(?:calls?|bridges?)\b'
+  not: ['\b(?:injur\w*|safety incidents?|accidents?|near[- ]miss\w*)\b', '\bsecurity incidents?\b']
+  hits:
+    - Experience with incident management in a high-availability environment.
+    - Respond to production outages and communicate status to affected teams.
+    - Write blameless post-mortems and follow through on action items.
+    - Ability to diagnose faults quickly and restore service to customers.
+  misses:
+    - Restore vintage furniture using traditional techniques.
+    - Plan responses to incidental questions from the press.
+    - Report safety incidents to your manager the same day.
+
+- id: exp_kept_place_running
+  ask: kept a shop, office, club or site running day to day
+  short: Kept a place running day to day
+  prompts: ["What place, and how big was it?", "What fell apart if you didn't do your part?", "What did you handle on a normal day?"]
+  tags: [operations, day-to-day-operations, administration, coordination]
+  spark: 3
+  names: []
+  any:
+    - '\bday[- ]to[- ]day(?:\W+\w+){0,2}\W+(?:operations?|running|management|administration)\b'
+    - '\bdaily\W+(?:\w+\W+)?operations?\b'
+    - '\b(?:manag(?!er|ement)\w*|run|runs|running|overse\w*|support(?!er)\w*|background|experience|work(?!er|place|flow|shop|day|week|load)\w*)\W+(?:in\W+|with\W+)?(?:\w+\W+){0,2}(?:store|office|business|branch|facility|facilities|site|warehouse|restaurant|clinic|program)\W+operations\b'
+    - '\b(?:run|runs|running)(?:\W+\w+){0,2}\W+(?:store|shop|site|office|branch|facility)\b(?!\W+(?:reports?|visits?))'
+    - '\bkeep\w*(?:\W+\w+){0,5}\W+(?:running|run)\W+(?:smoothly|efficiently)\b'
+    - '\b(?:store|shop|restaurant|hotel|office|branch|kitchen)\W+(?:or\W+\w+\W+)?management\b(?!\W+(?:software|systems?|platforms?|tools?))'
+    - '\bassistant management\b'
+  not: ['\b(?:arithmetic|database|mathematical|CRUD|military|matrix)\W+operations\b', '\b(?:scheduling|coordinating)\W+(?:\w+\W+){0,3}experience\b']
+  hits:
+    - Oversee the day-to-day operations of a busy location.
+    - Two years of experience in office operations or administration.
+    - Support daily operations across three sites.
+    - Keep the front of house running smoothly during peak hours.
+  misses:
+    - Knowledge of matrix operations and linear algebra.
+    - Run daily reports for the sales operations lead.
+    - Provide a day-to-day summary of market movements.
+
+- id: exp_off_hours_shifts
+  ask: worked nights, weekends or holidays as a normal part of a job
+  short: Worked nights, weekends or holidays
+  prompts: ["What was the job, and which hours?", "How long did you keep it up?", "What was different about those shifts?"]
+  tags: [shift-work, flexible-schedule, reliability, weekends]
+  spark: 1
+  names: []
+  any:
+    - '\b(?:work(?!er|place|flow|shop|day|week|load)\w*|availab\w*|flexib\w*|schedule|willing\w*|able)(?:\W+\w+){0,5}\W+(?:nights?|evenings?|weekends?|holidays|overnights?|saturdays?|sundays?)\b'
+    - '\b(?:night|overnight|evening|weekend|rotating|graveyard|swing|third|second|3rd|2nd)\W+shifts?\b'
+    - '\bshift\W+work\b'
+    - '\b(?:nights?|evenings?|weekends?|holidays?|saturdays?|sundays?)(?:\W+\w+){0,3}\W+(?:availability|required|rotation|hours|as needed)\b'
+    - '\b(?:some|occasional\w*|two|one|every|most|required)\W+(?:\w+\W+)?(?:nights?|evenings?|weekends?|saturdays?|sundays?)\b'
+    - '\b(?:nights?|evenings?)\W+(?:and|or|&)\W+weekends?\b|\bweekends?\W+(?:and|or|&)\W+(?:nights?|evenings?|holidays?)\b'
+    - '\b(?:until|to|till)\W+(?:[6-9]|1[0-2])(?::\d\d)?\W?p\W?m\b'
+    - '\b(?:on|flexible (?:for|around)|during)\W+(?:\w+\W+)?holidays?\W+weeks?\b'
+  not: ['\b(?:no|without|never|free|off)\W+(?:(?:working|work|on|or)\W+)*(?:nights?|evenings?|weekends?|holidays)\b', '\bpaid holidays\b', '\bholidays?\W+(?:pay|campaigns?|promotions?|season sales)\b', '\btravel\w*\W+(?:\w+\W+)?overnight\b', '\bmonday\W+(?:through|to|thru)\W+friday\W+only\b', '\btravel\b.*\bnights\b']
+  hits:
+    - Must be available to work evenings, weekends and some holidays.
+    - Willingness to work rotating shifts in a 24/7 facility.
+    - Flexible schedule, including nights and some Sundays.
+    - Prior overnight shift experience preferred.
+  misses:
+    - Enjoy a great schedule with no nights or weekends.
+    - Work on holiday campaigns with the creative team.
+    - Benefits for full-time workers include eleven paid holidays.
+
+- id: exp_worked_unsupervised
+  ask: been left alone to do a job with nobody checking on you
+  short: Worked alone with nobody checking
+  prompts: ["What were you trusted to do alone?", "How did you decide what to do next?", "What would have gone wrong if you hadn't done it?"]
+  tags: [independent-work, self-directed, reliability, ownership]
+  spark: 3
+  names: []
+  any:
+    - '\bwork\w*(?:\W+\w+){0,4}\W+independently\b'
+    - '\b(?:minimal|little|limited|without|low)(?:\W+\w+){0,3}\W+(?:supervision|oversight|direction)\b'
+    - '\b(?:self[- ](?:directed|starter|starters|managed|motivated|sufficient))\b'
+    - '\bwork\w*\W+(?:\w+\W+){0,3}(?:alone|unsupervised|autonomously)\b'
+    - '\b(?:light|occasional)\W+(?:supervision|oversight)\b'
+    - '\bmanag(?:e|es|ing)\W+your\W+own\W+(?:\w+\W+)?(?:week|time|day|schedule|workload|work)\b'
+    - '\bbeing\W+the\W+only\W+(?:\w+\W+){0,2}(?:employee|person|one)\b'
+    - '\b(?:without|nobody|no one)\W+(?:\w+\W+){0,2}remind\w*\b'
+    - '\b(?:without|not|n\W?t)\W+(?:\w+\W+){0,3}(?:hand[- ]?holding|micro[- ]?manag\w+|managed closely|babys\w+)\b'
+  not: ['\bindependently\W+(?:owned|operated|verified)\b', '\bservices?(?:\W+\w+){0,3}\W+independently\b', '\b(?:cannot|not|never)\W+(?:be\W+)?(?:work\w*\W+)?(?:alone|unsupervised)\b']
+  hits:
+    - Able to work independently and as part of a small crew.
+    - Can complete routes with minimal supervision.
+    - You are a self-starter who finds the next thing to do.
+    - Comfortable working alone at remote sites.
+  misses:
+    - Our franchises are independently owned and operated.
+    - Trainees will not work alone during their first month.
+    - Provide supervision and direction to a limited number of interns.
+
+- id: exp_no_instructions
+  ask: been handed something vague and had to work out how to do it
+  short: Figured out a vague assignment unaided
+  prompts: ["What were you asked for, in their words?", "What did you decide it should be?", "What existed at the end that didn't before?"]
+  tags: [ambiguity, problem-solving, initiative, ownership]
+  spark: 3
+  names: []
+  any:
+    - '\bambigu(?:ity|ous)\b'
+    - '\b(?:buil[dt]\w*|creat\w*|start\w*|establish\w*|launch\w*|set\w*)(?:\W+\w+){0,5}\W+(?:from scratch|from the ground up|from nothing)\b|\bzero[- ]to[- ]one\b'
+    - '\b(?:unstructured|ill[- ]defined|undefined|loosely defined|open[- ]ended)(?:\W+\w+){0,1}\W+(?:problems?|environments?|projects?|questions?|situations?|tasks?|work)\b'
+    - '\b(?:little|limited|minimal|without)(?:\W+\w+){0,2}\W+(?:structure|guidance|instructions?)\b'
+    - '\bfigur\w*\W+(?:things|it|stuff)\W+out\b'
+    - '\bgr[ae]y areas?\b'
+  not: ['\bcook\w*(?:\W+\w+){0,5}\W+from scratch\b', '\bmodels?\W+from scratch\b', '\bscratch[- ](?:made|cooking|baking|kitchen)\b', '\b(?:bak\w*|recipes?|meals|dishes|food|doughs?|sauces?)\b', '\b(?:reduce|remove|eliminate|resolve)\W+ambigu', '\b(?:code|scripts?|A/B|tests?|components?|database)\b.*\bfrom scratch\b']
+  hits:
+    - Comfortable with ambiguity and shifting priorities.
+    - You have built a program from the ground up.
+    - Thrives on open-ended problems without a clear owner.
+    - Able to figure things out with limited guidance.
+  misses:
+    - Prepare sauces and dough from scratch every morning.
+    - Edit contract language to remove ambiguity.
+    - Handle unstructured data such as emails and PDFs.
+
+- id: exp_juggled_deadlines
+  ask: had several things due at once and still delivered them all
+  short: Delivered several deadlines at once
+  prompts: ["What was due, and when?", "What did you put first, and why?", "Did anything slip, and who noticed?"]
+  tags: [prioritization, time-management, deadlines, multitasking]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:multiple|several|competing|conflicting|many|various)\W+(?:\w+\W+){0,2}(?:priorities|deadlines|projects|tasks|assignments|demands|workstreams)\b'
+    - '\b(?:meet\w*|hit\w*|work(?!er|place|flow|shop|day|week|load)\w*|manag(?!er|ement)\w*|deliver\w*)(?:\W+\w+){0,3}\W+(?:deadlines)\b'
+    - '\b(?:prioriti[sz]\w*|juggl\w*)(?:\W+\w+){0,3}\W+(?:tasks?|work|workload|projects|deadlines|time|requests|multiple)\b'
+    - '\btime[- ]management\b|\bmanag\w*\W+(?:\w+\W+)?time\W+(?:well|effectively|efficiently|wisely)\b'
+    - '\bmulti[- ]?task\w*\b'
+    - '\bdeadline[- ](?:tracking|driven|oriented)\b|\b(?:due dates|recurring deadlines|deadlines set)\b'
+    - '\b(?:prioriti[sz]\w*|priorities)(?:\W+\w+){0,6}\W+(?:urgent|emergency|competing|everything)\b'
+    - '\b(?:juggl\w*|switch\w*\W+between\W+(?:\w+\W+)?(?:tasks|projects)|against\W+(?:fixed|tight|hard)\W+(?:dates|deadlines))\b'
+    - '\b(?:tight|strict|firm|hard|daily|news[- ]day)\W+(?:\w+\W+)?deadlines?\b'
+    - '\bset\w*\W+priorities\b'
+  not: ['\bmulti[- ]?task\W+(?:learning|models?)\b']
+  hits:
+    - Proven ability to manage multiple projects simultaneously.
+    - Consistently meets tight deadlines without sacrificing quality.
+    - Strong time management and organizational skills.
+    - Able to multitask and prioritize work in a busy setting.
+  misses:
+    - Research experience in multi-task learning for vision models.
+    - The application deadline for this posting is June 1.
+    - Our team's top priority is the safety of our guests.
+
+- id: exp_shift_handover
+  ask: written or given a handover so the next person knew where things stood
+  short: Handed over work to the next person
+  prompts: ["Who took over from you, and what did they need to know?", "How did you pass it on: a note, a log, a talk?", "Did it ever prevent a problem?"]
+  tags: [shift-handover, documentation, continuity, communication]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:shifts?|clean|smooth|clear|project|written|patient|thorough)\W+(?:to[- ]shift\W+)?(?:hand[- ]?(?:overs?|offs?)|pass[- ]?downs?|turnovers?|change[- ]?overs?)\b'
+    - '\b(?:hand(?:ing)?|pass(?:ing)?)[- ](?:over|off|down)(?:\W+\w+){0,4}\W+(?:shift|crew|team|colleagues?|operator)\b'
+    - '\b(?:shift|daily|activity)\W+(?:logs?|log ?books?)\b'
+    - '\bcommunicat\w*(?:\W+\w+){0,5}\W+(?:incoming|oncoming|next)\W+(?:shift|crew)\b'
+  not: ['\b(?:reduc\w*|staff|employee)\W+(?:\w+\W+){0,2}turnover\b', '\bshift supervisor\b.*\bcash\b']
+  hits:
+    - Complete accurate shift handovers at the end of each day.
+    - Ensure a smooth handoff between design and production teams.
+    - Record equipment status in the shift log.
+    - Communicate open issues to the oncoming shift.
+  misses:
+    - Help reduce staff turnover across the region.
+    - Hand over purchases to customers with a smile.
+    - Willing to shift between departments as needed.
+
+# --- projects and planning ----------------------------------------------------
+
+- id: exp_project_start_finish
+  ask: kept a project on track until it was actually finished
+  short: Kept a project on track to the finish
+  prompts: ["What was the project, and who was it for?", "How long did it take, and who else was involved?", "What was different once it was done?"]
+  tags: [project-management, end-to-end-ownership, delivery, planning]
+  spark: 2
+  names: []
+  any:
+    - '\bproject[- ]management\b(?!\W+(?:team|office|department|software|tools?|systems?))'
+    - '\b(?:manag(?!er|ement)\w*|lead(?!er)\w*|led|own\w*|deliver\w*|driv\w*|run|running|execut\w*|coordinat(?!or)\w*|complet\w*)\W+(?:[\w-]+\W+){0,4}(?:projects|initiatives)\b'
+    - '\b(?:projects?|initiatives?|programs?|work)(?:\W+\w+){0,5}\W+(?:start to finish|end[- ]to[- ]end|beginning to end|(?:conception|concept|inception|kick[- ]?off|initiation|planning|idea)\W+(?:to|through)\W+\w+)\b'
+    - '\b(?:kept|keep\w*|mov\w*)\W+(?:an?\W+|the\W+|\w+\W+)?projects?\W+(?:moving|on track|on schedule)\b'
+    - '\bproject\W+(?:coordination|coordinat(?:or|ing)|planning|delivery)\b'
+    - '\bdeliver\w*\W+(?:an?\W+)?(?:\w+\W+)?projects?\W+on time\b|\b(?:from\W+)?(?:kick[- ]?off|start|beginning)\W+to\W+(?:close|finish|launch|completion|the end)\b'
+  not: ['\bprojects?\W+managers?\b', '\bend[- ]to[- ]end\W+(?:tests?|testing|encryption)\b', '\bconstruction projects\b', '\bpaperwork\b', '\b(?:open[- ]source|side|personal|class)\W+projects\b', '\b(?:hiring|interview|application)\W+process\b']
+  hits:
+    - Three or more years of project management experience.
+    - Ability to lead cross-department projects and report on results.
+    - You have taken initiatives from concept to launch.
+    - Manage small to mid-size projects with limited resources.
+  misses:
+    - Work closely with project managers and designers.
+    - Write end-to-end tests for our web projects.
+    - The successful candidate will join our project management office.
+
+- id: exp_status_updates
+  ask: kept everyone posted on how a piece of work was going
+  short: Kept everyone posted on progress
+  prompts: ["Who needed to know, and how often?", "What did you send or say?", "Was there a time you had to report bad news?"]
+  tags: [status-reporting, project-coordination, communication, tracking]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:status|progress)\W+(?:updates?|reports?|reporting|meetings?)\b'
+    - '\b(?:updat\w*|inform\w*|report\w*)(?:\W+\w+){0,5}\W+(?:on|about|of)\W+(?:\w+\W+){0,3}(?:progress|status|delays?|risks and issues)\b'
+    - '\bkeep\w*(?:\W+\w+){0,5}\W+(?:informed|updated|posted|in the loop)\b(?!\W+(?:on|with)\W+(?:\w+\W+){0,2}(?:trends|technolog\w+|regulations|news|research))'
+    - '\btrack\w*(?:\W+\w+){0,4}\W+(?:action items|deliverables|project status|progress)\b'
+    - '\bkeep\w*\W+(?:\w+\W+){0,2}(?:customers?|clients?|teams?|stakeholders?|managers?|leadership|everyone|people|partners?)(?:\W+\w+){0,2}\W+up to date\b'
+    - '\b(?:clear|written|regular|timely|proactive|short)\W+(?:\w+\W+){0,2}(?:project\W+)?updates\b'
+    - '\b(?:raises?|flags?|surfaces?|reports?)\W+(?:an?\W+|any\W+)?(?:problems?|delays?|blockers?|issues?)\W+(?:early|promptly|on the day|quickly)\b'
+  not: ['\b(?:marital|veteran|disability|visa|immigration|protected) status\b', '\bkeep\w*\W+(?:yourself|your\W+\w+)\b', '\b(?:patient|student)\W+progress\b', '\b(?:software|security|system|product|firmware)\W+updates\b', '\bkeep\w*(?:\W+\w+){0,2}\W+(?:records?|data|diagrams?|files|database|documentation|website)\b']
+  hits:
+    - Provide weekly status updates to leadership.
+    - Track action items and follow up until they are closed.
+    - Keep clients informed throughout the installation.
+    - Report regularly on progress against the plan.
+  misses:
+    - We consider all applicants regardless of veteran status.
+    - Keep yourself up to date with industry news.
+    - Track student progress toward reading goals.
+
+- id: exp_worked_out_needs
+  ask: asked people what they needed before you started making it
+  short: Worked out what people really needed
+  prompts: ["Who did you ask, and what did they first say they wanted?", "What turned out to be the real need?", "What did you change because of it?"]
+  tags: [requirements-gathering, needs-assessment, business-analysis, scoping]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:gather\w*|collect\w*|elicit\w*|defin\w*|document\w*|captur\w*|translat\w*|analy[sz]\w*|clarify\w*)(?:\W+\w+){0,4}\W+(?:requirements|user needs|business needs|customer needs)\b'
+    - '\brequirements\W+(?:gathering|elicitation|analysis|definition|documentation)\b'
+    - '\b(?:needs)\W+(?:assessments?|analys[ie]s)\b'
+    - '\b(?:scop\w*)\W+(?:\w+\W+){0,2}(?:projects?|work|requirements)\b'
+    - '\b(?:identify\w*|understand\w*|assess\w*|determin\w*)(?:\W+\w+){0,2}\W+(?:customers?|clients?|users?|business|stakeholders?)\W+(?:needs|requirements)\b'
+  not: ['\b(?:regulatory|legal|compliance|code|statutory|safety) requirements\b', '\bscope of work\b.*\bnot\b']
+  hits:
+    - Gather requirements from users and turn them into clear specs.
+    - Conduct needs assessments with community partners.
+    - Scope projects and estimate the effort involved.
+    - Able to understand customer needs and recommend a solution.
+  misses:
+    - Candidates must meet the minimum requirements listed below.
+    - Document compliance with all regulatory requirements.
+    - Use a microscope to examine work pieces.
+
+- id: exp_rollout_change
+  ask: helped people switch over to a new system or way of working
+  short: Helped people switch to a new system
+  prompts: ["What was the old way, and what replaced it?", "How many people had to change?", "What did you do for the ones who struggled?"]
+  tags: [change-management, implementation, rollout, adoption]
+  spark: 2
+  names: []
+  any:
+    - '\bchange[- ]management\b'
+    - '\b(?:implement\w*|roll\w*[- ]?out|introduc\w*|launch\w*|deploy\w*|adopt\w*)\W+(?:of\W+)?(?:\w+\W+){0,2}new\W+(?:\w+\W+){0,2}(?:systems?|process\w*|procedures?|tools?|programs?|software|initiatives|policies|technolog\w+)\b'
+    - '\b(?:system|software|process|ERP|CRM|program)\W+(?:implementations?|roll[- ]?outs?|migrations?|transitions?|adoption)\b'
+    - '\b(?:user|technology|tool)\W+adoption\b'
+  not: ['\bchange management\W+(?:board|tickets?|styles?)\b', '\b(?:pet|child|animal) adoption\b', '\bmachine learning\b']
+  hits:
+    - Experience with change management in a large organization.
+    - Help roll out new scheduling software to field staff.
+    - Has supported at least one ERP implementation.
+    - Implement new procedures and make sure they stick.
+  misses:
+    - Willing to change management styles depending on the employee.
+    - Adapt quickly when new programs are announced.
+    - Counsel families through the pet adoption program.
+
+- id: exp_risk_backup_plan
+  ask: spotted what could go wrong ahead of time and made a backup plan
+  short: Made a backup plan before trouble
+  prompts: ["What were you worried about?", "What was the backup plan?", "Did you have to use it, and what happened?"]
+  tags: [risk-management, contingency-planning, business-continuity, planning]
+  spark: 3
+  names: []
+  any:
+    - '\brisk\W+(?:management|assessments?|mitigation|registers?|identification|analysis)\b'
+    - '\b(?:identify\w*|mitigat\w*|anticipat\w*|assess\w*|manag(?!er|ement)\w*|flag\w*|escalat\w*)\W+(?:\w+\W+){0,4}(?:risks|roadblocks|bottlenecks)\b'
+    - '\bcontingency\W+plan\w*\b'
+    - '\b(?:business continuity|disaster recovery|emergency preparedness)\b'
+    - '\banticipat\w*(?:\W+\w+){0,3}\W+(?:problems|issues|obstacles)\b'
+    - '\b(?:plan B|back[- ]?up plans?|knock[- ]on effects?|worst[- ]case)\b'
+  not: ['\b(?:credit|market|financial|insurance|actuarial|cardiovascular|portfolio)\W+risks?\b', '\brisk management\W+(?:department|team)\b']
+  hits:
+    - Identify risks early and propose ways to reduce them.
+    - Develop contingency plans for severe weather.
+    - Knowledge of business continuity planning.
+    - You anticipate problems before they reach the customer.
+  misses:
+    - Model credit risk for consumer lending portfolios.
+    - Work with at-risk youth in an after-school setting.
+    - Refer claims to the risk management department.
+
+- id: exp_tracked_target
+  ask: had a number to hit and tracked how close you were
+  short: Tracked and hit a number target
+  prompts: ["What was the number, and who set it?", "Where did you end up against it?", "What did you change to get there?"]
+  tags: [kpis, performance-metrics, goal-tracking, results]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:KPIs?|key performance indicators?|OKRs?|SLAs?)\b'
+    - '\b(?:meet\w*|exceed\w*|achiev\w*|hit\w*|surpass\w*|attain\w*)\W+(?:\w+\W+){0,5}(?:targets?|quotas?|goals|metrics|benchmarks)\b'
+    - '\b(?:track\w*|monitor\w*|measur\w*|report\w*)\W+(?:\w+\W+){0,3}(?:performance|operational|productivity|production)\W+(?:\w+\W+)?(?:metrics|targets|goals|data)\b'
+    - '\b(?:meet\w*|hit\w*|exceed\w*|reach\w*)\W+(?:\w+\W+){0,4}(?:goal|productivity (?:standards?|expectations?))\b'
+    - '\b(?:hit\w*|meet\w*|reach\w*|exceed\w*)\W+(?:\w+\W+){0,3}(?:production|daily|weekly|hourly)\W+(?:\w+\W+)?(?:numbers|rates?|targets?|goals?)\b'
+    - '\b(?:measured|judged|evaluated)\W+(?:\w+\W+)?(?:on|against|by)\W+(?:\w+\W+){0,3}(?:targets?|numbers|goals|metrics|output)\b'
+  not: ['\bhelp\w*(?:\W+\w+){0,2}\W+(?:students?|clients?|patients?|customers?|members?|participants?)(?:\W+\w+){0,5}\W+goals\b', '\b(?:their|personal|career|your)\W+(?:\w+\W+){0,2}goals\b', '\b(?:sales|revenue) (?:goals?|targets?|quotas?)\b']
+  hits:
+    - Track record of meeting or exceeding monthly targets.
+    - Define KPIs and report on them every quarter.
+    - Consistently hit production goals on a busy line.
+    - Monitor operational metrics and flag anything unusual.
+  misses:
+    - Help members achieve their fitness goals.
+    - Target audiences include parents and teachers.
+    - We offer flexible hours so you can meet personal goals; metrics are not used.
+
+# --- scheduling and admin -----------------------------------------------------
+
+- id: exp_calendar
+  ask: kept someone else's calendar and sorted out the clashes
+  short: Managed someone else's calendar
+  prompts: ["Whose calendar was it, and how busy?", "What did you do when two things clashed?", "How many meetings or bookings a week?"]
+  tags: [calendar-management, appointment-scheduling, administrative-support, executive-support]
+  spark: 2
+  names: []
+  any:
+    - '\bcalendar\W+(?:management|coordination|support|scheduling)\b'
+    - '\b(?:manag(?!er|ement)\w*|maintain\w*|coordinat(?!or)\w*|organi[sz]\w*)(?:\W+\w+){0,5}\W+calendars?\b'
+    - '\b(?:schedul(?:e|es|ing)|book(?:ing)?|arrang\w*|coordinat(?!or)\w*|set(?:ting)? up)\W+(?:\w+\W+){0,2}(?:meetings|interviews)\b'
+    - '\b(?:meeting|interview)\W+scheduling\b'
+    - '\b(?:run|runs|running|keep\w*|guard\w*|juggl\w*|own\w*)\W+(?:\w+\W+){0,3}calendars?\b'
+    - '\bexecutive\W+(?:assistant|support)\W+(?:experience|to)\b'
+    - '\bsupport\w*\W+(?:\w+\W+){0,3}(?:executives?|senior leaders?|C-suite|directors?)\b(?!\W+(?:with|of)\W+(?:data|analysis|sales))'
+  not: ['\b(?:content|editorial|social media|marketing|social|event)\W+calendars?\b', '\b(?:you|we)\W+(?:will|can|may)\W+schedule\b', '\bdeadlines\b']
+  hits:
+    - Manage complex calendars for two senior executives.
+    - Schedule interviews and send reminders to panelists.
+    - Coordinate meetings across several time zones.
+    - Strong calendar management and travel planning skills.
+  misses:
+    - Maintain the editorial calendar for our blog.
+    - Attend scheduled meetings with your supervisor.
+    - The academic calendar runs from September to May.
+
+- id: exp_booked_travel
+  ask: planned travel for other people, with flights, hotels and changes
+  short: Planned travel for other people
+  prompts: ["Who was travelling, and where?", "What went wrong, and how did you rearrange it?", "How did you keep the cost down?"]
+  tags: [travel-coordination, administrative-support, itineraries, logistics]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:arrang\w*|book\w*|coordinat(?!or)\w*|organi[sz]\w*|plan\w*|manag(?!er|ement)\w*|handl\w*)\W+(?:\w+\W+){0,4}(?:travel|flights|itinerar\w+|accommodations?)\b'
+    - '\btravel\W+(?:arrangements?|coordination|bookings?|planning|logistics|itinerar\w+)\b'
+  not: ['\b(?:reasonable|disability|workplace|religious)\W+accommodations?\b', '\b(?:must|able|willing\w*|ability)(?:\W+\w+){0,4}\W+(?:to\W+)?travel\W+(?:up|to|\d|as|between|overnight)\b', '\bpaid travel\b']
+  hits:
+    - Arrange domestic and international travel for the leadership team.
+    - Handle travel arrangements and expense reports.
+    - Book flights and hotels for visiting speakers.
+    - Prepare travel itineraries and respond to last-minute changes.
+  misses:
+    - Must be able to travel up to 25% of the time.
+    - We plan for reasonable accommodations during the hiring process.
+    - Traveling technicians cover the northern region.
+
+- id: exp_meeting_notes
+  ask: been the one who took the notes and sent out who does what
+  short: Took meeting notes and sent actions
+  prompts: ["What meeting, and who relied on the notes?", "What did you write down that others would have missed?", "Did the actions get done?"]
+  tags: [meeting-minutes, note-taking, administrative-support, follow-up]
+  spark: 2
+  names: []
+  any:
+    - '\bmeeting\W+(?:minutes|notes|agendas?)\b'
+    - '\b(?:tak\w*|record\w*|prepar\w*|draft\w*|distribut\w*|transcrib\w*)\W+(?:\w+\W+){0,3}minutes\b(?!\W+(?:of|to|per|each|before|after)\W+\w*(?:travel|arriv|read|day|call))'
+    - '\bnote[- ]taking\b'
+    - '\btak\w*\W+(?:\w+\W+){0,2}notes\b'
+    - '\b(?:prepar\w*|creat\w*|set\w*)\W+(?:\w+\W+){0,2}agendas?\b'
+  not: ['\b(?:\d+|few|ten|five|fifteen|thirty)\W+minutes\b', '\b(?:tasting|clinical|therapy|progress) notes\b', '\bnotes\W+well\b', '\b(?:review|performance|editorial)\W+notes\b', '\b(?:sales|call) notes\b']
+  hits:
+    - Take minutes at board meetings and circulate them promptly.
+    - Prepare agendas and follow up on action items.
+    - Excellent note-taking and listening skills.
+    - Record meeting notes and share them with the group.
+  misses:
+    - The assessment takes about 30 minutes to complete.
+    - Respond to every guest within a few minutes.
+    - Please note that taking photos on site is prohibited.
+
+# --- money --------------------------------------------------------------------
+
+- id: exp_kept_budget
+  ask: been given a budget for something and stuck to it
+  short: Stuck to a budget you were given
+  prompts: ["How much was it, roughly, and what was it for?", "How did you keep track of what was spent?", "Did you end under, over or exactly on it?"]
+  tags: [budget-management, budgeting, financial-tracking, cost-control]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:manag(?!er|ement)\w*|prepar\w*|develop(?!er|ment)\w*|monitor\w*|track\w*|maintain\w*|oversee\w*|creat\w*|own\w*|plan\w*|administer\w*|control\w*|responsib\w*|experience)\W+(?:\w+\W+){0,5}budgets?\b'
+    - '\bbudget\w*\W+(?:\w+\W+)?(?:management|preparation|planning|tracking|development|responsibilit\w+|oversight|monitoring|experience|forecasts?|forecasting|reports?)\b'
+    - '\b(?:within|on|under|to)\W+(?:an?\W+|the\W+)?(?:\w+\W+)?budget\b'
+    - '\bbudgeting\b'
+    - '\bfollow\w*\W+(?:an?\W+|the\W+)?budget\b'
+  not: ['\b(?:help\w*|teach\w*|counsel\w*|assist\w*)(?:\W+\w+){0,2}\W+(?:clients?|famil\w+|students?|residents?|customers?|participants?)(?:\W+\w+){0,6}\W+budget\w*\b', '\b(?:hiring|error|training|learning|stipend) budgets?\b', '\bbudget[- ](?:conscious|friendly|minded)\b', '\bread\w*(?:\W+\w+){0,5}\W+budget\b']
+  hits:
+    - Experience managing a departmental budget.
+    - Deliver projects on time and within budget.
+    - Assist with budgeting and forecasting.
+    - Monitor program budgets and explain variances.
+  misses:
+    - Teach residents how to plan a household budget.
+    - Each employee gets an annual learning budget.
+    - Sell to budget-conscious travelers.
+
+- id: exp_invoices_paid
+  ask: sent out bills or made sure bills got paid
+  short: Handled invoices and payments
+  prompts: ["Whose bills, and about how many a month?", "How did you catch wrong or late ones?", "Did you ever chase someone who owed money?"]
+  tags: [accounts-payable, accounts-receivable, invoicing, billing]
+  spark: 1
+  names: []
+  any:
+    - '\baccounts?\W+(?:payable|receivable)\b'
+    - '\bA/[PR]\b|\bAP\W+(?:and\W+|or\W+)?AR\b'
+    - '\b(?:process\w*|prepar\w*|review\w*|issu\w*|send\w*|submit\w*|track\w*|code|coding|verify\w*|manag(?!er|ement)\w*|creat\w*|generat\w*)\W+(?:\w+\W+){0,3}(?:invoices|invoicing|bills|billing)\b'
+    - '\b(?:invoicing|billing)\W+(?:and|or|experience|support|process\w*|duties|tasks|issues)\b'
+    - '\b(?:collections?|overdue|past[- ]due)\W+(?:calls?|accounts?|payments?|balances?)\b'
+  not: ['\b(?:legislative|senate|house|assembly) bills?\b', '\bmedical billing\W+codes\W+are\b', '\bhandlebars?\b', '\bmedical billing\b']
+  hits:
+    - Knowledge of accounts payable and receivable.
+    - Process vendor invoices and resolve discrepancies.
+    - Follow up on past-due accounts with courtesy.
+    - Support billing and month-end tasks.
+  misses:
+    - Review Senate bills and summarize their effects.
+    - Build a payments platform used by millions.
+    - Manage client accounts and grow revenue.
+
+- id: exp_reconciled
+  ask: found out why two sets of numbers didn't match
+  short: Found why two sets of numbers differed
+  prompts: ["Which two things should have matched?", "How did you track down the difference?", "What was the cause, and how big was it?"]
+  tags: [reconciliation, bookkeeping, accuracy, financial-records]
+  spark: 3
+  names: []
+  any:
+    - '\breconcil\w+(?:\W+\w+){0,5}\W+(?:accounts?|statements?|ledgers?|transactions?|records?|payments?|inventory|balances?|data|cash|invoices?|discrepanc\w+|reports?|deposits?)\b'
+    - '\b(?:bank|account|inventory|balance sheet|month[- ]end|ledger|cash|credit card|data)\W+reconciliations?\b'
+    - '\b(?:investigat\w*|resolv\w*|identify\w*|research\w*|correct\w*)\W+(?:\w+\W+){0,4}(?:discrepanc\w+|variances?)\b'
+    - '\bmonth[- ]end\W+close\b'
+    - '\b(?:two|three|both)\W+(?:systems?|reports?|sources?|spreadsheets?|sets? of numbers)\W+(?:that|which|who)\W+(?:disagree|don\W?t (?:match|agree))\b'
+    - '\b(?:explain\w*|analy[sz]\w*)\W+(?:\w+\W+)?variances?\b'
+  not: ['\bmedication reconciliation\b', '\btruth and reconciliation\b', '\bvariance reduction\b']
+  hits:
+    - Reconcile monthly bank statements.
+    - Investigate and resolve inventory discrepancies.
+    - Explain variances between forecast and actual figures.
+    - Assist with month-end close and journal entries.
+  misses:
+    - Support truth and reconciliation work with Indigenous partners.
+    - Complete medication reconciliation at each visit.
+    - Reconcile opposing opinions in a group setting.
+
+- id: exp_expense_claims
+  ask: sorted receipts and expenses so somebody got reimbursed
+  short: Sorted receipts and expense claims
+  prompts: ["Whose expenses, and how often?", "What rules did they have to meet?", "What did you send back or fix?"]
+  tags: [expense-reports, reimbursement, administrative-support, financial-records]
+  spark: 1
+  names: []
+  any:
+    - '\bexpense\W+(?:reports?|reporting|claims?|reimbursements?|tracking|reconciliation|management)\b'
+    - '\b(?:process\w*|submit\w*|prepar\w*|track\w*|review\w*|reconcil\w*)\W+(?:\w+\W+){0,3}(?:expenses|receipts|reimbursements?)\b'
+  not: ['\b(?:insurance|medicaid|medicare|tuition)\W+(?:\w+\W+)?reimbursements?\b', '\byour (?:\w+ )?(?:expenses|receipts)\b']
+  hits:
+    - Prepare expense reports for the executive team.
+    - Process employee reimbursements within five days.
+    - Track project expenses and keep receipts in order.
+    - Experience with expense tracking and purchase cards.
+  misses:
+    - We cover relocation expenses for the right person.
+    - Tuition reimbursement is available after one year.
+    - Greet guests at reception and direct them.
+
+- id: exp_saved_money
+  ask: found a way to do something cheaper or stop wasting money
+  short: Found a way to save money
+  prompts: ["What was costing too much?", "What did you change?", "How much did it save, and how do you know?"]
+  tags: [cost-reduction, cost-savings, waste-reduction, efficiency]
+  spark: 3
+  names: []
+  any:
+    - '\bcost[- ](?:savings?|reductions?|control|containment|optimi[sz]ation|cutting|saving)\b'
+    - '\b(?:reduc\w*|cut\w*|lower\w*|control\w*|minimi[sz]\w*|optimi[sz]\w*)\W+(?:\w+\W+){0,4}(?:costs?|expenses|spend|spending|waste|shrink(?:age)?)\b'
+    - '\bsav\w*\W+(?:\w+\W+){0,2}money\b'
+  not: ['\b(?:help\w*)(?:\W+\w+){0,3}\W+(?:clients?|customers?|families|homeowners|shoppers)(?:\W+\w+){0,6}\W+(?:sav\w*|costs?|money)\b', '\bhazardous waste\b', '\bcost control (?:software|department)\b']
+  hits:
+    - Identify cost savings across our supply base.
+    - Reduce waste and improve yield in the kitchen.
+    - Proven success controlling labor costs.
+    - You look for ways to save the company money.
+  misses:
+    - Our app helps families save money on groceries.
+    - Dispose of hazardous waste according to policy.
+    - Cost estimators and lower-level staff report to you.
+
+# --- buying and suppliers -----------------------------------------------------
+
+- id: exp_dealt_with_suppliers
+  ask: chased a supplier or contractor until they delivered what they promised
+  short: Chased suppliers until they delivered
+  prompts: ["Who was the supplier, and what was late or wrong?", "What did you say or do?", "What happened in the end?"]
+  tags: [vendor-management, supplier-relations, contractor-coordination, follow-up]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:vendor|supplier|contractor|subcontractor)\W+(?:management|relations?|relationships?|coordination|performance|communications?|selection|oversight)\b'
+    - '\b(?:manag(?!er|ement)\w*|coordinat(?!or)\w*|work(?!er|place|flow|shop|day|week|load)\w*|liais\w*|communicat\w*|oversee\w*|maintain\w*|build\w*|interfac\w*)\W+(?:\w+\W+){0,5}(?:vendors?|suppliers?|third[- ]part(?:y|ies) (?:providers?|partners))\b'
+    - '\b(?:vendors?|suppliers?|contractors?)\b(?=.*\b(?:late|follow\w* up|accountable|on time|slow)\b)'
+  not: ['\bvendor[- ](?:neutral|agnostic)\b', '\bwe are a\w* (?:\w+\W+){0,3}supplier\b', '\bas an independent contractor\b', '\bvendor invoices\b', '\bvendor onboarding\b']
+  hits:
+    - Manage relationships with vendors and hold them to deadlines.
+    - Vendor management experience preferred.
+    - Work directly with suppliers to resolve late shipments.
+    - Oversee contractor performance on small repairs.
+  misses:
+    - You will be paid as an independent contractor.
+    - Build vendor-neutral training materials.
+    - We are a leading supplier of industrial fasteners.
+
+- id: exp_compared_and_bought
+  ask: compared prices or quotes and chose what to buy for a group
+  short: Compared quotes and bought for a group
+  prompts: ["What were you buying, and for whom?", "What did you compare besides price?", "How did the choice turn out?"]
+  tags: [purchasing, procurement, sourcing, vendor-selection]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:procurement|purchasing)\W+(?:experience|processes|process|activities|duties|support|decisions|background|and|or|of)\b'
+    - '\b(?:experience|background|knowledge|assist\w*|support(?!er)\w*|responsib\w*)\W+(?:\w+\W+){0,3}(?:procurement|purchasing|sourcing)\b'
+    - '\bpurchase\W+(?:orders?|requisitions?)\b'
+    - '\b(?:obtain\w*|request\w*|compar\w*|solicit\w*|gather\w*|evaluat\w*|get\w*)\W+(?:\w+\W+){0,3}(?:quotes|quotations|bids)\b'
+    - '\b(?:purchas(?:e|ing)|sourc(?:e|ing)|buy(?:ing)?|procur(?:e|ing))\W+(?:\w+\W+){0,2}(?:materials|supplies|equipment|parts|ingredients|goods|merchandise)\b'
+  not: ['\bpurchasing power\b', '\b(?:open|crowd)[- ]?sourcing\b', '\b(?:candidate|talent) sourcing\b', '\bcustomers?\W+(?:\w+\W+){0,3}(?:purchas|buy)\w*\b']
+  hits:
+    - Knowledge of procurement in a public agency.
+    - Create purchase orders and confirm delivery dates.
+    - Obtain quotes from at least three suppliers.
+    - Purchase materials and tools for each job.
+  misses:
+    - Help customers purchase equipment that suits them.
+    - Experience with talent sourcing for technical roles.
+    - Quote passages accurately when writing summaries.
+
+- id: exp_answered_rfp
+  ask: helped put together a bid or proposal to win work
+  short: Helped write a winning bid or proposal
+  prompts: ["Who was the bid for, and what was your part?", "What was the deadline like?", "Did you win it?"]
+  tags: [proposal-writing, rfp-response, bids, business-development]
+  spark: 2
+  names: []
+  any:
+    - '\bRF[PQI]s?\b'
+    - '\bproposal\W+(?:writing|development|preparation|management|responses?)\b'
+    - '\b(?:prepar\w*|writ\w*|draft\w*|develop(?!er|ment)\w*|creat\w*|contribut\w*)\W+(?:\w+\W+){0,4}(?:proposals|bids|tenders)\b'
+  not: ['\b(?:grants?|research|foundation|funding)\W+(?:\w+\W+)?proposals?\b', '\bgrant\b', '\btenders? and\b']
+  hits:
+    - Respond to RFPs and security questionnaires.
+    - Write persuasive proposals for public clients.
+    - Experience in proposal development is an advantage.
+    - Prepare bids and estimates for residential jobs.
+  misses:
+    - Draft research proposals with faculty.
+    - Tend bar and serve drinks at private functions.
+    - Propose ideas for improving the visitor experience.
+
+# --- stock and logistics ------------------------------------------------------
+
+- id: exp_counted_stock
+  ask: counted stock and found out where the missing items went
+  short: Counted stock and tracked missing items
+  prompts: ["What kind of stock, and how many items?", "How far off was the count?", "What was the cause, and what did you change?"]
+  tags: [inventory-management, stock-counts, cycle-counting, inventory-control]
+  spark: 2
+  names: []
+  any:
+    - '\binventory\W+(?:management|control|counts?|tracking|levels|audits?|accuracy|records|experience|procedures|and|or)\b'
+    - '\b(?:manag(?!er|ement)\w*|maintain\w*|track\w*|monitor\w*|count\w*|tak\w*|conduct\w*|perform\w*|control\w*|organi[sz]\w*|assist\w*)\W+(?:\w+\W+){0,4}(?:inventory|inventories|stock levels?|stock counts?|stock ?take)\b'
+    - '\b(?:cycle|stock)\W+count\w*\b'
+    - '\bstock[- ]?(?:taking|take|control)\b'
+    - '\b(?:accurate\s+counting|inventory\s+night|physical\s+inventor(?:y|ies)|keeps?\W+(?:\w+\W+)?counts?)\b'
+    - '\bcount\w*\W+(?:\w+\W+){0,3}(?:shelf|shelves|stock|products?|items)\b'
+  not: ['\b(?:ad|advertising|personality|media|hotel room)\W+inventor(?:y|ies)\b', '\bforest inventory\b', '\breconcil\w*(?:\W+\w+){0,2}\W+inventory\b', '\baccount\w*\b(?=\W+(?:for|manager))']
+  hits:
+    - Perform weekly cycle counts and report shortages.
+    - Experience with inventory management in a warehouse.
+    - Track inventory of tools and spare parts.
+    - Monitor stock levels in the supply room.
+  misses:
+    - Monetize ad inventory across our publisher network.
+    - Take stock of your career and join us.
+    - Administer a personality inventory to participants.
+
+- id: exp_kept_shelves_full
+  ask: kept shelves or supplies stocked so nothing ran out
+  short: Kept shelves and supplies stocked
+  prompts: ["What did you keep stocked?", "How did you know when to order more?", "What happened the time it ran out, or nearly did?"]
+  tags: [stocking, replenishment, ordering, merchandising]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:re)?stock(?:ing|ed|s)?\W+(?:\w+\W+){0,4}(?:shelves|merchandise|products?|supplies|shelf|items|displays|coolers|rooms|carts|floor|kitchen)\b'
+    - '\b(?:replenish\w*)\W+(?:\w+\W+){0,4}(?:shelves|stock|merchandise|supplies|inventory|products?|materials)\b'
+    - '\b(?:stock|inventory|shelf|supply)\W+replenishment\b'
+    - '\b(?:re)?order\w*\W+(?:\w+\W+){0,3}(?:stock|supplies|inventory|parts|ingredients|materials)\b'
+    - '\b(?:keep\w*)(?:\W+\w+){0,5}\W+(?:stocked|well[- ]stocked)\b'
+  not: ['\bstock (?:options?|market|plan|purchase|exchange)\b', '\bin order to\b']
+  hits:
+    - Stock shelves and rotate products by date.
+    - Replenish merchandise during slow periods.
+    - Order parts and supplies for the maintenance shop.
+    - Keep exam rooms clean and well stocked.
+  misses:
+    - Employees may join the stock purchase plan and buy products at a discount.
+    - Follow stock market news and brief investors.
+    - Maintain order in the classroom using positive methods.
+
+- id: exp_shipping_receiving
+  ask: checked deliveries in or packed orders to go out
+  short: Checked deliveries in, packed orders out
+  prompts: ["What was coming in or going out, and how many a day?", "What did you do about wrong or damaged items?", "How did you label or record it?"]
+  tags: [shipping-receiving, warehouse, packing, order-fulfillment]
+  spark: 2
+  names: []
+  any:
+    - '\bshipping\W+(?:and|&|or|/)\W*receiving\b'
+    - '\b(?:receiv\w*|unload\w*|inspect\w*|load\w*|check\w*)\W+(?:\w+\W+){0,4}(?:shipments?|deliveries|freight|trucks?|pallets?|incoming goods|packages)\b'
+    - '\b(?:pick\w*|pack\w*)\W+(?:and|&|/|,)?\W*(?:\w+\W+){0,3}(?:orders|shipments?|boxes)\b'
+    - '\border\W+(?:picking|fulfil+ment|packing)\b'
+    - '\bwarehouse\W+(?:background|floor|associate|experience|work|duties|environment|setting|or)\b'
+    - '\b(?:experience|background|years?|months?|minimum)\W+(?:\w+\W+){0,5}(?:warehouse|stock ?room|distribution center|fulfil+ment)\b|\b(?:grocery|dock|goods)\W+receiving\b'
+    - '\bwarehouse,'
+    - '\b(?:worked|work|working|time|job)\W+(?:in|at)\W+(?:an?\W+)?(?:\w+\W+)?(?:warehouse|stock ?room|loading dock)\b'
+    - '\bpicks?\W+(?:and|&)\W+packs?\b|\bpicking\W+(?:and|&)\W+packing\b'
+    - '\bship\w*\W+(?:\w+\W+){0,2}(?:packages|orders|products|boxes)\b'
+  not: ['\bdata warehouse\b', '\bpick(?:ing)?\W+up\b', '\bmake deliveries\b', '\b(?:R|python|npm|software) packages\b', '\bpackages in (?:R|python)\b', '\bsnowflake\b', '\bcomfort\w*\W+(?:\w+\W+)?on a warehouse floor\b', '\bat ease\b', '\bship\w*\W+(?:\w+\W+){0,2}products?\W+(?:at scale|customers|users|people|to production|features|end)\b', '\b(?:consumer|digital|software|AI|SaaS)\W+products?\b']
+  hits:
+    - Shipping and receiving experience is a plus.
+    - Unload trucks and check items against the packing slip.
+    - Pick, pack and label customer orders.
+    - Previous work in order fulfillment.
+  misses:
+    - Data warehouse experience with dimensional models.
+    - Receive a competitive package and bonus.
+    - Call customers when orders are ready for picking up.
+
+- id: exp_routes_dispatch
+  ask: worked out who goes where and when for deliveries, drivers or visits
+  short: Planned routes, drivers or visits
+  prompts: ["How many stops, drivers or visits a day?", "What did you do when something ran late?", "What did better planning save?"]
+  tags: [dispatch, logistics, route-planning, transportation-coordination]
+  spark: 2
+  names: []
+  any:
+    - '\bdispatch(?:ing)?\W+(?:\w+\W+){0,3}(?:drivers?|crews?|technicians?|trucks?|vehicles?|units|experience|calls|service)\b'
+    - '\broute\W+(?:planning|optimi[sz]ation|scheduling|management)\b'
+    - '\b(?:plan\w*|optimi[sz]\w*|schedul\w*|assign\w*)\W+(?:\w+\W+){0,3}(?:routes|drivers|deliveries|pick-?ups)\b'
+    - '\b(?:coordinat(?!or)\w*|manag(?!er|ement)\w*|arrang\w*|handl\w*|experience|background)\W+(?:\w+\W+){0,4}(?:logistics|transportation|shipments|freight)\b'
+    - '\b(?:logistics|transportation|supply chain)\W+(?:coordination|experience|planning|operations|management)\b'
+    - '\b(?:dispatch(?:ing)?|routing)\b(?=\W+(?:or|and|routing|scheduling|sales|experience))'
+  not: ['\b(?:reliable|own|public|personal)\W+transportation\b', '\b(?:events?|travel|meetings?|conferences?)\b', '\b(?:API|web|URL|frontend) routes?\b', '\b(?:call|network|ticket|packet) routing\b', '\bswitching\b', '\bknowledge\b', '\brecruit\w*\b']
+  hits:
+    - Dispatch technicians to service calls throughout the day.
+    - Plan efficient delivery routes for six vans.
+    - Coordinate freight with carriers and customs brokers.
+    - Background in logistics or supply chain.
+  misses:
+    - Must have reliable transportation to the site.
+    - Design API routes and handlers in Express.
+    - Manage event logistics from start to finish.
+
+- id: exp_made_deliveries
+  ask: driven to people's homes or businesses to drop things off
+  short: Drove and made deliveries
+  prompts: ["What did you deliver, and how many stops a day?", "What did you do when nobody was there or it was wrong?", "How was your record for being on time?"]
+  tags: [delivery-driver, driving, route-delivery, customer-delivery]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:delivery|route|courier|van|truck)\W+driv(?:er|ing)\b'
+    - '\bdriv\w*\W+(?:\w+\W+){0,3}(?:company vehicles?|vans?|trucks?|routes?|company cars?)\b'
+    - '\b(?:mak(?:e|ing)|complet(?:e|ing))\W+(?:\w+\W+){0,3}deliveries\b|\bdeliver(?:ing)?\W+(?:\w+\W+){0,3}(?:packages|parcels|groceries|meals|mail|furniture|orders)\b'
+    - '\bdeliver\w*\W+(?:\w+\W+){0,3}to\W+(?:\w+\W+){0,3}(?:doorsteps?|residences|private homes|job ?sites)\b'
+    - '\bdriv\w*\W+(?:\S+\s+){0,3}(?:box truck|cargo van|trailer|pickup)\b|\b(?:back|tow|pull|haul)\w*\W+(?:an?\W+)?(?:\w+\W+)?trailers?\b|\bdelivery\W+(?:experience|work|background)\b'
+  not: ['\bdriven\b', '\b(?:communicat\w*|coordinat\w*|support\w*|dispatch\w*|schedul\w*)\W+(?:\w+\W+){0,3}drivers?\b', '\bcontent delivery\b', '\bdevice driver\b', '\b(?:software|service|project|program|continuous|content|product)\W+delivery\b', '\bpull\w*\W+data\b']
+  hits:
+    - Delivery driving experience in a city.
+    - Safely drive a box truck on local routes.
+    - Deliver meals to homebound seniors.
+    - Make deliveries to job sites as needed.
+  misses:
+    - Deliver presentations to businesses and partners.
+    - You are driven and love working on van conversions.
+    - Dispatch delivery drivers and answer their questions.
+
+# --- writing and documents ----------------------------------------------------
+
+- id: exp_wrote_instructions
+  ask: written step-by-step instructions that someone else actually followed
+  short: Wrote instructions others followed
+  prompts: ["What were the instructions for?", "Who used them, and how do you know?", "What went better after they existed?"]
+  tags: [sop-writing, process-documentation, technical-writing, procedures]
+  spark: 3
+  names: []
+  any:
+    - '\bwrit\w*\W+(?:\w+\W+){0,3}(?:directions|job aids?)\b|\bjob aids?\b'
+    - '\b(?:writ\w*|creat\w*|develop(?!er|ment)\w*|draft\w*|document\w*|maintain\w*|updat\w*|author\w*|produc\w*|prepar\w*|establish\w*)\W+(?:\w+\W+){0,5}(?:SOPs?|(?:operating\W+)?procedures|work instructions|instructions|process documentation|playbooks?|runbooks?|manuals)\b'
+    - '\b(?:process|procedural|procedure)\W+(?:documentation|writing|mapping)\b'
+    - '\bdocument\w*\W+(?:\w+\W+){0,3}(?:processes|workflows|procedures)\b'
+  not: ['\b(?:follow\w*|understand\w*|read|reads|reading)\W+(?:\w+\W+){0,5}(?:instructions|procedures|manuals|SOPs?)\b', '\bstored procedures\b', '\b(?:medical|surgical) procedures\b']
+  hits:
+    - Write and update standard operating procedures.
+    - Document workflows so others can repeat them.
+    - Create runbooks for common support tasks.
+    - Experience with process documentation is helpful.
+  misses:
+    - Able to follow written instructions and procedures.
+    - Develop stored procedures in SQL Server.
+    - Read equipment manuals before operating machinery.
+
+- id: exp_wrote_help_page
+  ask: written a guide or FAQ so people could find the answer themselves
+  short: Wrote a guide or FAQ people used
+  prompts: ["What did people keep asking?", "Where did the guide live, and who used it?", "Did the questions stop?"]
+  tags: [knowledge-base, user-documentation, technical-writing, help-content]
+  spark: 2
+  names: []
+  any:
+    - '\bknowledge[- ]base\b(?=.*\b(?:articles?|content|writ\w*|updat\w*|maintain\w*|creat\w*|contribut\w*|build\w*)\b)|\b(?:writ\w*|updat\w*|maintain\w*|creat\w*|contribut\w*|build\w*|develop(?!er|ment)\w*)(?:\W+\w+){0,5}\W+knowledge[- ]base\b'
+    - '\b(?:writ\w*|creat\w*|develop(?!er|ment)\w*|maintain\w*|produc\w*|updat\w*|prepar\w*)\W+(?:\w+\W+){0,5}(?:user (?:guides?|manuals?|documentation)|FAQs?|help (?:articles?|content|docs)|how-to guides?|technical documentation|product documentation|guides)\b'
+    - '\b(?:technical|instructional|documentation)\W+writ(?:ing|er)\b(?!\W*s?\W+(?:team|department))'
+  not: ['\b(?:tour|museum|travel) guides\b']
+  hits:
+    - Maintain our internal knowledge base.
+    - Write user guides and FAQs for new features.
+    - Technical writing experience strongly preferred.
+    - Create clear technical documentation for customers.
+  misses:
+    - Search the knowledge base to answer callers.
+    - Prepare daily assignments for museum tour guides.
+    - Broad knowledge with a base in biology.
+
+- id: exp_wrote_report
+  ask: written a report that somebody used to make a decision
+  short: Wrote a report someone acted on
+  prompts: ["Who asked for it, and what did they need to decide?", "What did you find?", "What did they do because of it?"]
+  tags: [report-writing, business-writing, analysis, communication]
+  spark: 2
+  names: []
+  any:
+    - '\breport[- ]writing\b'
+    - '\b(?:writ\w*|draft\w*|author\w*)\W+(?:\w+\W+){0,4}(?:reports|briefs|briefings|memos|memoranda|white ?papers|summaries)\b'
+    - '\bprepar\w*\W+(?:\w+\W+){0,3}(?:written|technical|narrative|management|summary|detailed|final|analytical|clear)\W+(?:\w+\W+)?reports\b'
+    - '\b(?:business|professional|analytical)\W+writing\b'
+    - '\b(?:monthly|weekly|written|summary)\W+(?:reports?|briefs?)\W+(?:for|to)\W+(?:\w+\W+)?(?:leadership|management|the board|executives|leaders)\b'
+  not: ['\b(?:incident|accident|expense|police|credit)\W+reports?\b', '\blegal briefs\b', '\bbug reports?\b']
+  hits:
+    - Strong report writing skills.
+    - Write clear briefs for senior decision makers.
+    - Prepare detailed technical reports on site conditions.
+    - Draft memos and policy summaries.
+  misses:
+    - This position reports to the director in writing.
+    - Write bug reports with steps to reproduce.
+    - Review credit reports for prospective tenants.
+
+- id: exp_proofread
+  ask: fixed someone else's writing before it went out
+  short: Edited others' writing before release
+  prompts: ["What kind of writing, and who was going to read it?", "What was the worst mistake you caught?", "How much of it did you do?"]
+  tags: [editing, proofreading, copy-editing, quality-review]
+  spark: 2
+  names: []
+  any:
+    - '\bproof[- ]?read\w*\b'
+    - '\b(?:copy[- ]?edit\w*)\b'
+    - '\b(?:edit|editing|edits)\W+(?:\w+\W+){0,4}(?:documents|content|copy|articles|reports|manuscripts|written|text|materials|publications|correspondence)\b'
+    - '\b(?:writing|written)\W+(?:and|&|/)\W*editing\b'
+    - '\bediting\W+(?:and\W+writing\W+)?skills\b'
+    - '\btypos?\b(?!-)'
+    - '\b(?:grammar|punctuation)\b'
+    - '\bedited\W+(?:\w+\W+){0,3}(?:publication|others|print)\b'
+  not: ['\b(?:video|photo|image|audio|film|gene|genome)\W+(?:\w+\W+)?edit\w*\b', '\bedit\w*\W+(?:\w+\W+){0,2}(?:video|photos?|audio|footage)\b', '\btypes?\b.*\b(?:words|wpm)\b']
+  hits:
+    - Proofread marketing materials before they are printed.
+    - Exceptional writing and editing skills.
+    - Edit technical content for clarity and tone.
+    - Copyediting experience at a newspaper or publisher.
+  misses:
+    - Video editing skills in Premiere are required.
+    - Apply gene editing methods to plant cells.
+    - Follow written directions and read gauges.
+
+- id: exp_grant_application
+  ask: applied for a grant, scholarship or funding for a group
+  short: Applied for a grant or funding
+  prompts: ["What was the money for, and how much?", "Which part did you write?", "Did it come through, and what did it pay for?"]
+  tags: [grant-writing, grant-management, funding, nonprofit]
+  spark: 2
+  names: []
+  any:
+    - '\bgrant[- ]?(?:writ\w+|proposals?|applications?|management|administration|reporting|funding|seeking)\b'
+    - '\b(?:writ\w*|prepar\w*|draft\w*|submit\w*|secur\w*|manag(?!er|ement)\w*|research\w*)\W+(?:\w+\W+){0,4}(?:grants|funding (?:proposals?|applications?))\b'
+  not: ['\b(?:equity|stock|RSU|option)\W+grants?\b', '\bgrants? (?:access|permissions?)\b', '\bgrant[- ]funded (?:position|role)\b']
+  hits:
+    - Grant writing experience with foundations.
+    - Prepare funding applications for new programs.
+    - Research and submit grants on tight timelines.
+    - Assist with grant reporting to federal agencies.
+  misses:
+    - Manage permissions and grant access to shared folders.
+    - This is a grant-funded position through next year.
+    - New hires receive equity grants after a review.
+
+- id: exp_published_content
+  ask: written something for the public, like a newsletter, blog, flyer or website
+  short: Wrote a newsletter, blog or web page
+  prompts: ["What was it, and who read it?", "How often did you write it?", "What reaction or result did it get?"]
+  tags: [content-writing, newsletters, copywriting, content-creation]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:writ\w*|creat\w*|produc\w*|develop(?!er|ment)\w*|draft\w*|publish\w*|prepar\w*|design(?!er)\w*)\W+(?:\w+\W+){0,6}(?:newsletters?|blog(?:s| posts?)?|flyers?|press releases?|web(?:site)? (?:copy|content)|brochures?|marketing (?:copy|materials|content|collateral))\b'
+    - '\bcopy[- ]?writing\b'
+    - '\bcontent\W+(?:creation|writing|marketing)\b'
+    - '\bcontent\W+development\b(?=.*\b(?:web|blog|social|marketing|brand)\b)'
+  not: ['\b(?:distribut\w*|hand\w* out)\W+(?:\w+\W+){0,2}flyers\b', '\bcontent creat\w+ (?:platform|tools|economy)\b', '\bdeveloper(?:\W+\w+){0,3}\W+blog\b']
+  hits:
+    - Write a monthly newsletter for members.
+    - Copywriting experience for digital channels.
+    - Create flyers and brochures for local programs.
+    - Experience in content creation and publishing.
+  misses:
+    - Read our blog to learn how the team works.
+    - Hand out flyers at the entrance.
+    - Build tools for the content creation platform.
+
+- id: exp_ran_social_page
+  ask: run a social media page for something other than yourself
+  short: Ran a group's social media page
+  prompts: ["Which page, and for whom?", "What did you post, and how often?", "What changed: followers, turnout, sales?"]
+  tags: [social-media-management, content-creation, community, marketing]
+  spark: 2
+  names: [Instagram, Facebook, TikTok, YouTube, LinkedIn]
+  any:
+    - '\bsocial[- ]media\W+(?:management|marketing|content|accounts?|channels?|posts?|campaigns?|platforms?|strategy|experience|presence|pages?|calendars?)\b'
+    - '\b(?:manag(?!er|ement)\w*|run\w*|creat\w*|maintain\w*|updat\w*|post\w*|grow\w*|experience)\W+(?:\w+\W+){0,5}social[- ]media\b'
+    - '\b(?:manag(?!er|ement)\w*|run\w*|creat\w*|post\w*|grow\w*)\W+(?:\w+\W+){0,5}(?:instagram|tiktok|facebook)\b'
+  not: ['\bfollow us\b', '\b(?:moderat\w*|scrap\w*|analy[sz]\w*)\W+social[- ]media (?:data|posts)\b', '\bsocial media (?:policy|background)\b', '\bsocial media (?:company|companies)\b', '\bpaid social\b']
+  hits:
+    - Manage social media accounts for the store.
+    - Experience with social media marketing.
+    - Create short videos for TikTok and Instagram.
+    - Post event photos to our social media weekly.
+  misses:
+    - Follow us on social media platforms for updates.
+    - Employees must comply with the social media policy.
+    - Media relations and social work backgrounds are welcome.
+
+# --- making it better ---------------------------------------------------------
+
+- id: exp_fixed_process
+  ask: changed how something was done so it took less time or trouble
+  short: Made a task faster or easier
+  prompts: ["How was it done before?", "What did you change?", "How much time or trouble did it save, and who noticed?"]
+  tags: [process-improvement, efficiency, continuous-improvement, workflow]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:process|workflow|operational|efficiency|continuous)\W+(?:and\W+\w+\W+)?(?:improvements?|optimi[sz]ation|redesign|re-?engineering|efficienc\w+|excellence)\b'
+    - '\b(?:improv\w*|streamlin\w*|optimi[sz]\w*|simplif\w*|refin\w*)\W+(?:\w+\W+){0,5}(?:process|processes|workflows?|procedures|efficienc\w+|operations|systems and tools)\b'
+    - '\b(?:find\w*|identify\w*|look\w*|suggest\w*)\W+(?:\w+\W+){0,4}(?:improvements|better ways|inefficienc\w+|ways to improve)\b'
+    - '\bimprov\w*\W+(?:\w+\W+){0,2}(?:how (?:things|we|work)|the way)\b|\b(?:something|things)\W+you\W+improved\b'
+    - '\bma(?:de|ke|kes|king)\W+(?:\w+\W+){0,4}(?:faster|easier|simpler|more efficient|smoother)\b'
+  not: ['\bprocess optimi[sz]ation (?:software|platform)\b', '\boperational excellence (?:team|department)\b', '\boperational efficiency (?:software|tools)\b', '\bour (?:product|software|app|platform)\b', '\b(?:lives|ideas|topics|concepts|decisions|information)\W+(?:\w+\W+)?(?:easier|simpler)\b']
+  hits:
+    - Demonstrated process improvement experience.
+    - Streamline intake procedures to cut waiting time.
+    - You are always looking for better ways to work.
+    - Identify inefficiencies and recommend changes.
+  misses:
+    - The interview process is simple and quick.
+    - Improve patient comfort during long visits.
+    - Process loan applications in the order received.
+
+- id: exp_lean_5s
+  ask: reorganised a messy work area so everything had its place
+  short: Reorganised a messy work area
+  prompts: ["What did it look like before?", "How did you decide where things go?", "Did it stay that way, and what got faster?"]
+  tags: [lean, 5s, kaizen, workplace-organization]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:5S|6S|kaizen|six sigma|kanban boards?|value stream)\b'
+    - '\blean\W+(?:manufacturing|principles|methodolog\w+|six|practices|processes|tools|techniques|production|management)\b'
+    - '\b(?:maintain\w*|keep\w*|ensur\w*)\W+(?:\w+\W+){0,3}(?:clean|orderly|neat|tidy|organi[sz]ed)\W+(?:\w+\W+){0,3}(?:work ?(?:area|space|station|place)s?|work environment|shop|stock ?room|shelves|warehouse)\b|\bwork ?(?:areas?|stations?|spaces?)\W+(?:is\W+|are\W+)?(?:\w+\W+)?(?:clean|tidy|organi[sz]ed|orderly)\b'
+  not: ['\blean (?:startup|proteins?|team)\b']
+  hits:
+    - Familiarity with 5S and visual management.
+    - Knowledge of lean manufacturing principles.
+    - Maintain a clean and organized work area.
+    - Keep a tidy workspace at all times.
+  misses:
+    - We are a lean team that values initiative.
+    - Prepare lean proteins and vegetables.
+    - Stay organized and keep your cool under pressure.
+
+- id: exp_made_checklist
+  ask: made a checklist, form or template other people started using
+  short: Made a checklist or form others used
+  prompts: ["What was it for?", "Who used it, and are they still using it?", "What did it stop from being forgotten?"]
+  tags: [templates, checklists, standardization, process-documentation]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:creat\w*|develop(?!er|ment)\w*|design(?!er)\w*|build\w*|maintain\w*|updat\w*|prepar\w*)\W+(?:\w+\W+){0,4}(?:templates?|checklists?|forms|trackers?|tracking sheets?)\b'
+    - '\bstandardi[sz]\w*\W+(?:\w+\W+){0,4}(?:process\w*|procedures|forms|templates|practices|workflows|documentation|work)\b'
+  not: ['\b(?:web|HTML|email|C\+\+|react|online)\W+(?:forms?|templates?)\b', '\bstandardi[sz]ed (?:test\w*|patients?)\b', '\b(?:art|other|all|various|different) forms\b', '\bforms of\b']
+  hits:
+    - Create templates and checklists for recurring work.
+    - Standardize processes across four branches.
+    - Design intake forms that are easy to complete.
+    - Build trackers to follow open requests.
+  misses:
+    - Develop HTML email templates for campaigns.
+    - Score standardized tests and record the results.
+    - Create art in all forms, from murals to prints.
+
+- id: exp_inspected_quality
+  ask: checked finished work and sent it back when it wasn't good enough
+  short: Checked quality and rejected bad work
+  prompts: ["What were you checking, and against what standard?", "How many a day, or how often?", "What did you send back, and why?"]
+  tags: [quality-control, quality-assurance, inspection, standards]
+  spark: 2
+  names: []
+  any:
+    - '\bquality\W+(?:control|assurance|inspections?|checks?|standards|management|audits?|reviews?)\b(?!\W+(?:engineer|team|department|automation|analyst))'
+    - '\b(?:inspect\w*|check\w*|examin\w*|verify\w*)\W+(?:\w+\W+){0,5}(?:products?|parts|goods|components|finished|materials|quality|defects|workmanship)\b'
+    - '\bvisual inspections?\b'
+  not: ['\b(?:software|automated|test automation|unit tests?)\b', '\bquality (?:standards )?of life\b', '\bair quality\b', '\bdata quality\b', '\b(?:apps?|releases?|QA automation|test cases)\b']
+  hits:
+    - Quality control experience in food production.
+    - Inspect finished parts for defects using gauges.
+    - Check goods for damage and defects before shipping.
+    - Carry out visual inspections before packing.
+  misses:
+    - Automated testing and software quality assurance background.
+    - Improve quality of life for older adults.
+    - Partner with the quality assurance team on releases.
+
+- id: exp_caught_mistake
+  ask: caught a mistake that would have cost real money or trouble
+  short: Caught a costly mistake in time
+  prompts: ["What was the mistake, and how did you notice?", "What would have happened if it had gone through?", "What did you do about it?"]
+  tags: [attention-to-detail, accuracy, error-checking, quality]
+  spark: 3
+  names: []
+  any:
+    - '\battention\W+to\W+(?:\w+\W+)?details?\b'
+    - '\b(?:detail[- ]?(?:oriented|focused|minded)|eye for detail|meticulous\w*)\b'
+    - '\b(?:high|strong|excellent|great)\W+(?:\w+\W+){0,3}accuracy\b'
+    - '\b(?:check\w*|review\w*|verify\w*|audit\w*|ensur\w*)\W+(?:\w+\W+){0,5}(?:accuracy|for errors|error[- ]free)\b'
+    - '\b(?:double|triple)[- ]?check\w*\b'
+    - '\b(?:catch\w*|caught|notic(?:es|ed|ing)|spot(?:s|ted|ting)?|eye for|eye that catches)\W+(?:\w+\W+){0,7}(?:errors?|mistakes?|wrong|off|discrepanc\w+|looks? wrong)\b'
+    - '\b(?:careful|precise)\W+with\W+(?:\w+\W+)?details?\b|\bdetail[- ]?driven\b'
+    - '\b(?:careful|accurate|precise)\W+(?:and\W+)?(?:\w+\W+)?work(?:er)?\b(?!\W+(?:with|orders?))'
+  not: ['\bmodel accuracy\b', '\b(?:shooting|firearms?) accuracy\b', '\baccuracy of (?:models?|this posting|your application)\b', '\b(?:bugs?|error logs?|log files?|error messages?)\b', '\btypos?\b', '\b(?:numbers (?:look|against)|for (?:data|the invoice)|in a report)\b']
+  hits:
+    - Excellent attention to detail.
+    - You are detail-oriented and organized.
+    - Maintain a high level of accuracy under time pressure.
+    - Review documents for errors before submission.
+  misses:
+    - See the attached details for benefits information.
+    - Improve model accuracy through better features.
+    - Read the job details closely before you apply.
+
+# --- safety, rules and records ------------------------------------------------
+
+- id: exp_followed_safety
+  ask: worked somewhere with strict safety rules, like protective gear or lockout
+  short: Worked under strict safety rules
+  prompts: ["Where, and what were the main dangers?", "Which rules did you follow every day?", "How long did you or your crew go without an injury?"]
+  tags: [workplace-safety, osha, ppe, safety-procedures]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:OSHA|WHMIS|COSHH|PPE|EHS|HSE|lock[- ]?out)\b(?!\W+(?:1910|\d+[- ]hour|10|30))'
+    - '\b(?:personal protective|protective)\W+(?:equipment|gear|clothing)\b'
+    - '\b(?:follow\w*|adher\w*|compl\w+|observ\w*|knowledge|understand\w*|maintain\w*|enforc\w*|commit\w*|promot\w*)\W+(?:\w+\W+){0,5}safety\W+(?:\w+\W+)?(?:rules|procedures|standards|regulations|protocols|policies|guidelines|requirements|practices|culture)\b'
+    - '\b(?:workplace|occupational|job ?site|site)\W+(?:health and\W+)?safety\b'
+    - '\bsafe\W+work(?:ing)?\W+(?:practices|environment|procedures)\b'
+    - '\bsafety[- ](?:minded|conscious|first|focused)\b'
+    - '\b(?:steel[- ]toed?|hard hats?|safety (?:glasses|vests?|boots|shoes|gear))\b'
+    - '\bcleaning chemicals\W+safely\b'
+  not: ['\b(?:food|patient|AI|drug|road|child|psychological)\W+safety\b', '\bwe (?:provide|offer)\b', '\bOSHA(?:\W+\w+){0,2}\W+(?:certif\w+|card)\b']
+  hits:
+    - Follow all safety procedures and wear required PPE.
+    - Knowledge of OSHA regulations.
+    - Commitment to safe work practices on every job.
+    - Wear personal protective equipment for the full shift.
+  misses:
+    - Research interests in AI safety policies.
+    - Follow food safety standards in the kitchen.
+    - Seat belts and other safety products are our main line.
+
+- id: exp_spotted_hazard
+  ask: noticed something dangerous and got it fixed before anyone was hurt
+  short: Got a hazard fixed before an accident
+  prompts: ["What did you notice, and where?", "Who did you tell, or what did you do yourself?", "What changed afterwards?"]
+  tags: [hazard-identification, safety-inspections, risk-prevention, workplace-safety]
+  spark: 3
+  names: []
+  any:
+    - '\bhazard\W+(?:identification|assessments?|analys[ie]s|recognition|reporting|communication)\b'
+    - '\b(?:identify\w*|report\w*|recogni[sz]\w*|correct\w*|eliminat\w*|spot\w*|prevent\w*)\W+(?:\w+\W+){0,5}(?:hazards?|unsafe (?:conditions|acts|practices|situations)|safety (?:concerns|issues|risks))\b'
+    - '\bsafety\W+(?:inspections?|audits?|walk[- ]?(?:throughs?|s)|checks?)\b'
+    - '\bjob (?:hazard|safety) analys[ie]s\b'
+  not: ['\bmoral hazards?\b', '\bhazard pay\b', '\bfood safety\b']
+  hits:
+    - Report unsafe conditions to the supervisor right away.
+    - Conduct weekly safety inspections of the yard.
+    - Experience with hazard identification on work sites.
+    - Recognize potential hazards and take action.
+  misses:
+    - Workers receive hazard pay during storms.
+    - Report to the safety manager each morning.
+    - Pass a food safety inspection twice a year.
+
+- id: exp_incident_report
+  ask: written up what happened after an accident or serious problem
+  short: Wrote up an accident or incident
+  prompts: ["What happened, in one sentence?", "What did you put in the write-up?", "Who read it, and what did they do?"]
+  tags: [incident-reporting, accident-investigation, documentation, safety]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:incident|accident|injury|near[- ]miss)\W+(?:reports?|reporting|investigations?|documentation|logs?)\b'
+    - '\b(?:document\w*|report\w*|investigat\w*|record\w*)\W+(?:\w+\W+){0,4}(?:accidents|injuries|safety incidents|near[- ]misses|incidents)\b'
+  not: ['\b(?:cyber\w*|security|production|software)\W+incidents?\b', '\bnews\b']
+  hits:
+    - Complete incident reports accurately and on time.
+    - Investigate accidents and recommend prevention steps.
+    - Document all injuries and near misses.
+    - Experience with incident reporting in a care setting.
+  misses:
+    - Investigate cyber security incidents across the network.
+    - Reporters cover accidents and breaking news.
+    - Treat sports injuries and record patient history.
+
+- id: exp_ready_for_audit
+  ask: got everything in order before an inspection or audit
+  short: Prepared for an inspection or audit
+  prompts: ["Who was inspecting, and what were they looking for?", "What did you have to fix or find first?", "What was the result?"]
+  tags: [audit-preparation, inspections, compliance, record-keeping]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:prepar\w*|support(?!er)\w*|assist\w*|participat\w*|coordinat(?!or)\w*|conduct\w*|perform\w*|lead(?!er)\w*|respond\w*)\W+(?:\w+\W+){0,5}audits?\b'
+    - '\b(?:internal|external|regulatory|compliance|site|financial)\W+(?:and\W+\w+\W+)?(?:audits?|auditing)\b'
+    - '\baudit\W+(?:preparation|readiness|support|experience|requests?|trails?|findings)\b'
+    - '\b(?:health|state|regulatory|fire|licensing)\W+(?:department\W+)?inspections?\b'
+    - '\b(?:through|with|passed|survived|for)\W+(?:an?\W+)?(?:\w+\W+)?(?:audits?|auditors?|inspections?)\b'
+  not: ['\b(?:SEO|content|smart contract|energy|safety|quality|inventory) audits?\b', '\baudit (?:firm|partner)\b', '\bbig (?:4|four)\b', '\b(?:visual|home|vehicle|roof|bridge|safety|food safety) inspections?\b', '\baudit logs?\b']
+  hits:
+    - Assist with internal and external audits.
+    - Audit preparation experience in a regulated setting.
+    - Keep files ready for state inspections.
+    - Respond to audit requests with complete records.
+  misses:
+    - Run SEO audits and suggest keywords.
+    - Join a global audit firm as an office assistant.
+    - Speak clearly to large auditorium groups.
+
+- id: exp_made_sure_rules_met
+  ask: been responsible for making sure rules or regulations were followed
+  short: Made sure rules and regulations were followed
+  prompts: ["Which rules, and who set them?", "How did you check they were being followed?", "What did you do when they weren't?"]
+  tags: [compliance, regulatory, policy-enforcement, standards]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:ensur\w*|maintain\w*|monitor\w*|enforc\w*|verify\w*)\W+(?:\w+\W+){0,4}(?:compliance|adherence)\b'
+    - '\b(?:regulatory|legal|policy|corporate)\W+compliance\b'
+    - '\bcompliance\W+(?:experience|monitoring|requirements|programs?|background|reviews?)\b'
+    - '\b(?:interpret\w*|apply\w*|enforc\w*)\W+(?:\w+\W+){0,5}(?:regulations|policies|building codes?|statutes|bylaws)\b'
+    - '\b(?:years?|experience|background|work\w*)\W+(?:\w+\W+){0,3}compliance\b(?=,|\W+(?:or|and|work|roles?))'
+  not: ['\b(?:safety|OSHA|background check|vaccin\w*)\b', '\bin compliance with (?:the|all|applicable)\W+(?:\w+\W+){0,3}(?:laws?|act)\W+(?:we|the company|this)\b', '\bmedication adherence\b', '\b(?:security|network|IAM|firewall|access) policies\b']
+  hits:
+    - Ensure compliance with company policy and state law.
+    - Regulatory compliance experience in finance or health.
+    - Apply federal regulations to individual cases.
+    - Enforce park policies fairly and politely.
+  misses:
+    - Employees must comply with the attendance policy.
+    - Monitor medication adherence for each patient.
+    - In compliance with the pay act, we list a range.
+
+- id: exp_kept_records
+  ask: kept records or files that other people had to rely on
+  short: Kept records other people relied on
+  prompts: ["What records, and about how many?", "How did you keep them right and easy to find?", "Who needed them, and what for?"]
+  tags: [record-keeping, filing, documentation, administration]
+  spark: 2
+  names: []
+  any:
+    - '\brecord[- ]?keeping\b'
+    - '\brecords?\W+(?:management|maintenance|retention)\b'
+    - '\b(?:maintain\w*|keep\w*|updat\w*|organi[sz]\w*|manag(?!er|ement)\w*)\W+(?:\w+\W+){0,5}(?:records|files|logs|documentation|databases? of|case notes)\b'
+    - '\b(?:filing|document control|archiving)\b(?=\W+(?:and|or|systems?|experience|skills|duties|,|documents|records))'
+    - '\brecord[- ]?keep(?:er|ers)\b'
+    - '\b(?:keep\w*|maintain\w*)\W+(?:\w+\W+){0,3}(?:data|database|files?)\W+(?:current|up to date|accurate|clean)\b'
+    - '\bmedical records\W+(?:work|experience|clerk)\b'
+    - '\bdocument control\b'
+    - '\bfil(?:e|es|ing)\W+(?:things|papers?|paperwork|documents?|charts)\b'
+  not: ['\b(?:driving|criminal|track|DNS|medical billing) records?\b', '\b(?:tax|patent|court) filings?\b', '\bpermissions\b', '\b(?:technical|product|process|user|code|API|log|config\w*|cash) (?:documentation|files|logs)\b', '\bshift logs?\b', '\bfile (?:sharing|formats?)\b']
+  hits:
+    - Maintain accurate records of all visits.
+    - Strong recordkeeping skills.
+    - Records management experience in local government.
+    - Organize files so they can be found quickly.
+  misses:
+    - A clean driving record is required.
+    - Maintain API documentation for partner developers.
+    - Set new sales records with a motivated group.
+
+- id: exp_typed_in_data
+  ask: typed large amounts of information into a system without mistakes
+  short: Entered lots of data accurately
+  prompts: ["What were you entering, and into what?", "About how many a day or in total?", "How did you check for mistakes?"]
+  tags: [data-entry, accuracy, typing, databases]
+  spark: 1
+  names: []
+  any:
+    - '\bdata[- ]entry\b'
+    - '\b(?:enter\w*|input\w*|keying)\W+(?:\w+\W+){0,4}(?:data|information|orders|records|details|transactions)\W+(?:\w+\W+){0,3}(?:into|in|accurately|to)\b'
+    - '\baccurate\w*\W+(?:enter|input|typ|key)(?:s|ing|e|ting)?\b'
+    - '\btyping\W+(?:speed|skills|accuracy)\b'
+    - '\b(?:\d+\W+)?(?:WPM|words per minute)\b'
+    - '\b(?:accurate|fast|quick|careful)\W+typ(?:ist|ing)\b|\btypes?\W+(?:fast|well|accurately)\b'
+  not: ['\b(?:validat\w*|sanitiz\w*)(?:\W+\w+){0,3}\W+input\b', '\benterprise\b', '\b(?:reduce|eliminate|automate)\W+(?:\w+\W+)?data entry\b']
+  hits:
+    - Data entry experience with a high volume of forms.
+    - Enter customer information into the booking system.
+    - Typing speed of at least 45 words per minute.
+    - Accurately input orders during phone calls.
+  misses:
+    - Our product helps clinics eliminate data entry.
+    - Ask for input from residents on park design.
+    - This is an entry level role working with data.
+
+# --- events -------------------------------------------------------------------
+
+- id: exp_event_setup
+  ask: set up and packed down for an event, show or market
+  short: Set up and packed down events
+  prompts: ["What kind of event, and how big?", "What did you set up, and how long did you have?", "What did you fix at the last minute?"]
+  tags: [event-setup, event-operations, stage-crew, audio-visual]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:set[- ]?(?:up|ting up|s up)|load[- ]?in)\W+(?:and|&|/|or)\W*(?:\w+\W+)?(?:tear[- ]?down|break[- ]?down|take[- ]?down|strike|clean[- ]?up|pack[- ]?down|load[- ]?out)\b'
+    - '\b(?:set(?:ting)?[- ]?up)\W+(?:\w+\W+){0,4}(?:events?|booths?|stages?|tables|chairs|banquets?|exhibits?|displays|meeting rooms|venues?)\b'
+    - '\b(?:event|room|stage|booth|banquet|venue)\W+set[- ]?ups?\b'
+    - '\b(?:audio[- ]?visual|A/?V)\W+(?:equipment|set[- ]?up|support|systems)\b'
+    - '\b(?:event|conference|trade ?show)\W+(?:production|logistics|operations)\b'
+    - '\b(?:run|ran|running|operat\w*)\W+(?:\w+\W+)?(?:sound|lights|lighting|audio|soundboard)\b'
+  not: ['\bevent (?:handlers?|listeners?|tracking)\b', '\bdatabase tables\b', '\bmachine set[- ]?up\b']
+  hits:
+    - Assist with setup and breakdown of events.
+    - Set up tables, chairs and signs before guests arrive.
+    - Run AV equipment for lectures and shows.
+    - Room setup experience in a hotel or venue.
+  misses:
+    - Set up event handlers and database tables.
+    - Break down complex ideas for new learners.
+    - We are set up to grow in the next stage.
+
+# --- hands-on work ------------------------------------------------------------
+
+- id: exp_used_tools
+  ask: built or fixed something real with hand or power tools
+  short: Built or fixed things with tools
+  prompts: ["What did you build or fix?", "Which tools did you use?", "Is it still standing or working?"]
+  tags: [hand-tools, power-tools, mechanical-aptitude, trades]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:hand|power|basic|mechanical|measuring|pneumatic|shop)\W+(?:(?:and|or|&|/)\W*\w+\W+)?(?:hand\W+|power\W+)?tools\b'
+    - '\bmechanical(?:ly)?\W+(?:aptitude|inclined|skills?|sense|abilit\w+)\b'
+    - '\b(?:carpentry|woodworking|welding|plumbing|drywall|soldering|metalwork\w*|machining)\b(?=,|\W+(?:and|or|experience|skills?|work|repairs?|tasks|techniques|is)\b)'
+    - '\bsolder\w*\b(?!\W+(?:mask|paste))|\bhandy\W+with\b|\bmounting\W+jobs\b'
+    - '\btape measures?\b|\b(?:drills?|saws?|calipers?|micrometers?|wrench(?:es)?|stud finders?)\b(?!\W+down)'
+    - '\b(?:patch\w*|hang\w*|install\w*|repair\w*)\W+(?:\w+\W+){0,4}(?:drywall|doors?|shelv\w+|trim)\b'
+    - '\bhandy(?:man|person)\b'
+    - '\b(?:interior|exterior|house)?\W*paint(?:s|ing)\W+(?:\w+\W+){0,2}(?:walls?|line|rooms?|houses?|experience|or|and)\b'
+  not: ['\b(?:software|basic computer|office|productivity|AI|analytics)\W+tools\b', '\bdata plumbing\b', '\bwelding engineer\w*\b', '\bhandy with (?:excel|spreadsheets|computers|words)\b', '\b(?:safety|fire|emergency) drills?\b', '\b(?:oil|watercolou?r|digital|face) painting\b', '\bdrills?\W+(?:into|through)\W+(?:\w+\W+)?(?:data|numbers|reports)\b', '\bdrill\w*\W+(?:down|in|into)\b']
+  hits:
+    - Comfortable using hand and power tools.
+    - Mechanical aptitude is essential.
+    - Basic carpentry, painting and patching skills.
+    - Welding experience in a shop or on site.
+  misses:
+    - Learn basic software tools used by the finance group.
+    - Hand each visitor a map and explain the tools on the website.
+    - Power users of our reporting tools will love this role.
+
+- id: exp_repaired_equipment
+  ask: got a broken machine or piece of equipment working again
+  short: Got broken equipment working again
+  prompts: ["What was broken, and what did it stop?", "How did you find the fault?", "How long did it take, and did it last?"]
+  tags: [equipment-repair, troubleshooting, maintenance, diagnostics]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:repair\w*|troubleshoot\w*|diagnos\w*|servic(?:e|ing)|fix\w*|maintain\w*|overhaul\w*)\W+(?:\w+\W+){0,5}(?:equipment|machin(?:e|es|ery)|motors?|engines?|appliances|vehicles|pumps?|HVAC|electrical systems|mechanical systems|conveyors?|instruments|printers)\b(?!\W+(?:learning|logs?|records?|manuals?|lists?))'
+    - '\b(?:minor|light|basic)\W+(?:\w+\W+)?repairs\b'
+    - '\b(?:equipment|machine|mechanical|electrical|appliance|vehicle|automotive|engine)\W+(?:and\W+\w+\W+)?(?:repairs?|troubleshooting|diagnostics|maintenance)\b'
+    - '\b(?:industrial|equipment|field)\W+maintenance\b|\bintermittent\W+faults?\b'
+    - '\bfix\w*\W+(?:\w+\W+){0,3}(?:projectors?|copiers?|printers?)\b'
+  not: ['\bservice (?:the|our) customers?\b', '\bvirtual machines?\b', '\bsearch engines?\b', '\b(?:data|website|software|account)\W+maintenance\b', '\bcomputers?\b']
+  hits:
+    - Troubleshoot and repair production equipment.
+    - Equipment repair experience in a hospital or lab.
+    - Diagnose faults in motors and pumps.
+    - Automotive maintenance background is useful.
+  misses:
+    - Maintain machine learning models in production.
+    - Fix bugs in virtual machine images.
+    - Diagnose and treat common illnesses.
+
+- id: exp_preventive_upkeep
+  ask: looked after equipment on a schedule so it wouldn't break
+  short: Did regular upkeep to prevent breakdowns
+  prompts: ["What equipment, and how often?", "What did you check, clean or replace?", "What did you catch before it failed?"]
+  tags: [preventive-maintenance, facilities-maintenance, equipment-care, upkeep]
+  spark: 2
+  names: []
+  any:
+    - '\bprevent(?:ive|ative)\W+maintenance\b'
+    - '\b(?:routine|scheduled|general|basic|regular|building|facility|facilities|grounds|planned)\W+(?:and\W+\w+\W+)?(?:maintenance|upkeep)\b(?!\W+windows?)'
+    - '\b(?:clean\w*|lubricat\w*|calibrat\w*)\W+(?:\w+\W+){0,3}(?:machin(?:e|es|ery)|equipment|instruments|gauges|sensors)\b'
+    - '\b(?:maintenance)\W+(?:experience|background|logs?|schedules?)\b'
+    - '\blight\W+maintenance\b'
+  not: ['\bmaintenance (?:technician|team|department)s? (?:will|are|is)\b', '\b(?:software|code|website|database|patient|weight)\W+maintenance\b']
+  hits:
+    - Perform preventive maintenance on packaging lines.
+    - Handle routine maintenance and light repairs.
+    - Calibrate instruments and record readings.
+    - Facility maintenance experience, two years or more.
+  misses:
+    - Take on software maintenance for older products.
+    - Call the maintenance team when a machine stops.
+    - Schedule deployments during planned maintenance windows.
+
+- id: exp_ran_machine
+  ask: run a machine at work that took training to use safely
+  short: Ran a machine that needed training
+  prompts: ["Which machine, and what did it make or move?", "How long did it take you to be trusted with it?", "How much did you run through it in a day?"]
+  tags: [machine-operation, equipment-operation, forklift, production]
+  spark: 1
+  names: []
+  any:
+    - '\b(?:operat(?!or|ion)\w*|run|running|driv\w*)\W+(?:\w+\W+){0,4}(?:machin(?:e|es|ery)|heavy equipment|forklifts?|pallet jacks?|cranes?|tractors?|CNC|press(?:es)?|excavators?|loaders?|lathes?|industrial equipment|production equipment|mowers?)\b(?!\W+learning)'
+    - '\b(?:forklift|pallet jack|heavy equipment|machine|CNC|equipment)\W+(?:operation|operating|operator)\b(?=\W*(?:experience|skills|is|or|and|$|\.))'
+    - '\b(?:forklift|pallet jack|CNC|heavy equipment)\W+(?:driving\W+)?experience\b'
+    - '\b(?:forklifts?|skid steers?|heavy equipment)\W+(?:and|or|&)\W+(?:\w+\W+){1,3}experience\b'
+    - '\bset(?:s|ting)?[- ]?up\W+(?:an?\W+)?(?:\w+\W+)?machines?\b|\bmachine set[- ]?ups?\b'
+  not: ['\bvirtual machines?\b', '\bpress (?:releases?|office|conference\w*)\b', '\bforklift (?:licen[cs]e|certif\w+)\b', '\b(?:image|data|class|module) loaders?\b', '\b(?:coffee|virtual|vending)\W+machines?\b', '\bmachine learning\b', '\bnew hires?\b']
+  hits:
+    - Operate forklifts and pallet jacks safely.
+    - Machine operator experience on a night crew.
+    - Run CNC machines and check tolerances.
+    - Heavy equipment experience is preferred.
+  misses:
+    - Run machine learning experiments on clusters.
+    - Operate virtual machines in the cloud.
+    - Run press conferences for elected officials.
+
+- id: exp_installed_on_site
+  ask: gone to someone's place and installed something that had to work
+  short: Installed equipment on site
+  prompts: ["What did you install, and where?", "How many did you do?", "What did you do when the site wasn't as expected?"]
+  tags: [installation, field-service, on-site-work, wiring]
+  spark: 2
+  names: []
+  any:
+    - '\binstall\w*\W+(?:\w+\W+){0,5}(?:equipment|systems?|hardware|cabl(?:e|es|ing)|fixtures|panels|appliances|cameras?|wiring|devices|alarms|units|windows and doors|flooring|signage|sensors)\b'
+    - '\b(?:equipment|hardware|cable|solar|residential|field|system|HVAC|flooring)\W+installations?\b'
+    - '\bfield\W+(?:service|technician)\W+(?:experience|work|background|calls|visits)\b'
+    - '\b(?:pull\w*|run|running|terminat\w*)\W+(?:\w+\W+){0,2}(?:cables?|wir(?:e|es|ing))\b'
+    - '\bfield\W+(?:work|service)\b(?=.*\b(?:electrical|HVAC|cable|solar|telecom|low[- ]voltage|maintenance)\b)|\b(?:low[- ]voltage|structured cabling)\b'
+  not: ['\b(?:operating systems?|software|packages|patches|OS)\b', '\bart installations?\b', '\binstallments?\b', '\b(?:PC|desktop|computer) (?:set ?up|setup)\b', '\bwindows installs\b']
+  hits:
+    - Install security cameras and wiring in homes.
+    - Solar installation experience is a plus.
+    - Field service experience with commercial clients.
+    - Run cable and mount equipment racks.
+  misses:
+    - Install operating systems and software patches.
+    - Guard art installations during opening hours.
+    - Collect installment payments and explain systems.
+
+- id: exp_read_drawings
+  ask: built or fitted something from a drawing, plan or diagram
+  short: Built something from a drawing or plan
+  prompts: ["What was the drawing of?", "What did you make or check from it?", "Did you spot anything wrong in it?"]
+  tags: [blueprint-reading, technical-drawings, schematics, measurement]
+  spark: 2
+  names: []
+  any:
+    - '\bblue ?print(?:s|\W+reading)?\b'
+    - '\b(?:read\w*|interpret\w*|understand\w*|follow\w*|work(?!er|place|flow|shop|day|week|load)\w*)\W+(?:\w+\W+){0,6}(?:schematics?|(?:technical|engineering|mechanical|construction|shop|electrical|architectural|assembly)\W+(?:drawings?|plans|diagrams?)|drawings|wiring diagrams?)\b'
+  not: ['\bblueprint for (?:success|growth|the future|change)\b', '\b(?:AWS|azure|cloud|flask|unreal) blueprints?\b', '\bblueprints? (?:visual|scripting)\b']
+  hits:
+    - Ability to read blueprints and take measurements.
+    - Interpret wiring diagrams and schematics.
+    - Follow engineering drawings to build assemblies.
+    - Blueprint reading skills are helpful.
+  misses:
+    - Our values are a blueprint for success.
+    - Read plans of care and follow them closely.
+    - Prototype gameplay with Unreal Blueprints visual scripting.
+
+- id: exp_construction_site
+  ask: worked on a building site or renovated a place
+  short: Worked on building or renovation jobs
+  prompts: ["What was being built or renovated?", "Which parts did you do yourself?", "How long did it take, and how did it turn out?"]
+  tags: [construction, renovation, trades, site-work]
+  spark: 2
+  names: []
+  any:
+    - '\bconstruction\W+(?:experience|sites?|work|projects?|environment|trades?|background|methods|management|labor|materials|industry|or)\b(?!\W+(?:accounting|software|law))'
+    - '\b(?:experience|background|work(?!er|place|flow|shop|day|week|load)\w*|knowledge)\W+(?:\w+\W+){0,4}(?:construction|remodel\w*|renovations?|roofing|framing|concrete|landscaping)\b'
+    - '\b(?:manual|general)\W+labou?r\b'
+  not: ['\b(?:software|insurance|loans?|lending|law|litigation|test|model|query|sentence|concrete examples?|framing (?:\w+ ){0,3}(?:problems?|questions?))\b', '\bunder construction\b']
+  hits:
+    - Construction experience, commercial or residential.
+    - Knowledge of framing, roofing or concrete.
+    - Has worked on renovation crews before.
+    - Previous general labour work is welcome.
+  misses:
+    - Our new headquarters is under construction downtown.
+    - Give concrete examples of your work with families.
+    - Sell insurance to owners in the construction industry.
+
+- id: exp_assembled_line
+  ask: worked in a factory or put products together on a line
+  short: Worked in a factory or on a line
+  prompts: ["What did you put together?", "How many an hour or a day?", "What was hard to get right?"]
+  tags: [assembly, manufacturing, production-line, manual-dexterity]
+  spark: 2
+  names: []
+  any:
+    - '\bassembly\W+(?:lines?|experience|work|skills|or|and|environment|tasks)\b(?!\W+language)'
+    - '\bassembl(?:e|es|ing)\W+(?:\w+\W+){0,4}(?:products?|parts|components|units|furniture|devices|equipment|kits|boards|sub-?assemblies|orders|machines)\b'
+    - '\b(?:manufacturing|production|factory)\W+(?:\w+\W+)?(?:experience|environment|setting|floor|line|work)\b'
+    - '\b(?:experience|background|work(?!er|place|flow|shop|day|week|load)\w*)\W+(?:\w+\W+){0,4}(?:manufacturing|factory)\b'
+  not: ['\b(?:legislative|general|state|national)\W+assembly\b', '\bassembly language\b', '\b(?:code|software|kubernetes|models?|systems?|services?|video|film|support|deploy\w*)\b', '\bin (?:a )?production environments?\b', '\bdata\b']
+  hits:
+    - Assembly line experience is an advantage.
+    - Assemble small components using a microscope.
+    - Manufacturing experience of one year or more.
+    - Work on a production floor with moving machinery.
+  misses:
+    - Write firmware in C and assembly language.
+    - Monitor services in a production environment.
+    - Attend sessions of the state legislative assembly.
+
+- id: exp_deep_cleaned
+  ask: cleaned a place to a standard someone actually checked
+  short: Cleaned to a standard someone checked
+  prompts: ["What place, and how big?", "What was the standard, and who checked it?", "How did it do?"]
+  tags: [cleaning, sanitation, housekeeping, janitorial]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:janitorial|custodial|housekeeping|sanitation|cleaning)\W+(?:\w+\W+)?(?:experience|duties|work|tasks|services|standards|procedures|procedure|schedules?|background)\b'
+    - '\b(?:clean(?:ing)?|saniti[sz](?:e|ing)|disinfect(?:ing)?|sweep(?:ing)?|mop(?:ping)?|vacuum(?:ing)?)\W+(?:\w+\W+){0,4}(?:rooms?|floors?|surfaces|kitchens?|restrooms|bathrooms|work ?areas?|work ?stations?|dining|tables|facilit\w+|buildings?|dishes|aisles)\b'
+    - '\bcleanliness\b'
+    - '\b(?:clean[- ]?up duties|deep[- ]clean\w*)\b'
+    - '\bclean\w*\W+(?:\w+\W+){0,3}(?:rooms|restrooms|offices|houses|homes|facilities)\b'
+    - '\bcleaning\W+(?:chemicals|products|supplies)\b'
+  not: ['\bdata\b', '\bclean (?:code|energy|water|air|tech\w*|data|driving)\b', '\b(?:maintain|keep|ensure)\w*\W+(?:an?\W+)?clean\W+and\b', '\bclean room\b']
+  hits:
+    - Clean and sanitize guest rooms each morning.
+    - Janitorial experience in schools or offices.
+    - Maintain cleanliness of the dining room.
+    - Sweep and mop floors at closing.
+  misses:
+    - Data cleaning tasks in Python are part of the work.
+    - Clean energy projects are built on our tables of data.
+    - Come clean about problems you face at work.
+
+- id: exp_worked_outdoors
+  ask: worked outside all day in whatever weather came
+  short: Worked outdoors in all weather
+  prompts: ["What was the work, and which season was worst?", "What did you get done in a day?", "How did you adapt when the weather turned?"]
+  tags: [outdoor-work, field-work, groundskeeping, landscaping]
+  spark: 2
+  names: []
+  any:
+    - '\bwork\w*\W+(?:\w+\W+){0,3}(?:outdoors?|outside)\b(?!\W+(?:of|the|your|normal|regular|sales|business|counsel))'
+    - '\b(?:outdoor|outside)\W+(?:work|environments?|conditions|setting)\b'
+    - '\b(?:all|inclement|extreme|varying|various|adverse|hot and cold|any)\W+(?:types of\W+)?(?:outdoor\W+)?weather\b'
+    - '\b(?:landscaping|grounds ?keeping|gardening|lawn care|farm\w*|forestry)\W+(?:experience|work|duties|background|or|skills)\b'
+    - '\b(?:snow removal|lawn care|groundskeeping|landscaping)\b(?=\W*(?:$|and|or|,|\.))'
+    - '\b(?:farms?|ranch(?:es)?|orchards?|nursery)\W*(?:,|or\b|and\b|experience|work)'
+    - '\bworked\W+(?:\w+\W+){0,3}(?:farm|ranch|greenhouse|orchard)\b'
+  not: ['\boutdoor (?:brand|retailer|gear|furniture)\b', '\bweather (?:data|models?|forecast\w*)\b', '\b(?:server|content|click|render) farms?\b', '\bnursery school\b', '\bstate farm\b']
+  hits:
+    - Must be comfortable working outdoors year round.
+    - Able to work in all weather conditions.
+    - Landscaping or gardening experience.
+    - Work is performed in an outdoor environment.
+  misses:
+    - Occasional work outside of normal hours.
+    - Work for an outdoor gear brand that loves design.
+    - Analyze extreme weather data with statistical models.
+
+- id: exp_site_visits
+  ask: gone out to places to check, measure or count things
+  short: Visited sites to check or measure
+  prompts: ["What were you checking, and at how many places?", "How did you record it?", "What did your visit turn up?"]
+  tags: [site-visits, field-inspections, data-collection, surveys]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:site|field)\W+(?:visits?|inspections?|surveys?|assessments?|investigations?|observations?)\b(?!\W+(?:our|us))'
+    - '\bfield\W*work\b'
+    - '\b(?:collect\w*|gather\w*|conduct\w*)\W+(?:\w+\W+){0,4}(?:field data|field samples|data in the field|measurements)\b'
+    - '\bfield[- ](?:data collection|sampling|measurements?|research)\b'
+    - '\b(?:property|building|home|roof|bridge|environmental)\W+inspections?\b'
+  not: ['\b(?:web ?site|on-?site interview)\b', '\bfield service\b', '\bsocial work field\b', '\bresearch group\b', '\bfield work in\W+(?:\w+\W+){0,3}(?:electrical|HVAC|cable|solar)\b']
+  hits:
+    - Conduct site visits and write up findings.
+    - Fieldwork experience, including remote locations.
+    - Collect field data using handheld GPS units.
+    - Property inspection experience is preferred.
+  misses:
+    - Visit our site to learn more about the company.
+    - A degree in a related field; research work is ongoing.
+    - Track website visits and conversion rates.
+
+- id: exp_lab_samples
+  ask: handled samples or ran tests in a lab, even for a class
+  short: Handled samples or tests in a lab
+  prompts: ["What were you testing, and how?", "How many samples, or how often?", "How did you know a result could be trusted?"]
+  tags: [laboratory, sample-preparation, testing, lab-techniques]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:laboratory|lab|wet[- ]lab|bench)\W+(?:experience|techniques|skills|work|procedures|settings?|environment|equipment|testing|safety)\b'
+    - '\b(?:sample|specimen)\W+(?:preparation|prep|collection|processing|handling|analysis)\b'
+    - '\b(?:collect\w*|prepar\w*|process\w*|test\w*|analy[sz]\w*|handl\w*|label\w*)\W+(?:\w+\W+){0,5}(?:samples|specimens)\b'
+    - '\b(?:pipett\w+|titrations?|good laboratory practices?|GLP)\b'
+    - '\b(?:cell culture|aseptic technique|phlebotomy|blood draws?|wet lab)\b'
+  not: ['\b(?:writing|work|code|audio|portfolio)\W+samples\b', '\bfield (?:data|samples)\b', '\bfree samples\b', '\b(?:computer|AI|innovation|research|frontier) labs?\b', '\bsamples of\W+(?:\w+\W+)?(?:text|feedback|work|code|data|writing)\b', '\bhuman subjects\b']
+  hits:
+    - Laboratory experience in chemistry or biology.
+    - Collect and label specimens correctly.
+    - Sample preparation for testing of soil and water.
+    - Comfortable with pipetting and basic bench work.
+  misses:
+    - Please prepare two writing samples for review.
+    - Hand out free samples to shoppers and process sales.
+    - Work with a leading AI lab on new products.
+
+# --- turning up, body and distance --------------------------------------------
+
+- id: exp_before_sunrise
+  ask: started work before most people were awake, week after week
+  short: Started work very early, regularly
+  prompts: ["What was the job, and what time did it start?", "How did you make sure you were never late?", "What had to be ready by the time others arrived?"]
+  tags: [early-shift, shift-work, reliability]
+  spark: 3
+  names: []
+  any:
+    - '\bearly\W+(?:mornings?|risers?|shifts?|starts?|hours)\b'
+    - '\b(?:start\w*|shifts?|begin\w*|up|arriv\w*|as early as)\W+(?:\w+\W+){0,2}(?:at\W+|from\W+)?[3-6](?::[0-5]\d)?\W?a\W?m\b'
+    - '\b(?:start\w*|up)\W+(?:at\W+)?[3-6]:[0-5]\d\b(?!\W?p)'
+    - '\b[3-6](?::[0-5]\d)?\W?a\W?m\W{0,2}\W+(?:\w+\W+)?(?:starts?|shifts?)\b'
+    - '\b(?:[3-5]:[0-5]\d|early)\W+(?:\w+\W+)?alarms?\b'
+    - '\b(?:before|by)\W+(?:sunrise|dawn|[4-6]\W?a\W?m)\b'
+  not: ['\bplan B\b']
+  hits:
+    - Early morning availability is required.
+    - Shift starts at 5:30 a.m. sharp.
+    - Comfortable with a 4am start three days a week.
+    - You are an early riser.
+  misses:
+    - Office opens at 9 a.m. most days.
+    - An early stage company with room to grow.
+    - Finish by 5:30 pm on Fridays.
+
+- id: exp_lifted_heavy
+  ask: spent a shift lifting and carrying heavy things
+  short: Lifted and carried heavy loads
+  prompts: ["What were you moving, and about how heavy?", "How many in a day?", "How did you keep from getting hurt or breaking things?"]
+  tags: [physical-work, lifting, material-handling]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:lift\w*|carry\w*|mov(?:e|ing)|push\w*|haul\w*)\W+(?:\S+\s+){0,8}\W?\d+\W*(?:lbs?|pounds?)\b|\bcarry\w*\W+(?:\w+\W+){0,7}stairs\b'
+    - '\b(?:heavy|repetitive|frequent)\W+(?:lifting|objects|boxes|loads|items)\b'
+    - '\bphysical(?:ly)?\W+(?:demanding|active|labou?r|work)\b'
+    - '\blift\w*\W+(?:and|or|,)\W*(?:carry\w*|mov\w*|bend\w*)\b'
+    - '\b(?:lift\w*|carry\w*|haul\w*|mov(?:e|es|ing)|unload\w*)\W+(?:\w+\W+){0,3}(?:furniture|pianos?|appliances|equipment|cases|crates|bags|luggage|materials)\b'
+  not: ['\bno heavy lifting\b', '\bheavy equipment\b', '\bmov\w* (?:data|money|into)\b', '\bforklift\b']
+  hits:
+    - Must be able to lift up to 50 lbs.
+    - Carry boxes of up to 30 pounds between floors.
+    - Heavy lifting is part of the day.
+    - Comfortable with physically demanding work.
+  misses:
+    - Lift morale across the whole department.
+    - The parcel weighs 40 pounds when shipped.
+    - No heavy lifting is involved in this position.
+
+- id: exp_on_your_feet
+  ask: spent a whole workday on your feet
+  short: Worked all day on your feet
+  prompts: ["What was the job?", "How long were the shifts?", "What got you through the last hour?"]
+  tags: [physical-work, standing, stamina]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:stand|standing|walk|walking)\W+(?!behind|out|with\b)(?:\S+\s+){0,9}(?:shifts?|hours|day|periods|miles)\b'
+    - '\bon\W+your\W+feet\b'
+    - '\b(?:stand\w*|walk\w*)\W+(?:and|or|,)\W*(?:\w+\W+)?(?:walk\w*|stand\w*|bend\w*|lift\w*|climb\w*|stoop\w*)\b'
+    - '\bprolonged\W+(?:standing|walking)\b'
+    - '\bstands?\W+(?:\w+\W+){0,3}(?:\w+[- ]hour)\W+shifts?\b'
+  not: ['\bstand[- ]?ups?\b', '\bland on your feet\b', '\bstanding (?:meetings?|desk|orders?)\b', '\bwalk\w*\W+(?:\w+\W+){0,4}through\b']
+  hits:
+    - Stand for up to eight hours a day.
+    - You will be on your feet most of the shift.
+    - Ability to walk and stand for long periods.
+    - Able to stand, bend and reach throughout the day.
+  misses:
+    - Run daily stand-ups with the engineering group.
+    - Walk new users through the product.
+    - We stand behind our work every day.
+
+- id: exp_ladders_tight_spots
+  ask: worked up a ladder, on a roof or squeezed into a tight space
+  short: Worked on ladders or in tight spaces
+  prompts: ["What were you doing up or in there?", "How high or how tight was it?", "How did you keep it safe?"]
+  tags: [physical-work, working-at-heights, trades]
+  spark: 3
+  names: []
+  any:
+    - '\bladders?\b(?!\W+(?:logic|of|to success))'
+    - '\b(?:work\w*|comfort\w*|climb\w*)\W+(?:\w+\W+){0,4}(?:heights?|roofs?|attics?|crawl ?spaces?|scaffold\w*)\b'
+    - '\b(?:confined|tight|cramped)\W+spaces?\b'
+    - '\bcrawl\W+(?:under|through|into)\b'
+  not: ['\b(?:career|corporate|property|housing)\W+ladders?\b', '\btall\b']
+  hits:
+    - Able to climb ladders and carry tools.
+    - Comfortable working at heights with a harness.
+    - Work in confined spaces when needed.
+    - Willing to crawl under houses to run cable.
+  misses:
+    - Climb the career ladder with regular promotions.
+    - Program PLCs using ladder logic.
+    - Reach new heights with a growing company.
+
+- id: exp_travelled_for_work
+  ask: been sent out of town for work
+  short: Travelled out of town for work
+  prompts: ["Where did you go, and what for?", "How often were you away?", "What went wrong on the road, and what did you do?"]
+  tags: [work-travel, flexibility, field-work]
+  spark: 2
+  names: []
+  any:
+    - '\btravel\w*\W+(?:\S+\s+){0,8}\d+\s?(?:%|percent)|\b\d+\s?(?:%|percent)\W+(?:\w+\W+){0,2}travel\b'
+    - '\b(?:overnight|out[- ]of[- ](?:town|state)|domestic|international|occasional|frequent|extensive|regular|monthly|quarterly|business)\W+(?:\w+\W+)?travel\b(?!\W+(?:arrangements?|plans?|industry|bookings?|itinerar\w+))'
+    - '\b(?:willing\w*|able|ability|open|required)\W+to\W+travel\b(?!\W+(?:between|locally))'
+    - '\btravel\W+(?:up to|to other|is required|required|as needed|nationwide|regionally|domestically|internationally|occasionally)\b'
+    - '\b(?:airports|rental cars|hotels)\W+and\W+(?:airports|rental cars|hotels)\b'
+  not: ['\b(?:arrang\w*|book\w*|coordinat\w*|plan\w*|manag\w*)\W+(?:\w+\W+){0,4}travel\b', '\bno travel\b', '\btravel\w*\W+(?:\w+\W+){0,3}between\b', '\btravel (?:agency|company|industry|nurse)\b']
+  hits:
+    - Travel up to 25% across the region.
+    - Willingness to travel for client meetings.
+    - Occasional overnight travel is expected.
+    - Some domestic and international travel.
+  misses:
+    - Arrange domestic and international travel for leaders.
+    - Prior work at a travel agency is welcome.
+    - This position involves no travel at all.
+
+- id: exp_drove_between_sites
+  ask: driven from place to place as part of a job
+  short: Drove between places for a job
+  prompts: ["What were you driving to, and how far?", "How many stops in a day?", "How did you plan the day so you weren't late?"]
+  tags: [driving, field-work, local-travel]
+  spark: 2
+  names: []
+  any:
+    - '\btravel\w*\W+(?:\w+\W+){0,3}(?:between|locally|among)\b'
+    - '\bdriv(?:e|es|ing)\W+(?:\S+\s+){0,6}(?:sites?|locations?|clients?|customers?|stores?|branches|appointments|offices|properties|territory)\b'
+    - '\b(?:vehicle|license|car)\W+(?:\S+\s+){0,5}(?:for|to)\W+(?:\w+\W+){0,3}(?:visits?|travel|drive|sites?)\b'
+    - '\b(?:mostly|primarily|mainly)\W+by\W+car\b'
+  not: ['\b(?:revenue|results|traffic|growth|sales|engagement|adoption|value)\b', '\bhard drives?\b', '\bvehicle (?:registration|sales)\b', '\bdriv\w*\W+(?:\w+\W+){0,2}(?:projects?|initiatives|change|alignment|strategy|decisions|improvements?)\b']
+  hits:
+    - Travel between clinics during the week.
+    - Drive to customer locations across the county.
+    - Own vehicle for home visits.
+    - Reliable car to visit sites every day.
+  misses:
+    - Drive traffic to our stores and website.
+    - Commute is easy, with parking for your car.
+    - Drive adoption of the platform among clients.
+
+# --- holding it together ------------------------------------------------------
+
+- id: exp_worked_flat_out
+  ask: worked somewhere so busy you barely had time to look up
+  short: Worked somewhere non-stop busy
+  prompts: ["What made it so busy?", "What did you deal with first?", "How did it look once it was over?"]
+  tags: [fast-paced-work, high-volume, stamina]
+  spark: 2
+  names: []
+  any:
+    - '\bfast[- ]?(?:paced|moving)\b'
+    - '\b(?:under|handl\w*|cope\w*)\W+(?:\w+\W+){0,2}pressure\b'
+    - '\bhigh[- ](?:volume|pressure|stress|traffic)\b(?!\W+(?:data|website|sites?|web|systems?|apps?|applications?|services?))'
+    - '\b(?:holiday|seasonal|busy|peak)\W+(?:peaks?|rush(?:es)?|seasons?|periods?|hours)\b'
+    - '\beverything\W+(?:happens|comes|hits)\W+at\W+once\b'
+  not: ['\b(?:blood|water|air|tire|high) pressure (?:readings?|wash\w*|systems?|cuffs?|gauges?|vessels?)\b', '\bpeak hours pricing\b', '\bwe are a fast[- ](?:moving|growing)\b']
+  hits:
+    - Thrives in a fast-paced environment.
+    - Able to work well under pressure.
+    - High-volume kitchen experience preferred.
+    - Fast-moving counter with a steady line.
+  misses:
+    - Take blood pressure readings and chart them.
+    - Design high-volume data systems.
+    - Operate a high pressure washer.
+
+- id: exp_many_open_items
+  ask: kept dozens of open items straight without losing one
+  short: Tracked dozens of open items at once
+  prompts: ["What were the items, and how many at once?", "What was your system for keeping track?", "What nearly slipped, and how did you catch it?"]
+  tags: [organization, tracking, follow-up, case-management]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:keep\w*|kept|track\w*|manag(?!er|ement)\w*|handl\w*|carry\w*|juggl\w*|run|organi[sz]\w*)\W+(?:\w+\W+){0,3}(?:\d{2,}|dozens?|hundreds?|high volume of|large number of)\W+(?:\w+\W+){0,2}(?:open|active|items|jobs|cases|files|accounts|projects|conversations|requests|orders|assets|onboarding|tickets|deadlines|claims|applications)\b'
+    - '\b(?:strong|excellent|good|solid|exceptional|great|proven)\W+(?:\w+\W+){0,3}organi[sz]ation(?:al)?\b(?!\s+(?:of|with|to|that|development|leadership|design|change))'
+    - '\b(?:highly|very|well|extremely)[- ]organi[sz]ed\b|\borgani[sz]ed\W+(?:enough|and\W+(?:\w+\W+)?(?:detail\w*|reliable|thorough|efficient))\b'
+    - '\borgani[sz]ation(?:al)?\W+skills\b'
+    - '\bnothing\W+(?:\w+\W+)?(?:slip\w*|fall\w*)\W+through\b|\bwithout\W+(?:\w+\W+){0,3}(?:dropping\W+(?:a|the|any)\W+balls?|losing\W+(?:one|track|many|any))\b'
+    - '\bcase[- ]?loads?\b'
+  not: ['\b\d+\W?(?:lbs?|pounds?)\b', '\b(?:employees|students|direct reports|servers|nodes)\b', '\bgood organi[sz]ation to\b']
+  hits:
+    - Keep 40 active cases moving without reminders.
+    - Excellent organizational skills.
+    - Manage a caseload of families in two counties.
+    - You are highly organized and nothing slips through the cracks.
+  misses:
+    - Lift 40 pound boxes and keep the dock clear.
+    - A good organization to grow with.
+    - Manage 20 employees across two shifts.
+
+# --- rules, paperwork and careful work ----------------------------------------
+
+- id: exp_followed_steps_exactly
+  ask: followed written steps exactly, every time, because skipping one mattered
+  short: Followed a strict procedure every time
+  prompts: ["What were the steps for?", "What could have gone wrong if you skipped one?", "What did you do when something didn't fit the steps?"]
+  tags: [procedures, compliance, consistency, attention-to-detail]
+  spark: 3
+  names: []
+  any:
+    - '\bfollow(?:s|ed|ing)?\W+(?:\w+\W+){0,5}(?:procedures?|protocols?|instructions?|directions|SOPs?|scripts?|checklists?|recipes?|guidelines|standards|steps)\b'
+    - '\b(?:keep\w*|us(?:e|es|ing)|work\w*\W+(?:from|through))\W+(?:an?\W+|the\W+)?checklists?\b'
+    - '\b(?:adher\w*)\W+(?:\w+\W+){0,4}(?:procedures?|protocols?|SOPs?|guidelines|standards)\b'
+    - '\b(?:ISO\W?\d{4,5}|GMP|cGMP|GxP|documented quality systems?|good manufacturing practices?)\b'
+    - '\b(?:Reads?|record\w*)\W+(?:\w+\W+){0,3}word for word\b'
+  not: ['\bsafety\b', '\b(?:dress|branding|application) (?:code|guidelines|instructions)\b', '\bfollow(?:ing)? (?:instructions|steps|standards|procedures) (?:below|to apply)\b', '\b(?:could|can|others|people) follow\b', '\bthe following\b']
+  hits:
+    - Able to follow written procedures without shortcuts.
+    - Follows a protocol closely and reports problems.
+    - Experience working in a GMP facility.
+    - Adhere to standard operating procedures.
+  misses:
+    - Write instructions that others can follow.
+    - Submit the following documents with your application instructions.
+    - Follow all safety procedures on the floor.
+
+- id: exp_learned_the_rulebook
+  ask: had to learn a set of laws or official rules for a job
+  short: Learned official rules for a job
+  prompts: ["Which rules, and what were they for?", "How did you learn them and keep up?", "When did knowing them change what you did?"]
+  tags: [regulations, compliance, policy-knowledge]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:knowledge|understand\w*|familiar\w*|experience|exposure|knows?)\W+(?:\S+\s+){0,6}(?:regulations?|rules|laws|statutes|legislation|building codes?|ordinances|employment law)\b'
+    - '\bregulated\W+(?:industry|environment|industries|setting)\b'
+    - '\b(?:know|understand|familiar)\w*\W+(?:\w+\W+){0,2}(?:Reg [A-Z]|UDAAP|FMLA|ADA|FMCSA|HTS codes)\b'
+  not: ['\b(?:safety|OSHA|HIPAA|GDPR|privacy|business rules|routing rules|firewall|tags|association rules|data validation)\b', '\blaws? (?:firms?|offices?|schools?|enforcement|degree)\b']
+  hits:
+    - Working knowledge of federal regulations.
+    - Familiarity with state and local building codes.
+    - Understanding of employment laws in several states.
+    - Experience in a regulated industry such as banking.
+  misses:
+    - Knowledge of how law offices work.
+    - Experience writing firewall rules.
+    - Enforce park rules politely.
+
+- id: exp_read_the_fine_print
+  ask: read a long, dry document and found the part that mattered
+  short: Found what mattered in dense documents
+  prompts: ["What was the document?", "What did you find that others had missed?", "What happened because you read it?"]
+  tags: [document-review, reading-comprehension, contracts, research]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:read\w*|review\w*|interpret\w*|summari[sz]\w*|analy[sz]\w*)\W+(?:\w+\W+){0,5}(?:contracts?|leases?|agreements|regulations?|legislation|policies|fine print|spec documents?|legal documents?|specifications|spec sheets?|dense)\b'
+    - '\bread\w*\W+(?:\S+\s+){0,10}(?:to the end|end to end|cover to cover)\b'
+    - '\bcontracts?\W+(?:review|administration|management|analysis)\b'
+    - '\b(?:legal|insurance|regulated)\W+(?:\w+\W+){0,3}documents\b'
+  not: ['\b(?:code|pull request|security|firewall|IAM) (?:review|policies)\b', '\bsmart contracts?\b', '\breview\w*(?:\W+\w+){0,3}\W+policies with\b', '\b(?:SQL|write)\W+(?:\w+\W+)?specifications\b']
+  hits:
+    - Review contracts and flag unusual terms.
+    - Contract administration experience preferred.
+    - Read and interpret lease agreements.
+    - Able to summarize dense policy documents.
+  misses:
+    - Deploy smart contracts to a test network.
+    - Read stories aloud to young children.
+    - Sign a one-year contract after the trial period.
+
+- id: exp_government_office
+  ask: got a permit, filing or form through a government office
+  short: Got paperwork through a government office
+  prompts: ["Which office, and what were you trying to get?", "What did they send back, and how did you fix it?", "How long did it take?"]
+  tags: [permits, government-filings, paperwork, administration]
+  spark: 2
+  names: []
+  any:
+    - '\bpermit\W+(?:runner|applications?|experience|process\w*|coordination|expedit\w*|submissions?)\b|\bpermitting\b'
+    - '\b(?:obtain\w*|pull\w*|secur\w*|submit\w*|apply\w*\W+for|process\w*|fil(?:e|es|ing))\W+(?:\w+\W+){0,3}permits\b'
+    - '\b(?:government|state|federal|city|county|municipal)\W+(?:websites?|portals?|filings?|agenc(?:y|ies)|offices)\b(?=.*\b(?:phone|patien\w*|forms?|submit\w*|filings?|deadlines?|time out)\b)'
+    - '\b(?:corporate|regulatory|state|business|annual|entity)\W+(?:filings?|licensing)\b'
+    - '\bpull\W+(?:an?\W+)?permits?\b'
+  not: ['\b(?:permits? (?:you|us|employees|access)|as time permits|parking permits?)\b', '\bdriver', '\bpolice\b', '\bgrants?\b']
+  hits:
+    - Submit building permits and track approvals.
+    - Experience with regulatory filings.
+    - Patience with state agencies and their forms.
+    - Permit coordination for home remodels.
+  misses:
+    - Help in other areas as time permits.
+    - A flexible policy that permits you to work from home.
+    - State your desired pay on the form.
+
+- id: exp_notes_a_stranger_could_use
+  ask: kept notes so clear that a stranger could pick up your work
+  short: Kept notes anyone could work from
+  prompts: ["What were you keeping notes on?", "Who had to use them later?", "What did they save someone from doing again?"]
+  tags: [documentation, note-taking, case-notes, record-keeping]
+  spark: 3
+  names: []
+  any:
+    - '\b(?:case|clear|detailed|accurate|thorough|neutral|good|service|progress|call|visit)\W+(?:\w+\W+)?notes\b'
+    - '\b(?:lab|field|engineering)\W+notebooks?\b'
+    - '\b(?:clear|good|strong|thorough|accurate|detailed|complete|careful|timely)\W+(?:\w+\W+)?(?:documentation|written records)\b'
+    - '\b(?:photo[- ])?document(?:s|ing)?\W+(?:\w+\W+){0,3}(?:work|calls|interactions|visits|findings|conversations|every(?:thing)?|services|repairs)\b'
+    - '\bdocumentation\W+(?:habits|skills|practices)\b'
+  not: ['\b(?:API|product|technical|user|developer|process)\W+documentation\b', '\b(?:meeting|release|thank[- ]you|review)\W+notes\b', '\bdocument work\W?flows\b']
+  hits:
+    - Write clear case notes after each visit.
+    - Good documentation habits are important here.
+    - Document all calls in detail.
+    - Keep a lab notebook others can follow.
+  misses:
+    - Write API documentation for partners.
+    - Publish release notes for each version.
+    - Send thank-you notes to donors.
+
+# --- office, pay and claims ---------------------------------------------------
+
+- id: exp_office_all_rounder
+  ask: worked in an office doing whatever kept the place going
+  short: Did all-round office work
+  prompts: ["What kind of office, and how many people?", "What landed on your desk on a normal day?", "What would have stopped if you hadn't been there?"]
+  tags: [administration, office-work, clerical]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:office|administrative|admin|clerical|secretarial|front office)\W+(?:\w+\W+)?(?:experience|work|duties|tasks|support|assistant|background|assistance|capacity|functions|role)\b'
+    - '\b(?:previous|prior)\W+(?:office|clerical)\b(?!\W+(?:manager|space))'
+    - '\b(?:experience|years?|background|time|months?)\W+(?:\w+\W+){0,8}(?:office|administrative|admin|clerical)\b(?=,|\.|$|\W+(?:or|and|role|position|setting|environment|work|assistant|for|capacity|manager|coordinator))'
+    - '\bworked\W+(?:in|at)\W+(?:an?\W+)?(?:\w+\W+)?office\b'
+  not: ['\b(?:microsoft|ms|open|post|law|patent) ?office\b(?!\W+experience)', '\boffice (?:365|suite|software|days|hours|space|applications|products|tools)\b', '\b(?:system|network|database|linux|windows|server|contract|salesforce|payroll) admin\w*\b', '\b(?:in|at) (?:the|our) office\b', '\badmin[- ]level\b', '\badmin experience\b(?=\W+(?:with|in)\b)', '\b(?:hands-on|shopify|zendesk|hubspot|salesforce|jira|google|workspace) admin\b']
+  hits:
+    - One year of office experience preferred.
+    - Previous administrative assistant role.
+    - Background in retail, clerical or reception work.
+    - Provide administrative support to three managers.
+  misses:
+    - Proficiency in Microsoft Office.
+    - Work from the office two days a week.
+    - Linux system administration experience.
+
+- id: exp_people_paperwork
+  ask: handled the paperwork when people were hired, took leave or left
+  short: Handled hiring, leave or staff paperwork
+  prompts: ["Which paperwork, and for how many people?", "What had to be exactly right?", "What question did people ask you most?"]
+  tags: [human-resources, onboarding-paperwork, employee-records, benefits]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:HR|human resources|people operations)\W+(?:\w+\W+)?(?:experience|assistant|support|generalist|coordinator|roles?|background|office|administration)\b'
+    - '\b(?:experience|years?|background)\W+(?:\S+\s+){0,5}(?:HR|human resources|people operations)\b(?!\W+(?:manager|software|system))'
+    - '\bI-9s?\b|\bnew[- ]hire\W+(?:paperwork|forms|documents|packets?|orientation)\b'
+    - '\b(?:FMLA|leave|benefits|workers\W+comp\w*)\W+(?:\w+\W+)?(?:cases?|administration|claims|enrol+ment|paperwork)\b'
+    - '\b(?:employee|personnel)\W+(?:files|records|onboarding)\b'
+  not: ['\b(?:degree|coursework)\b', '\bHR (?:platforms?|software|systems?)\b', '\bour HR (?:team|department)\b', '\bcontact (?:HR|human resources)\b', '\byour own\b']
+  hits:
+    - Two years of HR experience in a mid-size company.
+    - Complete I-9 forms and new hire paperwork.
+    - Benefits administration for hourly staff.
+    - Maintain personnel files.
+  misses:
+    - Contact human resources to request an accommodation.
+    - Coursework in human resources is welcome.
+    - Leave the kitchen clean at closing.
+
+- id: exp_ran_payroll
+  ask: made sure other people got paid the right amount on time
+  short: Made sure people were paid correctly
+  prompts: ["How many people, and how often?", "What did you check before it went out?", "What did you do when a check was wrong?"]
+  tags: [payroll, timekeeping, accuracy, financial-records]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:process\w*|run|runs|running|prepar\w*|handl\w*|support\w*|manag(?!er|ement)\w*|experience|assist\w*)\W+(?:\S+\s+){0,5}payroll\b'
+    - '\bpayroll\W+(?:processing|experience|administration|support|duties|background|coordinator|specialist|or|and)\b'
+    - '\b(?:review\w*|approv\w*|collect\w*|gets?|process\w*|track\w*)\W+(?:\w+\W+){0,3}(?:time ?sheets?|time ?cards?)\b'
+    - '\b(?:Gusto|ADP|Paychex)\b'
+    - '\b(?:employee|someone)\W+?s?\W*(?:pay ?)?checks?\W+is\W+wrong\b'
+    - '\b(?:done|did|does|do|doing|own\w*)\W+(?:\w+\W+)?payroll\b'
+  not: ['\bpayroll deductions?\b', '\b(?:interest in|learning)\b', '\byour time ?sheets?\b', '\bbackground checks?\b']
+  hits:
+    - Process weekly payroll for 80 employees.
+    - Payroll experience is an advantage.
+    - Collect timesheets and resolve missing hours.
+    - Experience with multi-state payroll.
+  misses:
+    - Health plan paid through payroll deductions.
+    - Submit your timesheet every Friday.
+    - Interest in learning payroll tax.
+
+- id: exp_kept_the_books
+  ask: kept the books for a business, a club or a team
+  short: Kept the books for a group
+  prompts: ["Whose books, and for how long?", "What did you record, and in what?", "How did you know they were right?"]
+  tags: [bookkeeping, accounting, financial-records]
+  spark: 2
+  names: []
+  any:
+    - '\bbook[- ]?keep(?:ing|er)\b'
+    - '\b(?:general ledger|journal entries|chart of accounts|debits (?:from|and) credits|trial balance)\b'
+    - '\baccounting\W+(?:experience|background|work|duties|principles|or)\b'
+    - '\b(?:experience|exposure|background|years?)\W+(?:\w+\W+){0,7}accounting\b'
+  not: ['\b(?:degree|major|bachelor\W?s?|coursework)\b', '\baccounting (?:firm|software|department)\b']
+  hits:
+    - Bookkeeping experience for a small business.
+    - Post journal entries and maintain the general ledger.
+    - Basic understanding of debits and credits.
+    - Nonprofit accounting experience is helpful.
+  misses:
+    - Bachelor's degree in accounting or finance.
+    - Send receipts to the accounting department.
+    - Keep books shelved in the right order.
+
+- id: exp_insurance_claims
+  ask: worked through an insurance claim or medical bill to sort it out
+  short: Sorted out insurance claims or medical bills
+  prompts: ["What was wrong with it, or what did it need?", "Who did you have to call?", "How did it end?"]
+  tags: [insurance-claims, medical-billing, healthcare-administration]
+  spark: 3
+  names: []
+  any:
+    - '\bmedical\W+(?:billing|claims?|coding)\b'
+    - '\b(?:insurance|benefits?|health|warranty)\W+(?:claims?|verification|billing|eligibility)\b'
+    - '\bclaims\W+(?:process\w*|adjust\w*|experience|handling|examin\w*|administration|submission)\b'
+    - '\b(?:process\w*|submit\w*|review\w*|appeal\w*|fil(?:e|ing))\W+(?:\w+\W+){0,3}(?:claims|denials|prior authorizations?)\b'
+    - '\b(?:CPT|ICD-?10|EOBs?|deductibles|coinsurance|copays?)\b'
+    - '\bon hold with\W+(?:\w+\W+){0,3}(?:payers?|insur\w+)\b|\b(?:experience|knowledge|work\w*)\W+(?:\w+\W+){0,3}(?:medicaid|medicare)\b'
+  not: ['\b(?:free|company[- ]paid|our)\W+(?:\w+\W+)?health insurance\b', '\b(?:advertising|marketing|legal)\W+claims\b', '\bdeductibles? paid\b']
+  hits:
+    - Medical billing experience in a small practice.
+    - Verify insurance eligibility before each visit.
+    - Submit claims and follow up on denials.
+    - Knowledge of CPT and ICD-10 codes.
+  misses:
+    - Free health insurance for the whole household.
+    - Check advertising claims for accuracy.
+    - The company claims a strong record of growth.
+
+- id: exp_shipping_paperwork
+  ask: sorted out the paperwork to get goods shipped, maybe across a border
+  short: Sorted shipping or customs paperwork
+  prompts: ["What was being shipped, and where?", "Which forms or numbers had to be right?", "What did you do when something was held up?"]
+  tags: [freight-documentation, customs, import-export, logistics]
+  spark: 2
+  names: []
+  any:
+    - '\bcustoms\W+(?:\w+\W+)?(?:brok\w+|clearance|documentation|paperwork|entries|regulations|experience|knowledge|or)\b'
+    - '\b(?:bills? of lading|BOLs?|incoterms|HTS|harmoni[sz]ed tariff|packing lists?)\b'
+    - '\b(?:import|export|freight|shipping)\W+(?:(?:and|or|/)\W*(?:import|export)\W+)?(?:documentation|documents|paperwork|operations|compliance|experience|forward\w+)\b'
+  not: ['\bcustoms and (?:traditions|culture)\b', '\bimport\w* (?:data|files?|documents|spreadsheets?)\b', '\bexam\b', '\bshipping software\b']
+  hits:
+    - Prepare bills of lading and packing lists.
+    - Import or export experience is a plus.
+    - Freight forwarding background preferred.
+    - Handle customs documentation for ocean shipments.
+  misses:
+    - Import documents into the database.
+    - Respect the customs and culture of our guests.
+    - Clear cartons from the freight elevator.
+
+# --- trades, estimates, studies and campaigns ---------------------------------
+
+- id: exp_home_systems
+  ask: fixed wiring, plumbing, heating or air conditioning
+  short: Worked on wiring, plumbing or HVAC
+  prompts: ["What was wrong, and where?", "How did you find the cause?", "How did you know it was safe and fixed?"]
+  tags: [trades, electrical, plumbing, hvac]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:HVAC|plumbing|electrical|refrigeration|boilers?|chillers?)\b(?=,|\W+(?:and|or|experience|repairs?|systems?|maintenance|work|trades?|skills|knowledge|troubleshooting)\b)(?!.*\b(?:engineering|supply|distribution|drawings|sales)\b)'
+    - '\b(?:understanding|knowledge)\W+of\W+(?:\w+\W+)?(?:electricity|plumbing|HVAC)\b'
+  not: ['\b(?:data|electronic) plumbing\b', '\bengineer(?:ing|s)?\b', '\bdegree\b', '\b(?:diagrams?|schematics?|oscilloscope)\b', '\b(?:schedul|dispatch)\w*\b', '\bfield work\b']
+  hits:
+    - HVAC, plumbing or carpentry experience.
+    - Basic electrical knowledge and safe habits.
+    - Knowledge of plumbing or appliance repair.
+    - Troubleshoot refrigeration systems.
+  misses:
+    - Degree in electrical engineering.
+    - Schedule HVAC technicians for service calls.
+    - Read electrical diagrams.
+
+- id: exp_estimated_job
+  ask: worked out what a job would cost or how long it would take
+  short: Estimated a job's cost or time
+  prompts: ["What was the job?", "What did you base the number on?", "How close were you?"]
+  tags: [estimating, quoting, planning, measurement]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:prepar\w*|creat\w*|provid\w*|writ\w*|accurate|develop(?!er|ment)\w*|generat\w*|build\w*|produc\w*|detailed)\W+(?:\w+\W+){0,4}(?:estimates?|quotes|quotations|tidy quote)\b'
+    - '\binto\W+(?:\w+\W+){0,3}(?:quote|estimate)\b'
+    - '\b(?:cost|job|project|time|construction|repair)\W+(?:estimat\w+|quotes?|quoting)\b|\bestimating\W+(?:experience|skills|or|and|costs?)\b'
+    - '\btake\W+(?:\w+\W+){0,2}measurements\b|\bmeasure\W+(?:\w+\W+){0,3}(?:correctly|accurately|rooms|spaces|windows|twice)\b'
+  not: ['\b(?:population|statistical|parameter|uncertainty|survey)\W+estimat\w+\b', '\bprice quotes from\b', '\b(?:media|press|customer) quotes\b', '\bjournalists?\b']
+  hits:
+    - Prepare estimates for residential customers.
+    - Accurate quotes delivered the same day.
+    - Cost estimating experience in the trades.
+    - Take measurements and suggest materials.
+  misses:
+    - Produce statistical estimates from survey data.
+    - Gather media quotes for the press kit.
+    - Measure campaign results and report on them.
+
+- id: exp_helped_run_study
+  ask: helped run a study with real people taking part
+  short: Helped run a study with participants
+  prompts: ["What was the study about?", "What was your part: signing up, asking, recording?", "How did you keep people coming back?"]
+  tags: [research, human-subjects, clinical-research, data-collection]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:human subjects?|clinical|participant|user study)\W+(?:research|trials?|studies|recruitment|sites?)\b'
+    - '\b(?:recruit\w*|enrol+\w*|consent\w*|interview\w*|screen\w*)\W+(?:\w+\W+){0,4}(?:study|research|trial)?\W*participants\b'
+    - '\b(?:informed consent|consent forms?|IRB|institutional review board|study protocols?|clinical source documents|adverse events?)\b'
+    - '\bresearch\W+(?:assistant|coordinator)\b'
+  not: ['\b(?:program|workshop|event|training)\W+participants\b', '\bclinical sites? visits by sales\b', '\bmarket research\b']
+  hits:
+    - Clinical research experience, any phase.
+    - Recruit study participants from local clinics.
+    - Familiar with informed consent and IRB rules.
+    - Prior role as a research assistant.
+  misses:
+    - Enroll program participants in weekend classes.
+    - Market research experience in retail.
+    - Study the site map before your clinical shift.
+
+- id: exp_helped_campaign
+  ask: helped get the word out about something, with ads, emails or posters
+  short: Helped promote something to the public
+  prompts: ["What were you promoting, and to whom?", "What did you make or send?", "How many people came, bought or signed up?"]
+  tags: [marketing, campaigns, promotion]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:marketing|advertising|email|ad|promotional|paid (?:social|search|media))\W+(?:\w+\W+)?(?:campaigns?|experience|coordination|background|coordinator|assistant)\b'
+    - '\b(?:experience|years?|months?|background|portfolio)\W+(?:\S+\s+){0,5}(?:marketing|advertising|campaigns|paid social|(?:ad )?agency)\b'
+    - '\bpromot\w*\W+(?:\w+\W+){0,3}(?:events?|programs?|classes|services)\b'
+  not: ['\b(?:degree|bachelor\W?s?)\b', '\bstaffing agency\b', '\bmarketing analytics\b', '\b(?:telemarketing|marketing (?:team|department))\b', '\b(?:government|state|public|travel|insurance|collection|social service) agenc\w+\b', '\bpromoted to\b', '\bemail templates?\b']
+  hits:
+    - Marketing experience at an agency or in-house.
+    - Plan email campaigns for new members.
+    - Promote programs to families in the area.
+    - One year of advertising or paid social work.
+  misses:
+    - Degree in marketing or communications.
+    - Partner with the marketing team on launches.
+    - Staff are often promoted to lead events.
+
+# --- conditions, places and pace ----------------------------------------------
+
+- id: exp_same_task_hundreds
+  ask: done the same small task hundreds of times and stayed careful
+  short: Stayed careful through repetitive work
+  prompts: ["What was the task, and how many a day?", "How did you keep from drifting off?", "What did you catch because you were still paying attention?"]
+  tags: [physical-work, repetitive-work, consistency]
+  spark: 3
+  names: []
+  any:
+    - '\brepetitive\W+(?:\w+\W+)?(?:tasks?|work|motions?|duties|processes|assignments)\b'
+    - '\b(?:repetition|monotonous)\b'
+    - '\bsame\W+(?:task|thing|work|steps|motion)\W+(?:\w+\W+){0,3}(?:over and over|all day|again|repeatedly|times)\b'
+  not: ['\b(?:automat\w*|eliminat\w*|reduc\w*|remov\w*)\W+(?:\w+\W+){0,3}repetitive\b', '\brepetitive (?:strain|stress)\b']
+  hits:
+    - Comfortable with repetitive tasks.
+    - Able to perform repetitive motions throughout the shift.
+    - Repetition doesn't bother you.
+    - Happy doing the same task all day with care.
+  misses:
+    - Automate repetitive tasks with scripts.
+    - Repeat orders back to the customer.
+    - Reduce repetitive work across the department.
+
+- id: exp_worked_from_home
+  ask: worked from home and still got everything done
+  short: Worked from home and got things done
+  prompts: ["What was the work, and for how long?", "How did you set up your day?", "How did people know what you'd finished?"]
+  tags: [remote-work, independent-work, self-directed]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:remote|telework|work[- ]from[- ]home)\W+(?:\w+\W+)?(?:work|experience|setting|environment|roles?|position)\b(?=.*\b(?:previous|prior|experience|comfort\w*|success\w*|thriv\w*|proven|productiv\w*|discipline)\b)'
+    - '\b(?:previous|prior|experience|comfort\w*|disciplin\w*|enough|success\w*|proven)\W+(?:\w+\W+){0,4}(?:remote work|work\w* remotely|work\w* from home|remote(?: roles?)?)\b'
+    - '\b(?:quiet|dedicated|distraction[- ]free|private)\W+(?:\w+\W+){0,2}(?:work ?space|place to work|home office|work area)\b'
+  not: ['\bremote (?:sites?|areas?|locations?|control|servers?|desktop|support|monitoring|troubleshooting)\b', '\bwe\W+(?:are|offer)\b']
+  hits:
+    - Previous remote work experience.
+    - A quiet, dedicated workspace at home.
+    - Comfortable working from home full time.
+    - Proven success in a remote role.
+  misses:
+    - Travel to remote sites by truck.
+    - Experience with remote desktop support.
+    - We offer remote work two days a week.
+
+- id: exp_hot_cold_loud
+  ask: worked somewhere hot, freezing or really loud
+  short: Worked in heat, cold or noise
+  prompts: ["Where was it, and how bad did it get?", "What did you have to get done there?", "What did you learn to do to cope?"]
+  tags: [physical-work, working-conditions, stamina]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:hot|cold|freezing|refrigerated|noisy|loud|dusty|extreme)\W+(?:(?:and|or|,)\W*\w+\W+)?(?:temperatures?|environments?|conditions|storage|rooms?|kitchens?|warehouses?|workplace)\b'
+    - '\b(?:work\w*|comfort\w*|exposure|exposed|expos\w*)\W+(?:\S+\s+){0,6}(?:heat|freezers?|coolers?|noise|loud|dust)\b'
+    - '\bat\W+\d+\W+degrees\b'
+    - '\bsummer heat\b'
+  not: ['\bcold (?:calls?|calling|outreach)\b', '\bextreme weather\b', '\bcold storage (?:data|tier)\b', '\bheat (?:maps?|pumps?)\b', '\bhot leads?\b']
+  hits:
+    - Work in hot and cold temperatures.
+    - Exposure to noise and dust on most days.
+    - Comfortable working in a freezer for short periods.
+    - Must tolerate a loud environment.
+  misses:
+    - Make cold calls to local businesses.
+    - Install heat pumps in older homes.
+    - Archive old records to cold storage data tiers.
+
+- id: exp_planned_back_from_date
+  ask: started from a fixed date and planned backward to hit it
+  short: Planned backward from a fixed date
+  prompts: ["What was the date, and what had to be ready?", "What had to happen first?", "How close did you cut it?"]
+  tags: [planning, timelines, scheduling, project-coordination]
+  spark: 3
+  names: []
+  any:
+    - '\bplan\w*\W+(?:\w+\W+)?backwards?\b|\bwork\w*\W+backwards?\W+from\b'
+    - '\b(?:creat\w*|build\w*|maintain\w*|manag(?!er|ement)\w*|develop(?!er|ment)\w*|set\w*|track\w*|prepar\w*|own\w*)\W+(?:\w+\W+){0,4}(?:timelines?|milestones|project (?:schedules?|plans?|calendars?)|production schedules?|work ?plans?)\b'
+    - '\b(?:project|event|production|launch)\W+(?:planning|timelines?)\b'
+    - '\bplan\w*\W+(?:\w+\W+)?around\W+(?:\w+\W+){0,3}(?:calendars?|dates?|deadlines?|season)\b'
+  not: ['\b(?:treatment|care|lesson|benefit|floor|meal) plans?\b', '\b(?:user|social|news) timelines?\b']
+  hits:
+    - Create and maintain project timelines.
+    - Able to plan backward from a launch date.
+    - Track milestones and report slippage.
+    - Event planning experience is a plus.
+  misses:
+    - Develop treatment plans for each patient.
+    - Build a news timeline widget for the app.
+    - Bend backward to help guests.
+
+- id: exp_looked_after_property
+  ask: looked after a building and the people living or working in it
+  short: Looked after a building and its people
+  prompts: ["What kind of building, and how many people?", "What did they come to you about most?", "What was the worst thing that broke?"]
+  tags: [property-management, facilities, tenant-relations]
+  spark: 2
+  names: []
+  any:
+    - '\b(?:property|apartment|building|residential|facilit(?:y|ies)|leasing)\W+(?:management|manager|operations|services|work|or leasing)\b(?=.*\b(?:experience|years?|background|knowledge|prior|previous|preferred)\b)'
+    - '\b(?:experience|years?|background|time)\W+(?:\w+\W+){0,4}(?:property|facilities|leasing|apartments?|building management)\b'
+    - '\b(?:tenants?|residents?)\W+(?:relations?|requests?|complaints?|issues|concerns|communications?)\b'
+  not: ['\b(?:scheduling|dispatch)\W+(?:\w+\W+){0,3}experience\b', '\bintellectual property\b', '\bproperty (?:software|tax|insurance|damage)\b', '\bmedical residents?\b']
+  hits:
+    - Two years of property management experience.
+    - Respond to tenant requests within one day.
+    - Background in facilities or leasing.
+    - Prior apartment management is preferred.
+  misses:
+    - Experience with intellectual property law.
+    - Tenants are screened by an outside company.
+    - Build property tests for the parser.
+
+- id: exp_kept_food_safe
+  ask: checked food temperatures or dates so nobody got sick
+  short: Kept food safe to eat
+  prompts: ["Where was it, and what did you check?", "How often, and where did you write it down?", "What did you have to throw out?"]
+  tags: [food-safety, sanitation, safety-procedures]
+  spark: 2
+  names: []
+  any:
+    - '\bfood\W+(?:safety|handling|handlers?|sanitation)\b'
+    - '\b(?:HACCP|ServSafe)\b'
+    - '\b(?:check\w*|rotat\w*|food|product|stock)\W+(?:\S+\s+){0,5}(?:expiration|expiry|sell[- ]by|use[- ]by)\W+dates?\b'
+    - '\b(?:temperature|cooler|freezer)\W+logs?\b'
+  not: ['\bcredit card\b', '\bcontract\b', '\b(?:drug|medication|domain) expir\w+\b']
+  hits:
+    - Follow food safety standards at all times.
+    - Food handling experience preferred.
+    - Check expiration dates and rotate stock.
+    - Complete temperature logs twice per shift.
+  misses:
+    - Verify the credit card expiration date.
+    - Enjoy free food and a safety bonus.
+    - Track contract expiration dates.
+
+- id: exp_kept_watch
+  ask: kept watch over a building, an event or a crowd
+  short: Kept watch over a place or crowd
+  prompts: ["What were you watching over, and when?", "What did you look out for?", "What did you do when something wasn't right?"]
+  tags: [security, patrol, public-safety, observation]
+  spark: 2
+  names: []
+  any:
+    - '\bsecurity\W+(?:guard|officer|patrols?|rounds)\b'
+    - '\b(?:patrol\w*|crowd control|loss prevention|surveillance (?:cameras?|systems?|monitoring))\b'
+    - '\bmonitor\w*\W+(?:\w+\W+){0,3}(?:cameras|premises|entrances|CCTV)\b'
+  not: ['\b(?:data loss|cyber\w*|information security|network)\b', '\bdisease surveillance\b']
+  hits:
+    - Prior security guard experience.
+    - Patrol the grounds once an hour.
+    - Loss prevention background is helpful.
+    - Monitor cameras and entrances overnight.
+  misses:
+    - Data loss prevention tools and policies.
+    - Information security officer certification.
+    - Watch training videos during the first week.

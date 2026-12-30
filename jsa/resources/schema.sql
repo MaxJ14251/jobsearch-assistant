@@ -603,3 +603,22 @@ CREATE TABLE IF NOT EXISTS ext_drafts (
     job_id          INTEGER REFERENCES jobs(id) ON DELETE SET NULL,
     requested_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
 );
+
+-- ---------------------------------------------------------------------------
+-- Twenty Questions (jsa/experience.py): the person's answers to "Have you ever
+-- ...?". Their own statements, used on that page only: nothing here reaches
+-- the profile, a document or a score. One live row per experience; an answer
+-- taken back or changed is archived.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS experience_answers (
+    id              INTEGER PRIMARY KEY,
+    experience_id   TEXT NOT NULL,
+    asked           TEXT NOT NULL,                 -- the question's words that day
+    answer          TEXT NOT NULL CHECK (answer IN ('yes','little','no','skip')),
+    story           TEXT,                          -- one sentence, as they typed it
+    place           TEXT,                          -- the job or project it belongs to
+    answered_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+    archived_at     TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS ix_experience_live ON experience_answers(experience_id)
+    WHERE archived_at IS NULL;

@@ -636,6 +636,11 @@ def cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_demo(args: argparse.Namespace) -> int:
+    from . import demo
+    return demo.run(port=args.port, open_browser=not args.no_open)
+
+
 def cmd_env(args: argparse.Namespace) -> int:
     """Report config state without ever printing a secret."""
     from .config import ENV_PATH
@@ -1904,6 +1909,11 @@ def main(argv: list[str] | None = None) -> int:
     p_serve.add_argument("--host", default="127.0.0.1")
     p_serve.add_argument("--port", type=int, default=8765)
     p_serve.set_defaults(func=cmd_serve)
+
+    p_demo = sub.add_parser("demo", help="try the dashboard on a fictional person and postings")
+    p_demo.add_argument("--port", type=int, default=8799)
+    p_demo.add_argument("--no-open", action="store_true", help="don't open a browser")
+    p_demo.set_defaults(func=cmd_demo)
 
     p_cadd = sub.add_parser("contact-add", help="record a person to reach out to")
     p_cadd.add_argument("--name", required=True)

@@ -1,0 +1,993 @@
+- company: "Tarnwick Freight Systems"
+  title: "Junior Software Developer"
+  location: "Chattanooga, TN"
+  remote: hybrid
+  salary_min: 62000
+  salary_max: 74000
+  description: |
+    Tarnwick makes dispatch software for regional trucking companies. Our users are dispatchers with three phones ringing, so the screens have to be fast and hard to misread. There are eleven of us in engineering.
+
+    What you'll do
+    - Fix bugs and add small features in our C# and React codebase
+    - Sit with the support team one morning a week and hear what is broken
+    - Write the release note for whatever you ship
+    - Help move older reports off a stored procedure nobody loves
+
+    What you need
+    - 0-2 years of professional development, internships count
+    - Comfortable reading code you didn't write, in a language you half know
+    - Basic SQL: joins, grouping, and knowing when a query is going to be slow
+    - Something you built that another person actually used
+    - Git beyond commit and push; you have resolved a merge conflict and lived
+    - Willing to say "I'm stuck" before lunch rather than on Friday
+    - Associate or bachelor's degree in a technical field, or a portfolio that makes the point for you
+
+- company: "Tarnwick Freight Systems"
+  title: "QA Analyst I"
+  location: "Chattanooga, TN"
+  remote: onsite
+  salary_min: 50000
+  salary_max: 60000
+  description: |
+    When a load goes missing in our system, a real truck is sitting at a real dock. That is why Tarnwick keeps a dedicated quality team instead of asking developers to check their own work.
+
+    Responsibilities
+    - Run regression passes before our every-other-Tuesday release
+    - Turn vague customer complaints into tickets with steps, screenshots and logs
+    - Keep the test case library current (it is not, at the moment)
+    - Try odd things on purpose, like dispatching a load to yesterday
+
+    Qualifications
+    - One year testing software, or a job where catching other people's errors was the point
+    - Clear written English; your bug reports are read by people in two time zones
+    - Patience for doing the same check forty times and still noticing the forty-first is different
+    - Exposure to Jira, Azure DevOps or a similar tracker
+    - You can tell a developer their fix didn't work without starting a fight
+    - Able to run a simple SELECT to confirm what the screen is telling you
+    - Transportation or warehouse background is a big plus
+
+- company: "Tarnwick Freight Systems"
+  title: "EDI Integration Specialist"
+  location: "Remote (US)"
+  remote: remote
+  salary_min: 64000
+  salary_max: 80000
+  description: |
+    Shippers and carriers trade data in formats older than some of our staff. Tarnwick's integration desk is four people who keep those files moving, around 90,000 of them a day.
+
+    The role
+    - Onboard new trading partners, from first call to first clean file
+    - Map 204, 210 and 214 documents to our internal format
+    - Watch the overnight failure queue and clear it by 9 a.m. Eastern
+    - Write small Python scripts to replace steps we still do by hand
+
+    Skills and experience
+    - 2+ years with EDI, file-based integrations, or data mapping of some kind
+    - Has read a dense spec document end to end and explained it to someone who hadn't
+    - Can troubleshoot SFTP, AS2 or API connections with a partner's IT person on the line
+    - Working knowledge of XML and JSON
+    - Keeps a dozen onboarding projects straight without a project manager chasing
+    - Python, PowerShell or any scripting language at a "gets it done" level
+    - Must be authorized to work in the United States; we can't sponsor for this role
+
+- company: "Tarnwick Freight Systems"
+  title: "Associate DevOps Engineer"
+  location: "Nashville, TN"
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    We opened a small Nashville office last spring to house our platform group. You would be hire number five there, reporting to the platform lead.
+
+    What you'll do
+    - Maintain build and deploy pipelines in GitHub Actions
+    - Patch and rebuild our Windows and Linux hosts on a monthly cycle
+    - Take part in on-call one week in five, after a three-month shadow period
+    - Move the last six services from hand-configured VMs to Terraform
+
+    Who you are
+    - You have 1-3 years in systems administration, support engineering, or development and want to go toward infrastructure
+    - Terraform or CloudFormation, even if only on a personal account
+    - Reads the logs first and restarts second
+    - Familiar with containers and able to explain what an image layer is
+    - Has been on the receiving end of a bad deploy and changed something afterward
+    - Leaves documentation that a tired person can follow at 2 a.m.
+    - Azure fundamentals certification, or willingness to earn it in the first six months
+
+    Nice to have
+    - Octopus Deploy
+    - Any brush with SOC 2 evidence gathering
+
+- company: "Quillmere Dental Software"
+  title: "Technical Support Engineer"
+  location: "Boise, ID"
+  remote: hybrid
+  salary_min: 52000
+  salary_max: 63000
+  description: |
+    Quillmere sells practice management software to about 2,300 dental offices. When it goes down, there is a patient in the chair with their mouth open. We take that seriously and answer the phone in under two minutes.
+
+    Responsibilities
+    - Take escalations from the front-line phone team
+    - Remote into office PCs to sort out database, printer and imaging-sensor trouble
+    - Reproduce defects and hand them to engineering with evidence
+    - Add a knowledge base article whenever you answer the same thing twice
+
+    What you'll bring
+    - 2 years in technical support, help desk, or a dental office where you became the computer person
+    - Calm on the phone with an office manager who has already called twice today
+    - Windows networking basics: DNS, shares, firewalls, why the printer moved
+    - You can read an error log and tell which line matters
+    - Some SQL Server exposure, or evidence that you pick up tools quickly
+    - Types notes while talking
+    - Reliable attendance for a rotating 6 a.m. start
+
+- company: "Quillmere Dental Software"
+  title: "QA Automation Engineer"
+  location: "Remote (US)"
+  remote: remote
+  salary_min: 78000
+  salary_max: 95000
+  description: |
+    Our desktop product is nineteen years old and our web product is two. Quality needs a different approach for each, and today the web side has roughly 40% of the automated coverage it should.
+
+    What you'll do
+    - Own the Playwright suite and cut its flaky tests
+    - Pair with developers on testable design before code is written
+    - Add API-level checks for scheduling and claims
+    - Decide what is not worth automating, and say so
+
+    Requirements
+    - 2-4 years in test automation with Playwright, Cypress or Selenium
+    - Solid TypeScript or JavaScript, not just recorded scripts
+    - You've taken over a test suite someone else abandoned and made people trust it again
+    - Experience wiring tests into a CI pipeline and keeping the run under fifteen minutes
+    - Able to test an API without a user interface, using Postman or plain code
+    - Knows the difference between a flaky test and a flaky product
+    - Comfortable handling protected health information under HIPAA rules
+    - BS in Computer Science or equivalent practical experience
+
+- company: "Quillmere Dental Software"
+  title: "Implementation Technician"
+  location: "Boise, ID"
+  remote: onsite
+  salary_min: 48000
+  salary_max: 57000
+  description: |
+    Every new customer comes to us with ten or more years of patient records in somebody else's format. The implementation crew gets them across in one weekend, trains the staff, and leaves them smiling (mostly).
+
+    The role
+    - Convert and check patient data before go-live
+    - Install the software at customer offices, up to 40% travel in the northwest
+    - Train front desk staff who did not ask for new software
+    - Stay reachable the Monday after
+
+    You have
+    - A valid driver's license and a clean record
+    - Experience teaching adults something they were nervous about
+    - Hands-on PC setup, including cabling, Windows installs and label printers
+    - Good eye for data that looks wrong, such as patients born in 2091
+    - High school diploma or GED; technical coursework helps
+    - Ability to lift 40 lbs and work some Saturdays
+    - Excel past the basics, including lookups and cleaning up messy columns
+
+- company: "Quillmere Dental Software"
+  title: "Software Engineer I, Imaging"
+  location: "Salt Lake City, UT"
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    The imaging team handles x-rays from capture to screen. Files are big, sensors are temperamental, and dentists notice when a picture takes four seconds instead of one. It is a team of six with two senior engineers who like to teach.
+
+    What you'll do
+    - Build viewer features in TypeScript on top of a C++ core
+    - Profile slow paths and make them less slow
+    - Support two or three sensor drivers
+    - Join design reviews, and speak in them
+
+    Qualifications
+    - Bachelor's in computer science, engineering, math or a related area, or equivalent experience
+    - Up to 3 years writing software for pay
+    - C++ or Rust from coursework or work, with a grasp of memory and ownership
+    - You have measured something before optimizing it and can tell us about it
+    - Interest in graphics or image processing; expertise not required
+    - Takes code review comments as information, not as a grade
+    - Can explain a technical trade-off to a product manager in two minutes
+
+- company: "Pondreach Credit Union"
+  title: "IT Support Specialist"
+  location: "Duluth, MN"
+  remote: onsite
+  salary_min: 46000
+  salary_max: 55000
+  description: |
+    Pondreach is member-owned, with nine branches along the north shore and about 210 employees. IT is seven people in the basement of the main branch. The basement has windows, sort of.
+
+    Responsibilities
+    - First contact for staff tickets, walk-ups and the occasional panicked call from a teller line
+    - Image, deploy and retire laptops
+    - Handle joiners and leavers in Active Directory
+    - Drive to a branch when it can't be fixed from here
+
+    What you need
+    - 1+ year of help desk or desktop support
+    - Friendly with people who are embarrassed to ask
+    - Active Directory and Microsoft 365 administration at the user level
+    - You follow a checklist even after you've memorized it, because auditors ask
+    - Can prioritize when four things are urgent and one of them really is
+    - CompTIA A+ or equal knowledge
+    - Must pass a credit and criminal background check, as required for financial institutions
+    - Own vehicle for branch visits (mileage is reimbursed)
+
+- company: "Pondreach Credit Union"
+  title: "Junior Systems Administrator"
+  location: "Duluth, MN"
+  remote: onsite
+  salary_min: 58000
+  salary_max: 69000
+  description: |
+    Our senior admin has been here 22 years and plans to retire in three. We would like someone to learn from her while there's still time.
+
+    The role
+    - Look after about 80 Windows servers, mostly virtual, some stubborn
+    - Run monthly patching in a window that starts Sunday at 10 p.m.
+    - Test restores from backup every quarter and write down the results
+    - Assist with the phone system migration
+
+    Qualifications
+    - Two to four years in IT, at least one touching servers
+    - VMware or Hyper-V administration
+    - PowerShell: you've written a script that saved a coworker an hour
+    - Understands group policy well enough to undo a bad one
+    - Has restored something from backup for real, not in a lab
+    - Change control doesn't irritate you
+    - Able to work the occasional late night and take the following morning off
+    - Associate's degree in information technology preferred, experience considered in its place
+
+- company: "Pondreach Credit Union"
+  title: "Automation Analyst"
+  location: "Duluth, MN"
+  remote: hybrid
+  salary_min: 60000
+  salary_max: 72000
+  description: |
+    Loan processing at Pondreach still involves a person copying numbers from one screen to another, about 300 times a day. The operations team created this position because they're tired of it, and so are we.
+
+    What you'll do
+    - Shadow back-office staff and map what they really do
+    - Build flows in Power Automate and small Python jobs
+    - Monitor bots in production and fix them when a vendor moves a button
+    - Report hours saved, honestly
+
+    Who you are
+    - You've automated a boring task at work, whether or not it was your job
+    - Experience interviewing people about their process without making them feel audited
+    - Power Automate, UiPath or a similar tool for at least a year
+    - Can draw a process map that the people in it agree with
+    - Careful around money: you test on a copy, and keep a way back
+    - Intermediate Excel, plus enough SQL to pull your own data
+    - Bachelor's degree in business, information systems or related, or four years of relevant work
+
+- company: "Pondreach Credit Union"
+  title: "Information Security Analyst (Entry Level)"
+  location: "Superior, WI"
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    Phishing aimed at our members doubled last year. We are adding a second security position, and this one is meant for somebody early in their career who asks a lot of questions.
+
+    Responsibilities
+    - Review alerts from our endpoint and email tools each morning
+    - Run the monthly phishing simulation and talk kindly to those who click
+    - Collect evidence for the annual exam
+    - Track vendor security reviews in a spreadsheet you are free to improve
+
+    Requirements
+    - Some hands-on IT work: help desk, networking, or systems, one year or more
+    - Security+ certification or scheduled exam date
+    - Basic grasp of how email authentication works (SPF, DKIM, DMARC)
+    - Follows a hunch through three sets of logs and knows when to drop it
+    - Discretion. You will see things you can't talk about at dinner
+    - Has written instructions that non-technical staff followed without calling
+    - Comfortable presenting to a room of twenty at the all-staff meeting
+
+- company: "Vexhollow Labs"
+  title: "Applied AI Engineer, Early Career"
+  location: "Austin, TX"
+  remote: hybrid
+  salary_min: 95000
+  salary_max: 120000
+  description: |
+    Vexhollow builds drafting and review tools for small law firms. Fourteen people, two years in, revenue from actual customers. Lawyers will find the one wrong citation in fifty, so we spend more time checking output than generating it.
+
+    What you'll do
+    - Build and ship features on top of commercial language models
+    - Write evaluation sets with our in-house paralegals
+    - Trace bad answers back to retrieval, prompt or data
+    - Keep an eye on cost per document
+
+    What you'll bring
+    - 1-3 years building software, in Python for a good part of it
+    - You've put an LLM feature in front of real users and dealt with what came back
+    - Can design a test for something that has no single right answer
+    - Working knowledge of embeddings and retrieval, including why it returns junk
+    - Healthy suspicion of demos
+    - Writes prompts the way you'd write code: versioned, reviewed, measured
+    - Able to sit through a lawyer's complaint and come out with a spec
+
+- company: "Vexhollow Labs"
+  title: "LLM Evaluation Analyst"
+  location: "Remote (US)"
+  remote: remote
+  salary_min: 68000
+  salary_max: 84000
+  description: |
+    Is version 12 better than version 11? At Vexhollow someone has to answer that every week with numbers and not vibes. That someone is currently our CTO, who has other things to do.
+
+    The role
+    - Grade model outputs against a rubric and improve the rubric
+    - Build test sets from anonymized customer documents
+    - Spot patterns in failures and name them so that others use the names
+    - Publish a one-page weekly scorecard
+
+    You have
+    - A background where close reading mattered: editing, paralegal work, linguistics, QA, teaching
+    - Enough Python or SQL to slice a results file on your own
+    - Judged hundreds of similar items and stayed consistent from first to last
+    - Basic statistics, such as when a two-point difference means nothing
+    - You disagree in writing, politely, with evidence
+    - Prior use of an annotation or labeling tool
+    - Comfort with ambiguity and a changing rubric (sorry)
+    - 1 year of related experience; we don't care much what the title was
+
+- company: "Vexhollow Labs"
+  title: "Junior Full Stack Developer"
+  location: "Austin, TX"
+  remote: hybrid
+  salary_min: 80000
+  salary_max: 98000
+  description: |
+    Our product is a web app that lawyers keep open all day. Lately they have asked for keyboard shortcuts, better tables, and for the thing to stop logging them out. You would work on all three in your first month.
+
+    Responsibilities
+    - Ship front-end features in React and TypeScript
+    - Add endpoints in FastAPI and the migrations behind them
+    - Do a turn on the support inbox, one day every two weeks
+    - Watch customers use what you shipped
+
+    Skills and experience
+    - Projects or jobs using React; we will ask you to walk through one
+    - Python web framework experience (FastAPI, Django, Flask, pick one)
+    - Understands database indexes at the level of "why is this page slow"
+    - An eye for spacing, empty states, and what happens when the name is 80 characters long
+    - Has shipped something small in a week instead of something large in a quarter
+    - Accessible HTML, including keyboard navigation and labels
+    - You ask the customer's question behind the question
+
+- company: "Vexhollow Labs"
+  title: "Developer Tools Engineer (AI Agents)"
+  location: "Remote (US)"
+  remote: remote
+  salary_min: 105000
+  salary_max: 130000
+  description: |
+    About a third of our code is now drafted by coding agents. That works well when the guardrails are good and terribly when they aren't. This is a guardrails job, on a team of two.
+
+    What you'll do
+    - Build internal tools and MCP servers our agents can call safely
+    - Set up sandboxes, permissions and review steps
+    - Measure which agent changes get reverted, and why
+    - Teach the rest of us what you learn
+
+    Requirements
+    - 2+ years of software engineering with a taste for internal tooling
+    - Daily use of an AI coding assistant, along with opinions on where it fails
+    - Has built a command-line tool or script that teammates adopted without being told to
+    - Thinks about what happens when an automated process does the wrong thing 500 times
+    - Experience with API design, authentication scopes and rate limits
+    - Strong testing habits in Python or TypeScript
+    - Writes short documents that settle arguments
+
+    Nice to have
+    - Open source contributions, however small
+    - Time spent in security or compliance
+
+- company: "Vexhollow Labs"
+  title: "Customer Solutions Engineer"
+  location: "Denver, CO"
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    Small firms do not have IT departments. They have a partner's nephew. Our solutions people fill that gap in the first sixty days, then hand over to support.
+
+    The role
+    - Lead technical onboarding for eight to ten firms at once
+    - Connect our app to document systems and calendars
+    - Run training sessions, live and recorded
+    - Bring product feedback home in a form engineers can use
+
+    Qualifications
+    - 2 years facing customers in a technical role
+    - You've explained a product's limits to a paying customer and kept the customer
+    - Hands-on with REST APIs, webhooks, single sign-on, or two out of three
+    - Runs a meeting that ends early
+    - Can build a demo environment without borrowing an engineer
+    - Some knowledge of how law offices work, or curiosity about it
+    - Travel to customer sites around once a month
+    - College degree or comparable work history
+
+- company: "Bramblecote Managed IT"
+  title: "Help Desk Technician, Tier 1"
+  location: "Dayton, OH"
+  remote: onsite
+  salary_min: 40000
+  salary_max: 47000
+  description: |
+    Bramblecote runs IT for around 120 small businesses in the Miami Valley: dentists, machine shops, a zoo. No two calls are alike, and you will learn more here in a year than most places teach in four.
+
+    Responsibilities
+    - Answer 20-30 calls and tickets a day
+    - Solve what you can in fifteen minutes and escalate the rest cleanly
+    - Log time against the right client
+    - Reset passwords, many passwords
+
+    What you need
+    - Customer service background; restaurants and retail absolutely count
+    - Can stay polite when the caller isn't
+    - Built, repaired or upgraded a computer at home or at work
+    - Knows how to search for an answer and judge whether to trust it
+    - Basic familiarity with Windows 11 and Microsoft Outlook quirks
+    - Punctual for a 7:30 start, coffee provided
+    - Eligible to work in the U.S. and pass a drug screen
+    - A+ certified or studying toward it, we pay for the exam
+
+- company: "Bramblecote Managed IT"
+  title: "Field Network Technician"
+  location: "Dayton, OH"
+  remote: onsite
+  salary_min: 48000
+  salary_max: 58000
+  description: |
+    You'd spend four days a week in a van with our logo on it. Clients range from a two-room law office to a plant with 90 cameras and a forklift that keeps hitting the rack.
+
+    What you'll do
+    - Install switches, access points, firewalls and cameras
+    - Pull, terminate and test Cat6
+    - Survey sites and draw what is actually there
+    - Leave the closet neater than you found it
+
+    You have
+    - Two or more years of low-voltage, network or field service work
+    - Comfort on ladders, above drop ceilings and in hot attics
+    - Configured VLANs and can explain them to a shop owner
+    - A habit of labeling both ends of the cable
+    - Photo-documents work before leaving, every time
+    - Valid driver's license with an insurable driving record
+    - Network+ or CCNA nice, not mandatory
+    - Works alone all day but calls in when something looks unsafe
+
+- company: "Bramblecote Managed IT"
+  title: "Cloud Support Associate"
+  location: "Columbus, OH"
+  remote: hybrid
+  salary_min: 55000
+  salary_max: 66000
+  description: |
+    Most of our clients moved to Microsoft 365 during a rough few months in 2020 and nobody has tidied up since. The cloud team, now three people, is doing the tidying.
+
+    The role
+    - Migrate mailboxes and file shares on evenings agreed with the client
+    - Clean up licensing and shared-mailbox sprawl
+    - Set conditional access policies without locking out the owner
+    - Handle Azure tickets escalated from the desk
+
+    Skills and experience
+    - 1-2 years administering Microsoft 365 for more than one organization, or one large one
+    - Entra ID groups, roles and multi-factor rollouts
+    - You have told users about a change three times in three ways and still got calls
+    - PowerShell against Exchange Online or Graph
+    - Plans a cutover with a rollback step and a person to call
+    - AZ-900 or MS-900 held, AZ-104 in view
+    - Good judgment about when an outage deserves a phone call instead of an email
+
+- company: "Bramblecote Managed IT"
+  title: "RMM & Automation Technician"
+  location: "Columbus, OH"
+  remote: hybrid
+  salary_min: 57000
+  salary_max: 68000
+  description: |
+    We manage 6,400 endpoints with one monitoring platform and a pile of scripts written by people who left. An hour saved per machine per year is a lot of hours. Come do the arithmetic with us.
+
+    Responsibilities
+    - Own scripting and monitoring policies in our RMM
+    - Cut alert noise; last month 71% of alerts needed no action
+    - Automate new-client onboarding
+    - Review scripts written by other techs
+
+    Requirements
+    - PowerShell at an intermediate level, with error handling and logging
+    - Worked at an MSP or in a multi-site IT team for at least 18 months
+    - Has rolled a script out to five machines before rolling it to five thousand
+    - Experience with NinjaOne, Datto, N-able or some similar platform
+    - Tunes an alert instead of muting it
+    - Version control for scripts, or a strong wish for it
+    - Tells people early when something they rely on is going to change
+    - Bash or Python would be useful for the few Linux boxes
+
+- company: "Bramblecote Managed IT"
+  title: "Service Desk Team Lead"
+  location: "Dayton, OH"
+  remote: onsite
+  salary_min: null
+  salary_max: null
+  description: |
+    Nine technicians, one queue, and a manager who has been covering this seat since August. We want a lead who still likes taking calls about a third of the time.
+
+    What you'll do
+    - Assign and balance the daily queue
+    - Coach newer techs using their own ticket notes
+    - Take the call nobody wants
+    - Run the ten-minute morning standup and the monthly client review
+
+    Who you are
+    - 3+ years on a service desk, with some stretch of informal or formal leading
+    - You've trained a new hire from day one to working solo
+    - Gives feedback the same day, in private
+    - Reads queue metrics and knows which ones people game
+    - Has talked an angry client down and then fixed the cause
+    - Can build a shift schedule that survives two sick calls
+    - ITIL Foundation or exposure to its ideas
+    - Broad troubleshooting skills across Windows, networking and printers, regrettably printers
+
+- company: "Ludgrove Instruments"
+  title: "Software Test Engineer"
+  location: "Rochester, NY"
+  remote: onsite
+  salary_min: 72000
+  salary_max: 88000
+  description: |
+    Ludgrove designs benchtop meters used in labs and on factory floors. If our firmware rounds the wrong way, someone's batch gets thrown out. We've been in the same brick building since 1974.
+
+    Responsibilities
+    - Write and run test procedures for firmware and desktop software
+    - Automate bench tests with Python and a rack of instruments
+    - Investigate field failures returned by customers
+    - Sign test reports that regulators may read
+
+    Qualifications
+    - Bachelor's degree in electrical engineering, computer engineering, physics or similar
+    - 1-4 years testing hardware, firmware or lab software
+    - Python for instrument control over serial, USB or GPIB
+    - Can use an oscilloscope and multimeter without a refresher
+    - Keeps a lab notebook others could repeat the work from
+    - You've chased an intermittent fault for days and found it
+    - Understands measurement uncertainty and when a result is only noise
+    - Has worked under ISO 9001 or another documented quality system
+
+- company: "Ludgrove Instruments"
+  title: "Controls and Automation Technician"
+  location: "Rochester, NY"
+  remote: onsite
+  salary_min: 56000
+  salary_max: 70000
+  description: |
+    Our production line calibrates 400 units a shift. Half the stations are automated; the other half would like to be. The automation group builds, repairs and occasionally apologizes for the machines.
+
+    The role
+    - Troubleshoot PLC-driven stations during second shift
+    - Wire panels from drawings and mark up the drawings when they're wrong
+    - Modify ladder logic for minor changes with engineering sign-off
+    - Track downtime causes on the board by line 3
+
+    What you'll bring
+    - Technical certificate or two-year degree in mechatronics, electronics or automation, or military equivalent
+    - PLC troubleshooting, Allen-Bradley preferred
+    - Reads electrical schematics and pneumatic diagrams
+    - Lockout/tagout is a reflex, not a poster
+    - Explains to an operator what went wrong without blaming the operator
+    - Can stand for most of a shift and lift 35 pounds
+    - Works second shift, 2:30 to 11 p.m., with a differential
+    - Some experience with vision systems or robots, any brand
+
+- company: "Ludgrove Instruments"
+  title: "Junior Embedded Developer"
+  location: "Rochester, NY"
+  remote: hybrid
+  salary_min: 74000
+  salary_max: 89000
+  description: |
+    You'd join five firmware engineers who maintain eight product lines, one of which still ships with a processor from 1998. New work is on ARM Cortex-M. Expect some of both.
+
+    What you'll do
+    - Implement drivers and small features in C
+    - Bring up new boards alongside the hardware team
+    - Add unit tests to code that has none
+    - Fix defects reported by manufacturing
+
+    What you need
+    - C programming in school, at work, or on hobby boards you can show
+    - Knows what volatile is for
+    - Comfortable with a datasheet, a debugger and a long afternoon
+    - Familiarity with SPI, I2C and UART
+    - Has soldered something and it worked, eventually
+    - Asks the hardware engineer before blaming the hardware
+    - BS in EE, CE, CS or an equivalent path
+    - Able to be on site three days weekly since the boards don't travel well
+
+- company: "Ludgrove Instruments"
+  title: "Manufacturing Systems Analyst"
+  location: "Syracuse, NY"
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    Following our acquisition of a small sensor plant in Syracuse, there are now two ERP systems, two part-numbering schemes and one tired analyst. This opening gives that analyst a colleague.
+
+    Responsibilities
+    - Support ERP and shop-floor data collection users at both plants
+    - Build reports for production planning
+    - Reconcile inventory differences between systems
+    - Test vendor upgrades before they reach the floor
+
+    Skills and experience
+    - 2-5 years supporting business systems in manufacturing, distribution or something similarly physical
+    - SQL reporting skills, Power BI or Crystal Reports welcome
+    - You have reconciled two lists that should have matched and found out why not
+    - At ease on a shop floor as well as in a budget meeting
+    - Turns "it's broken" into a precise description through patient questions
+    - Wrote user acceptance tests, or at least insisted on them
+    - Degree in information systems, supply chain or equivalent hands-on background
+
+- company: "Skerrypoint Energy Data"
+  title: "Cloud Operations Associate"
+  location: "Tulsa, OK"
+  remote: hybrid
+  salary_min: 63000
+  salary_max: 77000
+  description: |
+    Skerrypoint collects readings from about 48,000 meters on wells, pipelines and small wind sites. Data arrives every minute, including at 3 a.m. and during ice storms.
+
+    What you'll do
+    - Watch the platform during a rotating day or evening shift
+    - Work incidents from first alert to written summary
+    - Automate the runbook steps you're sick of
+    - Tag and trim AWS resources that no one claims
+
+    Requirements
+    - 1+ years in operations, NOC, support or systems administration
+    - AWS basics: EC2, S3, IAM, CloudWatch
+    - Linux command line without constantly looking up flags
+    - You've handled an outage and kept people informed while you did
+    - Writes a clear shift handover
+    - Python or Bash scripting for small jobs
+    - Available for one weekend shift in four
+    - AWS Cloud Practitioner or higher; Associate-level is a plus
+    - Steady when several alarms go off together
+
+- company: "Skerrypoint Energy Data"
+  title: "Junior Data Platform Engineer"
+  location: "Remote (US)"
+  remote: remote
+  salary_min: 85000
+  salary_max: 102000
+  description: |
+    Our pipelines feed forecasts that traders and field crews look at before breakfast. Late data is bad, and wrong data is worse. The platform team has five engineers across four states.
+
+    The role
+    - Build and maintain ingestion jobs in Python and Airflow
+    - Add data quality checks and act on what they find
+    - Tune warehouse queries that cost too much
+    - Answer analysts' questions about where a number came from
+
+    You have
+    - Up to three years in data or backend engineering
+    - SQL with window functions, used for something real
+    - Experience with a scheduler such as Airflow, Dagster, or cron with ambition
+    - Discovered bad data before the customer did, at least once
+    - Understands time zones, daylight saving, and the grief they cause
+    - Reruns a job safely because you designed it that way
+    - Works well over text with people you rarely meet
+    - Bachelor's in a quantitative subject or equivalent experience
+
+- company: "Skerrypoint Energy Data"
+  title: "Site Reliability Engineer, Associate"
+  location: "Tulsa, OK"
+  remote: hybrid
+  salary_min: 90000
+  salary_max: 108000
+  description: |
+    Last year we missed our uptime target by 41 minutes. Leadership's reply was to fund this position instead of holding a meeting about it.
+
+    Responsibilities
+    - Define service levels with product teams and report on them
+    - Improve dashboards and alerts in Grafana and Prometheus
+    - Run post-incident reviews where nobody gets blamed
+    - Reduce manual work in our Kubernetes clusters
+
+    What you'll bring
+    - 2-3 years in SRE, DevOps, backend or infrastructure work
+    - Kubernetes in production, or a home cluster you break regularly
+    - Go or Python good enough to submit changes to service code
+    - Can describe an incident you helped cause and what came of it
+    - Picks alert thresholds from data and not from fear
+    - Infrastructure as code, Terraform preferred
+    - On-call one week in six, paid extra
+    - Pushes back on a deadline with facts and an alternative
+
+- company: "Skerrypoint Energy Data"
+  title: "Field Systems Technician"
+  location: "Midland, TX"
+  remote: onsite
+  salary_min: null
+  salary_max: null
+  description: |
+    Our gateways live in metal boxes at the end of dirt roads. When one goes quiet, someone drives out, and that is this job. Company truck, company phone, your own playlist.
+
+    What you'll do
+    - Install and replace gateways, radios and antennas
+    - Diagnose cellular and radio connectivity faults
+    - Update firmware on site and confirm data is flowing before leaving
+    - Keep truck stock counted
+
+    Qualifications
+    - High school diploma or equivalent
+    - Oilfield, telecom, solar or similar outdoor technical work for a year or longer
+    - Wiring at 12/24 V DC and safe habits around higher voltages
+    - Comfortable using a laptop on a tailgate to configure an IP device
+    - H2S awareness training, or able to complete it before starting
+    - Deals courteously with landowners at locked gates
+    - Heat, wind and long drives aren't a dealbreaker
+    - Plans a day's route so the last stop isn't the farthest
+
+- company: "Marrowfield Schools Technology Cooperative"
+  title: "School Technology Specialist"
+  location: "Bangor, ME"
+  remote: onsite
+  salary_min: 44000
+  salary_max: 53000
+  description: |
+    We are a nonprofit cooperative serving 31 small school districts, some with fewer than 100 students. Pooling our staff means a school on an island gets the same help as one downtown.
+
+    The role
+    - Support classroom devices, projectors and testing days at five assigned schools
+    - Repair Chromebooks (students are inventive)
+    - Show teachers one useful thing per visit
+    - Manage summer device collection and re-issue
+
+    What you need
+    - Experience supporting computers or working in a school, ideally both
+    - Gets along with nine-year-olds and with principals
+    - Google Workspace administration, or a quick study
+    - Can fix a projector with 25 kids watching
+    - Tracks several hundred assets without losing many
+    - State fingerprinting and background clearance before the first day
+    - Reliable transportation, including in February
+    - Understands why student data needs extra care
+
+- company: "Marrowfield Schools Technology Cooperative"
+  title: "Web Applications Developer"
+  location: "Remote (US)"
+  remote: remote
+  salary_min: 65000
+  salary_max: 79000
+  description: |
+    Bus routes, lunch balances, snow-day notices: the cooperative writes software for the unglamorous parts of running a school. Budgets are small and gratitude is large.
+
+    Responsibilities
+    - Maintain six PHP and Laravel applications
+    - Gradually rebuild the parent portal, which families mostly visit by phone
+    - Integrate with student information systems
+    - Join a monthly call with district secretaries, our toughest critics
+
+    Who you are
+    - 2+ years of web development with PHP, Python or Ruby
+    - Mobile-first CSS and pages that load on a poor rural connection
+    - You've kept an old application alive while building its replacement
+    - WCAG accessibility knowledge applied on a live site
+    - Chooses the dull, dependable option most days
+    - Writes emails that a busy secretary can act on from the first line
+    - FERPA experience, or readiness to be trained on it
+    - Bachelor's or equivalent experience; bootcamp graduates have done well here
+
+- company: "Marrowfield Schools Technology Cooperative"
+  title: "Network Administrator I"
+  location: "Augusta, ME"
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    State testing happens online, on the same three mornings, in every school at once. The network team exists so that those mornings are boring.
+
+    What you'll do
+    - Administer switches, wireless and filtering at 40-odd buildings
+    - Prepare federal E-rate paperwork with the finance office
+    - Upgrade access points over the summer
+    - Respond when a backhoe finds our fiber
+
+    Requirements
+    - Associate degree in networking, or 2 years doing the work
+    - Switching, routing and wireless fundamentals, vendor doesn't matter much
+    - Has planned work around other people's calendars, like a school year
+    - Can diagnose slow wireless with measurements instead of guesses
+    - Keeps diagrams up to date, voluntarily
+    - Explains an outage to a superintendent without acronyms
+    - Experience gathering quotes or working with public purchasing rules
+    - Willing to drive up to two hours to a site
+
+- company: "Oddfennel Kitchen Supply"
+  title: "E-commerce Web Developer"
+  location: "Asheville, NC"
+  remote: hybrid
+  salary_min: 66000
+  salary_max: 80000
+  description: |
+    Oddfennel sells pans, knives and strange specialty tools to people who cook seriously. We're employee-owned, 85 strong, and the test kitchen feeds everybody on Thursdays.
+
+    What you'll do
+    - Build and maintain our Shopify theme and custom apps
+    - Keep page speed honest as marketing adds things
+    - Work with merchandisers on launches, usually Wednesday mornings
+    - Run A/B tests and accept the results
+
+    Skills and experience
+    - 2 years of front-end work, with Shopify Liquid or another storefront platform
+    - JavaScript without a framework when a framework isn't needed
+    - Lived through a holiday season in retail, online or behind a counter
+    - Reads analytics and can say which number matters for the question
+    - Has said no to a pop-up, or at least tried
+    - Works from a rough sketch as well as a finished Figma file
+    - Cares about photos, typography and the checkout button
+    - Interest in cooking not required but you will be outnumbered
+
+- company: "Oddfennel Kitchen Supply"
+  title: "Systems Support Coordinator"
+  location: "Asheville, NC"
+  remote: onsite
+  salary_min: 45000
+  salary_max: 54000
+  description: |
+    The warehouse, the shop and the office all lean on one two-person IT group. We'd like that to be three before the holidays start in earnest.
+
+    Responsibilities
+    - Support handheld scanners, label printers and registers
+    - Set up new seasonal workers, about 60 each October
+    - Order equipment and argue with vendors about returns
+    - Keep the asset list and software renewals current
+
+    You have
+    - 1 year or more of tech support, or a warehouse lead role with a technical bent
+    - Juggles walk-ups, tickets and a ringing phone without dropping one
+    - Has onboarded groups of new people, not just one at a time
+    - Negotiated with a supplier and got the credit
+    - Familiar with point-of-sale or inventory systems
+    - Spreadsheet skills good enough that others borrow your files
+    - Weekend availability in November and December
+    - Bilingual English/Spanish strongly preferred
+
+- company: "Oddfennel Kitchen Supply"
+  title: "AI Content Operations Associate"
+  location: "Remote (US)"
+  remote: remote
+  salary_min: 54000
+  salary_max: 65000
+  description: |
+    Our catalog has 14,000 products and maybe 5,000 decent descriptions. We're using language models to close the gap, with a human reading every word before it goes live. You'd be one of those humans, and would also run the machinery.
+
+    The role
+    - Run batches of draft descriptions and correct them
+    - Maintain prompts, style examples and a banned-phrase list
+    - Check claims against supplier spec sheets (is it really dishwasher safe?)
+    - Log errors by type so the next batch is better
+
+    What you'll bring
+    - Writing or editing experience with samples
+    - Hands-on use of ChatGPT, Claude or similar for real work, and scepticism about it
+    - You catch the wrong unit in a table of two hundred
+    - Comfortable in Airtable, Google Sheets or a product information system
+    - Basic Python, or the nerve to learn it with help
+    - Holds a house style steady across thousands of items
+    - Meets weekly volume targets without letting quality slide
+
+- company: "Oddfennel Kitchen Supply"
+  title: "Junior Backend Engineer, Order Systems"
+  location: "Asheville, NC"
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    An order for one whisk touches seven systems. Our small engineering team owns the glue between them, written in Python, with a few surprises.
+
+    Responsibilities
+    - Build integrations between storefront, warehouse and accounting
+    - Handle failed orders and prevent the next batch of them
+    - Improve logging so support can answer "where is my order"
+    - Load test ahead of the November rush
+
+    Qualifications
+    - One or two years of backend work, or a strong internship and side projects
+    - Python and PostgreSQL
+    - Message queues or background jobs, plus an idea of what happens when one runs twice
+    - You've integrated with a third-party API whose documentation was wrong
+    - Handles money in integers
+    - Treats a warehouse picker as a user whose time counts
+    - Unit tests as routine, and a reason ready when you skip one
+    - Bachelor's degree or a convincing alternative
+
+- company: "Cindervale Mutual Insurance"
+  title: "Associate Software Engineer"
+  location: "Des Moines, IA"
+  remote: hybrid
+  salary_min: 70000
+  salary_max: 84000
+  description: |
+    Cindervale has insured farms and small towns across the plains since before there were computers. Our associate program brings in six engineers each July and January and rotates them through two teams in the first year.
+
+    What you'll do
+    - Develop and support policy and billing services in Java and Spring
+    - Take part in sprint planning, demos and retrospectives
+    - Work through a backlog of security library upgrades
+    - Learn insurance, which is more interesting than it sounds
+
+    Requirements
+    - Bachelor's degree in computer science, MIS or related field, or completion of a recognized coding program
+    - Object-oriented programming in Java, C# or something close
+    - Worked on a team project where one member vanished, and still delivered
+    - Grasp of REST services and relational databases
+    - Good listener in meetings with underwriters and actuaries
+    - Accepts that some systems change slowly for sound reasons
+    - Excellent verbal and written communication skills
+    - Legal authorization to work in the U.S. without future sponsorship
+
+- company: "Cindervale Mutual Insurance"
+  title: "QA Engineer, Claims Platform"
+  location: "Omaha, NE"
+  remote: hybrid
+  salary_min: 68000
+  salary_max: 82000
+  description: |
+    After a hailstorm, claims can jump from 200 a day to 9,000. The claims platform squad needs a tester who enjoys imagining that kind of day in advance.
+
+    The role
+    - Plan testing for each sprint and own the go/no-go recommendation
+    - Automate critical paths in Selenium with Java
+    - Coordinate acceptance testing with adjusters in the field
+    - Build test data that resembles storms
+
+    Who you are
+    - 3 years of QA, including at least one in automation
+    - Has stopped a release, and explained why to somebody senior
+    - Writes test cases from incomplete requirements and asks about the holes
+    - SQL for setting up and verifying test data
+    - Load testing with JMeter, k6 or Gatling is helpful
+    - Organizes volunteers from the business side who have day jobs
+    - Regulated industry background such as insurance, banking or healthcare
+    - Detail-oriented self-starter who thrives in a fast-paced environment
+
+- company: "Cindervale Mutual Insurance"
+  title: "AI Automation Developer"
+  location: "Des Moines, IA"
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    Adjusters spend about two hours a day typing up what they already said aloud. A new four-person group is working on that, under close watch from legal and compliance. Nothing the model writes reaches a policyholder without a person approving it.
+
+    Responsibilities
+    - Prototype document summarizing and intake tools with Azure OpenAI
+    - Interview adjusters and ride along at least twice a year
+    - Log every model decision so it can be explained later
+    - Retire prototypes that don't earn their keep
+
+    What you need
+    - 2-4 years in software development, automation or data work
+    - Python, with some exposure to LLM APIs or document extraction
+    - You've had a project killed and can say what it taught you
+    - Explains model limits to managers who have seen a glossy demo
+    - Knows what personal information is and keeps it out of logs
+    - Experience under audit, model risk or privacy review
+    - Builds the human approval step first, not last
+    - Degree in a technical discipline or equivalent years on the job

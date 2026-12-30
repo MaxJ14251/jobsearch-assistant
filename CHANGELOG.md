@@ -8,6 +8,13 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **Have you ever…? (sandbox).** Your best open matches drawn as a city at
+  night, one window for each thing an employer asks for. The page asks plain
+  "Have you ever …?" questions, picked for how many windows a yes would
+  light, and helps you write down what you remembered as one true sentence
+  each. No model call. It never changes your profile, a resume, a score or a
+  stage. `jsa demo` shows it, and the rest of the dashboard, on a fictional
+  person and fictional postings.
 - **Pick the countries to follow in setup.** The setup page has a
   "Countries to follow" group, one tick box per country the tool covers
   besides your home one. Saving writes `also_countries` into the draft

@@ -1,0 +1,911 @@
+- company: Ostermoor Freight Systems
+  title: Data Analyst, Network Operations
+  location: Columbus, OH
+  remote: hybrid
+  salary_min: 62000
+  salary_max: 76000
+  description: |
+    Ostermoor moves palletized freight for about 900 mid-size shippers across the Midwest. We run on thin margins and a lot of spreadsheets, and we're trying to have fewer of the second thing.
+
+    What you'll do
+    - Own the daily on-time report that dispatch looks at before 7 a.m.
+    - Dig into why certain lanes lose money and write it up in plain language
+    - Pull shipment data from our TMS and reconcile it against carrier invoices
+    - Sit in on the Tuesday ops call and answer questions live
+
+    Requirements
+    - 2+ years working with data in an operations, logistics or manufacturing setting
+    - Solid SQL, meaning joins and window functions without looking up every one
+    - Has caught an error in a report before the boss did, and can tell us about it
+    - Comfortable telling a terminal manager that his numbers are wrong
+    - Excel at the level where other people bring you their broken files
+    - Power BI or a similar tool
+    - Able to be in the Columbus office Tuesday through Thursday
+- company: Ostermoor Freight Systems
+  title: Reporting Specialist
+  location: Indianapolis, IN
+  remote: onsite
+  salary_min: 48000
+  salary_max: 56000
+  description: |
+    Our Indianapolis terminal handles 140 trucks on a normal day and nearly double that in November. This is a desk job inside a loud building. You will get to know the drivers.
+
+    Responsibilities
+    - Produce the shift, weekly and month-end reports for the terminal
+    - Key in and check detention times from paper logs (yes, still paper)
+    - Answer billing's questions about missing proof of delivery
+    - Keep the shared drive organized so somebody else could find things
+
+    What you need
+    - High school diploma or GED; some college is a plus but not a dealbreaker
+    - One year or more of data entry, clerical or reporting work
+    - Fast and accurate with numbers, and willing to be tested on it
+    - Pivot tables and lookups in Excel
+    - Doesn't get rattled when three people want something at 4:45
+    - Early start: this shift begins at 5:30 a.m.
+    - Must be able to pass a background check and drug screen
+- company: Ostermoor Freight Systems
+  title: Pricing Analyst I
+  location: Columbus, OH
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    The pricing desk answers around 300 quote requests a day. Two analysts support it now and we are adding a third, because the current two would like to take a vacation.
+
+    The role
+    - Build and maintain rate tables for less-than-truckload customers
+    - Compare what we quoted with what the load really cost us
+    - Prepare bid responses for larger shippers, usually against a tight deadline
+    - Flag accounts whose freight mix has drifted from the contract
+
+    Qualifications
+    - Bachelor's degree in business, economics, supply chain, math or a related field
+    - 0-2 years of experience; internships count
+    - Can explain margin versus markup to a salesperson who mixes them up
+    - Strong Excel skills including INDEX/MATCH and basic macros
+    - Exposure to SQL or Python is preferred, and an honest description of your level is preferred even more
+    - Meets deadlines that are set by customers and not by us
+    - Detail oriented, with an eye for a decimal in the wrong place
+- company: Ostermoor Freight Systems
+  title: Business Intelligence Developer
+  location: Remote (US)
+  remote: remote
+  salary_min: 88000
+  salary_max: 104000
+  description: |
+    After buying two smaller carriers, Ostermoor has three order systems and four definitions of "delivered." We need someone to build the reporting layer that ends the argument.
+
+    What you'll do
+    - Design data models in Snowflake that finance and operations both sign off on
+    - Rebuild roughly 60 legacy SSRS reports in Power BI, and retire the ones nobody opens
+    - Set up refresh monitoring so we hear about failures before users do
+    - Document every metric in one place
+
+    Skills and experience
+    - 3-5 years building BI solutions, at least one of them from close to zero
+    - Expert-level DAX and strong T-SQL
+    - Dimensional modeling: you can defend a star schema and also say when not to use one
+    - Has run a requirements meeting where the attendees disagreed with each other
+    - Git, or some other habit of version control
+    - Works Eastern time hours, or near enough
+
+    Nice to have
+    - dbt
+    - EDI 214 and 210 messages, if you've had the pleasure
+- company: Ostermoor Freight Systems
+  title: Sales Operations Coordinator
+  location: Louisville, KY
+  remote: onsite
+  salary_min: null
+  salary_max: null
+  description: |
+    Eleven account executives, one CRM, and data quality that could be charitably described as mixed. The Louisville sales office is looking for a coordinator to keep the pipeline honest.
+
+    Responsibilities
+    - Chase reps for missing close dates and next steps, politely, every week
+    - Set up new customer accounts and collect credit applications
+    - Put together the Monday pipeline deck for the regional VP
+    - Track commissions and field the inevitable questions about them
+
+    What you'll bring
+    - Associate degree, or two years of office experience in its place
+    - Experience in a CRM of any kind; ours is Dynamics
+    - Persistent without being a pest
+    - Good phone manner, including with customers who are waiting on a truck
+    - Can keep commission information confidential from coworkers you like
+    - Proficient in Microsoft Office, especially Excel and PowerPoint
+- company: Oakmere Pediatric Network
+  title: Clinical Data Analyst
+  location: Milwaukee, WI
+  remote: hybrid
+  salary_min: 68000
+  salary_max: 82000
+  description: |
+    Oakmere is a nonprofit group of 23 pediatric clinics serving families in southeastern Wisconsin. More than half of our patients are covered by Medicaid, and our quality scores affect what we can afford to offer them.
+
+    The role
+    - Extract and validate data for HEDIS and state quality measures
+    - Build clinic-level scorecards for immunizations, well visits and asthma follow-up
+    - Meet monthly with clinic managers to walk through their results
+    - Investigate when a measure moves for a reason that isn't clinical
+
+    Qualifications
+    - Bachelor's degree in health informatics, public health, statistics or similar, or equivalent experience
+    - Two years of experience with healthcare data (claims, EHR or registry)
+    - Working knowledge of ICD-10 and CPT codes
+    - SQL required; SAS or R a plus
+    - Understands HIPAA in practice, not just the annual training module
+    - Can present bad results to a physician without sounding like an accusation
+    - Epic Clarity certification, or willingness to obtain it within six months
+- company: Oakmere Pediatric Network
+  title: Research Coordinator I
+  location: Milwaukee, WI
+  remote: onsite
+  salary_min: 46000
+  salary_max: 54000
+  description: |
+    Our small research office runs six to eight studies at a time, mostly on childhood asthma and sleep. Families volunteer their evenings for this work and we take that seriously.
+
+    What you'll do
+    - Screen, consent and schedule participants at two clinic sites
+    - Collect surveys and activity monitors, and chase the ones that go missing
+    - Enter study data into REDCap and resolve queries within the week
+    - Help prepare IRB amendments and continuing reviews
+
+    Who you are
+    - Bachelor's degree, any major, with some coursework or experience in research
+    - At ease with small children, including the ones who are screaming
+    - Able to explain a consent form to a tired parent in words they'd actually use
+    - Organized enough to run four calendars and never double-book a family
+    - Spanish or Hmong language skills strongly preferred
+    - Available two evenings a week and an occasional Saturday
+    - Valid driver's license and a reliable vehicle for travel between sites
+- company: Oakmere Pediatric Network
+  title: Revenue Cycle Reporting Analyst
+  location: Madison, WI
+  remote: hybrid
+  salary_min: 60000
+  salary_max: 73000
+  description: |
+    Every denied claim is money that doesn't go to a nurse line or a new exam room. The billing office in Madison wants an analyst who finds that motivating.
+
+    Responsibilities
+    - Track denials by payer, clinic and reason code, and spot the pattern early
+    - Maintain the A/R aging dashboard and the cash forecast
+    - Work with coders to test whether a fix actually fixed anything
+    - Prepare month-end packets for the finance committee
+
+    You have
+    - 3 years in medical billing, revenue cycle or healthcare finance
+    - Read an EOB and an 835 file and understood both
+    - Built reports in Crystal, Tableau or Power BI that people outside your team used
+    - Intermediate SQL (we can teach the advanced parts)
+    - Patience for payer portals and hold music
+    - A habit of writing down how you got a number
+- company: Oakmere Pediatric Network
+  title: Population Health Data Associate
+  location: Racine, WI
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    Some kids fall off the schedule: a move, a lost job, a clinic that closed. The population health team's job is to notice. We are four people and would like to be five.
+
+    What you'll do
+    - Generate weekly outreach lists of patients overdue for shots or screenings
+    - Clean contact data, including merged and duplicate charts
+    - Report outreach results to our county health department partners
+    - Support care coordinators when their lists don't look right
+
+    What you'll bring
+    - An associate's or bachelor's degree, or experience in a clinic front office
+    - Confident with Excel and curious about SQL
+    - Double-checks before sending anything that has a child's name on it
+    - Experience working with families from a range of cultures and incomes
+    - Can take a vague request from a nurse and turn it into a usable list
+    - Up-to-date immunizations, including annual flu vaccine
+- company: Oakmere Pediatric Network
+  title: Patient Experience Survey Analyst
+  location: Milwaukee, WI
+  remote: hybrid
+  salary_min: 57000
+  salary_max: 66000
+  description: |
+    We mail, text and hand out about 40,000 surveys a year. The comments are often better than the scores, and right now hardly anyone reads them all.
+
+    The role
+    - Manage the survey vendor relationship and the sampling files
+    - Code open-ended comments into themes and track them over time
+    - Turn results into one-page summaries for front desk staff and doctors alike
+    - Follow up on response rates that drop below target
+
+    What you need
+    - Degree in psychology, sociology, statistics, communications or a comparable field
+    - 1-3 years of survey, market research or program evaluation experience
+    - Knows what a margin of error does and does not tell you
+    - Qualitative coding experience; NVivo or Dedoose helpful
+    - Strong writing, with a sample we can read
+    - Can read an angry comment about a colleague and handle it with discretion
+- company: Pellodine Software
+  title: Revenue Operations Analyst
+  location: Remote (US)
+  remote: remote
+  salary_min: 78000
+  salary_max: 95000
+  description: |
+    Pellodine makes scheduling software for commercial cleaning companies. Unglamorous, profitable, 160 employees. RevOps is a team of three that supports sales, customer success and, on bad days, everybody.
+
+    What you'll do
+    - Administer HubSpot and keep its sync with billing from drifting
+    - Forecast bookings each month and explain the miss, whichever direction it goes
+    - Define lead routing rules and fix them when territories change
+    - Run ad hoc analysis for the CRO, whose questions tend to come in threes
+
+    Requirements
+    - 2-4 years in revenue operations, sales operations or a similar analytical role
+    - Hands-on admin experience with HubSpot or Salesforce
+    - Fluent in SaaS metrics: ARR, net retention, CAC payback
+    - SQL good enough to answer your own questions
+    - Has said no to a sales leader and kept the relationship
+    - Writes things down, since most of us are in different time zones
+    - Authorized to work in the US without sponsorship
+- company: Pellodine Software
+  title: Marketing Analytics Associate
+  location: Austin, TX
+  remote: hybrid
+  salary_min: 61000
+  salary_max: 72000
+  description: |
+    We spend real money on search ads and trade shows and have opinions about which one works. You'd be the first marketing hire whose job is to find out.
+
+    Responsibilities
+    - Report weekly on leads, cost per opportunity and channel mix
+    - Clean up our UTM mess and write the naming convention we should have had
+    - Set up and read landing page tests
+    - Match trade show badge scans to closed deals, months later
+
+    Who you are
+    - Bachelor's in marketing, economics, statistics, or you learned it another way and can show us
+    - A year or so of experience with GA4 and Google Ads reporting
+    - Suspicious of last-click attribution but still able to produce a number by Friday
+    - Comfortable in spreadsheets and learning Looker Studio
+    - Can talk to designers and to the finance lead in the same afternoon
+    - In our Austin office two days a week
+- company: Pellodine Software
+  title: Product Data Analyst
+  location: Remote (US)
+  remote: remote
+  salary_min: 92000
+  salary_max: 112000
+  description: |
+    About 4,000 cleaning businesses open our app every morning to see who is working where. Which features do they rely on, and which did we build for ourselves? That's the question this job exists to answer.
+
+    What you'll do
+    - Partner with two product squads on measurement plans before launch
+    - Define activation and retention, then defend the definitions
+    - Analyze experiments and call them honestly, including the flat ones
+    - Maintain event tracking specs alongside engineers
+
+    You have
+    - 3+ years as a product or data analyst at a software company
+    - Advanced SQL plus Python or R for analysis
+    - Designed an A/B test from scratch, including the sample size
+    - Used Amplitude, Mixpanel, Heap or something like them
+    - Changed a roadmap with a finding, or tried to and learned why it didn't land
+    - Clear writing; our decisions happen in documents rather than meetings
+
+    Nice to have
+    - Experience with small-business or field-service customers
+    - dbt or LookML
+- company: Pellodine Software
+  title: Deal Desk Coordinator
+  location: Austin, TX
+  remote: hybrid
+  salary_min: 55000
+  salary_max: 65000
+  description: |
+    The last week of a quarter at Pellodine is exactly what you'd imagine. The deal desk makes sure contracts go out right, discounts have approval, and no one promises a feature that doesn't exist.
+
+    The role
+    - Review quotes for pricing, terms and approvals before they reach a customer
+    - Prepare order forms and route redlines to legal
+    - Keep the discount log and report on it monthly
+    - Train new account executives on the quoting tool
+
+    What you'll bring
+    - 1+ years in contracts administration, sales support, accounting or order management
+    - Reads the whole document, footnotes too
+    - Stays pleasant at quarter end when a rep is standing at your desk
+    - Knows CPQ software or picks up systems quickly
+    - Basic math you'd trust under pressure (percentages, proration)
+    - Flexible to work late on the final two days of each quarter
+- company: Pellodine Software
+  title: Customer Insights Analyst
+  location: Remote (US)
+  remote: remote
+  salary_min: null
+  salary_max: null
+  description: |
+    Customer success at Pellodine has 14 managers and a health score nobody believes in. We want an analyst to replace it with something useful, then keep it useful.
+
+    What you'll do
+    - Study two years of churned accounts and find what they had in common
+    - Build an early-warning report from usage, tickets and payment history
+    - Interview CSMs to learn what they notice that the data doesn't show
+    - Automate the slides for quarterly business reviews
+
+    Skills and experience
+    - Around two years in analytics, customer success operations or consulting
+    - SQL and one visualization tool, whichever you like best
+    - Listens well; half of this job is asking people how they work
+    - Some statistics: logistic regression shouldn't scare you
+    - Ability to manage your own week with light supervision
+    - Previous remote work, or a convincing plan for it
+    - Bachelor's degree or relevant work history
+- company: Pellodine Software
+  title: Junior Data Analyst
+  location: Austin, TX
+  remote: hybrid
+  salary_min: 54000
+  salary_max: 62000
+  description: |
+    This is a true entry-level seat. You'll sit beside a senior analyst, take the smaller requests off the queue, and be expected to ask a lot of questions in your first months.
+
+    Responsibilities
+    - Handle incoming data requests and clarify what the person really needs
+    - Check dashboards each morning and report anything odd
+    - Write short how-to notes for reports that people keep asking about
+    - Shadow the quarterly metrics review, then help run it
+
+    Requirements
+    - Some SQL, from a class, a bootcamp or your own project
+    - A project you can walk through, messy parts included
+    - Asks for help after thirty minutes of being stuck and not after two days
+    - Customer-facing work of any sort is valued: retail, restaurants, call center
+    - Takes feedback on a chart without taking it personally
+    - Graduated within the past three years or changing careers
+- company: Quillbrook Institute
+  title: Research Coordinator, Aging and Mobility
+  location: Pittsburgh, PA
+  remote: onsite
+  salary_min: 47000
+  salary_max: 57000
+  description: |
+    The Quillbrook Institute is an independent research center studying how people live in later life. This five-year, federally funded study follows 600 adults over 70 as they walk, drive, fall and recover.
+
+    What you'll do
+    - Conduct in-home study visits, usually two per day
+    - Administer walking and balance assessments after training
+    - Keep recruitment on track with senior centers and community groups
+    - Prepare materials for the annual progress report
+
+    Qualifications
+    - BA/BS in gerontology, psychology, kinesiology, public health or a related discipline
+    - Minimum one year of human subjects research experience (undergraduate lab work considered)
+    - Warm and unhurried with older adults, some of whom will want to show you photographs
+    - Follows a protocol exactly, and reports it when that didn't happen
+    - Can lift 25 pounds of equipment and climb stairs
+    - Act 33/34 clearances required before the start date
+    - CITI training, or completion within two weeks of hire
+- company: Quillbrook Institute
+  title: Research Data Manager
+  location: Pittsburgh, PA
+  remote: hybrid
+  salary_min: 66000
+  salary_max: 79000
+  description: |
+    Nine studies, eleven years of data and several generations of file names. Quillbrook's data core supports every investigator in the building and is hiring a manager for its shared datasets.
+
+    Responsibilities
+    - Build and test REDCap projects with branching logic and validation
+    - Produce analysis-ready datasets and codebooks for statisticians
+    - Oversee data sharing requests and de-identification
+    - Mentor two part-time research assistants
+
+    What you need
+    - Bachelor's plus three years of research data management, or a master's plus one
+    - Proficiency in SAS, Stata or R, including reading other people's code
+    - Longitudinal data experience: waves, attrition, IDs that changed in 2017
+    - Knows the difference between coded and anonymous data
+    - Has supervised or trained someone, even informally
+    - Diplomatic with principal investigators who need it today
+- company: Quillbrook Institute
+  title: Survey Research Assistant (Bilingual Spanish)
+  location: Philadelphia, PA
+  remote: hybrid
+  salary_min: 41000
+  salary_max: 47000
+  description: |
+    Good research on housing needs to include people who are hard to reach by phone, so we knock, mail, text and call again. The Philadelphia field office supports a citywide renter survey through next fall.
+
+    The role
+    - Complete 25 to 30 telephone and in-person interviews weekly
+    - Record contact attempts and outcomes the same day
+    - Translate short participant materials between English and Spanish
+    - Distribute gift cards and account for every one of them
+
+    What you'll bring
+    - Fluent spoken and written Spanish and English
+    - Prior interviewing, canvassing, outreach or call center experience
+    - Handles being hung up on, then dials the next number
+    - Reads questions word for word even when they sound awkward
+    - Evening and weekend availability, about 12 hours of the week
+    - A high school diploma is required and some college preferred
+- company: Quillbrook Institute
+  title: Grants and Research Operations Coordinator
+  location: Pittsburgh, PA
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    Behind each study is a budget, a subcontract and a deadline at 5:00 p.m. local time. The operations office keeps all three in order for roughly 20 active awards.
+
+    What you'll do
+    - Assemble proposal packages and check them against sponsor instructions
+    - Monitor spending monthly and warn investigators before they overspend
+    - Coordinate subaward paperwork with partner universities
+    - Schedule advisory board meetings and take the minutes
+
+    Skills and experience
+    - Two or more years in grants administration, nonprofit finance or academic support
+    - Familiar with NIH or foundation submission systems
+    - Makes a calendar work backward from a due date
+    - Excel budgets with formulas that survive a new row
+    - Asks a senior scientist for a late biosketch a third time, nicely
+    - Tactful, accurate minute-taking
+    - Bachelor's degree preferred; experience may substitute year for year
+- company: Quillbrook Institute
+  title: Program Evaluation Analyst
+  location: Remote (US)
+  remote: remote
+  salary_min: 63000
+  salary_max: 75000
+  description: |
+    Cities and foundations hire our evaluation group to find out whether a program did what it promised. Sometimes it didn't. We say so, carefully, and the good clients come back.
+
+    Responsibilities
+    - Draft logic models and evaluation plans with program staff
+    - Analyze administrative and survey data for three or four projects at once
+    - Lead focus groups over video and occasionally in person
+    - Write report sections aimed at readers who aren't researchers
+
+    Who you are
+    - Master's in public policy, social work, education or evaluation; or a bachelor's with four years in the field
+    - Mixed methods in fact as well as on the resume
+    - Quasi-experimental designs, at least difference-in-differences
+    - Facilitated a group where one person did all the talking
+    - Up to 15% travel, mostly within the Northeast
+    - Edits their own writing down by a third
+- company: Brindlecart
+  title: E-commerce Data Analyst
+  location: Denver, CO
+  remote: hybrid
+  salary_min: 70000
+  salary_max: 84000
+  description: |
+    Brindlecart sells food, crates and an unreasonable number of squeaky toys to dog owners online. We ship from two warehouses and bring in most of our revenue through subscriptions.
+
+    What you'll do
+    - Watch conversion and basket size, and find out what moved them
+    - Forecast demand for the top 400 SKUs with the buying team
+    - Analyze subscription pauses and cancellations
+    - Tidy the product catalog data so that reports can be trusted
+
+    Requirements
+    - 2+ years of analytics experience in retail, e-commerce or consumer goods
+    - SQL (BigQuery here) and strong spreadsheet modeling
+    - Tableau or Looker dashboards you built and then supported
+    - Turned an analysis into an action somebody took
+    - Knows that December is not a normal month and plans around it
+    - Fine with dogs in the office, because there will be dogs in the office
+- company: Brindlecart
+  title: Email and Lifecycle Marketing Analyst
+  location: Denver, CO
+  remote: hybrid
+  salary_min: 59000
+  salary_max: 71000
+  description: |
+    Our list has 1.2 million subscribers, and a puppy becomes an adult dog on a fairly predictable schedule. We should be much better at using that than we are.
+
+    The role
+    - Segment customers by pet age, breed size and order history
+    - Measure each campaign against a holdout group
+    - Recommend send frequency before people start unsubscribing
+    - Build the monthly lifecycle report for the marketing director
+
+    You have
+    - Experience with Klaviyo, Braze, Iterable or a comparable platform
+    - 1 to 3 years of marketing analytics or CRM work
+    - Enough HTML to fix a broken template at 6 p.m.
+    - Thought about whether an open rate means anything these days
+    - A/B testing basics and the patience to let a test finish
+    - Familiarity with CAN-SPAM rules and consent
+    - A degree is nice, a portfolio of campaigns is nicer
+- company: Brindlecart
+  title: Inventory Reporting Analyst
+  location: Reno, NV
+  remote: onsite
+  salary_min: 52000
+  salary_max: 61000
+  description: |
+    The Reno warehouse ships 9,000 boxes on a busy day. When the system says we have 40 bags of kibble and the shelf says zero, you're the one who finds out why.
+
+    Responsibilities
+    - Reconcile cycle counts with the warehouse management system
+    - Report shrink, damages and expired product each week
+    - Walk the floor daily to see what the data is missing
+    - Send slow-mover lists to buyers with a recommendation
+
+    What you need
+    - Previous warehouse, inventory control or stockroom experience, 2 years preferred
+    - Pivot tables, conditional formatting and clean files
+    - Willing to climb a ladder and count something twice
+    - Gets along with both pickers and planners
+    - Tells a supervisor about a mistake right away, including your own
+    - Closed-toe shoes, and the ability to stand for half the shift
+    - Bilingual English/Spanish a plus
+- company: Brindlecart
+  title: Paid Media Reporting Coordinator
+  location: Remote (US)
+  remote: remote
+  salary_min: null
+  salary_max: null
+  description: |
+    Seven ad platforms each claim credit for the same bag of dog treats. Our acquisition team would like one report they can believe, delivered before the Monday standup.
+
+    What you'll do
+    - Pull spend and results from every ad account into a single sheet
+    - Catch pacing problems before the budget is gone
+    - Name, tag and archive creative so we can compare it later
+    - Reconcile invoices from agencies and influencers
+
+    What you'll bring
+    - 6-18 months of paid social, agency or marketing coordination experience, internships included
+    - Knows what ROAS, CPM and CTR stand for and when each one misleads
+    - Google Sheets, including QUERY and IMPORTRANGE
+    - Reliable about recurring tasks that nobody will remind you of
+    - Notices when a number is ten times what it was yesterday
+    - Quiet place to work and dependable internet
+- company: Brindlecart
+  title: Senior Associate, Merchandising Analytics
+  location: Denver, CO
+  remote: hybrid
+  salary_min: 80000
+  salary_max: 96000
+  description: |
+    Buying decisions at Brindlecart used to run on instinct, and some of that instinct was excellent. The merchandising team wants to keep the instinct and add evidence.
+
+    The role
+    - Evaluate promotions: lift, cannibalization and what happened the week after
+    - Model price changes for private-label food
+    - Support vendor negotiations with sales and margin history
+    - Coach junior buyers on reading their own category reports
+
+    Skills and experience
+    - 4 years in merchandising, category management or retail analytics
+    - Price elasticity work you can describe without slides
+    - SQL and Excel daily, Python occasionally
+    - Earned trust from a team that didn't ask for an analyst
+    - Presented to vendors or executives and handled the hard question
+    - Bachelor's degree or an equivalent mix of training and work
+
+    Nice to have
+    - Knowledge of pet food regulations
+    - You've worked a retail floor over the holidays
+- company: Vesperlane Credit Union
+  title: Member Data Analyst
+  location: Boise, ID
+  remote: hybrid
+  salary_min: 61000
+  salary_max: 74000
+  description: |
+    Vesperlane is owned by its 88,000 members, most of them in the Treasure Valley. We're big enough to have a data warehouse and small enough that you'll meet the CEO in the break room.
+
+    Responsibilities
+    - Report on loan growth, deposits and branch traffic
+    - Study which members use only one product and what might serve them better
+    - Validate data after our core system conversion this spring
+    - Fulfill requests from auditors and examiners on time
+
+    Qualifications
+    - Bachelor's degree in finance, statistics, information systems or equivalent experience
+    - 2 years analyzing data at a bank, credit union, insurer or other regulated business
+    - T-SQL and SSRS or Power BI
+    - Can be trusted with account data belonging to your neighbors
+    - Explains a variance in one sentence before giving the long version
+    - Must be bondable and pass a credit check
+- company: Vesperlane Credit Union
+  title: Fraud Reporting Analyst
+  location: Boise, ID
+  remote: onsite
+  salary_min: 55000
+  salary_max: 67000
+  description: |
+    Card fraud attempts against our members doubled last year. The loss prevention team stops most of them; this position makes sure we learn from the ones that got through.
+
+    What you'll do
+    - Review daily alerts and tune the rules that create false alarms
+    - Compile monthly loss reports for the board's risk committee
+    - Help document cases for suspicious activity filings
+    - Call members to confirm transactions when the queue backs up
+
+    What you'll bring
+    - One to three years in fraud, disputes, teller operations or risk
+    - Calm on the phone with someone who has just lost their savings
+    - Looks at a list of transactions and sees the odd one
+    - Knowledge of Reg E and BSA/AML basics
+    - Case notes that would hold up if an examiner read them
+    - Advanced Excel; SQL is a bonus
+    - Rotating Saturday coverage, one in five
+- company: Vesperlane Credit Union
+  title: Marketing Analyst
+  location: Nampa, ID
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    We don't have a big-bank ad budget. What we have is local radio, a well-loved mascot, direct mail and a lot of goodwill, and we need to know which of them opens accounts.
+
+    The role
+    - Build mailing lists and measure response after each campaign
+    - Track new accounts back to the branch, event or offer behind them
+    - Survey members twice a year and share what they said
+    - Assist with community events, tent setup included
+
+    Requirements
+    - Two years of marketing, analytics or bank experience in some combination
+    - Works in Excel comfortably and has met a database before
+    - Understands why fair lending rules apply to a mailing list
+    - Friendly with strangers at a county fair booth
+    - Proofreads disclosures as carefully as headlines
+    - Occasional evenings and weekends, scheduled a month ahead
+- company: Sundrel Energy Cooperative
+  title: Load Data Analyst
+  location: Tulsa, OK
+  remote: hybrid
+  salary_min: 69000
+  salary_max: 83000
+  description: |
+    Sundrel supplies power to rural electric co-ops in three states. Every 15 minutes, 210,000 meters tell us something. An August afternoon is when it matters most.
+
+    What you'll do
+    - Prepare short-term load forecasts and score them the next day
+    - Find and correct gaps in interval meter data
+    - Provide member co-ops with peak demand summaries
+    - Assist engineers with rate and capacity studies
+
+    You have
+    - A bachelor's in engineering, math, meteorology, economics or another quantitative field
+    - Python or R for time series, 1-3 years
+    - Worked with data large enough that Excel refused to open it
+    - An interest in weather bordering on a hobby
+    - Willingness to be on call during heat waves and ice storms, on rotation
+    - The ability to tell a co-op manager how sure you are, not just the answer
+- company: Sundrel Energy Cooperative
+  title: Regulatory Reporting Coordinator
+  location: Oklahoma City, OK
+  remote: onsite
+  salary_min: 53000
+  salary_max: 63000
+  description: |
+    State commissions and federal agencies want forms from us: monthly, quarterly, annually and after storms. A missed one costs money and embarrassment, so we are hiring somebody who doesn't miss them.
+
+    Responsibilities
+    - Maintain the filing calendar for about 70 recurring reports
+    - Gather figures from accounting, operations and safety
+    - Format and submit outage and reliability data
+    - Archive supporting documents for seven years
+
+    What you need
+    - Associate's degree with 3 years of compliance, paralegal, accounting or administrative work
+    - Never sends the first draft
+    - Reads a set of instructions from a government agency to the end
+    - Follows up with busy department heads until the figure arrives
+    - Word and Excel, plus Adobe forms that fight back
+    - Notary commission, or willing to get one
+    - Must live within 60 minutes of the office for storm response
+- company: Sundrel Energy Cooperative
+  title: BI Analyst, Field Operations
+  location: Tulsa, OK
+  remote: hybrid
+  salary_min: 74000
+  salary_max: 89000
+  description: |
+    Line crews don't want a dashboard with 14 filters. They want to know which feeder to look at first. We need an analyst who respects that difference.
+
+    The role
+    - Create simple map-based reports for crew supervisors
+    - Combine outage, vegetation and work order data
+    - Ride along with crews each quarter to hear what isn't working
+    - Measure whether tree trimming is reducing outages
+
+    Qualifications
+    - 3+ years in business intelligence, GIS or operations analytics
+    - Power BI with row-level security, and SQL Server
+    - Some ArcGIS or QGIS
+    - Designed a report for a phone screen in bright sun, or something as awkward
+    - Listens to field staff before suggesting a fix
+    - Degree in a technical discipline or comparable hands-on background
+    - Holds a clean driving record
+- company: Mottlewood Outdoor Supply
+  title: Retail Reporting Analyst
+  location: Portland, OR
+  remote: hybrid
+  salary_min: 63000
+  salary_max: 74000
+  description: |
+    Mottlewood has 31 stores selling boots, tents and rain gear in places where it rains. Store managers get our sales email at 6 a.m. and start replying to it at 6:02.
+
+    What you'll do
+    - Produce daily sales and labor reports for all stores
+    - Help district managers understand traffic counter data
+    - Compare planned and actual sales for seasonal buys
+    - Replace a tangle of linked workbooks with proper queries
+
+    Who you are
+    - Someone with 2-3 years in reporting, planning or store operations
+    - You've untangled a spreadsheet whose author left years ago
+    - SQL at an intermediate level, with Power Query a real plus
+    - Able to answer a frustrated store manager quickly and kindly
+    - Considers how schedules affect actual people when looking at labor numbers
+    - Prefers a small team where you do a bit of everything
+- company: Mottlewood Outdoor Supply
+  title: Loyalty Program Analyst
+  location: Portland, OR
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    Four in ten Mottlewood purchases come from members of our Trailmark program. They get points, and we get data that we've barely looked at. Consider this an invitation.
+
+    Responsibilities
+    - Describe who our members are and how that has shifted
+    - Estimate whether bonus point weekends pay for themselves
+    - Monitor point liability with the accounting team
+    - Handle data deletion requests under state privacy laws
+
+    Skills and experience
+    - 2 years of customer analytics, loyalty, CRM or consumer research
+    - RFM, cohort analysis and customer lifetime value
+    - R or Python in addition to SQL
+    - Can separate loyal customers from customers who just live nearby
+    - Conscientious about privacy, beyond what the law asks for
+    - Speaks up in meetings where everyone already agrees
+    - College degree, or a work history that makes one beside the point
+- company: Calderfen Clinical
+  title: Clinical Research Coordinator
+  location: Raleigh, NC
+  remote: onsite
+  salary_min: 54000
+  salary_max: 66000
+  description: |
+    Calderfen runs outpatient trials for sponsors developing dermatology and allergy treatments. The Raleigh site enrolls around 250 participants a year with a staff of 18.
+
+    What you'll do
+    - Manage three to five Phase II-IV protocols from startup to closeout
+    - Obtain informed consent and conduct study visits
+    - Collect vitals, draw blood and process samples
+    - Host monitors and close out their findings
+
+    Requirements
+    - 2 years as a coordinator or research assistant at a clinical site
+    - Phlebotomy experience, with a steady hand and a kind word
+    - Working knowledge of ICH-GCP and FDA regulations
+    - Source documents that match the database the first time
+    - Escalates an adverse event the same hour, no matter whose day it ruins
+    - Bachelor's degree in life sciences, nursing or a health field, or an LPN/MA with research experience
+    - ACRP or SOCRA certification a plus
+- company: Calderfen Clinical
+  title: Clinical Trial Assistant
+  location: Durham, NC
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    Trials produce paper, even the paperless ones. Our Durham support team keeps the essential documents for 30 studies complete, current and ready for an inspector who may arrive on a Wednesday.
+
+    Responsibilities
+    - File and quality-check documents in the electronic trial master file
+    - Track training records, licenses and expiration dates
+    - Order lab kits and follow their shipments
+    - Arrange travel reimbursement for participants
+
+    What you'll bring
+    - Bachelor's degree in any subject, or an associate's and one year in a medical office
+    - Likes checklists and improves them
+    - Can spot an unsigned page in a stack of eighty
+    - Polite but unmovable about missing paperwork
+    - Learns new portals easily; there are nine
+    - Interested in a research career and able to say why
+- company: Calderfen Clinical
+  title: Patient Recruitment Analyst
+  location: Raleigh, NC
+  remote: hybrid
+  salary_min: null
+  salary_max: null
+  description: |
+    Most trials run late for one reason, which is that not enough people sign up. Calderfen wants to know which outreach brings in participants who qualify, stay and reflect the community around us.
+
+    The role
+    - Track the funnel from ad click to phone screen to enrollment
+    - Compare cost per enrolled participant across channels
+    - Report enrollment diversity against sponsor goals
+    - Listen to recorded screening calls and suggest script changes
+
+    You have
+    - 1-3 years in marketing analytics, patient recruitment or call center reporting
+    - Google Analytics and a CRM, used together
+    - Written for the public at a sixth-grade reading level
+    - Respect for the fact that these are patients and not leads
+    - Basic statistics, enough to know when 12 people is too few
+    - Excel or Sheets reporting that updates without heroics
+    - Worked with community organizations, churches or clinics
+- company: Calderfen Clinical
+  title: Clinical Data Coordinator
+  location: Remote (US)
+  remote: remote
+  salary_min: 56000
+  salary_max: 68000
+  description: |
+    A birth date in the future. A weight of 1,700 pounds. Our data management group finds these, asks the site about them, and gets the database locked on schedule.
+
+    What you'll do
+    - Review case report form data and issue queries to sites
+    - Run edit checks and reconcile lab and safety data
+    - Test database builds before go-live
+    - Contribute to data management plans
+
+    What you need
+    - One or more years in clinical data management, or two in site-level research
+    - EDC experience: Medidata Rave, Veeva, OpenClinica or another
+    - Words a query so the site doesn't feel scolded
+    - Knows MedDRA and CDISC at least by acquaintance
+    - Keeps going, carefully, through the four-hundredth record
+    - Home office with a locked door for confidential work
+    - Life science degree or equivalent practical knowledge
+- company: Junipost Media
+  title: Audience Data Analyst
+  location: Chicago, IL
+  remote: hybrid
+  salary_min: 67000
+  salary_max: 81000
+  description: |
+    Junipost publishes eleven local newsletters and two podcasts about food, transit and city hall. Readers pay for about half of it. Editors here like data, provided nobody uses it to tell them what to write.
+
+    What you'll do
+    - Report on readership, subscriptions and renewals for each city
+    - Study which stories lead people to subscribe
+    - Build a newsroom dashboard that fits on one screen
+    - Share findings at the monthly all-hands
+
+    Who you are
+    - Two to four years of analytics work, ideally in media, membership or nonprofits
+    - SQL and a scripting language for pulling from APIs
+    - Would push back on a chart that is accurate but misleading
+    - Used to skeptical colleagues who ask good questions
+    - Reads local news, ours or anyone's
+    - Can hit a news-day deadline with an answer that's good enough
+- company: Junipost Media
+  title: Ad Operations and Reporting Associate
+  location: Chicago, IL
+  remote: hybrid
+  salary_min: 50000
+  salary_max: 59000
+  description: |
+    Local businesses buy ads in our newsletters: a hardware store, a dentist, a theater with one show left to fill. They deserve a clear report, and they deserve it on the day we said.
+
+    Responsibilities
+    - Schedule newsletter and podcast ads, then check that they ran
+    - Send campaign recaps to roughly 45 advertisers monthly
+    - Troubleshoot broken links and incorrect images fast
+    - Update the rate card and the availability calendar
+
+    Requirements
+    - A year of ad ops, office, account support or production experience
+    - Catches the typo in a client's own business name
+    - Can explain click numbers to a shop owner who has never bought an online ad
+    - Comfortable apologizing for an error and fixing it in the same email
+    - Google Ad Manager is helpful but we'll train you
+    - Prioritizes well when two deadlines land at noon
+    - Working knowledge of spreadsheets
