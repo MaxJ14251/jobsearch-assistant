@@ -731,6 +731,15 @@ match to a resume you can upload yourself:
   and it gives no score. Four fictional strangers' resumes are there to try
   cold: `python -m jsa demo seven-seconds`. See
   [ADR 0048](docs/decisions/0048-seven-seconds.md).
+- **Best take** (`/best-take`): practise an interview answer out loud, in
+  short parts. Fluff one and say it again; the page cuts the silence, evens
+  the loudness and joins the takes you pick into one answer in your own
+  voice. "Now without the tape" then goes quiet for one part, then two, then
+  all of it, for you to say. Questions come from your profile, the resume you
+  sent and what you wrote on "Have you ever…?". Nothing is scored. Recordings
+  stay in the browser: no route here accepts any. `python -m jsa demo
+  best-take` has an example that needs no microphone. See
+  [ADR 0049](docs/decisions/0049-best-take.md).
 - **Import your resume** (`/import`, linked from *Add a job*, and from
   Matches when there is no profile yet): drop a .docx or PDF on the page and get the
   same draft and report as `jsa import-resume`. It writes only the draft, and

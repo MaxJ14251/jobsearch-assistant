@@ -45,7 +45,7 @@ include-package-data = false
 jsa = ["resources/*.sql", "resources/*.yaml", "resources/.env.example",
        "resources/data/*/*.gz", "resources/data/*/*.csv",
        "resources/demo/*.yaml"]
-"jsa.web" = ["templates/*.html"]
+"jsa.web" = ["templates/*.html", "static/*.js", "static/sample/*.mp3"]
 
 [tool.setuptools.dynamic]
 version = {attr = "jsa.__version__"}

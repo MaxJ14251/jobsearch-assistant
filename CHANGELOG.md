@@ -8,6 +8,10 @@ version number lives in one place, `jsa/__init__.py`.
 
 ### Added
 
+- **Best take.** Say an interview answer in short parts; the page cuts the
+  silence, joins your best takes and plays back one answer in your own voice,
+  then takes the tape away a part at a time. Recordings never leave the
+  browser and nothing is scored. `jsa demo best-take` plays an example.
 - **Seven seconds.** Show a drafted resume to someone for seven seconds, let
   them type what they remember, and see only those lines light back up, beside
   what the job asks for that they didn't mention. No model, no score, no

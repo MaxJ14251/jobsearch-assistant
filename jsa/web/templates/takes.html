@@ -1,0 +1,41 @@
+{% extends "base" %}{% block body %}
+<section class="booth"><span class="lamp" aria-hidden="true"></span><div>
+  <h1>Best take</h1>
+  <p>Say an interview answer in short parts. Fluff one and say it again. The page cuts the silence, joins your best takes, and plays back one clean answer in your own voice. Then it takes the tape away, a part at a time, until you can say it alone.</p>
+  <p class="acts"><a class="btn primary" href="/best-take/example">Hear an example</a><span class="small">A computer's voice, stumbles included. No microphone needed.</span></p></div></section>
+{% if job %}<p class="sub">For {{ job.title }} at {{ job.company }}. <a class="plain" href="/best-take">All questions</a></p>{% endif %}
+{% for name, items in groups.items() %}<h2>{{ name }}</h2>
+<div class="qs glass">{% for i in items %}<a href="/best-take/{{ i.id }}{{ '?job=%s' % job.id if job }}" data-id="{{ i.id }}"><span class="two"><strong>{{ i.question }}</strong>{% if i.beats[0].cue %}<span class="meta">{{ i.beats[0].cue|truncate(150) }}</span>{% endif %}</span><span class="flag ok" hidden>recorded</span></a>{% endfor %}</div>{% endfor %}
+<p class="sub fine">Recordings stay in this browser on this computer. They are never sent anywhere, not even to this app. <button type="button" class="link" id="wipe" hidden>Delete all recordings</button></p>
+<style>
+  .booth{display:flex;gap:24px;align-items:center;margin:14px 0 10px;padding:28px 30px;border-radius:26px;color:#fff;background:radial-gradient(circle at 8% 40%,#4e1820,#191318 42%,#0d0b0f);box-shadow:var(--glass-shadow)}
+  .booth h1{margin:0;color:#fff}.booth p{margin:6px 0 0;max-width:62ch;font-size:16px;color:rgba(255,255,255,.9);text-wrap:pretty}
+  .booth .acts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:16px}.booth .small{font-size:14px;color:rgba(255,255,255,.75)}
+  .lamp{flex:0 0 auto;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb3ac,#ff4d42 45%,#a3150f);box-shadow:0 0 50px 8px rgba(255,77,66,.55)}
+  .qs{border-radius:18px;overflow:hidden}
+  .qs a{display:flex;gap:14px;align-items:center;padding:13px 18px;color:var(--ink);text-decoration:none;font-weight:400}
+  .qs a+a{border-top:1px solid var(--rule)}.qs a:hover{background:color-mix(in srgb,var(--copper) 7%,transparent)}.qs a:focus-visible{outline-offset:-3px}
+  .qs .two{flex:1;min-width:0;display:flex;flex-direction:column}.qs .meta{overflow-wrap:anywhere}
+  .fine{margin-top:22px}
+  button.link{background:none;background-image:none;border:0;box-shadow:none;color:var(--accent-text);text-decoration:underline;padding:4px;min-height:32px;font-size:13px;font-weight:500}
+  @media (max-width:560px){.booth{padding:20px;gap:16px;align-items:flex-start}.lamp{width:34px;height:34px}}
+</style>
+<script>
+(function () {
+  if (!window.indexedDB) { return; }
+  var open = indexedDB.open('jsa-best-take', 1);
+  open.onupgradeneeded = function () { open.result.createObjectStore('answers'); };
+  open.onsuccess = function () {
+    var keys = open.result.transaction('answers').objectStore('answers').getAllKeys();
+    keys.onsuccess = function () {
+      keys.result.forEach(function (k) { var a = document.querySelector('.qs a[data-id="' + k + '"] .flag'); if (a) { a.hidden = false; } });
+      var b = document.getElementById('wipe'); b.hidden = !keys.result.length;
+      b.addEventListener('click', function () {
+        if (!confirm('Delete the recordings for ' + keys.result.length + (keys.result.length === 1 ? ' question?' : ' questions?') + ' They can’t be brought back.')) { return; }
+        open.result.transaction('answers', 'readwrite').objectStore('answers').clear().onsuccess = function () { location.reload(); };
+      });
+    };
+  };
+})();
+</script>
+{% endblock %}

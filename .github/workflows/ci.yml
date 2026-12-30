@@ -79,6 +79,7 @@ jobs:
         run: |
           node --version
           node --test extension/test/*.test.mjs
+          node --test tests/js/*.test.mjs
 
   no-secrets:
     runs-on: ubuntu-26.04
