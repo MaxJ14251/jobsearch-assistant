@@ -1,0 +1,19 @@
+{# One resume page, as in preview.html, each line carrying its number. The
+   address line is covered: a reader doesn't need it, and neither does a photo. #}
+{% macro sheet(p) %}<div class="gsheet" id="sheet" style="font-family:'{{ p.sheet.font }}',Carlito,'Segoe UI',Arial,sans-serif;font-size:{{ p.sheet.size }}pt;padding-left:{{ p.sheet.margin_left_pct }}%;padding-right:{{ p.sheet.margin_right_pct }}%">
+{%- for x in p.shown() %}
+  {%- if not x.text %}<div class="blank"></div>
+  {%- else %}<div class="gl {{ x.kind }}" data-n="{{ x.n }}" style="text-align:{{ x.look.align }};margin-top:{{ x.look.before }}pt;margin-bottom:{{ x.look.after }}pt">
+    {%- if x.kind == 'contact' %}<span class="cover" role="img" aria-label="address and contact line, covered"></span>
+    {%- else %}<span class="tx">{% for r in x.look.runs %}<span style="font-size:{{ r.size }}pt{{ ';font-weight:700' if r.bold }}{{ ';font-style:italic' if r.italic }}">{{ r.text }}</span>{% endfor %}</span>{% endif %}</div>
+  {%- endif %}
+{%- endfor %}
+</div>{% endmacro %}
+{% macro sheet_css() %}
+  .gsheet{background:#fff;color:#111;width:816px;min-height:900px;padding-block:44px;line-height:1.25;text-align:left;box-sizing:border-box;overflow-wrap:anywhere}
+  .gl{white-space:pre-wrap;position:relative}
+  .gl.bullet{padding-left:18px}.gl.bullet::before{content:"•";position:absolute;left:4px}
+  .gl.heading{border-bottom:1px solid #999}
+  .gsheet .blank{height:1em}
+  .cover{display:inline-block;width:300px;max-width:70%;height:.8em;border-radius:3px;background:#d5d9de}
+{% endmacro %}

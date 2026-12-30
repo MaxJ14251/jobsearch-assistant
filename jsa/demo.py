@@ -30,6 +30,7 @@ from .config import RESOURCES, ROOT
 DEMO = RESOURCES / "demo"
 PORT = 8799
 START = "/questions"
+PAGES = {"questions": "/questions", "seven-seconds": "/seven-seconds", "today": "/today"}
 # Saved, so Pipeline and Today aren't empty. Never applied: only a person's own
 # action records that, on made-up jobs too.
 SAVED = 5
@@ -82,6 +83,30 @@ def fill(con, profile: dict, now: datetime | None = None) -> int:
     return len(kept)
 
 
+def draft_resume(con, profile: dict, output: Path) -> int | None:
+    """One resume for the first saved job: the profile's own bullets, chosen
+    the way drafting chooses them, with no model. It waits in Review like any
+    draft: only a person approves."""
+    from . import approvals, render, tailor
+    job = con.execute("SELECT j.*, c.name AS company FROM applications a JOIN jobs j ON j.id = a.job_id "
+                      "JOIN companies c ON c.id = j.company_id ORDER BY a.id LIMIT 1").fetchone()
+    if job is None:
+        return None
+    picked = tailor.select_bullets(profile, job["description"], job["track"], title=job["title"])
+    draft = tailor.TailoredDraft(
+        job_id=job["id"], summary=" ".join(profile["summaries"][0]["text"].split()),
+        bullets=[tailor.DraftBullet(b.id, b.text) for b in picked], model="none (demo)",
+        skills=tailor.order_skills(profile, job["description"]))
+    path = output / "demo-resume-v1.docx"
+    render.render_resume(draft, profile, dict(job), path)
+    doc = render.record(con, job_id=job["id"], kind="resume", path=path, draft=draft, prompt_hash="")
+    approvals.set_document_pointer(con, con.execute(
+        "SELECT id FROM applications WHERE job_id = ?", (job["id"],)).fetchone()[0], "resume", doc)
+    approvals.queue(con, "document", doc, f"resume v1 for {job['title']}")
+    con.commit()
+    return doc
+
+
 def make_home(folder: Path) -> int:
     """A scratch JSA_HOME: the fictional profile and a filled tracker."""
     from . import db
@@ -91,7 +116,10 @@ def make_home(folder: Path) -> int:
     db.init_db(folder / "jobsearch.db")
     con = db.connect(folder / "jobsearch.db")
     try:
-        return fill(con, yaml.safe_load((DEMO / "profile.yaml").read_text(encoding="utf-8")))
+        profile = yaml.safe_load((DEMO / "profile.yaml").read_text(encoding="utf-8"))
+        count = fill(con, profile)
+        draft_resume(con, profile, folder / "output")
+        return count
     finally:
         con.close()
 
@@ -131,13 +159,13 @@ def _open_when_up(url: str, port: int) -> None:
         return
 
 
-def run(port: int = PORT, open_browser: bool = True) -> int:
+def run(port: int = PORT, open_browser: bool = True, page: str = "questions") -> int:
     port = free_port(port)
     # ignore_cleanup_errors: on Windows the tracker may still be held for a
     # moment after the server stops.
     with tempfile.TemporaryDirectory(prefix="jsa-demo-", ignore_cleanup_errors=True) as tmp:
         count = make_home(Path(tmp))
-        url = f"http://127.0.0.1:{port}{START}"
+        url = f"http://127.0.0.1:{port}{PAGES.get(page, START)}"
         print(f"{count} fictional postings, one fictional person. Your own files are not used.\n"
               f"Open {url}  (ctrl-c to stop; the demo's folder is then removed)", flush=True)
         if open_browser:

@@ -1,0 +1,36 @@
+{% extends "base" %}{% block body %}
+<section class="sevens">
+  <p class="big7" aria-hidden="true">7</p>
+  <div><h1>Seven seconds</h1>
+  <p>Hand someone your laptop. Your resume appears for seven seconds, then goes dark. They type what they remember, and only those lines light back up.</p></div>
+</section>
+<h2>Feel it yourself first</h2>
+<p class="sub">Four people you've never met. Pick one, look for seven seconds, and see how much you kept.</p>
+<div class="picks">{% for s in strangers %}
+  <a class="pick glass" href="/seven-seconds/stranger/{{ s.id }}{{ '/seen' if s.id in tried }}"><span class="thumb" aria-hidden="true">{% for p in s.paragraphs[:16] %}<i class="{{ p.kind }}" style="width:{{ [[p.text|length, 90]|min, 18]|max }}%"></i>{% endfor %}</span>
+  <strong>Stranger {{ loop.index }}</strong><span class="meta">You're hiring: {{ s.hiring_for }}</span>{% if s.id in tried %}<span class="flag ok">tried</span>{% endif %}</a>{% endfor %}
+</div>
+<h2>Your resumes</h2>
+{% if docs %}<div class="group glass">{% for d in docs %}
+  <div class="row"><span class="two"><strong>{{ d.title }}</strong><span class="meta">{{ d.company }} · resume v{{ d.version }}</span></span>
+  {% if d.readers %}<a class="plain" href="/seven-seconds/resume/{{ d.id }}/seen">{{ d.readers|plural('reader') }} so far</a>{% endif %}
+  <a class="btn" href="/seven-seconds/resume/{{ d.id }}">Test it on someone</a></div>{% endfor %}</div>
+{% else %}<div class="card"><p>No resume drafted yet. Save a job and tailor one, then test it here before you approve it.</p><p><a class="btn" href="/pipeline">Open Pipeline</a></p></div>{% endif %}
+<style>
+  .sevens{display:flex;gap:26px;align-items:center;margin:14px 0 8px;padding:26px 30px;border-radius:26px;color:#fff;background:radial-gradient(circle at 12% 40%,#4a3b1e,#151a24 46%,#0b0e14);box-shadow:var(--glass-shadow)}
+  .sevens h1{margin:0;color:#fff}.sevens p{margin:6px 0 0;max-width:56ch;font-size:16px;color:rgba(255,255,255,.88);text-wrap:pretty}
+  .sevens .big7{margin:0;font-size:104px;line-height:.85;font-weight:700;color:#FFD47C;text-shadow:0 0 34px rgba(255,190,84,.65);letter-spacing:-.05em}
+  .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+  .pick{display:flex;flex-direction:column;gap:3px;align-items:flex-start;padding:14px;border-radius:20px;color:var(--ink);text-decoration:none;font-weight:400;transition:transform .15s}
+  .pick:hover{transform:translateY(-3px)}
+  .thumb{display:block;width:100%;height:132px;overflow:hidden;padding:12px 14px;margin-bottom:8px;border-radius:8px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.16);filter:blur(.6px)}
+  .thumb i{display:block;height:3px;margin:4px 0;border-radius:2px;background:#c4cad2}
+  .thumb i.name{height:7px;margin-inline:auto;background:#59616c;max-width:46%}.thumb i.contact{margin-inline:auto;max-width:34%}
+  .thumb i.heading{height:4px;background:#59616c;max-width:24%}.thumb i.entry{background:#8a929d;max-width:62%}
+  .group{border-radius:18px;overflow:hidden}
+  .group .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:13px 18px}
+  .group .row+.row{border-top:1px solid var(--rule)}
+  .group .two{flex:1 1 220px;display:flex;flex-direction:column;min-width:0}
+  @media (max-width:560px){.sevens{padding:20px;gap:16px}.sevens .big7{font-size:72px}.picks{grid-template-columns:1fr 1fr}}
+</style>
+{% endblock %}

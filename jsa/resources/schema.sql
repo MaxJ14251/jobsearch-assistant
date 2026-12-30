@@ -623,3 +623,24 @@ CREATE TABLE IF NOT EXISTS experience_answers (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS ix_experience_live ON experience_answers(experience_id)
     WHERE archived_at IS NULL;
+
+-- ---------------------------------------------------------------------------
+-- Seven Seconds (jsa/glance.py): one row per person who looked at a resume
+-- for a few seconds, and what they typed afterwards. No reader's name is
+-- asked for or kept. Line numbers are places in that document version, which
+-- never changes once drafted.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS glances (
+    id              INTEGER PRIMARY KEY,
+    document_id     INTEGER REFERENCES documents(id) ON DELETE CASCADE,
+    stranger        TEXT,                          -- or a fictional resume's id
+    seconds         INTEGER NOT NULL DEFAULT 7,
+    moved           INTEGER,                       -- the line shown higher up for this look
+    role            TEXT,                          -- "what does this person do?", their words
+    keep_reading    TEXT CHECK (keep_reading IN ('yes','maybe','no')),
+    said            TEXT NOT NULL,                 -- JSON list, one memory each, as typed
+    placed          TEXT,                          -- JSON {memory index: line}, set by hand
+    looked_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+    archived_at     TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_glances_document ON glances(document_id);

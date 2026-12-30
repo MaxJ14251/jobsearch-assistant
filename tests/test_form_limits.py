@@ -130,8 +130,12 @@ class TestTheGuard(Base):
             "/questions/answer": {"experience": "exp_none", "answer": "yes"},
             "/questions/undo": {}, "/questions/reset": {},
             "/questions/story": {"experience": "exp_none", "text": "I did it."},
+            "/seven-seconds/stranger/warehouse_lead": {"said": "forklift"},
+            "/seven-seconds/stranger/warehouse_lead/place": {"look": 1, "memory": 0, "line": "8"},
+            "/seven-seconds/stranger/warehouse_lead/forget": {"look": 1},
         }
         routes = {r.path.replace("{job_id}", "1").replace("{reply_id}", "1")
+                  .replace("{which}/{ident}", "stranger/warehouse_lead")
                   for r in self.app.routes if "POST" in getattr(r, "methods", set())}
         routes.discard("/import")                       # multipart: tests/test_web_import.py
         routes.discard("/ext/applied")                  # its own key: tests/test_ext.py

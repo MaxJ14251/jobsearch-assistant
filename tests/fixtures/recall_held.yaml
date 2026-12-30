@@ -1,0 +1,110 @@
+# Held-out recall answers for the resumes in jsa/resources/strangers.yaml. All people are fictional.
+# lines: every paragraph index the answer could fairly refer to; [] when the page doesn't say it.
+
+# warehouse_lead
+- {resume: warehouse_lead, said: "delbert something", lines: [0]}
+- {resume: warehouse_lead, said: "Quillfether", lines: [0]}
+- {resume: warehouse_lead, said: "works nights", lines: [5, 7]}
+- {resume: warehouse_lead, said: "warehouse guy", lines: [3, 5]}
+- {resume: warehouse_lead, said: "10+ yrs experience", lines: [3]}
+- {resume: warehouse_lead, said: "wants a desk job", lines: [3]}
+- {resume: warehouse_lead, said: "drives a forklift", lines: [11, 12, 22]}
+- {resume: warehouse_lead, said: "team of about 15", lines: [6]}
+- {resume: warehouse_lead, said: "2000 something orders per night", lines: [7]}
+- {resume: warehouse_lead, said: "98% on time", lines: [7]}
+- {resume: warehouse_lead, said: "saftey meetings", lines: [8]}
+- {resume: warehouse_lead, said: "trains the new people", lines: [9]}
+- {resume: warehouse_lead, said: "Bracken... distribution", lines: [5, 11]}
+- {resume: warehouse_lead, said: "no accidents for 3 years", lines: [13]}
+- {resume: warehouse_lead, said: "found a load of missing stock, like 50k", lines: [14]}
+- {resume: warehouse_lead, said: "used to work at a hardware store", lines: [15, 16, 17, 18]}
+- {resume: warehouse_lead, said: "made the walking route shorter", lines: [20]}
+- {resume: warehouse_lead, said: "speaks some spanish", lines: [22]}
+- {resume: warehouse_lead, said: "excel", lines: [10, 22]}
+- {resume: warehouse_lead, said: "college degree in logistics", lines: []}
+- {resume: warehouse_lead, said: "truck driver", lines: []}
+- {resume: warehouse_lead, said: "lives in ohio", lines: []}
+- {resume: warehouse_lead, said: "seemed organised", lines: []}
+- {resume: warehouse_lead, said: "was in the army", lines: []}
+- {resume: warehouse_lead, said: "too much text to read", lines: []}
+
+# nursing_assistant
+- {resume: nursing_assistant, said: "Odalys", lines: [0]}
+- {resume: nursing_assistant, said: "last name fenni-something", lines: [0]}
+- {resume: nursing_assistant, said: "CNA", lines: [3, 5, 23]}
+- {resume: nursing_assistant, said: "works in an old folks home", lines: [5, 6]}
+- {resume: nursing_assistant, said: "wants to be a clinic cordinator", lines: [3]}
+- {resume: nursing_assistant, said: "looks after 11 patients", lines: [6]}
+- {resume: nursing_assistant, said: "washing and feeding people", lines: [6]}
+- {resume: nursing_assistant, said: "takes blood pressure etc", lines: [7, 21]}
+- {resume: nursing_assistant, said: "talks to the families", lines: [8]}
+- {resume: nursing_assistant, said: "trained other staff", lines: [9]}
+- {resume: nursing_assistant, said: "in charge of supplies", lines: [10]}
+- {resume: nursing_assistant, said: "budget of around 3 thousand", lines: [10]}
+- {resume: nursing_assistant, said: "did home visits before", lines: [11, 12]}
+- {resume: nursing_assistant, said: "dentist receptionist", lines: [15, 16, 17]}
+- {resume: nursing_assistant, said: "booked loads of appointments", lines: [17]}
+- {resume: nursing_assistant, said: "put paper files on the computer", lines: [18]}
+- {resume: nursing_assistant, said: "bilingual", lines: [21]}
+- {resume: nursing_assistant, said: "cpr", lines: [21]}
+- {resume: nursing_assistant, said: "fast typist", lines: [21]}
+- {resume: nursing_assistant, said: "registered nurse", lines: []}
+- {resume: nursing_assistant, said: "caring person", lines: []}
+- {resume: nursing_assistant, said: "Arizona i think", lines: []}
+- {resume: nursing_assistant, said: "worked in a hospital ER", lines: []}
+- {resume: nursing_assistant, said: "20 years experience", lines: []}
+- {resume: nursing_assistant, said: "nice clear layout", lines: []}
+
+# cook_to_analyst
+- {resume: cook_to_analyst, said: "Thadeus", lines: [0]}
+- {resume: cook_to_analyst, said: "a chef who wants to do data", lines: [3]}
+- {resume: cook_to_analyst, said: "taught himself", lines: [3]}
+- {resume: cook_to_analyst, said: "likes messy numbers", lines: [3]}
+- {resume: cook_to_analyst, said: "something about buses being late", lines: [5, 6, 7]}
+- {resume: cook_to_analyst, said: "python", lines: [6]}
+- {resume: cook_to_analyst, said: "coding", lines: [6, 13]}
+- {resume: cook_to_analyst, said: "app that works out what a meal costs", lines: [8, 9]}
+- {resume: cook_to_analyst, said: "food bank", lines: [11]}
+- {resume: cook_to_analyst, said: "data entry", lines: [11, 12]}
+- {resume: cook_to_analyst, said: "sequel", lines: [13]}
+- {resume: cook_to_analyst, said: "charts for the board", lines: [14]}
+- {resume: cook_to_analyst, said: "the golden turnip", lines: [15]}
+- {resume: cook_to_analyst, said: "grill cook", lines: [15, 16]}
+- {resume: cook_to_analyst, said: "reduced waste by 20ish %", lines: [17]}
+- {resume: cook_to_analyst, said: "5 years at the same restaraunt", lines: [15, 19]}
+- {resume: cook_to_analyst, said: "worked at a diner", lines: [20]}
+- {resume: cook_to_analyst, said: "caught suppliers overcharging", lines: [22]}
+- {resume: cook_to_analyst, said: "online course", lines: [26]}
+- {resume: cook_to_analyst, said: "computer science degree", lines: []}
+- {resume: cook_to_analyst, said: "owned his own restaurant", lines: []}
+- {resume: cook_to_analyst, said: "minnesota", lines: []}
+- {resume: cook_to_analyst, said: "interesting career change, id interview him", lines: []}
+- {resume: cook_to_analyst, said: "knows power bi", lines: []}
+- {resume: cook_to_analyst, said: "bus driver", lines: []}
+
+# bike_mechanic
+- {resume: bike_mechanic, said: "juniper", lines: [0]}
+- {resume: bike_mechanic, said: "Van der sprocket?? funny name", lines: [0]}
+- {resume: bike_mechanic, said: "fixes bikes", lines: [3, 5, 6, 11, 12]}
+- {resume: bike_mechanic, said: "wants to go into IT", lines: [3]}
+- {resume: bike_mechanic, said: "good at explaining things simply", lines: [3]}
+- {resume: bike_mechanic, said: "wobbly heron", lines: [5]}
+- {resume: bike_mechanic, said: "30-40 bikes a week", lines: [6]}
+- {resume: bike_mechanic, said: "e-bikes", lines: [7]}
+- {resume: bike_mechanic, said: "manages a few people", lines: [8]}
+- {resume: bike_mechanic, said: "logs all the jobs in a system", lines: [9]}
+- {resume: bike_mechanic, said: "nearly 5 stars from customers", lines: [10]}
+- {resume: bike_mechanic, said: "helped people over the phone", lines: [14]}
+- {resume: bike_mechanic, said: "ran weekend classes", lines: [15]}
+- {resume: bike_mechanic, said: "worked in a supermarket", lines: [16, 17, 18]}
+- {resume: bike_mechanic, said: "fixed the card machines", lines: [18]}
+- {resume: bike_mechanic, said: "wrote a manual about punctures", lines: [20]}
+- {resume: bike_mechanic, said: "set up wifi somewhere", lines: [21]}
+- {resume: bike_mechanic, said: "sodering", lines: [23]}
+- {resume: bike_mechanic, said: "computer repair cert", lines: [25]}
+- {resume: bike_mechanic, said: "car mechanic", lines: []}
+- {resume: bike_mechanic, said: "owns the bike shop", lines: []}
+- {resume: bike_mechanic, said: "from idaho", lines: []}
+- {resume: bike_mechanic, said: "professional cyclist", lines: []}
+- {resume: bike_mechanic, said: "friendly", lines: []}
+- {resume: bike_mechanic, said: "cant remember anything else", lines: []}

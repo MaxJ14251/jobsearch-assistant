@@ -117,6 +117,7 @@
   <div class="inline">
     {% if d.servable %}<a class="btn" href="/document/{{ d.id }}/preview">Preview</a>
     <a class="btn" href="/document/{{ d.id }}">Download .docx</a>
+    {% if d.kind == 'resume' %}<a class="btn" href="/seven-seconds/resume/{{ d.id }}">Test it on someone</a>{% endif %}
     {% else %}<span class="meta">The file is missing from output/.</span>{% endif %}
     {% if d.status == 'pending' %}<a class="plain" href="/review#doc-{{ d.id }}">Review it</a>{% endif %}
   </div>

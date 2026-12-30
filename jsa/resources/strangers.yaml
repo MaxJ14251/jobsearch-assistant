@@ -1,0 +1,155 @@
+# Fictional people for the Seven Seconds cold try. Every name, employer and school is invented.
+# The [n] comments are paragraph indexes; in `wants` they mark the one line that supports the phrase.
+
+- id: warehouse_lead
+  hiring_for: Operations Coordinator
+  wants:
+    - {text: "staff scheduling", line: 10}
+    - {text: "inventory accuracy", line: 14}
+    - {text: "dealing with freight carriers", line: 18}
+    - {text: "process improvement", line: 20}
+    - {text: "on-time shipping", line: 7}
+  name: Delbert Quillfeather
+  buried: [10, 18]
+  paragraphs:
+    - {kind: name, text: "Delbert Quillfeather"}  # [0]
+    - {kind: contact, text: "Dayton, OH | delbert@example.com"}  # [1]
+    - {kind: heading, text: "SUMMARY"}  # [2]
+    - {kind: text, text: "Shift lead with more than ten years on warehouse floors. Looking to move into an office-side operations role."}  # [3]
+    - {kind: heading, text: "EXPERIENCE"}  # [4]
+    - {kind: entry, text: "Night Shift Lead | Brackenfold Distribution | 2019 - present"}  # [5]
+    - {kind: bullet, text: "Lead a crew of 14 across receiving, picking and loading."}  # [6]
+    - {kind: bullet, text: "Ship about 2,300 orders a night, with 98.6% out the door on time."}  # [7]
+    - {kind: bullet, text: "Run the ten-minute safety talk at the start of every shift."}  # [8]
+    - {kind: bullet, text: "Walk new hires through their first two weeks; 31 people so far."}  # [9]
+    - {kind: bullet, text: "Cover the dock office on Fridays, where I build the weekly staffing schedule in Excel."}  # [10]
+    - {kind: entry, text: "Forklift Operator | Brackenfold Distribution | 2016 - 2019"}  # [11]
+    - {kind: bullet, text: "Moved pallets between 40 dock doors and the high racks."}  # [12]
+    - {kind: bullet, text: "Went three years without a damage report."}  # [13]
+    - {kind: bullet, text: "Picked to count stock each quarter, and found a labeling error that had hidden $48,000 of goods."}  # [14]
+    - {kind: entry, text: "Stock Associate | Pellam & Rusk Hardware | 2014 - 2016"}  # [15]
+    - {kind: bullet, text: "Unloaded trucks and kept the paint and plumbing aisles full."}  # [16]
+    - {kind: bullet, text: "Helped customers load lumber and heavy items."}  # [17]
+    - {kind: bullet, text: "Called freight carriers when a truck was late and booked a new delivery slot."}  # [18]
+    - {kind: heading, text: "PROJECTS"}  # [19]
+    - {kind: bullet, text: "Redrew the picking route for the back half of the building, cutting the average walk per order from 11 minutes to 7."}  # [20]
+    - {kind: heading, text: "SKILLS"}  # [21]
+    - {kind: text, text: "Excel, handheld scanners, forklift (certified), pallet jack, conversational Spanish"}  # [22]
+    - {kind: heading, text: "EDUCATION"}  # [23]
+    - {kind: text, text: "High school diploma, Tarrow Ridge High School, 2014"}  # [24]
+
+- id: nursing_assistant
+  hiring_for: Clinic Coordinator
+  wants:
+    - {text: "appointment scheduling", line: 17}
+    - {text: "insurance approvals", line: 14}
+    - {text: "electronic health records", line: 18}
+    - {text: "ordering supplies", line: 10}
+    - {text: "fluent Spanish", line: 21}
+  name: Odalys Fennimarsh
+  buried: [14]
+  paragraphs:
+    - {kind: name, text: "Odalys Fennimarsh"}  # [0]
+    - {kind: contact, text: "Tucson, AZ | odalys@example.com"}  # [1]
+    - {kind: heading, text: "SUMMARY"}  # [2]
+    - {kind: text, text: "Nursing assistant who likes the organizing side of care as much as the bedside. Seeking a clinic coordinator job."}  # [3]
+    - {kind: heading, text: "EXPERIENCE"}  # [4]
+    - {kind: entry, text: "Certified Nursing Assistant | Saltbrush Valley Care Home | 2020 - present"}  # [5]
+    - {kind: bullet, text: "Care for 11 residents a shift: meals, bathing, dressing and walking."}  # [6]
+    - {kind: bullet, text: "Take and chart vital signs twice a shift."}  # [7]
+    - {kind: bullet, text: "Sit in on family meetings and explain the daily routine in plain words."}  # [8]
+    - {kind: bullet, text: "Trained 8 new aides on lifting and infection control."}  # [9]
+    - {kind: bullet, text: "Keep the supply closet stocked; since 2022 I also place the monthly order and stay inside a $3,500 budget."}  # [10]
+    - {kind: entry, text: "Home Health Aide | Lanternway Home Care | 2017 - 2020"}  # [11]
+    - {kind: bullet, text: "Visited 5 clients a day across the east side of the city."}  # [12]
+    - {kind: bullet, text: "Helped with medication reminders, light cooking and errands."}  # [13]
+    - {kind: bullet, text: "Drove clients to appointments and, when the office was short, phoned insurers to get visits approved."}  # [14]
+    - {kind: entry, text: "Front Desk Clerk | Copperwren Dental | 2015 - 2017"}  # [15]
+    - {kind: bullet, text: "Greeted patients and answered a four-line phone."}  # [16]
+    - {kind: bullet, text: "Booked about 60 appointments a day for three dentists."}  # [17]
+    - {kind: bullet, text: "Moved 4,000 paper charts into the electronic records system over one summer."}  # [18]
+    - {kind: bullet, text: "Took payments and balanced the cash drawer every evening."}  # [19]
+    - {kind: heading, text: "SKILLS"}  # [20]
+    - {kind: text, text: "Vital signs, CPR, patient lifts, typing 65 words a minute, Spanish (fluent)"}  # [21]
+    - {kind: heading, text: "EDUCATION"}  # [22]
+    - {kind: text, text: "Nursing assistant certificate, Mesquite Hollow Training Center, 2017"}  # [23]
+    - {kind: text, text: "High school diploma, Agave Flats High School, 2015"}  # [24]
+
+- id: cook_to_analyst
+  hiring_for: Junior Data Analyst
+  wants:
+    - {text: "SQL queries", line: 13}
+    - {text: "Python", line: 6}
+    - {text: "reporting to leadership", line: 14}
+    - {text: "Tableau", line: 24}
+    - {text: "reconciling invoices", line: 22}
+  name: Thaddeus Okonquill
+  buried: [13, 22]
+  paragraphs:
+    - {kind: name, text: "Thaddeus Okonquill"}  # [0]
+    - {kind: contact, text: "Duluth, MN | thaddeus@example.com"}  # [1]
+    - {kind: heading, text: "SUMMARY"}  # [2]
+    - {kind: text, text: "Line cook turned self-taught data analyst. I like messy numbers and plain answers."}  # [3]
+    - {kind: heading, text: "PROJECTS"}  # [4]
+    - {kind: entry, text: "Bus Delay Tracker | Personal project | 2025"}  # [5]
+    - {kind: bullet, text: "Collected 14 months of public bus data and wrote Python scripts to clean it."}  # [6]
+    - {kind: bullet, text: "Mapped the 10 stops with the longest waits."}  # [7]
+    - {kind: entry, text: "Menu Cost Calculator | Personal project | 2024"}  # [8]
+    - {kind: bullet, text: "Built a spreadsheet that prices a dish from its ingredients; two local kitchens still use it."}  # [9]
+    - {kind: heading, text: "EXPERIENCE"}  # [10]
+    - {kind: entry, text: "Data Assistant (part time) | Harrowgate Food Shelf | 2024 - present"}  # [11]
+    - {kind: bullet, text: "Enter and check about 500 donation records a week."}  # [12]
+    - {kind: bullet, text: "Answer staff questions, such as which zip codes are short on deliveries, by writing SQL queries against the donor database."}  # [13]
+    - {kind: bullet, text: "Put together the one-page monthly chart the director shows the board."}  # [14]
+    - {kind: entry, text: "Line Cook | The Gilded Turnip | 2019 - 2024"}  # [15]
+    - {kind: bullet, text: "Worked the grill station, up to 180 plates on a Saturday."}  # [16]
+    - {kind: bullet, text: "Cut food waste 22% after I started logging what got thrown out each night."}  # [17]
+    - {kind: bullet, text: "Taught knife skills and station setup to 6 new cooks."}  # [18]
+    - {kind: bullet, text: "Stayed the full five years, through two owners and a move."}  # [19]
+    - {kind: entry, text: "Prep Cook | Osterby's Lakeside Diner | 2017 - 2019"}  # [20]
+    - {kind: bullet, text: "Prepped vegetables, soups and sauces for breakfast and lunch."}  # [21]
+    - {kind: bullet, text: "Compared supplier invoices to deliveries every Monday and caught $2,900 in overcharges."}  # [22]
+    - {kind: heading, text: "SKILLS"}  # [23]
+    - {kind: text, text: "Excel, Tableau, Git, knife work, staying calm in a rush"}  # [24]
+    - {kind: heading, text: "EDUCATION"}  # [25]
+    - {kind: text, text: "Online data analysis course, 120 hours, Fernlight Learning, 2023"}  # [26]
+    - {kind: text, text: "High school diploma, Pike Hollow High School, 2017"}  # [27]
+
+- id: bike_mechanic
+  hiring_for: Technical Support Specialist
+  wants:
+    - {text: "phone support", line: 14}
+    - {text: "ticketing system", line: 9}
+    - {text: "writing help guides", line: 20}
+    - {text: "setting up networks", line: 21}
+    - {text: "Windows", line: 23}
+  name: Juniper Vandersprocket
+  buried: [18, 21]
+  paragraphs:
+    - {kind: name, text: "Juniper Vandersprocket"}  # [0]
+    - {kind: contact, text: "Boise, ID | juniper@example.com"}  # [1]
+    - {kind: heading, text: "SUMMARY"}  # [2]
+    - {kind: text, text: "Bike mechanic who fixes things and explains them without jargon. Moving into technical support."}  # [3]
+    - {kind: heading, text: "EXPERIENCE"}  # [4]
+    - {kind: entry, text: "Head Mechanic | Wobbling Heron Cycles | 2021 - present"}  # [5]
+    - {kind: bullet, text: "Repair about 35 bikes a week, from flat tires to full rebuilds."}  # [6]
+    - {kind: bullet, text: "Diagnose electric bike faults with a laptop and update the motor firmware."}  # [7]
+    - {kind: bullet, text: "Supervise 3 mechanics and hire the summer helpers."}  # [8]
+    - {kind: bullet, text: "Write up every repair in the shop's ticket system, so anyone can see what was done and why."}  # [9]
+    - {kind: bullet, text: "Hold a 4.9 star average over 210 customer reviews."}  # [10]
+    - {kind: entry, text: "Bike Mechanic | Cog & Thistle Bicycle Works | 2018 - 2021"}  # [11]
+    - {kind: bullet, text: "Tuned brakes, gears and wheels for commuters and racers."}  # [12]
+    - {kind: bullet, text: "Sold helmets, lights and locks at the counter."}  # [13]
+    - {kind: bullet, text: "Answered the shop phone and talked riders through roadside fixes, about 20 calls a day."}  # [14]
+    - {kind: bullet, text: "Taught a free Saturday repair class for 12 people at a time."}  # [15]
+    - {kind: entry, text: "Cashier | Plumfield Grocery | 2016 - 2018"}  # [16]
+    - {kind: bullet, text: "Ran a register and handled returns."}  # [17]
+    - {kind: bullet, text: "Reset the card readers and receipt printers when they froze, which saved waiting for a technician."}  # [18]
+    - {kind: heading, text: "PROJECTS"}  # [19]
+    - {kind: bullet, text: "Wrote a 16-page flat tire guide with photos that the shop now emails to new customers."}  # [20]
+    - {kind: bullet, text: "Set up the wireless network and shared printer for a neighborhood tool library."}  # [21]
+    - {kind: heading, text: "SKILLS"}  # [22]
+    - {kind: text, text: "Hand tools, soldering, Windows, Google Sheets, reading wiring diagrams"}  # [23]
+    - {kind: heading, text: "EDUCATION"}  # [24]
+    - {kind: text, text: "Basic computer repair certificate, Larkbend Community Workshop, 2020"}  # [25]
+    - {kind: text, text: "High school diploma, Sagehen High School, 2016"}  # [26]
